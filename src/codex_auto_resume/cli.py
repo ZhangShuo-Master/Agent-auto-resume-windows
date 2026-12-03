@@ -91,7 +91,7 @@ def build_parser() -> argparse.ArgumentParser:
                         "cache (the offline way to do what the Diagnostics refresh does)")
     p.add_argument("--json", action="store_true")
 
-    p = sub.add_parser("activate", help="handle a codex-auto-resume: URI (used by the notification button)")
+    p = sub.add_parser("activate", help="handle a agent-auto-resume: URI (used by the notification button)")
     p.add_argument("uri")
 
     p = sub.add_parser("diagnostics", help="write a redacted diagnostics file to read before sharing")

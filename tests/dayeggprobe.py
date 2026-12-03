@@ -33,7 +33,7 @@ using System.Reflection;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal static class DayEggProbe
     {
@@ -134,7 +134,7 @@ def run(body: str) -> dict:
         probe.write_text(HEAD.replace("/*BODY*/", body), encoding="utf-8")
         exe = work / "DayEggProbe.exe"
         built = subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
-                                "/main:CodexAutoResume.DayEggProbe", "/win32manifest:" + str(ROOT / "gui" / "app.manifest"),
+                                "/main:AgentAutoResume.DayEggProbe", "/win32manifest:" + str(ROOT / "gui" / "app.manifest"),
                                 "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                                 *[str(path) for path in guiscan.sources()], str(probe)],
                                capture_output=True, timeout=600, creationflags=NO_WINDOW)

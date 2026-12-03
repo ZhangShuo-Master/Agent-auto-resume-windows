@@ -1,9 +1,9 @@
 ---
-name: codex-auto-resume
+name: agent-auto-resume
 description: Set up, inspect and control automatic recovery of Codex tasks interrupted by a usage limit or a temporary failure on Windows. Use for requests like enable/disable auto resume, show auto resume status, show pending auto resumes, cancel auto resume for a task, start it at Windows sign-in, or uninstall it.
 ---
 
-# Codex Auto Resume
+# Agent Auto Resume
 
 Controls a small local watcher that resumes the exact Codex conversation a usage limit
 interrupted, once the limit resets. This skill is a front end: every command below calls
@@ -54,10 +54,10 @@ which are not in the plugin and cannot be. So the first step is always the setup
 which downloads the matching release, verifies it and installs it.
 
 Run the plugin's own setup script **by its absolute path**. This file is
-`<plugin root>\skills\codex-auto-resume\SKILL.md`, so the script is
+`<plugin root>\skills\agent-auto-resume\SKILL.md`, so the script is
 `<plugin root>\scripts\bootstrap.ps1` - two directories up from this file, then
 `scripts`. Before running it, check that `<plugin root>\.codex-plugin\plugin.json` exists
-and names `codex-auto-resume`; if it does not, stop and say the plugin files could not be
+and names `agent-auto-resume`; if it does not, stop and say the plugin files could not be
 found.
 
 ```bash
@@ -89,7 +89,7 @@ Tell the user plainly what it is about to do before running it: it downloads thi
 version's release archive from the project's GitHub releases over HTTPS, checks its
 SHA-256, checks the contents are this product at this version, and only then installs,
 for their Windows user only and without administrator rights. Besides the files in
-`%USERPROFILE%\.codex-auto-resume` it registers the watcher to start at sign-in (unless
+`%USERPROFILE%\.agent-auto-resume` it registers the watcher to start at sign-in (unless
 `-NoStartup`), a Start Menu entry and a notification sender, an entry in Windows' Apps list and a link handler
 for its notification buttons, and this plugin with Codex.
 
@@ -100,7 +100,7 @@ happens, and do not suggest turning either off.
 If they would rather do it themselves, the same archive is on the project's GitHub
 releases page and the ZIP contains `Install.cmd`. `Install.cmd` does not check the archive
 it came in, so tell them to verify the ZIP before extracting it, as described in
-https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/VERIFY.md.
+https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/VERIFY.md.
 Never state a digest yourself.
 
 If it reports that it could not download, say so and stop. Do not look for another
@@ -113,7 +113,7 @@ Everything below needs the product to be installed, because it runs through the
 interpreter the installer deploys:
 
 ```bash
-%USERPROFILE%\.codex-auto-resume\runtime\python.exe %USERPROFILE%\.codex-auto-resume\app\scripts\plugin_setup.py <command>
+%USERPROFILE%\.agent-auto-resume\runtime\python.exe %USERPROFILE%\.agent-auto-resume\app\scripts\plugin_setup.py <command>
 ```
 
 If that interpreter is not there, the product is not installed: run the setup script
@@ -178,7 +178,7 @@ Report what the command actually printed. Useful fields from `status` and `pendi
   inside Codex; where Codex ends what its plugins start, as Codex 26.915 was measured to, it
   stops when Codex closes, if not sooner, and the reply reads that from the job each time. When
   the reply says so (`ends_with_codex`), pass it on with the way out it names: once Codex has
-  closed, open Codex Auto Resume from the Start menu and start it there, or turn on Run at
+  closed, open Agent Auto Resume from the Start menu and start it there, or turn on Run at
   Windows sign-in in the Dashboard. Not a Dashboard opened from that watcher's own icon: it is
   inside Codex's job too. `unknown` means the check itself could not answer; do not report it
   as running, and offer `doctor`.
@@ -324,7 +324,7 @@ validator, so a value set in one is the value the others show:
 - `open_settings` — the panel, in this conversation. Best when the user wants to look.
 - `update_settings` — one or more named settings. Only the named ones change, and it accepts
   only the settings described below.
-- **Start Menu → Codex Auto Resume** — a standalone window that works with Codex closed. It
+- **Start Menu → Agent Auto Resume** — a standalone window that works with Codex closed. It
   has six pages: Overview, Pending, History, Statistics, Diagnostics and Settings. Its
   Diagnostics page is where "Export diagnostics..." lives, which writes a redacted JSON file
   the user can read before sending it anywhere; no tool and none of the commands above do
@@ -399,7 +399,7 @@ be switched off on the Dashboard's Settings page.
 
 Do not offer to build any other interface. There is no checkbox inside the Codex usage-limit
 notice and none can be added through the Codex plugin API; see
-https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/PLUGIN.md if asked
+https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/PLUGIN.md if asked
 why.
 
 ## What it does and does not do
@@ -444,7 +444,7 @@ why.
   force. If setup says the previous watcher is still running, it will exit when it finishes
   what it is doing; then `start_watcher` starts the new version. Do not end the process
   yourself.
-- There is one installation, in `%USERPROFILE%\.codex-auto-resume`, and everything points
+- There is one installation, in `%USERPROFILE%\.agent-auto-resume`, and everything points
   at it: the watcher, the sign-in entry, the notification buttons, the settings window,
   this plugin's tools and the command line. If the user has two, that is a fault worth
   reporting, not a configuration.
@@ -459,7 +459,7 @@ why.
 ## Removing it
 
 `codex plugin remove` removes this skill but does not stop a watcher that is already
-running, does not remove the `codex-auto-resume-windows` marketplace the setup script
+running, does not remove the `agent-auto-resume-windows` marketplace the setup script
 registered, and does not remove the installation the setup script made.
 
 To remove everything, in this order:
@@ -469,12 +469,12 @@ To remove everything, in this order:
    confirm the watcher stopped it removes nothing and says so; report that and stop. It also
    deletes its logs. Add `--purge` to delete settings and pending recoveries too; without it
    they are kept so a later setup picks them up.
-2. `codex plugin remove codex-auto-resume@codex-auto-resume-windows` - takes away this skill.
-3. Run `codex plugin marketplace list --json`. If `codex-auto-resume-windows` is listed and its
+2. `codex plugin remove agent-auto-resume@agent-auto-resume-windows` - takes away this skill.
+3. Run `codex plugin marketplace list --json`. If `agent-auto-resume-windows` is listed and its
    `root` is inside the installation folder, remove it with
-   `codex plugin marketplace remove codex-auto-resume-windows`. If it points anywhere else,
+   `codex plugin marketplace remove agent-auto-resume-windows`. If it points anywhere else,
    leave it and tell the user where it points.
-4. Tell the user to delete `%USERPROFILE%\.codex-auto-resume`, which still holds the
+4. Tell the user to delete `%USERPROFILE%\.agent-auto-resume`, which still holds the
    application, the bundled Python and the settings window. If Windows reports a file in use,
    Codex or the Dashboard still has it open: close both and try again. Do not delete it
    for them without asking - if they skipped `--purge` it also holds their pending recoveries.

@@ -47,7 +47,7 @@ from .domain.vocabulary import Locale
 
 # The environment override the whole product honours, kept at its original name
 # because it is documented and people have it in scripts.
-ENV_LANG = "CODEX_AUTO_RESUME_LANG"
+ENV_LANG = "AGENT_AUTO_RESUME_LANG"
 
 # The languages the product's own interface has a catalog for. English is first because it
 # is the source catalog, not because it is preferred.

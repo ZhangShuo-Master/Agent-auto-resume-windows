@@ -1,4 +1,6 @@
-# Contributors
+# Upstream contributors
+
+Agent Auto Resume is maintained by ZhangShuo-Master. The following credits refer to Codex Auto Resume.
 
 This project was created by one human maintainer working with two AI development tools. The split below
 is recorded honestly: the AI assistance was substantial, and it is not hidden.

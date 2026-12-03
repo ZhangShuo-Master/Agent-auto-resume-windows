@@ -32,7 +32,7 @@ from . import config, windows
 # given here just before it is deleted, so one whose deletion stopped half way is swept the next time.
 SET_ASIDE = re.compile(r"[^\\/]+\.old-\d{14}(\.sweep)?")
 # install.ps1 $Journal.
-JOURNAL = ".codex-auto-resume-install-journal.json"
+JOURNAL = ".agent-auto-resume-install-journal.json"
 
 
 def candidates(home: Path) -> list[Path]:

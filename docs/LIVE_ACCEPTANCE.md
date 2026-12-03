@@ -112,7 +112,7 @@ towards nothing.
 
 | Field | Required | What it holds |
 | --- | --- | --- |
-| `format` | Yes | `codex-auto-resume-live-acceptance/1` |
+| `format` | Yes | `agent-auto-resume-live-acceptance/1` |
 | `step` | Yes | One of the step ids in the table above |
 | `verdict` | Yes | `pass`, `fail` or `blocked` |
 | `recorded_at` | Yes | ISO-8601 date, or date and time with an offset |
@@ -184,7 +184,7 @@ verdict is yours.
 **Proves.** That what you are about to run is the published build, checked before it is
 extracted, which is the only moment the check is worth anything.
 
-**Do.** Download `CodexAutoResume-vX.Y.Z-win-x64.zip` and the `.sha256` beside it. Do not
+**Do.** Download `AgentAutoResume-vX.Y.Z-win-x64.zip` and the `.sha256` beside it. Do not
 extract either. Follow [`VERIFY.md`](VERIFY.md): hash the archive, compare it with the
 `.sha256`, compare it with the digest pinned for that version in `scripts/release.json`
 on `main`, and — with the GitHub CLI — verify the build attestation with
@@ -204,11 +204,11 @@ match, because a pin that does not exist is not a check that passed.
 **Proves.** That the archive installs, registers the plugin from the files it carries,
 and leaves one installation behind rather than a second one beside an existing install.
 
-**Do.** Run the setup program, `CodexAutoResume-Setup-vX.Y.Z.exe`, or extract the archive and run `Install.cmd`. Let it finish. Then open Codex and
+**Do.** Run the setup program, `AgentAutoResume-Setup-vX.Y.Z.exe`, or extract the archive and run `Install.cmd`. Let it finish. Then open Codex and
 confirm the plugin is registered and its panel opens (*open auto resume settings*).
 
 **A pass.** Setup ended with exit code 0, the installation is in one place — by default
-`%USERPROFILE%\.codex-auto-resume` — and Codex lists the plugin at the version being
+`%USERPROFILE%\.agent-auto-resume` — and Codex lists the plugin at the version being
 accepted. An exit code of 2 means everything asked for was done but a running watcher
 could not be confirmed; that is its own answer and is not a pass for this step, so record
 it and carry on to the next one, which looks at the watcher directly.
@@ -222,7 +222,7 @@ it and carry on to the next one, which looks at the watcher directly.
 watcher process itself rather than to a claim about it, and that its tooltip reports the
 four things it promises.
 
-**Do.** Open **Start Menu → Codex Auto Resume**; the Overview says whether a watcher is
+**Do.** Open **Start Menu → Agent Auto Resume**; the Overview says whether a watcher is
 running. Find the icon in the notification area, hover for the tooltip, and right-click it for its menu. From v0.6.3 a single left click opens a small window instead, which is checked under
 [What v0.6.3 adds](#what-v063-adds-and-where-to-write-it-down).
 Then stop the watcher from that menu and watch the icon disappear; start it again from
@@ -529,7 +529,7 @@ contained, no Custom message you typed, and no screenshot.
 | Cancel all | After step 12 | `upgrade-keeps-decisions` |
 | The window's own dialog, and the scroll bars | Step 9 | `cancel` |
 
-**Interface language — step 3, noted in `watcher-starts`.** If `CODEX_AUTO_RESUME_LANG` is
+**Interface language — step 3, noted in `watcher-starts`.** If `AGENT_AUTO_RESUME_LANG` is
 set in your environment it overrides the setting, so remove it first. On **Settings →
 General**, set **Interface language** to a language Windows is not using and save; the window
 closes and opens again by itself, in that language and on the same section. Open the popup, and
@@ -665,7 +665,7 @@ a conversation held written anywhere.
 accepted: a real interruption - an induced transient one, or a usage limit that really happened -
 detected, continued into that conversation alone, followed to the turn its own continuation
 started, and given an outcome. *A pass:* the four steps pass, and the continuation ends in the
-marker, `[codex-auto-resume:` and sixteen hexadecimal digits. Note which kind of interruption it was
+marker, `[agent-auto-resume:` and sixteen hexadecimal digits. Note which kind of interruption it was
 in `interruption-detected`, as that step asks.
 
 **An installed v0.6.10 updating through its own bootstrap.** This one comes after publication,
@@ -725,7 +725,7 @@ new line says it is off.
 **The marker-free continuation.** Turn **Marker-free continuation** on, as above, then induce a
 transient interruption in a throwaway conversation as step 4 describes, with the conversation
 loaded, and let the schedule come round. *A pass:* the continuation arrives in that conversation
-alone and without the `[codex-auto-resume:…]` marker; the record is followed to the turn it started
+alone and without the `[agent-auto-resume:…]` marker; the record is followed to the turn it started
 and given an outcome, as steps 6 and 7 describe; nothing is sent twice. Turn it off afterwards, and
 confirm the next continuation carries the marker again.
 

@@ -776,7 +776,7 @@ class ConvertedStateUnderTheInstallLockTests(unittest.TestCase):
                   # A name of the test's own, where install_in_progress reads it: the real
                   # installer lock is never touched.
                   mock.patch("codex_auto_resume.win.homelock.INSTALL_LOCK",
-                             "Local\\CodexAutoResume.Install.test-%d" % os.getpid()))
+                             "Local\\AgentAutoResume.Install.test-%d" % os.getpid()))
         for guard in guards:
             guard.start()
             self.addCleanup(guard.stop)

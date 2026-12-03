@@ -290,20 +290,20 @@ def settings_page(data=None, theme=None, design=None, text=None, face=None, day=
     # the language is resolved once, in Python, and handed here - with every other
     # language's words for this page beside it, for the moment the stored choice changes.
     locale = interface.language()
-    catalog = "<script>window.__CODEX_AUTO_RESUME_STRINGS__=%s;</script>" % _script_json(
+    catalog = "<script>window.__AGENT_AUTO_RESUME_STRINGS__=%s;</script>" % _script_json(
         l10n.catalog(locale))
     # And which of them are written right to left (v0.6.11), so the page mirrors in one of them.
-    catalogs = ("<script>window.__CODEX_AUTO_RESUME_LOCALE__=%s;"
-                "window.__CODEX_AUTO_RESUME_CATALOGS__=%s;"
-                "window.__CODEX_AUTO_RESUME_RTL__=%s;"
-                "window.__CODEX_AUTO_RESUME_SWEEP__=%s;</script>"
+    catalogs = ("<script>window.__AGENT_AUTO_RESUME_LOCALE__=%s;"
+                "window.__AGENT_AUTO_RESUME_CATALOGS__=%s;"
+                "window.__AGENT_AUTO_RESUME_RTL__=%s;"
+                "window.__AGENT_AUTO_RESUME_SWEEP__=%s;</script>"
                 % (_script_json(locale), _script_json(panel_catalogs()), _script_json(sorted(l10n.RIGHT_TO_LEFT)),
                    _script_json({"presses": brand.PRESSES, "sweep": brand.SWEEP, "head": brand.ICON_ACCENT})))
     if day is not None:
-        catalogs += "<script>window.__CODEX_AUTO_RESUME_DAY__=%s;</script>" % _script_json(day_data(day))
+        catalogs += "<script>window.__AGENT_AUTO_RESUME_DAY__=%s;</script>" % _script_json(day_data(day))
     seed = ""
     if data is not None:
-        seed = "<script>window.__CODEX_AUTO_RESUME__=%s;</script>" % _script_json(data)
+        seed = "<script>window.__AGENT_AUTO_RESUME__=%s;</script>" % _script_json(data)
     # `theme` pins the colour scheme instead of following the host or the stored Theme.
     # Codex never passes it - inside Codex the panel follows its own theme, or the Theme's
     # while that is Same as Theme, or the host - and the documentation capture does, because a
@@ -319,7 +319,7 @@ def settings_page(data=None, theme=None, design=None, text=None, face=None, day=
     return (
         "<!doctype html>" + root + "<head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-        "<title>Codex Auto Resume</title><style>%s</style>%s%s</head>"
+        "<title>Agent Auto Resume</title><style>%s</style>%s%s</head>"
         "<body><div id=\"root\"></div>%s%s%s<script>%s</script></body></html>"
         % (_STYLE, text_scale_style(textsize.read() if text is None else text),
            typeface_style(typeface.ui_face() if face is None else face), catalog, catalogs, seed, _SCRIPT))

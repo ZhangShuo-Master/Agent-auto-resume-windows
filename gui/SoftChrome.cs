@@ -1,4 +1,4 @@
-// Codex Auto Resume - the window's own caption: no title bar from Windows (v0.6.24, stage 1 surface A).
+// Agent Auto Resume - the window's own caption: no title bar from Windows (v0.6.24, stage 1 surface A).
 //
 // The owner, 2026-11-13: no Windows title bar on any window or dialog of ours; the minimise, maximise and close buttons
 // stand in the window's first card instead - the Dashboard's hero, the setup window's header card - and, on a dialog,
@@ -31,7 +31,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// What a window's hit test reads (Chrome.Hit), in its client coordinates: worked out once per layout, never per move.
     internal struct ChromeLayout

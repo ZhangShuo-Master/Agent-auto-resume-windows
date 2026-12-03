@@ -142,7 +142,7 @@ class PageTests(PageCase):
         words = expected["words"]
         core = l10n.catalog("en")
         sent = [part["text"] for part in self.parts(looks["marker_free_continuation"], 0, "sent")]
-        self.assertEqual(sent, [core["continuation.standard.usage_limit"] + "\r\n\r\n[codex-auto-resume:0a1b2c3d4e5f6a7b]"])
+        self.assertEqual(sent, [core["continuation.standard.usage_limit"] + "\r\n\r\n[agent-auto-resume:0a1b2c3d4e5f6a7b]"])
         self.assertEqual([part["text"] for part in self.parts(looks["marker_free_continuation"], 1, "sent")],
                          [core["continuation.standard.usage_limit"]])
         self.assertEqual([part["text"] for part in self.parts(looks["keep_going"], 1, "sent")], [words["continue.keep_going"]])

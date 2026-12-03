@@ -33,7 +33,7 @@ def cmd_install(args) -> int:
     _forget_edition_left(app.paths)
     if args.startup:
         # Always register the home actually in effect. Passing it only when it came from
-        # --home would let CODEX_AUTO_RESUME_HOME silently drop out at login, pointing the
+        # --home would let AGENT_AUTO_RESUME_HOME silently drop out at login, pointing the
         # autostarted watcher at a different state DB *and* a different single-instance mutex.
         command = startup.command_line(app.paths.entry_script, app.paths.home,
                                        launcher=startup.watcher_python(app.paths.home))
@@ -77,15 +77,15 @@ def cmd_install(args) -> int:
 def _what_the_entry_opens(paths) -> dict:
     """What the Start Menu entry, and a shortcut on the Desktop, open and look like."""
     icon = paths.icon_file if paths.icon_file.is_file() else None
-    window = paths.home / "CodexAutoResumeSettings.exe"
+    window = paths.home / "AgentAutoResumeSettings.exe"
     if window.is_file():
-        return {"target": window, "icon": icon, "description": "Codex Auto Resume Settings"}
+        return {"target": window, "icon": icon, "description": "Agent Auto Resume Settings"}
     launcher = paths.home / "watcher-launcher.py"
     target = launcher if launcher.is_file() else paths.entry_script
     arguments = " ".join(startup.quote_argument(argument) for argument in
                          (*startup.NO_REMOTE_DEBUG, str(target), "--home", str(paths.home), "status"))
     return {"target": startup.python_launcher(), "arguments": arguments, "icon": icon,
-            "description": "Codex Auto Resume"}
+            "description": "Agent Auto Resume"}
 
 
 def make_desktop_shortcut(paths) -> None:
@@ -226,7 +226,7 @@ def cmd_uninstall(args) -> int:
             if startup.uninstall_protocol():
                 removed.append("notification action registration")
         elif registered:
-            _print("kept the codex-auto-resume: protocol: it points at a different installation")
+            _print("kept the agent-auto-resume: protocol: it points at a different installation")
     except startup.StartupError as exc:
         _print("warning: %s" % exc)
     # The entry in Add or remove programs goes the same way: only the one that names this installation. Not when

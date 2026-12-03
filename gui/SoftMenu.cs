@@ -1,4 +1,4 @@
-// Codex Auto Resume - the window's right-click menus, in its own material (v0.6.18).
+// Agent Auto Resume - the window's right-click menus, in its own material (v0.6.18).
 //
 // Until v0.6.18 a row's menu was Windows' ToolStrip menu in the window's colours: a square window with Windows' square
 // drop shadow, a band of tint under the item in hand. The owner asked for it in our design (2026-10-22). Now every menu
@@ -23,7 +23,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// A row's own menu (v0.6.11): the Pending list's - postpone the task, let a held one continue, how its conversation
     /// resumes. v0.6.18: a card of the cards' material (see the file's head). Every right-click menu of the window is one

@@ -619,7 +619,7 @@ class ScriptRun(unittest.TestCase):
         (self.home / "runtime" / "python.exe").write_bytes(b"not a real interpreter")
         (self.home / "app" / ".codex-plugin").mkdir(parents=True)
         (self.home / "app" / ".codex-plugin" / "plugin.json").write_text(
-            json.dumps({"name": "codex-auto-resume", "version": version}), encoding="utf-8")
+            json.dumps({"name": "agent-auto-resume", "version": version}), encoding="utf-8")
         (self.home / "app" / "scripts").mkdir()
         (self.home / "app" / "src" / "codex_auto_resume").mkdir(parents=True)
         if edition == "advanced":
@@ -628,12 +628,12 @@ class ScriptRun(unittest.TestCase):
 
     def listing(self) -> list:
         found = [path for folder in (self.home, self.plugin) for path in folder.rglob("*")]
-        found += sorted(self.temp.glob("codex-auto-resume-*"))
+        found += sorted(self.temp.glob("agent-auto-resume-*"))
         return sorted(str(path.relative_to(self.root)) for path in found)
 
     def run_it(self, latest=None, listed=None, list_seconds=0, list_server=None, **arguments):
         self.requests.unlink(missing_ok=True)
-        environment = dict(os.environ, CODEX_AUTO_RESUME_PLUGIN_HOME=str(self.home),
+        environment = dict(os.environ, AGENT_AUTO_RESUME_PLUGIN_HOME=str(self.home),
                            TEMP=str(self.temp), TMP=str(self.temp),
                            CAR_SCRIPT=str(self.plugin / "scripts" / "bootstrap.ps1"),
                            CAR_ARGUMENTS=json.dumps(arguments), CAR_REQUESTS=str(self.requests),
@@ -740,7 +740,7 @@ class CheckOnlyTests(ScriptRun):
         self.assertIn("update: available 1.2.3 1.2.4", output)
         self.assertNotIn("prerelease:", output)
         self.assertEqual(asked, [["Head", NOWHERE + "/latest"],
-                                 ["", NOWHERE + "/download/v1.2.4/CodexAutoResume-v1.2.4-win-x64.zip"]])
+                                 ["", NOWHERE + "/download/v1.2.4/AgentAutoResume-v1.2.4-win-x64.zip"]])
 
 
 @unittest.skipUnless(POWERSHELL.is_file(), "the bootstrap is PowerShell on Windows")
@@ -806,7 +806,7 @@ class VersionTests(ScriptRun):
         self.zip = archive(self.root / "served.zip", version=version, extra=extra, installer=stub_installer())
         self.sum = self.root / "served.sha256"
         digest = digest or hashlib.sha256(self.zip.read_bytes()).hexdigest()
-        self.sum.write_text("%s  CodexAutoResume-v%s-win-x64.zip\n" % (digest, version), encoding="utf-8")
+        self.sum.write_text("%s  AgentAutoResume-v%s-win-x64.zip\n" % (digest, version), encoding="utf-8")
 
     def test_it_installs_that_pre_release_verified_by_its_published_checksum(self):
         self.installation("1.2.3")
@@ -817,15 +817,15 @@ class VersionTests(ScriptRun):
         self.assertIn("update: available 1.2.3 1.2.4-beta.2", output)
         self.assertIn("tested less than a release", output)
         self.assertIn("SHA-256 matches the checksum published beside it", output)
-        self.assertIn("Archive contents verified as Codex Auto Resume v1.2.4-beta.2", output)
-        name = NOWHERE + "/download/v1.2.4-beta.2/CodexAutoResume-v1.2.4-beta.2-win-x64.zip"
+        self.assertIn("Archive contents verified as Agent Auto Resume v1.2.4-beta.2", output)
+        name = NOWHERE + "/download/v1.2.4-beta.2/AgentAutoResume-v1.2.4-beta.2-win-x64.zip"
         self.assertEqual(asked, self.ASKED + [["", name], ["", name + ".sha256"]],
                          "the two questions, then the archive and its checksum, and nothing else")
         # Over the installation, in its edition: the installer is told of no edition change, and
         # its own upgrade branch is what keeps the state (tests/test_installer.py).
         self.assertEqual(json.loads(self.installed.read_text(encoding="utf-8-sig")),
-                         {"PluginName": "codex-auto-resume", "SkipStartup": "True"})
-        self.assertEqual(sorted(self.temp.glob("codex-auto-resume-*")), [], "the download outlived the install")
+                         {"PluginName": "agent-auto-resume", "SkipStartup": "True"})
+        self.assertEqual(sorted(self.temp.glob("agent-auto-resume-*")), [], "the download outlived the install")
 
     def test_it_stays_in_the_installed_edition(self):
         self.installation("1.2.3", "advanced")
@@ -833,7 +833,7 @@ class VersionTests(ScriptRun):
         self.assertEqual(code, 1, "the stub network refuses the download: " + output[-1500:])
         self.assertIn("edition: advanced", output)
         self.assertEqual(asked, self.ASKED + [
-            ["", NOWHERE + "/download/v1.2.4-alpha/CodexAutoResume-Advanced-v1.2.4-alpha-win-x64.zip"]])
+            ["", NOWHERE + "/download/v1.2.4-alpha/AgentAutoResume-Advanced-v1.2.4-alpha-win-x64.zip"]])
 
     def test_a_checksum_that_does_not_match_installs_nothing(self):
         self.installation("1.2.3")
@@ -843,7 +843,7 @@ class VersionTests(ScriptRun):
         self.assertIn("does not match its published checksum", output)
         self.assertIn("Nothing was installed.", output)
         self.assertFalse(self.installed.exists(), "its installer ran")
-        self.assertEqual(sorted(self.temp.glob("codex-auto-resume-*")), [])
+        self.assertEqual(sorted(self.temp.glob("agent-auto-resume-*")), [])
 
     def test_an_archive_of_another_version_installs_nothing(self):
         self.installation("1.2.3")

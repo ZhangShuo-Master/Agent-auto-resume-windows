@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity version="1.0.0.0" name="CodexAutoResume.Settings" />
+  <assemblyIdentity version="1.0.0.0" name="AgentAutoResume.Settings" />
   <!-- Per-monitor DPI so the window is sharp at 125%, 150% and 200% scaling. -->
   <application xmlns="urn:schemas-microsoft-com:asm.v3">
     <windowsSettings>

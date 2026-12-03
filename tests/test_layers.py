@@ -93,9 +93,8 @@ LAYER = {_q(name): layer for layer, names in {
                "ownvalues",
                # v0.6.12: when the power action after usage-limit recoveries may act - pure.
                "poweraction",
-               # v0.6.15-beta: the Codex homes a watcher is set to watch, as Settings keep them - pure
-               # but for the look at a folder; its identity is handed in from win/folderid.py.
-               "homes",
+               # v0.6.15-beta: the Codex and Antigravity homes a watcher is set to watch, as Settings keep them.
+               "homes", "antigravity_homes",
                # v0.6.18: a Codex home this PC's Codex uses that is not watched yet - the rules, and the Codex app's
                # list read; the account's variable is handed in from win/userenv.py.
                "homefind",
@@ -166,7 +165,11 @@ LAYER = {_q(name): layer for layer, names in {
                  # v0.6.16-beta.4: which kinds of conversation are taken up (P18), pure.
                  "codex.eligibility",
                  # v0.6.26: the Codex app's process layout counted by role, and the watcher's look when it changes.
-                 "codex.layout"),
+                 "codex.layout",
+                 # Antigravity read-only SQLite/protobuf/pairing/loopback/transport/compat adapter modules.
+                 "antigravity", "antigravity.compat", "antigravity.failures", "antigravity.history",
+                 "antigravity.loopback", "antigravity.pairing", "antigravity.paths", "antigravity.protobuf_lite",
+                 "antigravity.trajectory", "antigravity.transport", "antigravity.usage"),
     "engine": ("engine", "engine.announce", "engine.detect", "engine.dispatch",
                "engine.freshness", "engine.options", "engine.outcome", "engine.reconcile",
                # v0.6.11: the waits and the two guards, as the engine asks them.

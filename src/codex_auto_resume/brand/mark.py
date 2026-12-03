@@ -16,7 +16,7 @@ from .colour import rgb
 ICON_TOP = "#1B62C4"
 ICON_BOTTOM = "#0B2545"
 ICON_MARK = "#F2F9FF"
-ICON_ACCENT = "#4FE0F5"
+ICON_ACCENT = "#FFC440"
 
 # The mark's shape, in a square whose half-size is 1, x to the right and y up: a rounded-square
 # badge carrying an open ring with a round head at its leading end. Until v0.6.5 these numbers
@@ -151,13 +151,6 @@ def icon_pixel(sample, head_colour) -> tuple:
 
 
 def icon_render(size: int, rim: float = 0.0) -> bytes:
-    """Raw RGBA bytes for one square icon: the mark exactly as the .ico and the logos carry it.
-
-    `rim` draws a hairline of the badge's own top colour just inside the edge, as a fraction of
-    the half-size. The deep blue badge has plenty of contrast on a light page and almost none on
-    a near-black one, so the dark logo lifts itself off the ground rather than relying on a
-    ground it cannot see.
-    """
-    head = rgb(ICON_ACCENT)
-    return b"".join(bytes(part for sample in row for part in icon_pixel(sample, head))
-                    for row in icon_samples(size, rim))
+    """The installed artwork, in the same size selected by the Windows icon loader."""
+    from .artwork import pixels
+    return pixels(size)

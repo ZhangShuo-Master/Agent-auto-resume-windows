@@ -9,7 +9,7 @@ it and returns: the check itself runs on a thread of its own, so a slow network 
 
 The check is the Dashboard's, switch for switch (gui/DashboardMaintenance.cs, CheckForUpdates and StartBootstrap): this
 installation's own scripts/bootstrap.ps1, run by Windows PowerShell from System32 by full path, `-NoProfile
--NonInteractive -ExecutionPolicy Bypass -File <script> -CheckOnly`, with CODEX_AUTO_RESUME_PLUGIN_HOME naming this
+-NonInteractive -ExecutionPolicy Bypass -File <script> -CheckOnly`, with AGENT_AUTO_RESUME_PLUGIN_HOME naming this
 installation and no console (CREATE_NO_WINDOW), waited for at most CHECK_SECONDS - the window's CheckMilliseconds -
 and never killed: one that has not finished by then is left to finish on its own, and says nothing. Its answer is read
 as the window reads it (`offer`): the `update:` line and the exit code must agree, and a newer release is offered
@@ -56,8 +56,8 @@ ANSWERS = {"current": 0, "available": 10, "newer-local": 11, "unavailable": 12}
 RELEASE = re.compile(PRODUCT_RELEASE + r"\Z")
 PRERELEASE = re.compile(PRODUCT_RELEASE + PRODUCT_STAGE + r"\Z")
 # The variables the window sets, or takes away, for the check: this installation, and nothing of an install.
-HOME_VARIABLE = "CODEX_AUTO_RESUME_PLUGIN_HOME"
-INSTALL_VARIABLES = ("CODEX_AUTO_RESUME_UPDATING_DASHBOARD", "CODEX_AUTO_RESUME_PROGRESS_LINES")
+HOME_VARIABLE = "AGENT_AUTO_RESUME_PLUGIN_HOME"
+INSTALL_VARIABLES = ("AGENT_AUTO_RESUME_UPDATING_DASHBOARD", "AGENT_AUTO_RESUME_PROGRESS_LINES")
 # Why a check could not answer, as run_check puts it on its `said` list: the script or Windows PowerShell not there,
 # the check not started, or not finished within CHECK_SECONDS.
 MISSING, NOT_STARTED, RUNNING = "missing", "not_started", "running"

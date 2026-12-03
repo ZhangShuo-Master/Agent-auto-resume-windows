@@ -199,7 +199,7 @@ class EditionBuildTests(unittest.TestCase):
     def test_each_payload_root_holds_the_two_files_every_bootstrap_requires_there(self):
         for entries in (self.ours, self.theirs):
             root = {name for name in entries if re.fullmatch(r"payload/[^/]+", name)}
-            self.assertEqual(root, {"payload/CodexAutoResumeSettings.exe", "payload/codex-auto-resume.ico"})
+            self.assertEqual(root, {"payload/AgentAutoResumeSettings.exe", "payload/agent-auto-resume.ico"})
 
     def test_both_carry_every_entry_a_bootstrap_requires(self):
         required = required_by_bootstrap()
@@ -226,8 +226,8 @@ class EditionBuildTests(unittest.TestCase):
         ours = json.loads(self.ours[edition_audit.MANIFEST])
         theirs = json.loads(self.theirs[edition_audit.MANIFEST])
         self.assertEqual((theirs["name"], theirs["version"]), (ours["name"], ours["version"]))
-        self.assertEqual(ours["interface"]["displayName"], "Codex Auto Resume")
-        self.assertEqual(theirs["interface"]["displayName"], "Codex Auto Resume Advanced")
+        self.assertEqual(ours["interface"]["displayName"], "Agent Auto Resume")
+        self.assertEqual(theirs["interface"]["displayName"], "Agent Auto Resume Advanced")
         theirs["interface"]["displayName"] = ours["interface"]["displayName"]
         self.assertEqual(list(theirs.items()), list(ours.items()))
 
@@ -300,7 +300,7 @@ class WindowBuildScriptTests(unittest.TestCase):
         self.assertIn("build/advanced/", ignored)
 
     def test_only_the_standard_run_builds_the_shared_launcher(self):
-        launcher = self.script.index("-Name 'codex-auto-resume-mcp.exe'")
+        launcher = self.script.index("-Name 'agent-auto-resume-mcp.exe'")
         guard = self.script.rindex("if ($Edition -eq 'standard') {", 0, launcher)
         self.assertNotIn("}", self.script[guard + len("if ($Edition -eq 'standard') {"):launcher])
 

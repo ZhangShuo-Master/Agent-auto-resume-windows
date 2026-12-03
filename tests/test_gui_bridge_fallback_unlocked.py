@@ -60,8 +60,8 @@ try {
     [Windows.Forms.Application]::SetUnhandledExceptionMode([Windows.Forms.UnhandledExceptionMode]::ThrowException)
     $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
     $flags = [Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
-    $BT = $assembly.GetType('CodexAutoResume.Bridge', $true)
-    $PB = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
+    $BT = $assembly.GetType('AgentAutoResume.Bridge', $true)
+    $PB = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
     $work = [string]$env:CAR_WORK
     $home_ = [string]$env:CAR_HOME
     $log = [string]$env:CAR_FAKE_LOG

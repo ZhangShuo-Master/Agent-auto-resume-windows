@@ -39,7 +39,7 @@ def _print(text: str = "") -> None:
 
 # The setup window's request for progress lines (gui/InstallerFlow.cs, InstallerProgress.Variable), which install.ps1
 # passes on to the setup step and the health check alone.
-PROGRESS_LINES = "CODEX_AUTO_RESUME_PROGRESS_LINES"
+PROGRESS_LINES = "AGENT_AUTO_RESUME_PROGRESS_LINES"
 
 
 def progress(step: str, done: int, total: int) -> None:

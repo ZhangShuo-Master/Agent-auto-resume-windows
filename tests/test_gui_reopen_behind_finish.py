@@ -44,10 +44,10 @@ public static class Z {
 '@
     $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
     $flags = [Reflection.BindingFlags]'Static,NonPublic,Public'
-    $host_ = $assembly.GetType('CodexAutoResume.HostApp', $true)
+    $host_ = $assembly.GetType('AgentAutoResume.HostApp', $true)
     $behind3 = $host_.GetMethod('StandBehind', $flags, $null, [Type[]]@([IntPtr], [IntPtr], [int]), $null)
     $behind2 = $host_.GetMethod('StandBehind', $flags, $null, [Type[]]@([IntPtr], [IntPtr]), $null)
-    $form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+    $form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
     $decide = $form.GetMethod('OpensBehindFor', $flags)
     $out = @{}
     $cases = @()

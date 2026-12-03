@@ -1,4 +1,4 @@
-// Codex Auto Resume - Custom...: a value of the person's own beside a drop-down's choices (v0.6.11).
+// Agent Auto Resume - Custom...: a value of the person's own beside a drop-down's choices (v0.6.11).
 //
 // Every drop-down whose schema carries `custom` (settings.describe, ownvalues.published) ends in Custom...,
 // which opens a small dialog for a value of the person's own - a number and its unit, a time of day, or the
@@ -20,7 +20,7 @@ using System.Globalization;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {

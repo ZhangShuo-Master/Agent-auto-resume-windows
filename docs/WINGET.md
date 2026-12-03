@@ -11,8 +11,8 @@ ko-KR locale), schema 1.12.0:
 
 | Edition | Package identifier | Installer it points at |
 | --- | --- | --- |
-| Standard | `songyb111-gachon.CodexAutoResume` | `CodexAutoResume-Setup-vX.Y.Z.exe` |
-| Advanced | `songyb111-gachon.CodexAutoResume.Advanced` | `CodexAutoResume-Advanced-Setup-vX.Y.Z.exe` |
+| Standard | `ZhangShuo-Master.AgentAutoResume` | `AgentAutoResume-Setup-vX.Y.Z.exe` |
+| Advanced | `ZhangShuo-Master.AgentAutoResume.Advanced` | `AgentAutoResume-Advanced-Setup-vX.Y.Z.exe` |
 
 Both are the release's one-file Setup programs, installer type `exe`, scope `user`, no elevation, x64. The ZIP
 archives do not fit: winget can run a nested installer of a known type from inside a ZIP, and `Install.cmd` is
@@ -26,21 +26,21 @@ the Codex plugin, none of which a portable layout carries.
 
 From v0.6.16 both Setup programs meet what the community repository asks of an installer:
 
-- **Silent install.** `CodexAutoResume-Setup-vX.Y.Z.exe -Silent` (and the Advanced one) asks nothing and waits for
+- **Silent install.** `AgentAutoResume-Setup-vX.Y.Z.exe -Silent` (and the Advanced one) asks nothing and waits for
   no key, and shows no window: without it the Setup program is the installer window, which winget never sees.
   The manifest's `Silent` and `SilentWithProgress` switches are both `-Silent`, which makes no Desktop shortcut and
   leaves one that is there. Exit codes are the ones the
   installer has always had; 14, the other edition being installed (nothing changed, nobody to ask), is listed under
   `ExpectedReturnCodes` with a link to EDITIONS.md.
 - **An entry in Add or remove programs**, so `winget list`, `winget upgrade` and `winget uninstall` find the
-  installation: HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\CodexAutoResume (the advanced edition:
-  CodexAutoResumeAdvanced), with `DisplayName` "Codex Auto Resume" ("Codex Auto Resume Advanced"), `DisplayVersion`,
-  `Publisher` "songyb111-gachon", `InstallLocation`, `UninstallString`, `QuietUninstallString` (with `-Silent`),
+  installation: HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\AgentAutoResume (the advanced edition:
+  AgentAutoResumeAdvanced), with `DisplayName` "Agent Auto Resume" ("Agent Auto Resume Advanced"), `DisplayVersion`,
+  `Publisher` "ZhangShuo-Master", `InstallLocation`, `UninstallString`, `QuietUninstallString` (with `-Silent`),
   `NoModify`, `NoRepair` and `DisplayIcon` (the installed program's icon). The manifest's `AppsAndFeaturesEntries` repeats the name, publisher and version, which is
   how winget matches them. Both uninstall commands run the installer's kept copy of itself in
-  `%USERPROFILE%\.codex-auto-resume\uninstall\`: the quiet one directly, with `-Silent` and no window, and the other
-  through the installation's Dashboard program (`CodexAutoResumeSettings.exe --uninstall <that script>`), which shows
-  it in the installer window. An installation under `CODEX_AUTO_RESUME_PLUGIN_HOME` has no
+  `%USERPROFILE%\.agent-auto-resume\uninstall\`: the quiet one directly, with `-Silent` and no window, and the other
+  through the installation's Dashboard program (`AgentAutoResumeSettings.exe --uninstall <that script>`), which shows
+  it in the installer window. An installation under `AGENT_AUTO_RESUME_PLUGIN_HOME` has no
   entry, and so is not one winget sees.
 
 `build/winget_manifests.py` writes nothing for an earlier version without `--draft` (`UNATTENDED_FROM` in it is
@@ -50,12 +50,12 @@ From v0.6.16 both Setup programs meet what the community repository asks of an i
 
 1. The release is published and its archives are pinned in `scripts/release.json` (CONTRIBUTING, "After a release
    is published: pin its digest"). The generator refuses a version whose archive has no pin, and a pre-release.
-2. Download the two small files `CodexAutoResume-Setup-vX.Y.Z.exe.sha256` and
-   `CodexAutoResume-Advanced-Setup-vX.Y.Z.exe.sha256` into an empty folder (the Setup programs themselves are
+2. Download the two small files `AgentAutoResume-Setup-vX.Y.Z.exe.sha256` and
+   `AgentAutoResume-Advanced-Setup-vX.Y.Z.exe.sha256` into an empty folder (the Setup programs themselves are
    not needed), for instance with `gh release download vX.Y.Z --pattern "*Setup*.sha256" --dir <folder>`.
 3. `python build/winget_manifests.py --version X.Y.Z --from-dir <folder>` writes
-   `build/dist/winget/manifests/s/songyb111-gachon/CodexAutoResume/X.Y.Z/` and
-   `.../CodexAutoResume/Advanced/X.Y.Z/` (`--out` changes the base; `--sha256 standard=<hex>` gives a digest by
+   `build/dist/winget/manifests/s/ZhangShuo-Master/AgentAutoResume/X.Y.Z/` and
+   `.../AgentAutoResume/Advanced/X.Y.Z/` (`--out` changes the base; `--sha256 standard=<hex>` gives a digest by
    hand).
 
 ## Checking and submitting
@@ -68,7 +68,7 @@ On a machine where installing it for real is fine, such as Windows Sandbox:
 - `winget list`, `winget upgrade` and `winget uninstall` can be tried the same way, now that the entry exists.
 
 Then, for each package (the repository takes one pull request per package version), fork microsoft/winget-pkgs,
-copy that package's `manifests/s/songyb111-gachon/...` folder in, and open the pull request. The validation
+copy that package's `manifests/s/ZhangShuo-Master/...` folder in, and open the pull request. The validation
 pipeline runs on the pull request and reports there. `wingetcreate submit <folder>` does the same from a command
 line. The Setup programs are unsigned (VERIFY.md, "Code signing"), so the pipeline's antivirus and reputation checks
 may need a comment from the maintainer; the build provenance attestation is the evidence to point to.

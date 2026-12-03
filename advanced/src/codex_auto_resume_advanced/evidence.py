@@ -29,7 +29,7 @@ from .vocabulary import AutoResult, CheckGrade, Measurement, NoteCode, ObservedW
 
 # The same tag scripts/live_evidence.py skips these files by; tests/test_advanced_measure.py
 # keeps the two spellings identical, so neither can move without the other.
-MEASUREMENT_FORMAT = "codex-auto-resume-measurement/1"
+MEASUREMENT_FORMAT = "agent-auto-resume-measurement/1"
 # Where the records go, from the source tree: <repo>/docs/evidence/live/. This module sits at
 # advanced/src/codex_auto_resume_advanced/evidence.py, four parents below the repository root.
 DEFAULT_DIRECTORY = Path(__file__).resolve().parents[3] / "docs" / "evidence" / "live"

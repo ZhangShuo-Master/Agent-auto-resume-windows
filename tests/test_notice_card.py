@@ -227,8 +227,8 @@ class PolicyTests(unittest.TestCase):
                 patch.object(notice_presence, "screen_reader", return_value=False), \
                 patch.object(notice_presence, "remote_session", return_value=False), \
                 patch.object(notice_presence, "session_locked", return_value=False):
-            answers = notice_presence.snapshot("CodexAutoResume.Watcher")
-        app_setting.assert_called_once_with("CodexAutoResume.Watcher")
+            answers = notice_presence.snapshot("AgentAutoResume.Watcher")
+        app_setting.assert_called_once_with("AgentAutoResume.Watcher")
         self.assertEqual(set(answers), set(notifier.PROBES))
         self.assertTrue(notice_presence.card_allowed(setting=True, tray_present=True, **answers))
 
@@ -282,7 +282,7 @@ class PolicyTests(unittest.TestCase):
             ctypes.WinDLL("ole32").CoInitializeEx(None, 2)            # apartment-threaded first
             try:
                 found.append(notice_presence.notification_mode())
-                found.append(notice_presence.app_notifications("CodexAutoResume.Watcher"))
+                found.append(notice_presence.app_notifications("AgentAutoResume.Watcher"))
             finally:
                 ctypes.WinDLL("ole32").CoUninitialize()
 
@@ -293,7 +293,7 @@ class PolicyTests(unittest.TestCase):
         self.assertIn(found[0], notice_presence.NOTIFICATION_MODES + (None,))
         self.assertIn(found[1], notice_presence.APP_SETTINGS + (None,))
 
-    IDENTITY = "CodexAutoResume.Watcher"      # asked about, never registered or changed by asking
+    IDENTITY = "AgentAutoResume.Watcher"      # asked about, never registered or changed by asking
 
     @unittest.skipUnless(os.name == "nt", "WinRT")
     def test_the_app_setting_probe_reads_windows_answer_again_and_again(self):
@@ -539,7 +539,7 @@ class SilentCopyTests(unittest.TestCase):
                 self.assertNotIn("<audio", seen[0]["XML"])
 
     def test_the_script_turns_the_banner_off_from_the_value_alone(self):
-        self.assertIn("if ($env:CODEX_AUTO_RESUME_ARG_SILENT -eq '1') { $toast.SuppressPopup = $true }",
+        self.assertIn("if ($env:AGENT_AUTO_RESUME_ARG_SILENT -eq '1') { $toast.SuppressPopup = $true }",
                       notify._SCRIPT)
         # The toast is created before the line and shown after it.
         self.assertLess(notify._SCRIPT.index("$toast = New-Object"), notify._SCRIPT.index("SuppressPopup"))
@@ -740,7 +740,7 @@ class ActivateTests(unittest.TestCase):
         self.assertEqual((result, opened), ("opened", ["pending"]))
         self.assertEqual(notifier.activate(notify.open_uri("pending"), open_dashboard=lambda page: False),
                          "not_installed")
-        self.assertEqual(notifier.activate("codex-auto-resume:open?page=elsewhere",
+        self.assertEqual(notifier.activate("agent-auto-resume:open?page=elsewhere",
                                            open_dashboard=lambda page: self.fail("opened")), "ignored")
 
     def test_a_cancel_uri_cancels_exactly_that_interruption_as_the_toast(self):
@@ -769,9 +769,9 @@ class ActivateTests(unittest.TestCase):
 
     def test_a_malformed_uri_never_reaches_the_control_layer(self):
         control = MagicMock()
-        for uri in ("codex-auto-resume:cancel?i=zz", "codex-auto-resume:resume?i=" + INTERRUPTION,
+        for uri in ("agent-auto-resume:cancel?i=zz", "agent-auto-resume:resume?i=" + INTERRUPTION,
                     "https://example.test/cancel?i=" + INTERRUPTION, "", None, 7,
-                    "codex-auto-resume:cancel?i=%s&i=%s" % (INTERRUPTION, "b" * 64)):
+                    "agent-auto-resume:cancel?i=%s&i=%s" % (INTERRUPTION, "b" * 64)):
             with self.subTest(uri=repr(uri)[:40]):
                 self.assertEqual(notifier.activate(uri, control=control, open_dashboard=MagicMock()), "ignored")
         control.assert_not_called()
@@ -808,7 +808,7 @@ class ActivateTests(unittest.TestCase):
             ("refused", cancel, {"control": control(error=refusal("no_such_interruption"))}, "(no_such_interruption)"),
             ("refused", cancel, {"control": control(error=refusal("state_busy"))}, "(state_busy)"),
             ("failed", cancel, {"control": control(error=RuntimeError(secret))}, "(RuntimeError)"),
-            ("ignored", "codex-auto-resume:cancel?i=zz", {"control": control()}, "ignored"),
+            ("ignored", "agent-auto-resume:cancel?i=zz", {"control": control()}, "ignored"),
         )
         for outcome, uri, handlers, words in cases:
             with self.subTest(outcome=outcome, words=words):
@@ -888,13 +888,13 @@ class PowerStopTests(unittest.TestCase):
     def test_a_malformed_stop_never_reaches_the_control_layer(self):
         control = self.control()
         # The well-formed stop reaches it, so what follows is refused by the parser, not by its absence.
-        self.assertEqual(notifier.activate("codex-auto-resume:power-stop?n=" + self.NONCE, control=control), "stopped")
+        self.assertEqual(notifier.activate("agent-auto-resume:power-stop?n=" + self.NONCE, control=control), "stopped")
         control.stop_power_countdown.assert_called_once_with(self.NONCE, actor="toast")
         control.reset_mock()
-        for uri in ("codex-auto-resume:power-stop?n=" + self.NONCE.upper(),
-                    "codex-auto-resume:power-stop?n=" + self.NONCE[:8],
-                    "codex-auto-resume:power-start?n=" + self.NONCE,
-                    "codex-auto-resume:power-stop?n=%s&n=%s" % (self.NONCE, "f" * 16)):
+        for uri in ("agent-auto-resume:power-stop?n=" + self.NONCE.upper(),
+                    "agent-auto-resume:power-stop?n=" + self.NONCE[:8],
+                    "agent-auto-resume:power-start?n=" + self.NONCE,
+                    "agent-auto-resume:power-stop?n=%s&n=%s" % (self.NONCE, "f" * 16)):
             with self.subTest(uri=uri):
                 self.assertEqual(notifier.activate(uri, control=control, open_dashboard=MagicMock()), "ignored")
         self.assertEqual(control.method_calls, [])

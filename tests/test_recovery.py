@@ -259,7 +259,7 @@ class NoProgressTests(ChainBase):
             # Ids, ordinals and our own marker - never a message body.
             for value in args:
                 self.assertTrue(valid_uuid(value) or type(value) is int
-                                or (isinstance(value, str) and value.startswith("[codex-auto-resume:")),
+                                or (isinstance(value, str) and value.startswith("[agent-auto-resume:")),
                                 (name, value))
 
 
@@ -395,7 +395,7 @@ def legacy_state(state_dir: Path, home: CodexHome, *, turn_id=TURN_A, no_progres
             "INSERT INTO interruptions VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (key, T1, turn_id, failed["completed_at"], failed["started_at"], failed["rollout_ordinal"],
              BASE + 15, None, "server_5xx", 0, "resumed", 0, BASE + 15, BASE + 30, None,
-             f"[codex-auto-resume:{key}]", None, BASE + 20, 1, 0, "server_5xx", 1, no_progress_count))
+             f"[agent-auto-resume:{key}]", None, BASE + 20, 1, 0, "server_5xx", 1, no_progress_count))
         connection.execute("PRAGMA user_version=2")
         connection.commit()
     finally:

@@ -26,7 +26,7 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 PROBE = r"""
 $ErrorActionPreference = 'Stop'
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $flags = [Reflection.BindingFlags]'Static,NonPublic,Public'
 function Method($name) { $m = $form.GetMethod($name, $flags); if (-not $m) { throw ('no ' + $name) }; return $m }
 
@@ -82,7 +82,7 @@ class HostAppLinesTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll", *[str(path) for path in guiscan.sources()]],

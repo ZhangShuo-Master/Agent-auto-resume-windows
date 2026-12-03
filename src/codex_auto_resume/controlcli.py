@@ -58,6 +58,7 @@ import threading
 import time
 
 from . import config, l10n
+from .antigravity import compat as ag_compat, history as ag_history
 # Read at the top since v0.6.10-alpha: `windows` is the front of the Codex adapter now, and
 # the adapter and this reader are one package, so this module was loaded here either way. It
 # was deferred when the two were apart and it was a cost.
@@ -94,7 +95,7 @@ WITH_ARGUMENT = ("update", "enabled", "startup", "cancel", "reset-budget", "retr
                  "preview-continuation", "interruption-recovery",
                  # The Compatibility Registry: read the report (or check live), import a
                  # document the bootstrap downloaded, and the Diagnostics refresh.
-                 "compatibility", "compat-import", "compat-refresh",
+                 "compatibility", "compat-import", "compat-refresh", "antigravity-status",
                  # v0.6.11: a task's row menu - postpone it, let a held one continue, and how
                  # much its conversation asks first.
                  "postpone", "release-hold", "thread-tier",
@@ -253,38 +254,33 @@ def statistics_days(payload):
 
 
 def _flag(payload):
-    """The `enabled` field of a switch request: a real boolean, or a refusal.
-
-    This was `bool(payload.get("enabled"))`, and `bool` says yes to every non-empty
-    string. `{"enabled": "false"}` therefore turned automatic recovery *on*, and the same
-    line governed `startup`, where on means writing this product's entry into the Run key
-    - so a request that meant "off" registered a watcher at sign-in instead. A missing
-    field was the same accident the other way round: `bool(None)` is False, and a request
-    that said nothing switched recovery off.
-
-    The wire is JSON and JSON has `true` and `false`, which is exactly what both windows
-    send. Nothing here has to guess what a string meant, so anything that is not a boolean
-    is refused by name, with the code the front ends already have words for
-    (`error.invalid_enabled`, in every catalog) - the same sentence and the same code
-    the control layer raises when it is called directly.
-    """
+    """The `enabled` field of a switch request: a real boolean, or a refusal (`error.invalid_enabled`)."""
     enabled = payload.get("enabled")
     if not isinstance(enabled, bool):
         raise ControlError("enabled must be true or false", code="invalid_enabled")
     return enabled
 
 
-def _labels():
-    """Display names for conversations, read-only from Codex's own state.
-
-    Decoration only - the same short name, project and folder a notification shows. A
-    source that cannot be opened costs the names, never the listing, and nothing is ever
-    addressed by what is shown here.
-    """
+def _labels(control=None):
+    """Display names for conversations, read-only from Codex and Antigravity states."""
+    cfg = {}
+    if control is not None:
+        try:
+            cfg = control.get_settings()
+        except Exception:
+            cfg = {}
+    primary = None
+    if cfg.get("codex_enabled", True):
+        try:
+            primary = LocalSource(config.codex_home())
+        except Exception:
+            primary = None
+    if not cfg.get("antigravity_enabled", True):
+        return primary
     try:
-        return LocalSource(config.codex_home())
+        return ag_history.attach_labels(primary, settings=cfg)
     except Exception:
-        return None
+        return primary
 
 
 def _boolean(payload, name):
@@ -380,7 +376,7 @@ def dispatch(control: Control, command: str, payload: dict) -> dict:
         if command == "defaults":
             return {"ok": True, "settings": control.restore_defaults()}
         if command == "pending":
-            return {"ok": True, "pending": control.list_pending(source=_labels())}
+            return {"ok": True, "pending": control.list_pending(source=_labels(control))}
         if command == "pending-all":
             return {"ok": True, "pending": control.list_pending(include_terminal=True)}
         if command == "start-watcher":
@@ -391,7 +387,7 @@ def dispatch(control: Control, command: str, payload: dict) -> dict:
             # single-instance mutex actually said rather than what was asked for.
             return {"ok": True, "result": control.stop_watcher()}
         if command == "history":
-            return {"ok": True, "history": control.history(source=_labels())}
+            return {"ok": True, "history": control.history(source=_labels(control))}
         if command == "clear-history":
             return {"ok": True, "result": control.clear_history(actor="gui")}
         if command == "failure-seen":
@@ -435,7 +431,7 @@ def dispatch(control: Control, command: str, payload: dict) -> dict:
             # What the Overview needs, in one round trip. Each part fails on its own:
             # a state that cannot be read must not also take the status away.
             reply = {"ok": True, "status": control.get_status()}
-            labels = _labels()
+            labels = _labels(control)
             for key, read in (("pending", lambda: control.list_pending(source=labels)),
                               ("history", lambda: control.history(source=labels)),
                               ("week", lambda: control.statistics(7))):
@@ -526,9 +522,13 @@ def dispatch(control: Control, command: str, payload: dict) -> dict:
             if not isinstance(always, bool):
                 raise ControlError("always must be true or false", code="invalid_enabled")
             return {"ok": True, "result": control.set_project_rule(
-                payload.get("interruption_id"), payload.get("thread_id"), always, source=_labels())}
+                payload.get("interruption_id"), payload.get("thread_id"), always, source=_labels(control))}
         if command == "compatibility":
             return {"ok": True, "compatibility": _compatibility(control, payload)}
+        if command == "antigravity-status":
+            live = _boolean(payload, "live")
+            return {"ok": True, "antigravity": ag_compat.status_view(
+                control.get_settings(), live=live, watcher_running=control.watcher_running())}
         if command == "compat-import":
             return {"ok": True, "result": _compat_import(control, payload)}
         if command == "compat-refresh":
@@ -619,7 +619,7 @@ def serve(control: Control, stream_in, stream_out) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="codex-auto-resume-control", add_help=True)
+    parser = argparse.ArgumentParser(prog="agent-auto-resume-control", add_help=True)
     parser.add_argument("--home", help="runtime home (default: the installed location)")
     sub = parser.add_subparsers(dest="command", required=True)
     for name in PLAIN + ("serve",):
@@ -643,19 +643,7 @@ SWEEP_AFTER = (3.0, 10.0, 30.0, 120.0, 600.0)
 
 
 def sweep_soon(control: Control, *, wait=time.sleep):
-    """v0.6.24: sweep what an update set aside and could not delete (setaside.py, the watcher's own sweep, with
-    every gate it has), on a thread of its own, from the Dashboard's long-lived bridge.
-
-    The watcher sweeps as it starts, and an update starts it while the window that ran the update is still open: that
-    window is the previous CodexAutoResumeSettings.exe, which the update could only rename to `.old-<stamp>` - and the
-    v0.6.23 final's live acceptance found it still in the installation after the in-app update, until the next
-    install. An update over a stopped watcher starts no watcher at all. The Dashboard the update opens again is the
-    first of ours to start after the old window has gone, so its bridge looks too: soon after it starts, and again
-    while anything set aside is still there (SWEEP_AFTER) - a window still closing, a Dashboard of the old version, an
-    install or a Repair still running (a gate the sweep keeps closed), a program still running from a folder - and
-    leaves whatever is there at the last look to the next start. Asked of what is there, not of what the sweep said:
-    a closed gate sweeps nothing and leaves nothing "in use", and stopping on that answer stopped a Dashboard opened
-    during an update after one look (v0.6.24 review). Nothing is said to the window; a failure costs the sweep alone."""
+    """v0.6.24: sweep what an update set aside and could not delete on a daemon thread."""
     from .setaside import candidates, sweep
 
     def run():

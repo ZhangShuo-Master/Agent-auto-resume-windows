@@ -91,7 +91,7 @@ function Get-VersionInfoSource([string]$Description) {
 
 New-Item -ItemType Directory -Force $Out | Out-Null
 
-$icon     = Join-Path $Root 'assets\codex-auto-resume.ico'
+$icon     = Join-Path $Root 'assets\agent-auto-resume.ico'
 $manifest = Join-Path $Root 'gui\app.manifest'
 # Both are fixed files of the repository. Without the icon every executable compiles with none, and
 # without the manifest the window is not per-monitor DPI aware (blurry at 150%), and either one would
@@ -185,8 +185,8 @@ if ($Edition -eq 'advanced') {
 # The window says which edition it is in its version resource, where Explorer's Properties and
 # the SmartScreen prompt read what a file is; the Dashboard says it where it shows the version.
 $EditionWord = @{ standard = 'Standard'; advanced = 'Advanced' }[$Edition]
-Build -Name 'CodexAutoResumeSettings.exe' -Target 'winexe' -Kind 'window' -WithManifest `
-      -Description ('Codex Auto Resume settings (' + $EditionWord + ' edition)') `
+Build -Name 'AgentAutoResumeSettings.exe' -Target 'winexe' -Kind 'window' -WithManifest `
+      -Description ('Agent Auto Resume settings (' + $EditionWord + ' edition)') `
       -Sources $WindowSources `
       -References @('System.dll', 'System.Drawing.dll', 'System.Windows.Forms.dll')
 
@@ -196,8 +196,8 @@ Build -Name 'CodexAutoResumeSettings.exe' -Target 'winexe' -Kind 'window' -WithM
 # One file in both editions, byte for byte, so it names neither and only the standard run
 # builds it: the advanced archive takes it from build/ like the standard one does.
 if ($Edition -eq 'standard') {
-    Build -Name 'codex-auto-resume-mcp.exe' -Target 'exe' -Kind 'launcher' `
-          -Description 'Codex Auto Resume MCP launcher' `
+    Build -Name 'agent-auto-resume-mcp.exe' -Target 'exe' -Kind 'launcher' `
+          -Description 'Agent Auto Resume MCP launcher' `
           -Sources @((Join-Path $Root 'gui\McpLauncher.cs'), (Join-Path $Root 'gui\RuntimeChoice.cs')) `
           -References @('System.dll')
 }

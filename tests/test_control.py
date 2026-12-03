@@ -81,7 +81,7 @@ class ControlTestCase(unittest.TestCase):
         # (win/homelock.py): a real installation on this PC, or another test that holds the real
         # name, refuses no start here, and nothing here ever holds the real one.
         self.install_lock = patch("codex_auto_resume.win.homelock.INSTALL_LOCK",
-                                  "Local\\CodexAutoResume.Install.test-%d" % os.getpid())
+                                  "Local\\AgentAutoResume.Install.test-%d" % os.getpid())
         self.install_lock.start()
 
     def tearDown(self):
@@ -1232,7 +1232,7 @@ class StartUnderTheInstallLockTests(ControlTestCase):
         import threading
         from codex_auto_resume.win import homelock
         name, held, release = homelock.INSTALL_LOCK, threading.Event(), threading.Event()
-        self.assertNotEqual(name, "Local\\CodexAutoResume.Install", "never the real installer's lock")
+        self.assertNotEqual(name, "Local\\AgentAutoResume.Install", "never the real installer's lock")
 
         def hold():
             kernel = ctypes.WinDLL("kernel32", use_last_error=True)

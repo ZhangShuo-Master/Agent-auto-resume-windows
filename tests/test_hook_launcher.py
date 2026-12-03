@@ -90,10 +90,10 @@ class CompiledTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = Path(tempfile.mkdtemp(prefix="car-hook-launcher-"))
         (cls.folder / "a").mkdir()
-        cls.first = _compile(SOURCE, cls.folder / "a" / "codex-auto-resume-hook.exe")
+        cls.first = _compile(SOURCE, cls.folder / "a" / "agent-auto-resume-hook.exe")
         time.sleep(1.2)                     # the compiler's timestamp has one-second resolution
         (cls.folder / "b").mkdir()
-        cls.second = _compile(SOURCE, cls.folder / "b" / "codex-auto-resume-hook.exe")
+        cls.second = _compile(SOURCE, cls.folder / "b" / "agent-auto-resume-hook.exe")
         stand_in = cls.folder / "StandIn.cs"
         stand_in.write_text(STAND_IN, encoding="utf-8")
         cls.interpreter = _compile(stand_in, cls.folder / "python.exe")
@@ -120,8 +120,8 @@ class CompiledTests(unittest.TestCase):
 
     def run_launcher(self, home, stdin=b'{"hook_event_name":"Stop"}', timeout=60):
         env = {key: value for key, value in os.environ.items()
-               if key not in ("CODEX_AUTO_RESUME_PLUGIN_HOME", "CODEX_AUTO_RESUME_HOME")}
-        env["CODEX_AUTO_RESUME_PLUGIN_HOME"] = str(home)
+               if key not in ("AGENT_AUTO_RESUME_PLUGIN_HOME", "AGENT_AUTO_RESUME_HOME")}
+        env["AGENT_AUTO_RESUME_PLUGIN_HOME"] = str(home)
         started = time.monotonic()
         done = subprocess.run([str(self.first)], input=stdin, capture_output=True, timeout=timeout, env=env,
                               creationflags=NO_WINDOW)

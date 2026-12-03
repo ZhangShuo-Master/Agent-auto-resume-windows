@@ -38,7 +38,7 @@ POWERSHELL = (Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
 READ_VERSION = r"""
 $ErrorActionPreference = 'Stop'
 $out = @{}
-foreach ($name in @('CodexAutoResumeSettings.exe', 'codex-auto-resume-mcp.exe')) {
+foreach ($name in @('AgentAutoResumeSettings.exe', 'agent-auto-resume-mcp.exe')) {
     $path = Join-Path $env:CAR_BUILD $name
     $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($path)
     $out[$name] = @{
@@ -218,7 +218,7 @@ class BuildScriptTests(unittest.TestCase):
         self.assertIn(r".codex-plugin\plugin.json", script)
         # Both executables are described; the window by edition, since each edition has its own.
         self.assertEqual(script.count("-Description "), 2, "both executables are described")
-        self.assertIn("-Description ('Codex Auto Resume settings (' + $EditionWord + ' edition)')", script)
+        self.assertIn("-Description ('Agent Auto Resume settings (' + $EditionWord + ' edition)')", script)
 
     def test_the_release_build_proves_it_twice(self):
         workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
@@ -291,7 +291,7 @@ class VersionResourceTests(unittest.TestCase):
             self.fail("the version resource could not be read: " + getattr(self, "read", self.build).stderr[-2000:])
 
     def test_both_executables_were_built(self):
-        self.assertEqual(sorted(self.fields), ["CodexAutoResumeSettings.exe", "codex-auto-resume-mcp.exe"])
+        self.assertEqual(sorted(self.fields), ["AgentAutoResumeSettings.exe", "agent-auto-resume-mcp.exe"])
 
     def test_every_field_a_person_reads_comes_from_the_manifest(self):
         for name, found in sorted(self.fields.items()):
@@ -315,14 +315,14 @@ class VersionResourceTests(unittest.TestCase):
         reads the advanced window's."""
         descriptions = {name: found["FileDescription"] for name, found in self.fields.items()}
         self.assertEqual(descriptions, {
-            "CodexAutoResumeSettings.exe": "Codex Auto Resume settings (Standard edition)",
-            "codex-auto-resume-mcp.exe": "Codex Auto Resume MCP launcher",
+            "AgentAutoResumeSettings.exe": "Agent Auto Resume settings (Standard edition)",
+            "agent-auto-resume-mcp.exe": "Agent Auto Resume MCP launcher",
         })
 
     def test_each_executable_is_stamped_for_this_tree(self):
         """What make_release.collect_gui asks of every executable it packs: a stamp beside it that
         build/gui_stamp.py gives this tree. Read from the real script's own output."""
-        for name, kind in (("CodexAutoResumeSettings.exe", "window"), ("codex-auto-resume-mcp.exe", "launcher")):
+        for name, kind in (("AgentAutoResumeSettings.exe", "window"), ("agent-auto-resume-mcp.exe", "launcher")):
             with self.subTest(name):
                 self.assertTrue(gui_stamp.stamp_path(self.folder / name).is_file(), name + " has no stamp")
                 gui_stamp.check(self.folder / name, ROOT, "standard", kind)

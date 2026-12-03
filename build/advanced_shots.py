@@ -70,7 +70,7 @@ ADVANCED_SOURCES = ROOT / "advanced" / "gui" / "window.sources"
 MANIFEST = ROOT / "assets" / "advanced-shots.json"
 OUT = ROOT / "docs" / "images"
 LOCALES = ("en", "ko")
-# The still whose caption, frame and corners every picture is laid in: the caption reads "Codex Auto Resume" in every
+# The still whose caption, frame and corners every picture is laid in: the caption reads "Agent Auto Resume" in every
 # language, so one serves both.
 STILL = "assets/screenshot-dashboard.png"
 # What the generator is made of, beside the window's sources and the catalogs.
@@ -479,7 +479,7 @@ def compile_window(folder: Path, edition: str) -> Path:
     import motion_window
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    exe = folder / "CodexAutoResumeSettings.exe"
+    exe = folder / "AgentAutoResumeSettings.exe"
     names = make_screenshots.window_sources() + (advanced_sources() if edition == "advanced" else [])
     arguments = [str(motion_window.CSC), "/nologo", "/target:winexe", "/platform:x64", "/optimize+", "/out:" + str(exe),
                  "/win32manifest:" + str(ROOT / "gui" / "app.manifest"),

@@ -1,0 +1,107 @@
+# Project Progress Tracker (`Agent-auto-resume-windows`)
+
+> Maintained throughout the expansion of `songyb111-gachon/codex-auto-resume-windows` (`v0.6.26`, commit `b919fb759`) to monitor and auto-resume both **Codex** and **Google Antigravity** (Desktop IDE + CLI) on Windows while preserving existing user interaction flows.
+
+- **Workspace**: `D:\A_User\Github_project\Agent-auto-resume-windows`
+- **Upstream Baseline**: `https://github.com/songyb111-gachon/codex-auto-resume-windows.git` (`main` @ `b919fb759`, v0.6.26)
+- **Last Updated**: `2026-12-03`
+
+---
+
+## Agent Auto Resume 独立应用维护记录（2026-12-03）
+
+- 项目发布仓库为 [ZhangShuo-Master/Agent-auto-resume-windows](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows)。本地 `origin` 指向此仓库，`upstream` 保留上游。继承的版本基线为 0.6.26，发布者负责创建本项目的标签、安装包和校验值。原项目的发布哈希不适用于本项目。
+- Windows 窗口身份为 `AgentAutoResume.Settings`，通知身份为 `AgentAutoResume.Watcher`，登录启动项和标准版卸载项为 `AgentAutoResume`，通知协议为 `agent-auto-resume:`，安装锁为 `Local\AgentAutoResume.Install`。
+- 默认安装目录为 `%USERPROFILE%\.agent-auto-resume`。设置、恢复队列和日志属于此目录。主程序为 `AgentAutoResumeSettings.exe`。命令行和安装脚本使用 `AGENT_AUTO_RESUME_*` 环境变量，自定义安装位置时检查安装标记、插件清单和运行记录。原应用的目录、注册表项、快捷方式及队列不参与迁移。
+- 插件和 MCP 服务使用 `agent-auto-resume`。内部 Python 包名 `codex_auto_resume` 仍然保留，以确保源代码导入和嵌入式 Python 启动入口兼容。
+- 唯一有意共享的恢复互斥目录为 `%LOCALAPPDATA%\codex-auto-resume\homes`。原应用和本项目对同一个 Codex 数据目录使用相同的路径锁和文件身份锁，从而避免重复发送。卸载 Agent 时应保留这个共享目录。
+- 图标母版为 `assets/agent-auto-resume.png`。依次运行 `python assets/make_icon.py` 和 `python build/make_brand.py`，再编译 GUI。窗口、任务栏、托盘、安装器和插件使用同一图案。运行状态通过图案中的金色指示灯表现。
+- 独立构建：运行 `build/make_gui.ps1` 和 `python build/make_release.py`。高级版分别增加 `-Edition advanced` 和 `--edition advanced`。安装包的离线检查使用 `python build/smoke_archive.py <ZIP路径> 0.6.26`，在临时目录和隔离的注册表中执行。
+
+### 共存验证
+
+标准版与高级版均已编译并生成独立命名的 ZIP 和安装器。标准版在临时用户目录和私有注册表中完成安装、重复安装、查询、卸载及重复卸载；检查了开始菜单、通知协议、通知身份和可执行文件版本资源。测试前后的真实 Windows 注册信息相同。
+
+本机已安装的原版模块在临时目录中先取得测试用 Codex home 的锁。Agent 随后获得 `home_lock_busy`，原版释放后 Agent 才能取得锁。原版实际安装目录也被 Agent 的归属检查识别为外部应用。验证未使用真实会话触发续跑。
+
+## Overall Milestones
+
+| Phase | Deliverable / Goal | Status | Notes |
+| --- | --- | --- | --- |
+| 1. Baseline & Local Environment Inspection | Clone repo cleanly; inspect Antigravity local paths/APIs; run baseline tests (`Python 3.13.5`, `.NET Framework 4 csc.exe`) | **Completed** | Baseline clone @ `b919fb759`; `test_engine`, `test_store`, `test_structural_invariants`, `test_codex_schema`, `test_privacy_claims` passed (222 tests in 71.011s) |
+| 2. Upstream Project Summary & Tracker | Generate [`docs/UPSTREAM_PROJECT_SUMMARY.md`](docs/UPSTREAM_PROJECT_SUMMARY.md) and establish [`PROJECT_STATUS.md`](PROJECT_STATUS.md) | **Completed** | Documents architecture, adapters, engine state machine, IPC/GUI/MCP surfaces, editions, and CI/structural invariants |
+| 3. Architecture & Design + Codex Round 1 | Author [`docs/ANTIGRAVITY_INTEGRATION_DESIGN.md`](docs/ANTIGRAVITY_INTEGRATION_DESIGN.md); dispatch Codex Round 1 design review via Orca (`orca orchestration worker-start`) | **Completed** | Codex Round 1 (`task_22a66064aa13` / `ctx_679fcb8f50a7`) completed; P0/P1/P2 design fixes folded into architecture & execution plan |
+| 4. Implementation & Surgical Wiring | Build `src/codex_auto_resume/antigravity/` adapter package and wire settings, multi-home runtime loop, control plane, C# Dashboard (`gui/`), 22-locale catalogs, and docs | **Completed** | Implemented `antigravity/` package (`paths`, `protobuf_lite`, `failures`, `history`, `loopback`, `pairing`, `usage`, `transport`), `win/kernel.py:tcp_listener_pid`, `domain/errors.py`, runtime/control/MCP/settings/l10n/docs wiring, plus GUI & loop/stub-home fixes |
+| 5. Testing, Structural Audits & Live Smoke Check | Add Antigravity unit/E2E suites (`tests/antigravitysim.py`, `tests/test_antigravity_*.py`), verify upstream CI gates & GUI build (`build/make_gui.ps1`), run read-only check on local `.gemini` homes | **Completed** | All verified suites passed after final edit (81 + 378 + 184 + 91 + 94 tests, 0 failures/skipped), `l10n.py check` & `test_parts.py --check` passed, GUI built, live `agy usage --json` + `.gemini` home probe verified |
+| 6. Codex Round 2 Review & Final Sign-off | Dispatch Codex Round 2 independent code & test audit, fix any findings, re-verify after final edits, finalize [`PROJECT_STATUS.md`](PROJECT_STATUS.md) | **Completed** | Codex Round 2 (`task_29b33f52cb08` / `ctx_f3ab393e76d0`, `succeeded`): 0 P0, 5 P1, 5 P2 fixed; 807 post-edit unit/invariant/edition tests passed |
+
+---
+
+## Detailed Checkpoint Log
+
+### 2026-12-03 — Baseline Clone, Antigravity Probe & Test Verification
+- Cloned `https://github.com/songyb111-gachon/codex-auto-resume-windows` into `D:\A_User\Github_project\Agent-auto-resume-windows` (`b919fb759`).
+- Verified build & runtime toolchain:
+  - Python `3.13.5`
+  - .NET Framework 4 C# compiler at `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`
+  - Orca CLI at `D:\A_User\Github_project\Orca\app\resources\bin\orca.exe`
+- Verified local Google Antigravity environment (Windows):
+  - Antigravity Desktop home: `%USERPROFILE%\.gemini\antigravity` (`Antigravity.exe`, `resources\bin\language_server.exe`)
+  - Antigravity CLI/ACP home: `%USERPROFILE%\.gemini\antigravity-cli` (`agy.exe`, verified `1.5.22`)
+  - Verified read-only access to `conversation_summaries.db`, `conversations/<uuid>.db` (`steps`, protobuf `error_details`), `brain/<uuid>/.system_generated/logs/transcript.jsonl`, `daemon/hub_*.json`, `presence/*.lock`.
+  - Verified `agy.exe usage --json` and LanguageServer Connect RPC HTTP+JSON (`RetrieveUserQuotaSummary`, `GetAllCascadeTrajectories`, `GetStatus`) on loopback `127.0.0.1`.
+- Ran baseline unit/invariant verification (`PYTHONPATH=src;tests python -m unittest tests/test_engine.py tests/test_store.py tests/test_structural_invariants.py tests/test_codex_schema.py tests/test_privacy_claims.py`):
+  - **222 tests passed in 71.011s** (`OK`).
+- Generated [`docs/UPSTREAM_PROJECT_SUMMARY.md`](docs/UPSTREAM_PROJECT_SUMMARY.md) and initialized [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
+
+### 2026-12-03 — Implementation, Structural Audits, GUI Build & Full Verification
+- Implemented `src/codex_auto_resume/antigravity/` (`__init__.py`, `paths.py`, `protobuf_lite.py`, `failures.py`, `history.py`, `loopback.py`, `pairing.py`, `usage.py`, `transport.py`) and `win/kernel.py:tcp_listener_pid`, plus shared `domain/errors.py`.
+- Wired `settings.py`, `settings_schema.py`, `mcp/{server,tools}.py`, `control/records.py`, `controlcli.py`, `rescan.py`, `checkup.py`, `runtime/{app,homes,loop}.py`, all 22 `locales/*.json` + 21 `build/l10n/*.basis.json`, `README.md`, `docs/PRIVACY.md`, `docs/SECURITY.md`.
+- Regenerated wire goldens (`python -X utf8 tests/wiregolden.py --write`: `wrote 11, removed 0 of 74 goldens`), added `tests/antigravitysim.py` & `tests/test_antigravity_{source,pairing,usage,engine_e2e,runtime}.py`, and built C# executables cleanly via `build/make_gui.ps1` (`CodexAutoResumeSettings.exe`, `codex-auto-resume-mcp.exe`).
+- Verified live read-only local probe (`agy usage --json` -> `available=True`, 4 buckets `[('premium', 'secondary', 62.41), ('premium', 'primary', 15.79), ('other', 'secondary', 51.86), ('other', 'primary', 0.0)]`, discovered `antigravity` & `antigravity-cli` homes).
+- Executed full verification after final code edits (`runtime/loop.py` + `runtime/homes.py` fixes):
+  - `test_homes`, `test_cli`, `test_antigravity_{source,pairing,usage,engine_e2e,runtime}`: **81 tests in 17.266s OK**
+  - `test_engine`, `test_store`, `test_control`, `test_guiscan`, `test_schema_v5`, `test_checkup`, `test_rescan`: **378 tests in 99.435s OK**
+  - `test_layers`, `test_structural_invariants`, `test_privacy_claims`, `test_privacy_bare_hosts`, `test_codex_schema`, `test_no_console_windows`, `test_srcscan`, `test_l10n`, `test_vocabulary`, `test_defaults_golden`, `test_wire_types`, `test_wire_goldens`, `test_consumer_fields`: **184 tests in 109.685s OK**
+  - `test_edition`, `test_edition_audit`: **91 tests in 364.835s OK**
+  - `test_release_unread_modules`, `test_plugin`: **94 tests in 5.820s OK**
+  - `python build/l10n.py check`: `every catalog is complete and current`
+  - `python scripts/test_parts.py --check`: `{"ok": true, ...}`
+
+### 2026-12-03 — Codex Round 2 Audit Resolution & Post-Fix Verification
+- **Codex Round 2 Audit** (`task_29b33f52cb08` / `ctx_f3ab393e76d0`, `outcome: succeeded`): 0 P0, 5 P1, 5 P2 findings reported.
+- **Dispositions & Fixes Implemented**:
+  - **P1 #1 (Quota RPC & Per-Pool Scoping)**: Added `cascadeModelConfigData.clientModelConfigs[].quotaInfo` parsing + conservative multi-model bucket aggregation in `antigravity/usage.py`; made absent requested pools fail closed (`available=None`); added `scope_reading()`, `AntigravityBackend.usage_for_thread()`, and thread-aware `Engine.usage(thread_id=None)` scoping in `engine/{freshness,dispatch,resend}.py` without changing Codex backends.
+  - **P1 #2, P2 #1, P2 #2 (HTTPS Loopback, Socket Binding & Guard Ordering)**: Added `httpsPort` + client TLS `_localhost_tls_context()` (`CERT_NONE` strictly on `127.0.0.1`) in `antigravity/loopback.py` & `pairing.py`; rejected error `GetStatus` replies and added post-RPC `verify_paired()` re-check; separated `connect_rpc()` before `store.submission_guard()` with pre-guard & in-guard `_verify_target()` checks in `antigravity/transport.py`; updated `tests/test_privacy_claims.py` loopback AST check.
+  - **P1 #3 (Receipt & Queue Deletion Ownership)**: `send()` only assigns `queue_id` from a marker-matched queued row (returning `None` instead of stealing a concurrent foreign queued step or fabricating a UUID); `delete_queue()` enforces target verification, marker ownership (`require_our_marker=True`), pre-write re-verification, and SQLite removal check on empty `{}` ACK.
+  - **P1 #4 (`AfterWork` Multi-Home Activity)**: Added `_CompositeActivityEngine` and `Homes.afterwork_engine()` in `runtime/homes.py` + `runtime/loop.py` so power actions check activity across all active homes/providers.
+  - **P1 #5 (`agy_exe` Diagnostics Redaction)**: Masked `agy_exe` as `"<set>"` alongside `codex_exe` in `diagnostics.py` and allowed `None` reset coercion in `settings.py`.
+  - **P2 #3 (`antigravity_enabled=False` Control/Reader Gating)**: Gated tray label attachment (`runtime/app.py`), bridge labels (`controlcli.py`), `checkup.sources_for()`, and `rescan.sources_for()` on `antigravity_enabled`.
+  - **P2 #4 (Real Uncheckpointed WAL Test)**: Updated `tests/test_antigravity_source.py` to keep the SQLite WAL writer open (`wal_autocheckpoint=0`) and assert non-empty `-wal` with unchanged main `.db` bytes.
+  - **P2 #5 (Scalable `latest_failures` Pre-Filter)**: Added `_db_wal_stamp()` and WAL-aware SQLite `_last_turn_may_be_failed()` cache in `antigravity/history.py` before full protobuf/transcript decoding.
+- **Verification Executed After Final Edits** (`$env:PYTHONPATH = "src;tests"`, `$env:CODEX_AUTO_RESUME_LANG = "en"`):
+  - `test_antigravity_{source,pairing,usage,engine_e2e,runtime}`, `test_homes`, `test_cli`, `test_diagnostics`: **97 tests in 38.330s OK**
+  - `test_engine`, `test_store`, `test_control`, `test_guiscan`, `test_schema_v5`, `test_checkup`, `test_rescan`, `test_release_unread_modules`, `test_plugin`: **472 tests in 112.507s OK**
+  - `test_layers`, `test_structural_invariants`, `test_privacy_claims`, `test_privacy_bare_hosts`, `test_codex_schema`, `test_no_console_windows`, `test_srcscan`, `test_l10n`, `test_vocabulary`, `test_defaults_golden`, `test_wire_types`, `test_wire_goldens`, `test_consumer_fields`: **184 tests in 100.027s OK**
+  - `test_edition`: **54 tests in 5.937s OK**
+  - `python build/l10n.py check`: `every catalog is complete and current`
+  - `python scripts/test_parts.py --check`: `{"ok": true, "suites": [{"suite": "tests", "tests": 8879, "files": 578, "same_order": true, "unique": true, "wrong": []}, {"suite": "advanced/tests", "tests": 3456, "files": 281, "same_order": true, "unique": true, "wrong": []}]}`
+  - `git diff --check`: exit 0
+  - *(Note: `build/make_gui.ps1`, `test_edition_audit` [91 total with `test_edition`], and the live read-only `agy usage --json` / `.gemini` probe passed prior to the Python-only Round 2 fixes; neither `gui/*.cs` nor `advanced/` changed afterward, and live continuation/cancellation mutation on a live Antigravity session was not invoked.)*
+
+---
+
+## Active Risks, Constraints & Collaboration Checkpoints
+
+- **Non-disruptive UX constraint**: Existing Codex workflows, Tray icon/Popup/Notification card UX, WinForms Dashboard (`CodexAutoResumeSettings.exe`), `controlcli` wire formats, MCP tool surface, and `settings` defaults remain intact.
+- **Upstream structural invariants**:
+  - `tests/srcscan.py`: All new Python modules under `src/` must be tracked in Git (`git add`) before structural scans run.
+  - `tests/test_structural_invariants.py` (`OneSenderTests`): Only `engine/dispatch.py` (`DispatchMixin.dispatch`) may invoke `.send(...)` across `src/`.
+  - `tests/test_codex_schema.py` (`OneHomeForTheSqlTests`): Non-store SQLite reads outside `codex/history.py`, `compat/probes.py`, `ownreport/reading.py` require explicit allowlisting.
+  - `tests/test_privacy_claims.py`: Loopback-only HTTP IPC in `antigravity/loopback.py` must strictly connect to `127.0.0.1` and satisfy AST/networking privacy audits.
+  - `tests/test_l10n.py` + `build/l10n.py check`: Any new UI/setting keys require updates across all 22 `locales/*.json` files and 21 `build/l10n/*.basis.json` digest files.
+  - `tests/test_defaults_golden.py`, `tests/test_wire_goldens.py`, `tests/test_guiscan.py`: Track settings additions, wire snapshots, and C# type/partial counts deliberately.
+- **Codex Collaboration Dispatches**:
+  - **Round 1 (Design Review)**: **Completed (`succeeded`)** — `task_id`: `task_22a66064aa13`, `dispatch_id`: `ctx_679fcb8f50a7`, `run_id`: `run_460de1f6f366`. Key P0/P1/P2 findings folded: corrected `Backend.loaded()` / `app_identity()` contract (`"loaded"` + live server for dispatch; no fake app for offline), immediate `SendUserCascadeMessage` + `DeleteQueuedUserInputStep` cancellation, Win32 TCP listener ownership binding, protobuf turn grouping via `execution_id`, 25-method `LocalSource` matrix, and Hermes/MAX_HOMES=4 isolation.
+  - **Round 2 (Implementation & Verification Review)**: **Completed (`succeeded`)** — `task_id`: `task_29b33f52cb08`, `dispatch_id`: `ctx_f3ab393e76d0`, `run_id`: `run_460de1f6f366`. Audited changes against `b919fb759`: 0 P0, 5 P1, 5 P2 reported; all 5 P1 + 5 P2 resolved with regression tests and 807 post-edit tests passing.
+  - **Codex Quota-Exhaustion Rule**: If any Codex worker hits session/weekly usage limits before calling `worker_done`, stop the worker (`orca orchestration worker-stop --dispatch <dispatch_id>`), record `task_id`, `dispatch_id`, completed progress, and reset time here, and pause waiting for quota refresh + `--retry-of <dispatch_id>`.

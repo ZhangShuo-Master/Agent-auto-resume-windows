@@ -34,9 +34,9 @@ Add-Type -AssemblyName System.Windows.Forms
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$palette = $assembly.GetType('CodexAutoResume.Palette', $true)
-$parse = $assembly.GetType('CodexAutoResume.Json', $true).GetMethod('Parse', $static)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$palette = $assembly.GetType('AgentAutoResume.Palette', $true)
+$parse = $assembly.GetType('AgentAutoResume.Json', $true).GetMethod('Parse', $static)
 $work = [string]$env:CAR_WORK
 $utf8 = New-Object Text.UTF8Encoding $false
 function Read-Json([string]$name) { return $parse.Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $work $name), $utf8))) }
@@ -48,8 +48,8 @@ function Invoke-Window($target, [string]$name, [object[]]$arguments) {
 $null = $palette.GetMethod('Adopt', $static).Invoke($null, [object[]]@('light'))
 $accent = [int]$palette.GetField('Accent', $static).GetValue($null).ToArgb()
 $nowhere = [string](Join-Path $work 'nowhere')
-$bridgeType = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$persistentType = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
+$bridgeType = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$persistentType = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
 $three = @($form.GetConstructors($instance) | Where-Object { $_.GetParameters().Count -eq 3 })[0]
 $once = $bridgeType.GetConstructors($instance)[0].Invoke([object[]]@($nowhere))
 $bridge = $persistentType.GetConstructors($instance)[0].Invoke([object[]]@($nowhere, $once))

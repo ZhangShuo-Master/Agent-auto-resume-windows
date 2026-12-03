@@ -50,7 +50,7 @@ CSC = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Microsoft.NET" / "Framewo
 POWERSHELL = (Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
               / "WindowsPowerShell" / "v1.0" / "powershell.exe")
 OVERLAY = ROOT / "advanced" / "gui" / "window.sources"
-WINDOW = "CodexAutoResumeSettings.exe"
+WINDOW = "AgentAutoResumeSettings.exe"
 SCALES = (1.0, 1.25, 1.5, 1.75, 2.0)
 # v0.6.20: every capability this edition runs - DEFINITIONS and, once its measurement passed, open_to_send (MOPEN).
 IDS = [definition.id for definition in registry.REGISTRY.definitions]
@@ -106,7 +106,7 @@ Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $run = $form.GetMethod('AdvancedPageRun', $static)
 $audit = $form.GetMethod('AdvancedLayoutAudit', $static)
 $audited = $form.GetField('AdvancedAudited', $static)
@@ -263,12 +263,12 @@ def sent(result, command) -> list:
 
 REPORT = "compat_report"
 SHA = "a" * 64
-FILE = '{\n  "format": "codex-auto-resume-compat-evidence/1"\n}\n'
-PROJECT = "https://github.com/songyb111-gachon/codex-auto-resume-windows"
+FILE = '{\n  "format": "agent-auto-resume-compat-evidence/1"\n}\n'
+PROJECT = "https://github.com/ZhangShuo-Master/Agent-auto-resume-windows"
 BRANCH = "compat-report/codex-cli-0.158.0"
 TARGET = "docs/evidence/community/ExampleUser/codex-cli-0.158.0.json"
-WRITES = [{"kind": "fork_new", "name": "ExampleUser/codex-auto-resume-windows"}, {"kind": "branch_new", "name": BRANCH},
-          {"kind": "file", "name": TARGET}, {"kind": "pr", "name": "songyb111-gachon/codex-auto-resume-windows"}]
+WRITES = [{"kind": "fork_new", "name": "ExampleUser/agent-auto-resume-windows"}, {"kind": "branch_new", "name": BRANCH},
+          {"kind": "file", "name": TARGET}, {"kind": "pr", "name": "ZhangShuo-Master/Agent-auto-resume-windows"}]
 # Each status a report job answers with, as report/flow.py writes it, of fixture data: ExampleUser, a fixed SHA-256.
 BUILT = {"done": True, "job": "j1", "status": "built", "sha256": SHA, "bytes": len(FILE), "text": FILE,
          "codex_version": "codex-cli 0.158.0", "records": 12, "verdict": "PASS",

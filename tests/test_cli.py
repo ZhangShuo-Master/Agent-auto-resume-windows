@@ -348,7 +348,7 @@ class CliTests(unittest.TestCase):
             {"format": poweraction.FORMAT, "armed": armed, "shown": None, "last": None}), encoding="utf-8")
         raised = []
         with patch.object(notify, "show", lambda title, body, **options: raised.append(title) or True),                 patch.object(Store, "cancel_interruption") as cancel:
-            for uri in (notify.power_stop_uri("f" * 16), "codex-auto-resume:power-stop?n=" + nonce.upper()):
+            for uri in (notify.power_stop_uri("f" * 16), "agent-auto-resume:power-stop?n=" + nonce.upper()):
                 with self.subTest(uri=uri):
                     code, _, _ = self.cli("activate", uri)
                     self.assertEqual(code, 1)
@@ -562,7 +562,7 @@ class UninstallSafetyTests(unittest.TestCase):
                 self.cli("install")
                 paths = config.Paths(self.home)
                 paths.power_action_file.write_text(
-                    '{"format": "codex-auto-resume/power-action/1", "armed": null, "shown": null, "last": null}',
+                    '{"format": "agent-auto-resume/power-action/1", "armed": null, "shown": null, "last": null}',
                     encoding="utf-8")
                 left = paths.state_dir / "power-action.4242.tmp"
                 left.write_text("{}", encoding="utf-8")
@@ -644,11 +644,11 @@ class UninstallSafetyTests(unittest.TestCase):
         leaving it running - measured, by doing it.
         """
         self.cli("install")
-        elsewhere = str(Path(self.temp.name) / "other-install" / "codex-auto-resume.ico")
+        elsewhere = str(Path(self.temp.name) / "other-install" / "agent-auto-resume.ico")
         with patch.object(App, "watcher_running", return_value=False), \
              patch.object(startup, "_winreg", return_value=FakeWinreg()), \
              patch.object(startup, "aumid_registration",
-                          return_value={"DisplayName": "Codex Auto Resume", "IconUri": elsewhere}), \
+                          return_value={"DisplayName": "Agent Auto Resume", "IconUri": elsewhere}), \
              patch.object(startup, "unregister_aumid") as aumid, \
              patch.object(shortcut, "uninstall") as start_menu:
             code, out, _ = self.cli("uninstall")
@@ -659,11 +659,11 @@ class UninstallSafetyTests(unittest.TestCase):
 
     def test_uninstall_removes_a_notification_identity_that_is_ours(self):
         self.cli("install")
-        ours = str(self.home / "codex-auto-resume.ico")
+        ours = str(self.home / "agent-auto-resume.ico")
         with patch.object(App, "watcher_running", return_value=False), \
              patch.object(startup, "_winreg", return_value=FakeWinreg()), \
              patch.object(startup, "aumid_registration",
-                          return_value={"DisplayName": "Codex Auto Resume", "IconUri": ours}), \
+                          return_value={"DisplayName": "Agent Auto Resume", "IconUri": ours}), \
              patch.object(startup, "unregister_aumid", return_value=True) as aumid, \
              patch.object(shortcut, "uninstall", return_value=True) as start_menu:
             code, _, _ = self.cli("uninstall")
@@ -805,7 +805,7 @@ class StartupTests(unittest.TestCase):
             self.assertIsNone(startup.current_value())
 
     def test_registered_command_always_pins_the_effective_home(self):
-        # With CODEX_AUTO_RESUME_HOME set and no --home, the Run value must still carry
+        # With AGENT_AUTO_RESUME_HOME set and no --home, the Run value must still carry
         # the home; otherwise the login watcher uses a different state DB and mutex.
         fake = FakeWinreg()
         with tempfile.TemporaryDirectory() as temp:
@@ -969,7 +969,7 @@ class CommandQuotingTests(unittest.TestCase):
     """
 
     AWKWARD = [
-        r"C:\Users\Example User\.codex-auto-resume\runtime\pythonw.exe",
+        r"C:\Users\Example User\.agent-auto-resume\runtime\pythonw.exe",
         r"D:\ ",
         "D:\\",
         r"C:\a\b",
@@ -998,8 +998,8 @@ class CommandQuotingTests(unittest.TestCase):
 
     def test_a_home_with_a_space_still_names_the_right_program(self):
         # The failure this whole class exists for.
-        launcher = Path(r"C:\Users\Example User\.codex-auto-resume\runtime\pythonw.exe")
-        script = Path(r"C:\Users\Example User\.codex-auto-resume\watcher-launcher.py")
+        launcher = Path(r"C:\Users\Example User\.agent-auto-resume\runtime\pythonw.exe")
+        script = Path(r"C:\Users\Example User\.agent-auto-resume\watcher-launcher.py")
         argv = _split_command(startup.command_line(script, None, launcher=launcher))
         self.assertEqual(argv[0], str(launcher))
         self.assertEqual(argv[1], str(script))
@@ -1024,7 +1024,7 @@ class CommandQuotingTests(unittest.TestCase):
         self.assertIn("activate", argv)
 
     def test_ownership_still_recognises_a_quoted_command(self):
-        home = Path(r"C:\Users\Example User\.codex-auto-resume")
+        home = Path(r"C:\Users\Example User\.agent-auto-resume")
         command = startup.command_line(home / "watcher-launcher.py", None,
                                        launcher=home / "runtime" / "pythonw.exe")
         self.assertTrue(startup.belongs_to(command, home))

@@ -27,7 +27,7 @@ Add-Type -AssemblyName System.Windows.Forms
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$type = $assembly.GetType('CodexAutoResume.PillHint', $true)
+$type = $assembly.GetType('AgentAutoResume.PillHint', $true)
 $nudgeAt = $type.GetMethod('NudgeAt', $static)
 $settling = $type.GetMethod('Settling', $static)
 $set = $type.GetMethod('Set', $instance)

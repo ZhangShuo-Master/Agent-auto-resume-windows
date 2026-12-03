@@ -1,6 +1,6 @@
 // ADVANCED-EDITION-CODE: in the advanced edition's window, never the standard one's.
 //
-// Codex Auto Resume - Find a conversation (v0.6.20, issue #50).
+// Agent Auto Resume - Find a conversation (v0.6.20, issue #50).
 //
 // The pickers of a conversation - the scheduled-message editor's and the reset-message rule's - offer the conversations
 // Pending and History list (Conversations, AdvancedResets.cs). Beside each, Find a conversation... opens a small dialog in
@@ -21,7 +21,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {

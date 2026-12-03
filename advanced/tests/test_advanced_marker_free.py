@@ -634,12 +634,12 @@ class ChannelTests(unittest.TestCase):
         Codex's requirement, a fresh one each time."""
         session = self.Session(result={})
         channel = self.channel(session)
-        channel.send(T1, "go [codex-auto-resume:0123456789abcdef]")
-        channel.send(T1, "go [codex-auto-resume:0123456789abcdef]")
+        channel.send(T1, "go [agent-auto-resume:0123456789abcdef]")
+        channel.send(T1, "go [agent-auto-resume:0123456789abcdef]")
         first, second = (params["clientUserMessageId"] for _method, params in session.params)
         self.assertTrue(ids.is_uuid(first) and ids.is_uuid(second))
         self.assertNotEqual(first, second)
-        self.assertEqual(session.params[0][1]["input"], [{"type": "text", "text": "go [codex-auto-resume:0123456789abcdef]"}])
+        self.assertEqual(session.params[0][1]["input"], [{"type": "text", "text": "go [agent-auto-resume:0123456789abcdef]"}])
 
     def test_a_consent_refused_at_the_guard_opens_nothing(self):
         @contextlib.contextmanager

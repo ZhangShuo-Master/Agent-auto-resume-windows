@@ -48,7 +48,7 @@ public static class Said {
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-function T([string]$name) { return $assembly.GetType('CodexAutoResume.' + $name, $true) }
+function T([string]$name) { return $assembly.GetType('AgentAutoResume.' + $name, $true) }
 function P($target, [string]$name) { return $target.GetType().GetProperty($name, $instance).GetValue($target, $null) }
 function F($target, [string]$name) { return $target.GetType().GetField($name, $instance).GetValue($target) }
 function SetF($target, [string]$name, $value) { $target.GetType().GetField($name, $instance).SetValue($target, $value) }

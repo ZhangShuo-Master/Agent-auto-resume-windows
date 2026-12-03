@@ -550,10 +550,27 @@ class SchemaField(TypedDict):
     labels: NotRequired[dict[str, str]]
 
 
+class AntigravityStatusView(TypedDict):
+    """`antigravity-status`: Antigravity engine state, watched homes, and capability compatibility view."""
+    status: str
+    enabled: bool
+    codex_enabled: bool
+    auto_discover: bool
+    live: bool
+    checked_at: float
+    engine_state: str
+    overall: str
+    cli_found: bool
+    cli_version: str | None
+    server_state: str
+    homes: list[HomeView]
+    capabilities: dict[str, CompatCapability]
+
+
 # Every contract, by name, for the test that holds each to the goldens.
 CONTRACTS = (RecordView, PendingRow, TimelineEvent, Receipt, UsageWindow, UsageReading, WatcherView,
              StatusSnapshot, Outcomes, Statistics, CompatEngine, CompatData, CompatCapability,
-             CompatReported, CompatView, SchemaField, OwnValue, DemoRow, DemoReply, LogLine, LogSearch,
+             CompatReported, CompatView, AntigravityStatusView, SchemaField, OwnValue, DemoRow, DemoReply, LogLine, LogSearch,
              StateAccessReply, HostAppPart, HostAppReply, PowerArmed, PowerShown, PowerLast, PowerView, PowerChoice, PowerOptions,
              PowerDisarmed, CheckConversation, CheckHome, CheckUsage, CheckNotices, CheckCodex, CheckLeftOut,
              DetectionCheck)

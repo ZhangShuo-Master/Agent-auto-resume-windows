@@ -41,7 +41,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed class CornerProbeForm : Form
     {
@@ -272,7 +272,7 @@ class CornerSyncTests(unittest.TestCase):
         probe.write_text(PROBE, encoding="utf-8")
         exe = work / "CornerSync.exe"
         built = subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
-                                "/main:CodexAutoResume.CornerSyncProbe", "/win32manifest:" + str(ROOT / "gui" / "app.manifest"),
+                                "/main:AgentAutoResume.CornerSyncProbe", "/win32manifest:" + str(ROOT / "gui" / "app.manifest"),
                                 "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                                 *[str(path) for path in guiscan.sources()], str(probe)],
                                capture_output=True, timeout=600, creationflags=NO_WINDOW)

@@ -42,9 +42,9 @@ Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::SetUnhandledExceptionMode([Windows.Forms.UnhandledExceptionMode]::ThrowException)
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $flags = [Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
-$F = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$BT = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$PB = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
+$F = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$BT = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$PB = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
 $work = [string]$env:CAR_WORK
 $home_ = [string]$env:CAR_HOME
 $utf8 = New-Object Text.UTF8Encoding $false

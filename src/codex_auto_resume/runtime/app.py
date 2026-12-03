@@ -19,8 +19,9 @@ import time
 import traceback
 import uuid
 
-from .. import (compatio, config, edition, l10n, managed, needsyou, notice_kinds, notifier, notify, oncewords,
-               settings as policy)
+from .. import (antigravity, compatio, config, edition, l10n, managed, needsyou, notice_kinds, notifier, notify,
+                oncewords, settings as policy)
+from ..antigravity import history as ag_history, paths as ag_paths, transport as ag_transport
 from ..codex import LocalSource
 from ..codex import layout as codex_layout
 from ..codex.chains import memory as chain_memory
@@ -37,26 +38,17 @@ from .plugnotices import PlugNotices
 from .toasts import Toasts
 
 
-# What the log says about the engine it just accepted, in the word the gate reads for it -
-# from the registry data in force (compatio.engine_word), the bundled baseline and an
-# imported cache alike, so it never contradicts the compatibility line that follows it.
+# Engine acceptance words logged alongside compatibility reports.
 ENGINE_LOG_WORDS = {
-    "verified": "is verified: its local checks pass, and the registry data in force verifies "
-                "this build",
-    "structurally_compatible": "is compatible: its local checks pass (`codex queue` still "
-                               "offers --thread/--message), and the registry data in force "
-                               "does not verify this build",
-    "incompatible": "passes its local checks, but the registry data in force marks it "
-                    "incompatible; nothing is sent while that data is in force",
-    "checked": "is checked: its local checks pass, and the registry data in force records the "
-               "maintainer's checks passing on this build; no real recovery has verified it yet",
+    "verified": "is verified: its local checks pass, and the registry data in force verifies this build",
+    "structurally_compatible": "is compatible: its local checks pass (`codex queue` still offers --thread/--message), "
+                               "and the registry data in force does not verify this build",
+    "incompatible": "passes its local checks, but the registry data in force marks it incompatible; nothing is sent "
+                    "while that data is in force",
+    "checked": "is checked: its local checks pass, and the registry data in force records the maintainer's checks "
+               "passing on this build; no real recovery has verified it yet",
 }
 ENGINE_LOG_CHECKS_ONLY = "passes its local checks (`codex queue` still offers --thread/--message)"
-
-# v0.6.13: while the app runs its Codex server from another official build and the watcher still
-# holds the one it found - that build failed its checks when it looked, as `codex --version` can
-# while an update is still writing it - it looks again after a minute, then twice as long each
-# time, up to every 15 minutes (App.engine_moved). A change is looked for at once.
 ELSEWHERE_FIRST_WAIT = 60
 ELSEWHERE_LONGEST_WAIT = 15 * 60
 
@@ -71,9 +63,11 @@ def _file_stamp(path):
 
 
 class App(WatchLoop, PlugNotices):
-    def __init__(self, paths: config.Paths, *, codex_exe=None, codex_home=None, console=False, enable_logging=True,
-                 log_mark=""):
+    def __init__(self, paths: config.Paths, *, codex_exe=None, codex_home=None, antigravity_root=None,
+                 console=False, enable_logging=True, log_mark=""):
         self.paths = paths
+        self._explicit_codex_home = codex_home is not None
+        self._antigravity_root = antigravity_root
         if enable_logging:
             self.paths.ensure()
             self.logger = setup_logging(paths.log_file, console=console, mark=log_mark)
@@ -143,13 +137,7 @@ class App(WatchLoop, PlugNotices):
 
     # ------------------------------------------------------------ components
     def open_store(self, *, check: bool = False) -> Store:
-        """Open the state for one command, as any per-call opener must (openstate.open_state).
-
-        An older schema is upgraded only under the watcher's mutex, and while an older watcher
-        holds it the command is refused (UpgradePending) until that watcher stops - as it is
-        while an installation holds its lock, when the state may have been converted for the
-        version being installed.
-        """
+        """Open the state for one command under the watcher's mutex and installation lock."""
         return open_state(self.paths.state_dir, legacy="never", check=check, hold_while_installing=True)
 
     def backend(self) -> Backend:
@@ -429,11 +417,11 @@ class App(WatchLoop, PlugNotices):
             return False
         previous = self.settings.get("interface_language")
         self.settings = values
+        homes = getattr(self, "_homes", None)
+        if homes is not None:
+            homes.apply_policy(self._stored, held)
         if engine is not None:
             engine.apply_policy(self._stored, held)
-            homes = getattr(self, "_homes", None)
-            if homes is not None:
-                homes.apply_policy(self._stored, held)
             self._observe_only(engine)
             self._managed_pause(engine)
         from ..ui import popup
@@ -448,7 +436,7 @@ class App(WatchLoop, PlugNotices):
         self.logger.info("settings reloaded")
         return True
 
-    def _notifier(self, source):
+    def _notifier(self, source, *, is_codex: bool = True):
         """Turn an engine lifecycle event into a notification: the card, or a Windows toast.
 
         Two things are deliberately decided here rather than in the engine. The labels
@@ -474,11 +462,14 @@ class App(WatchLoop, PlugNotices):
                 identity = None     # an unnamed task is still worth announcing
             # v0.6.11: a needs-you notice carries the sound its person chose, if any (notify.py).
             sound = event == needsyou.EVENT and self.settings.get(needsyou.SOUND_FIELD) is True
+            destination = (notifier.click_destination(self.settings, getattr(self, "_chat", 0))
+                           if is_codex else notifier.DEFAULT_CLICK)
             notice = notifier.build(event, detail, identity, sound=sound,
-                                    destination=notifier.click_destination(self.settings, getattr(self, "_chat", 0)),
+                                    destination=destination,
                                     stay=notice_kinds.chosen(self.settings))
             # v0.6.18: Open Codex beside its other buttons, where the edition's plug asked for it (_edition_notices).
-            notice = notifier.with_open_codex(notice, getattr(self, "_open_codex", False))
+            if is_codex:
+                notice = notifier.with_open_codex(notice, getattr(self, "_open_codex", False))
             if notice is None:
                 return False
             return App._deliver(self, notice, detail, inbox=self._inbox,
@@ -583,6 +574,28 @@ class App(WatchLoop, PlugNotices):
         engine.apply_policy(self._stored, self.managed)
         return engine
 
+    # ------------------------------------------------------------ Antigravity homes
+    @staticmethod
+    def antigravity_source(path) -> ag_history.LocalSource:
+        return ag_history.LocalSource(path, kind=ag_paths.home_kind(path))
+
+    @staticmethod
+    def antigravity_backend(path, source, agy_exe) -> ag_transport.AntigravityBackend:
+        return ag_transport.AntigravityBackend(path, source=source, agy_exe=agy_exe)
+
+    def antigravity_engine(self, store: Store, source, backend, key, held) -> Engine:
+        """Build an Engine for a discovered Antigravity home with its own health check & non-Codex notifier."""
+        engine = Engine(
+            store, source, backend, plug=None, dispatch_lock=self.dispatch_lock, home_key=key,
+            log=EngineLog(self.logger), notify=Toasts(self._notifier(source, is_codex=False), self.logger),
+            language=l10n.current(),
+            engine_state=lambda: "healthy" if backend.engine_checks().get("official_location") == "PASS" else "unavailable",
+            home_lock=held, options=Engine.WATCHER_OPTIONS, connectivity=network.internet,
+            once_words=oncewords.OnceWords.of(self.paths),
+        )
+        engine.apply_policy(self._stored, self.managed)
+        return engine
+
     def watcher_running(self) -> bool | None:
         """True/False, or None when the probe itself is unavailable."""
         try:
@@ -621,15 +634,21 @@ class App(WatchLoop, PlugNotices):
         def toggle(paused):
             Control(self.paths, plug=self.plug).set_enabled(bool(paused))
 
-        icon = home / "codex-auto-resume.ico"
+        icon = home / "agent-auto-resume.ico"
         if not icon.is_file():
-            icon = config.PROJECT_ROOT / "assets" / "codex-auto-resume.ico"
+            icon = config.PROJECT_ROOT / "assets" / "agent-auto-resume.ico"
         # The popup's names come through `list_pending`, which asks the same read-only
         # source the notifications use for a conversation's display name and nothing else.
         try:
             names = self.source()
         except Exception:
             names = None
+        if self.settings.get("antigravity_enabled", True):
+            names = ag_history.attach_labels(
+                names, explicit_root=getattr(self, "_antigravity_root", None),
+                codex_home_overridden=getattr(self, "_explicit_codex_home", False),
+                settings=self.settings,
+            )
         # The notification card lives on the icon's thread too (notice_window.CardStack): the
         # icon attaches the inbox once it hosts the card, a button on a card comes back to
         # `_notice_action` on a worker thread, and every notice the card took is ended once by

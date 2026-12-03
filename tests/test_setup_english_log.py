@@ -2,7 +2,7 @@
 
 `plugin_setup setup` printed its summary (the ready title, the defaults, the four check lines, the verdict and the
 autostart line) in the stored or Windows language, between English lines, in the log the installer relays into the
-setup window. The installer now sets CODEX_AUTO_RESUME_SETUP_ENGLISH around every setup call it relays (Invoke-Setup),
+setup window. The installer now sets AGENT_AUTO_RESUME_SETUP_ENGLISH around every setup call it relays (Invoke-Setup),
 and setup says its sentences in English then; run by Codex itself, with no such variable, it stays in the person's
 language. Its own module.
 """
@@ -56,8 +56,8 @@ class InstallerAsksForEnglishTests(unittest.TestCase):
         start = text.index("function Invoke-Setup")
         body = text[start:text.index("\nfunction ", start + 10)]
         relay = body.index("$setup @Arguments | ForEach-Object {")   # the one call whose lines are relayed (and kept)
-        self.assertLess(body.index("$env:CODEX_AUTO_RESUME_SETUP_ENGLISH = '1'"), relay)
-        self.assertIn("$env:CODEX_AUTO_RESUME_SETUP_ENGLISH = $null", body[relay:], "and for no other call")
+        self.assertLess(body.index("$env:AGENT_AUTO_RESUME_SETUP_ENGLISH = '1'"), relay)
+        self.assertIn("$env:AGENT_AUTO_RESUME_SETUP_ENGLISH = $null", body[relay:], "and for no other call")
 
 
 if __name__ == "__main__":

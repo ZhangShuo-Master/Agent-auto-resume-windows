@@ -1,6 +1,6 @@
 // ADVANCED-EDITION-CODE: in the advanced edition's window, never the standard one's.
 //
-// Codex Auto Resume - the reset actions on the Advanced features page, and Pending's scheduled ones (v0.6.14).
+// Agent Auto Resume - the reset actions on the Advanced features page, and Pending's scheduled ones (v0.6.14).
 //
 // Two capabilities act at a usage reset a person picks: a reset credit used when the limit they pick is reached
 // (reset_credit), and a message of their own sent to a conversation when the window they pick resets (reset_message).
@@ -28,7 +28,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {

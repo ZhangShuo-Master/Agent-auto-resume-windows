@@ -41,7 +41,7 @@ class UninstallFixture(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.folder = Path(self.temp.name)
         self.home = self.folder / "home"
-        for relative in ("app/scripts/plugin_setup.py", "runtime/python.exe", ".owned-by-codex-auto-resume",
+        for relative in ("app/scripts/plugin_setup.py", "runtime/python.exe", ".owned-by-agent-auto-resume",
                          "config/settings.json", "logs/auto-resume.log", "app.old-20261001000000/x.txt"):
             path = self.home / relative
             path.parent.mkdir(parents=True, exist_ok=True)

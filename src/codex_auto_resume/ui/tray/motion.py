@@ -13,6 +13,7 @@ import math
 import time
 
 from ... import brand
+from ...brand.artwork import pixels as artwork_pixels
 
 
 
@@ -270,22 +271,47 @@ class IconFrames:
         self.fine = int(fine)
         positions = ICON_MOTION["positions"] * self.fine
         self.look = look
-        body = brand.DAY_LOOKS[look][:2] if look else None
+        rgba = artwork_pixels(size)
+        base = bytearray(rgba)
+        base[0::4], base[2::4] = rgba[2::4], rgba[0::4]
         self._mark = _mark_cover(size, look) if look and size >= brand.MOTIF_LEAST else {}
-        base = bytearray(size * size * 4)
-        for y, row in enumerate(brand.icon_samples(size, head=False, body=body)):
-            for x, sample in enumerate(row):
-                red, green, blue, alpha = brand.icon_pixel(sample, (0, 0, 0))
-                if (x, y) in self._mark and alpha:
-                    red, green, blue = _marked((red, green, blue), self._mark[(x, y)])
-                index = (y * size + x) * 4
-                base[index:index + 4] = bytes((blue, green, red, alpha))
+        for (x, y), coverage in self._mark.items():
+            at = (y * size + x) * 4
+            if base[at + 3]:
+                base[at:at + 3] = bytes(reversed(_marked(tuple(reversed(base[at:at + 3])), coverage)))
         self.ground = bytes(base)
+        # Pulse the gold indicator in the supplied artwork. Weight each pixel so its
+        # original colour is recovered exactly at full brightness, even at 16 px.
+        accent = brand.rgb(brand.ICON_ACCENT)
+        samples = brand.ICON_SUPERSAMPLE ** 2
+        left, top = int(size * .60), int(size * .58)
+        right, bottom = math.ceil(size * .76), math.ceil(size * .74)
         self.heads = []
         for position in range(positions):
-            angle = brand.ICON_SHAPE["arc_end"] - 360.0 * position / positions   # clockwise
-            box = brand.icon_head_box(size, angle)
-            self.heads.append((box, brand.icon_samples(size, head_angle=angle, box=box, body=body)))
+            strength = 1 - .65 * position / positions
+            rows = []
+            for y in range(top, bottom):
+                row = []
+                for x in range(left, right):
+                    at = (y * size + x) * 4
+                    blue, green, red, alpha = self.ground[at:at + 4]
+                    rgb = (red, green, blue)
+                    weight = max(0, min(1, (red - blue) / 140)) * strength
+                    hits = int(samples * weight)
+                    for value, channel in zip(rgb, accent):
+                        if channel:
+                            hits = min(hits, value * samples // channel)
+                        if channel < 255:
+                            hits = min(hits, (255 - value) * samples // (255 - channel))
+                    if alpha != 255:
+                        hits = 0
+                    # A small travelling dimming of the indicator also animates full-brightness recovery.
+                    dim = 1 - .65 * (1 - strength) * weight
+                    colour = tuple(int((value * samples - hits * channel) * (dim if hits else 1))
+                                   for value, channel in zip(rgb, accent))
+                    row.append((samples, hits, *colour))
+                rows.append(row)
+            self.heads.append(((left, top, right, bottom), rows))
         self._cache = {}
 
     def compose(self, position, head) -> bytes:
@@ -300,8 +326,6 @@ class IconFrames:
         for y, row in enumerate(rows):
             for x, sample in enumerate(row):
                 red, green, blue, alpha = brand.icon_pixel(sample, key[1])
-                if (left + x, top + y) in self._mark and alpha and not sample[1]:      # the head stands on the mark
-                    red, green, blue = _marked((red, green, blue), self._mark[(left + x, top + y)])
                 index = ((top + y) * size + left + x) * 4
                 pixels[index:index + 4] = bytes((blue, green, red, alpha))
         frame = bytes(pixels)

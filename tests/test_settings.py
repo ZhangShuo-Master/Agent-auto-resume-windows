@@ -544,7 +544,7 @@ class StillFoldTests(unittest.TestCase):
         home = self.folder / "home"
         home.mkdir()
         environment = dict(os.environ, PYTHONPATH=str(source), **{name: str(home) for name in (
-            "USERPROFILE", "HOME", "LOCALAPPDATA", "APPDATA", "CODEX_HOME", "CODEX_AUTO_RESUME_HOME")})
+            "USERPROFILE", "HOME", "LOCALAPPDATA", "APPDATA", "CODEX_HOME", "AGENT_AUTO_RESUME_HOME")})
         done = subprocess.run([sys.executable, "-c", probe, str(self.path)], capture_output=True, text=True,
                               encoding="utf-8", env=environment, cwd=str(self.folder))
         self.assertEqual(done.returncode, 0, done.stderr[-2000:])

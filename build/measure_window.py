@@ -46,7 +46,7 @@ Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $audit = $form.GetMethod('LayoutAudit', $static)
 if (-not $audit) { throw 'SettingsForm has no LayoutAudit' }
 $work = [string]$env:CAR_WORK
@@ -95,7 +95,7 @@ def measure(tree: Path) -> dict:
     import test_gui_layout
 
     work = Path(tempfile.mkdtemp(prefix="measure-window-"))
-    exe = work / "CodexAutoResumeSettings.exe"
+    exe = work / "AgentAutoResumeSettings.exe"
     subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                     "/reference:System.dll", "/reference:System.Drawing.dll",
                     "/reference:System.Windows.Forms.dll"]

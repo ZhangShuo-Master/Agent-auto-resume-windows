@@ -1,7 +1,7 @@
 """v0.6.23 acceptance G1: the setup program run over an older installation, with the watcher not running before it.
 
 What the acceptance saw: the advanced setup program, run through explorer over v0.6.23-beta.2 in Korean, offered
-업데이트 on its Options page, and then its progress title read "설치 중" and its Finish page "Codex Auto Resume이
+업데이트 on its Options page, and then its progress title read "설치 중" and its Finish page "Agent Auto Resume이
 설치되었습니다" - a setup program's window is Mode Install over an installation (InstallerFlow.Upgrade), and only the
 Dashboard's own update is Mode Update, which the words were chosen by. The watcher, down before the update, was left
 stopped by the v0.6.16 rule (setup --watcher-was-stopped), and setup said so mid-log, yet install.ps1's last word ended
@@ -10,7 +10,7 @@ stopped by the v0.6.16 rule (setup --watcher-was-stopped), and setup said so mid
 Held here:
 
 * SetupSaysLeftStoppedTests - setup's EXIT_LEFT_STOPPED, only for a caller that asks for it
-  (CODEX_AUTO_RESUME_SETUP_SAYS_LEFT_STOPPED); every other caller (an older install.ps1, the bootstrap's own calls)
+  (AGENT_AUTO_RESUME_SETUP_SAYS_LEFT_STOPPED); every other caller (an older install.ps1, the bootstrap's own calls)
   hears 0 as before. Run with the registry, the Start menu, the sign-in start and the watcher patched out
   (test_plugin.BridgeTests' own guards), against a scratch home.
 * LastWordTests - install.ps1's setup call and last word, lifted verbatim and run with setup stubbed: the code is read
@@ -107,12 +107,12 @@ class LastWordTests(unittest.TestCase):
     def call(self, setup_code):
         text = INSTALL.read_text(encoding="utf-8")
         stubs = ("function Invoke-Setup { param([string[]]$Arguments)\n"
-                 "    $script:heard = [string]$env:CODEX_AUTO_RESUME_SETUP_SAYS_LEFT_STOPPED\n"
+                 "    $script:heard = [string]$env:AGENT_AUTO_RESUME_SETUP_SAYS_LEFT_STOPPED\n"
                  "    $global:LASTEXITCODE = %d; return %d }\n" % (setup_code, setup_code))
         script = ("$setupArgs = @('setup', '--keep-state', '--watcher-was-stopped')\n$watcherWasRunning = $false\n"
                   + stubs + block(text, *self.CALL)
                   + "Write-Host ('LEFT ' + $watcherLeftStopped + ' UNCONFIRMED ' + $watcherUnconfirmed)\n"
-                  + "Write-Host ('HEARD ' + $script:heard + ' AFTER ' + [string]$env:CODEX_AUTO_RESUME_SETUP_SAYS_LEFT_STOPPED + '.')\n")
+                  + "Write-Host ('HEARD ' + $script:heard + ' AFTER ' + [string]$env:AGENT_AUTO_RESUME_SETUP_SAYS_LEFT_STOPPED + '.')\n")
         return self.run_script(script)
 
     def test_the_call_asks_for_the_answer_and_reads_it_as_a_success(self):
@@ -144,7 +144,7 @@ class LastWordTests(unittest.TestCase):
         said = self.last_word(True)
         self.assertIn("Updated. Your settings and pending recoveries were kept.", said)
         self.assertIn("The watcher was not running before this update, so it was left stopped; nothing is being watched yet.", said)
-        self.assertIn("Open Start Menu > Codex Auto Resume and use Start watcher, or use Start watcher on the Dashboard.", said)
+        self.assertIn("Open Start Menu > Agent Auto Resume and use Start watcher, or use Start watcher on the Dashboard.", said)
         self.assertNotIn("Nothing else to do.", said)
         # The line the setup window reads for its Finish page.
         self.assertTrue(any(line.strip().startswith(left_stopped_line()) for line in said.splitlines()))
@@ -165,14 +165,14 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,Instance,NonPublic,Public'
-function T($name) { $assembly.GetType('CodexAutoResume.' + $name, $true) }
+function T($name) { $assembly.GetType('AgentAutoResume.' + $name, $true) }
 $FlowType = T 'InstallerFlow'
 $WindowType = T 'InstallerWindow'
 $WordsType = T 'InstallerWords'
 function Of($object, $name) { $object.GetType().GetProperty($name, $any).GetValue($object, $null) }
 function CallOn($object, $name, $arguments) { $object.GetType().GetMethod($name, $any).Invoke($object, [object[]]$arguments) }
 function NewFlow($mode, $edition, $installed, $from) {
-    $flow = $FlowType.GetConstructors($any)[0].Invoke([object[]]@([string]$mode, 'C:\Users\ExampleUser\.codex-auto-resume',
+    $flow = $FlowType.GetConstructors($any)[0].Invoke([object[]]@([string]$mode, 'C:\Users\ExampleUser\.agent-auto-resume',
                                                                [string]$edition, $installed, '9.9.9'))
     $FlowType.GetField('From', $any).SetValue($flow, [string]$from)
     $flow
@@ -261,15 +261,15 @@ class WindowWordsTests(unittest.TestCase):
 
     def test_an_update_over_an_older_installation_says_updating_and_updated(self):
         """The acceptance's G1: v0.6.23-beta.2 -> v0.6.23 through the setup program said 설치 중 / 설치되었습니다."""
-        self.assertEqual(self.answer["older"], ["Updating", "Codex Auto Resume is updated."])
+        self.assertEqual(self.answer["older"], ["Updating", "Agent Auto Resume is updated."])
         # Another version than the one there, either way, and one that cannot be read: the Options page's Update.
-        self.assertEqual(self.answer["newer"], ["Updating", "Codex Auto Resume is updated."])
-        self.assertEqual(self.answer["unreadable"], ["Updating", "Codex Auto Resume is updated."])
+        self.assertEqual(self.answer["newer"], ["Updating", "Agent Auto Resume is updated."])
+        self.assertEqual(self.answer["unreadable"], ["Updating", "Agent Auto Resume is updated."])
 
     def test_the_other_ways_keep_their_words(self):
-        self.assertEqual(self.answer["first"], ["Installing", "Codex Auto Resume is installed."])
-        self.assertEqual(self.answer["repair"], ["Repairing", "Codex Auto Resume is repaired."])
-        self.assertEqual(self.answer["edition_change"], ["Installing", "Codex Auto Resume is installed."],
+        self.assertEqual(self.answer["first"], ["Installing", "Agent Auto Resume is installed."])
+        self.assertEqual(self.answer["repair"], ["Repairing", "Agent Auto Resume is repaired."])
+        self.assertEqual(self.answer["edition_change"], ["Installing", "Agent Auto Resume is installed."],
                          "an edition change installs the other edition, and says so")
         self.assertEqual(self.answer["dashboard_update"], ["Updating", "Updated to v9.9.9"])
         self.assertEqual(self.answer["updates_installed"],
@@ -279,12 +279,12 @@ class WindowWordsTests(unittest.TestCase):
         english = json.loads((LOCALES / "en.json").read_text(encoding="utf-8"))["installer.done.left_stopped"]
         korean = json.loads((LOCALES / "ko.json").read_text(encoding="utf-8"))["installer.done.left_stopped"]
         rows = self.answer["left_en"]["rows"]
-        self.assertEqual(rows[0], "Codex Auto Resume is updated.")
+        self.assertEqual(rows[0], "Agent Auto Resume is updated.")
         self.assertIn(english, rows, "under the headline")
         self.assertLess(rows.index("Exit code: 0"), rows.index(english))
         self.assertEqual(self.answer["left_en"]["light"], "idle", "nothing is being watched")
         self.assertIn(korean, self.answer["left_ko"]["rows"])
-        self.assertEqual(self.answer["left_ko"]["rows"][0], "Codex Auto Resume이 업데이트되었습니다.")
+        self.assertEqual(self.answer["left_ko"]["rows"][0], "Agent Auto Resume이 업데이트되었습니다.")
         # The Dashboard's own update reads install.ps1's last word alike.
         self.assertIn(english, self.answer["dashboard_left"]["rows"])
         self.assertEqual(self.answer["dashboard_left"]["light"], "idle")

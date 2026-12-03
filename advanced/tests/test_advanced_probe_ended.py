@@ -20,8 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pagecase  # noqa: E402
 
 CRASH = ("\r\nUnhandled Exception: System.AccessViolationException: Attempted to read or write protected memory.\r\n"
-         "   at CodexAutoResume.WindowShape.MemorySink.Put(Int32 y, Int32 x, Int32[] values, Int32 start, Int32 count)\r\n"
-         "   at CodexAutoResume.WindowCorner.Reshape(Size size, Int32 dpi, POINT at)\r\n")
+         "   at AgentAutoResume.WindowShape.MemorySink.Put(Int32 y, Int32 x, Int32[] values, Int32 start, Int32 count)\r\n"
+         "   at AgentAutoResume.WindowCorner.Reshape(Size size, Int32 dpi, POINT at)\r\n")
 
 
 class EndedTests(unittest.TestCase):

@@ -109,7 +109,7 @@ $ErrorActionPreference = 'Stop'
 # console, it would be written in whatever code page the parent console has.
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $run = $form.GetMethod('RunBootstrap', [Reflection.BindingFlags]'Static,NonPublic,Public')
 if (-not $run) { throw 'SettingsForm has no RunBootstrap' }
 
@@ -246,20 +246,20 @@ WORDS = {
 def entry_cases(work: Path) -> dict:
     """name -> ((root, profile), whether Repair must say it wrote no entry): scratch homes in `work`, made here."""
     profile = work / "Profile Of ExampleUser"
-    ordinary = profile / ".codex-auto-resume"
-    elsewhere = work / "Elsewhere" / ".codex-auto-resume"
+    ordinary = profile / ".agent-auto-resume"
+    elsewhere = work / "Elsewhere" / ".agent-auto-resume"
     for folder in (ordinary / "app", elsewhere / "app"):
         folder.mkdir(parents=True, exist_ok=True)
     kept_home = work / "Kept Profile"
-    (kept_home / ".codex-auto-resume" / "uninstall").mkdir(parents=True)
-    (kept_home / ".codex-auto-resume" / "uninstall" / "install.ps1").write_text("# kept", encoding="utf-8")
+    (kept_home / ".agent-auto-resume" / "uninstall").mkdir(parents=True)
+    (kept_home / ".agent-auto-resume" / "uninstall" / "install.ps1").write_text("# kept", encoding="utf-8")
     folder_only = work / "Folder Only"
-    (folder_only / ".codex-auto-resume" / "uninstall").mkdir(parents=True)
+    (folder_only / ".agent-auto-resume" / "uninstall").mkdir(parents=True)
     return {
         "ordinary_without_it": ((str(ordinary), str(profile)), True),
         "ordinary_spelled_otherwise": ((str(ordinary).upper() + "\\", str(profile)), True),
-        "ordinary_with_an_empty_folder": ((str(folder_only / ".codex-auto-resume"), str(folder_only)), True),
-        "ordinary_with_it": ((str(kept_home / ".codex-auto-resume"), str(kept_home)), False),
+        "ordinary_with_an_empty_folder": ((str(folder_only / ".agent-auto-resume"), str(folder_only)), True),
+        "ordinary_with_it": ((str(kept_home / ".agent-auto-resume"), str(kept_home)), False),
         "placed_elsewhere": ((str(elsewhere), str(profile)), False),
         "no_profile": ((str(ordinary), ""), False),
     }
@@ -289,7 +289,7 @@ class BootstrapReadingTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64",
                         "/out:" + str(exe), "/reference:System.dll",
                         "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
@@ -491,7 +491,7 @@ class ButtonTests(unittest.TestCase):
         start = guiscan.member_body("SettingsForm", "StartBootstrap")
         self.assertIn("Environment.GetFolderPath(Environment.SpecialFolder.System)", start)
         self.assertNotIn('ProcessStartInfo("powershell', start)
-        self.assertIn('info.EnvironmentVariables["CODEX_AUTO_RESUME_PLUGIN_HOME"] = root;', start)
+        self.assertIn('info.EnvironmentVariables["AGENT_AUTO_RESUME_PLUGIN_HOME"] = root;', start)
         run = guiscan.member_body("SettingsForm", "RunBootstrap")
         self.assertIn("StartBootstrap(root, script, flag, milliseconds, out printed, out errors, out code);", run)
         self.assertNotIn("ProcessStartInfo", run, "the one start of the bootstrap is StartBootstrap's")

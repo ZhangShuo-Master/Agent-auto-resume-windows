@@ -22,7 +22,7 @@ The repository root *is* the plugin root. There is exactly one copy of `src/`.
 | --- | --- |
 | `.agents/plugins/marketplace.json` | Marketplace index; one entry whose `source.path` is `"./"`, the repository root. |
 | `.codex-plugin/plugin.json` | Plugin manifest. Declares `skills` and the card's artwork; nothing else executable. The release build adds `mcpServers` to its copy (see below). |
-| `skills/codex-auto-resume/SKILL.md` | What Codex reads to answer "turn on auto resume". |
+| `skills/agent-auto-resume/SKILL.md` | What Codex reads to answer "turn on auto resume". |
 | `scripts/bootstrap.ps1` | Turns the plugin into an installation (see below). |
 | `scripts/release.json` | The only location the bootstrap may fetch from, and the pinned digests. |
 | `scripts/plugin_setup.py` | The control layer the skill calls. |
@@ -30,12 +30,12 @@ The repository root *is* the plugin root. There is exactly one copy of `src/`.
 
 `codex plugin add` copies the **plugin root subtree** into
 `<CODEX_HOME>/plugins/cache/<marketplace>/<plugin>/<version>/`. Because the root is the plugin
-root, `src/` travels with it. A nested `plugins/codex-auto-resume/` layout would have required
+root, `src/` travels with it. A nested `plugins/agent-auto-resume/` layout would have required
 duplicating the engine, since the copy cannot reach outside the plugin root.
 
 Verified against `codex-cli 0.153.4`, including with the plugin folder name deliberately
-different from the plugin name (a clone is named `codex-auto-resume-windows`, the plugin is
-`codex-auto-resume`). Codex's own `validate_plugin.py` accepts this layout.
+different from the plugin name (a clone is named `agent-auto-resume-windows`, the plugin is
+`agent-auto-resume`). Codex's own `validate_plugin.py` accepts this layout.
 
 ## The MCP server
 
@@ -121,7 +121,7 @@ the installation directory. The last two are described below the table.
 | `reset_recovery_budget` | Returns an exhausted record to waiting, as above. | yes |
 | `release_hold` | From v0.6.11. Lets one exact record that waits for a person - its conversation asks first, or only notifies - continue, named by both its interruption id and its conversation id. Nothing is sent by it; every check still runs, and a postponement or quiet hours still apply. | yes |
 | `clear_recovery_history` | Hides finished recoveries from the history. Deletes nothing and cancels nothing; a recovery that may still change stays visible, and hidden rows still count for every safety check. | yes |
-| `start_watcher` | Starts the watcher the installer starts, if it is not running. Started this way it runs inside Codex. Where Codex ends what its plugins start, as Codex 26.915 was measured to, the reply from v0.6.10 says it stops when Codex closes, if not sooner (`ends_with_codex`, read from the job each time), and names a start that outlives Codex: once Codex has closed, Codex Auto Resume in the Start menu, or Run at Windows sign-in in the Dashboard. A Dashboard opened from that watcher's own icon runs inside Codex too. | yes |
+| `start_watcher` | Starts the watcher the installer starts, if it is not running. Started this way it runs inside Codex. Where Codex ends what its plugins start, as Codex 26.915 was measured to, the reply from v0.6.10 says it stops when Codex closes, if not sooner (`ends_with_codex`, read from the job each time), and names a start that outlives Codex: once Codex has closed, Agent Auto Resume in the Start menu, or Run at Windows sign-in in the Dashboard. A Dashboard opened from that watcher's own icon runs inside Codex too. | yes |
 
 "Marked destructive" is MCP's `destructiveHint` annotation, which the server declares for
 each tool. It requests approval; Codex and your approval settings decide whether to ask.
@@ -244,7 +244,7 @@ Where the host gives the page no way to call tools, it is a read-only summary an
 bare executable name or a path inside the plugin, and `cwd` only as a contained `./`,
 `${PLUGIN_ROOT}` or `${PLUGIN_DATA}` path. An absolute path to the bundled interpreter is
 neither, and a bare `python` would put back the system-Python requirement the product removed.
-So the payload ships `mcp/codex-auto-resume-mcp.exe`, a small launcher that resolves the
+So the payload ships `mcp/agent-auto-resume-mcp.exe`, a small launcher that resolves the
 interpreter from the runtime home and starts the server.
 
 **The launcher relays the standard streams; it does not let the child inherit them.** A child
@@ -256,12 +256,12 @@ version inherited, and both processes sat idle until they were killed.
 Registration was verified against `codex-cli 0.153.4`:
 
 ```
-> codex mcp get codex-auto-resume
-codex-auto-resume
+> codex mcp get agent-auto-resume
+agent-auto-resume
   enabled: true
   transport: stdio
-  command: ./mcp/codex-auto-resume-mcp.exe
-  cwd: ...\plugins\cache\codex-auto-resume-windows\codex-auto-resume\0.5.0\.
+  command: ./mcp/agent-auto-resume-mcp.exe
+  cwd: ...\plugins\cache\agent-auto-resume-windows\agent-auto-resume\0.5.0\.
 ```
 
 `"cwd": "."` rather than `"${PLUGIN_ROOT}"`: both are accepted by the validator, but the
@@ -358,13 +358,13 @@ did the checking before it extracted anything; on the manual route that is your 
 belongs before you extract the ZIP, not after. In PowerShell, in the folder you downloaded to:
 
 ```powershell
-(Get-FileHash .\CodexAutoResume-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
+(Get-FileHash .\AgentAutoResume-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
 ```
 
 Compare the result with the `.sha256` file published beside the archive, with the SHA-256
 GitHub shows beside the asset on the release page, and with the digest pinned for that version
 in
-[`scripts/release.json` on the main branch](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/scripts/release.json).
+[`scripts/release.json` on the main branch](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/scripts/release.json).
 The pin is the one that matters: it is a commit in the repository rather than a file next to
 the download, so it comes through a separate channel. Read it from `main`; the copy inside a tag
 or inside the archive has no digest for its own version. `Get-FileHash` prints upper-case hex
@@ -375,9 +375,9 @@ versions before v0.5.4 have no attestation. With the GitHub CLI, also check wher
 archive was built:
 
 ```powershell
-gh attestation verify .\CodexAutoResume-vX.Y.Z-win-x64.zip `
-    --repo songyb111-gachon/codex-auto-resume-windows `
-    --signer-workflow songyb111-gachon/codex-auto-resume-windows/.github/workflows/release.yml `
+gh attestation verify .\AgentAutoResume-vX.Y.Z-win-x64.zip `
+    --repo ZhangShuo-Master/Agent-auto-resume-windows `
+    --signer-workflow ZhangShuo-Master/Agent-auto-resume-windows/.github/workflows/release.yml `
     --source-ref refs/tags/vX.Y.Z
 ```
 
@@ -391,7 +391,7 @@ prove, and how to rebuild a release yourself.
 
 ## Where each route ends up
 
-Every way in converges on one installation, in `%USERPROFILE%\.codex-auto-resume` by default: one
+Every way in converges on one installation, in `%USERPROFILE%\.agent-auto-resume` by default: one
 bundled interpreter, one watcher, one SQLite database, one `settings.json`, one sign-in
 entry, one notification handler, one Start Menu entry and one entry in Windows' Add or remove programs. `tests/test_convergence.py`
 pins the rules that make that true.
@@ -399,7 +399,7 @@ pins the rules that make that true.
 | You do this | What happens |
 | --- | --- |
 | Download the archive, check it (above), run `Install.cmd` | Deploys the runtime and the application, registers the plugin from the payload itself rather than downloading it, then runs setup. It verifies nothing about the archive. |
-| `codex plugin add`, then *set up auto resume* | The skill has Codex run `bootstrap.ps1`; the bootstrap downloads and verifies the matching release and runs the same installer. Identical result. From v0.6.0 the skill tells Codex to run `bootstrap.ps1` by its absolute path inside the plugin, and never as a relative `scripts/bootstrap.ps1`; the skill in v0.5.2 through v0.5.7 gives the relative form. Codex follows the skill of the plugin you added: one added from the GitHub marketplace is a copy of `main` as it was when the marketplace was added or last upgraded, so it gives the absolute path only if that was after the change reached main (2026-09-11) - an older copy gives the relative form until the marketplace is upgraded with `codex plugin marketplace upgrade codex-auto-resume-windows` - while the copy the installer registers from an installed release carries that release's skill. |
+| `codex plugin add`, then *set up auto resume* | The skill has Codex run `bootstrap.ps1`; the bootstrap downloads and verifies the matching release and runs the same installer. Identical result. From v0.6.0 the skill tells Codex to run `bootstrap.ps1` by its absolute path inside the plugin, and never as a relative `scripts/bootstrap.ps1`; the skill in v0.5.2 through v0.5.7 gives the relative form. Codex follows the skill of the plugin you added: one added from the GitHub marketplace is a copy of `main` as it was when the marketplace was added or last upgraded, so it gives the absolute path only if that was after the change reached main (2026-09-11) - an older copy gives the relative form until the marketplace is upgraded with `codex plugin marketplace upgrade agent-auto-resume-windows` - while the copy the installer registers from an installed release carries that release's skill. |
 | Either of the above with something already installed | The installer first asks a running watcher to stop through its stop event and waits up to a minute. It does not kill it: if the old watcher is still running when the wait ends, the upgrade completes and says so, and the new version takes over once the old watcher has exited and a watcher is started again (`start_watcher`, the settings window's Start watcher, or the next sign-in). Then it moves the old payload aside, copies, and rolls back on failure. Settings, pending recoveries, retry budgets and logs are kept. Setup runs with `--keep-state` whenever there is already an installation to repair: the installer adds that switch when the program directory `app\` is present, and the bootstrap adds it on the repair described next. `--keep-state` does not run the engine's `enable`, and it does not create a sign-in entry - it re-registers one only when the entry already registered is this installation's, which still repairs a stale path after the runtime moves. So a global pause survives an upgrade, a reinstall over an existing installation and that repair, and so does a sign-in start you had turned off. A first install is the exception, and has to be: with no `app\` directory there is no decision to preserve, so setup switches automatic recovery on and registers the sign-in start unless it is run with `--no-startup` (the bootstrap's `-NoStartup`, the installer's `-SkipStartup`). Unless it is run with `-Force`, the bootstrap skips the download entirely when the installed version already matches, and re-runs setup to repair its Windows registrations - the sign-in entry, the notification button's handler and, while notifications are on, the notification sender identity and the Start Menu entry - and start the watcher if it is not running. That repair does not re-register the plugin or its marketplace in Codex; only the installer does that. |
 | Ask for anything else with nothing installed | `setup` refuses and prints the command that installs it. Nothing is registered, so there is no half-installation for a later run to mistake for a real one. |
 | `codex plugin remove` | Removes the skill, the tools and the panel. The watcher keeps running, from the installed application rather than from the cache copy that just disappeared. `uninstall` is what removes it. |
@@ -412,20 +412,20 @@ The plugin cache path contains the version, so it changes on every update. Three
 consequences are designed around:
 
 - **State must not live in the plugin.** Pending interruptions, settings and logs live in
-`%USERPROFILE%\.codex-auto-resume\` by default. Updating or removing the plugin does not touch
+`%USERPROFILE%\.agent-auto-resume\` by default. Updating or removing the plugin does not touch
 them.
 - **Autostart must not point into the plugin.** Setup copies `watcher_launcher.py` to
 that same stable directory and registers *that*, so an update needs no re-registration.
 - **The
 installed application is the engine**, not the plugin cache copy. The launcher resolves the
 installation's `app` directory first - under the home `runtime.json` records,
-`%USERPROFILE%\.codex-auto-resume\app` by default - and, for a plugin installation, falls back
+`%USERPROFILE%\.agent-auto-resume\app` by default - and, for a plugin installation, falls back
 to the cache only when that directory holds no usable application. It used to prefer the newest
 cache copy by modification time, which meant installing a newer plugin from a marketplace
 silently swapped the engine underneath an older installation while the settings window still
 talked to the old one. Updating a plugin should update the skills and the manifest; replacing
 the engine is what the installer is for. From v0.6.0 the cache fallback considers only copies
-from this product's own marketplace, `codex-auto-resume-windows`, and skips a same-named plugin
+from this product's own marketplace, `agent-auto-resume-windows`, and skips a same-named plugin
 from another marketplace; that ships in v0.6.0, and the launcher in v0.5.7 and earlier takes
 the newest same-named copy from any marketplace. After the cache, the launcher tries the
 directory setup last ran from, which `runtime.json` records; the installer runs setup from the
@@ -455,14 +455,14 @@ its Windows registrations - the sign-in entry, the notification sender identity,
 notification button's handler, the Start Menu entry and the entry in Add or remove programs, each only where it belongs to this
 installation - and `--purge` additionally deletes settings and pending recoveries - but the
 application, the bundled interpreter and the settings window stay in the installation
-directory (`%USERPROFILE%\.codex-auto-resume` by default), because they are what a later `setup` would pick up again.
+directory (`%USERPROFILE%\.agent-auto-resume` by default), because they are what a later `setup` would pick up again.
 Of this product's commands, only `Uninstall.cmd` from the release archive removes those.
 Deleting the directory by hand removes the same files, along with the settings and pending
 recoveries in it, and is safe once `uninstall` has run, because the watcher no longer runs from
 it. Unlike `Uninstall.cmd`, it leaves this plugin and its marketplace registered in Codex,
 pointing at a directory that no longer exists; run
-`codex plugin remove codex-auto-resume@codex-auto-resume-windows` first, and
-`codex plugin marketplace remove codex-auto-resume-windows` for the marketplace. If the plugin
+`codex plugin remove agent-auto-resume@agent-auto-resume-windows` first, and
+`codex plugin marketplace remove agent-auto-resume-windows` for the marketplace. If the plugin
 is still installed, close Codex first: Codex starts the plugin's tools on the bundled
 interpreter.
 
@@ -507,10 +507,10 @@ first sixteen: Arabic and Hebrew, written right to left, waited until every surf
 and in the panel). Its default, *System*, follows Windows, read from the same source the ChatGPT
 desktop app uses for its own display language: Electron's `app.getPreferredSystemLanguages()`,
 which on Windows is `GetUserPreferredUILanguages`. Falling back, it reads `LC_ALL` /
-`LC_MESSAGES` / `LANG`, and `CODEX_AUTO_RESUME_LANG` replaces all of those. Only the first
+`LC_MESSAGES` / `LANG`, and `AGENT_AUTO_RESUME_LANG` replaces all of those. Only the first
 language counts: if this product does not ship it, the answer is English, never a language
 further down the list and never a guess. An explicit choice in the setting wins over Windows
-and over `CODEX_AUTO_RESUME_LANG` alike, which only decides while the setting is *System*, and it
+and over `AGENT_AUTO_RESUME_LANG` alike, which only decides while the setting is *System*, and it
 survives restarts, repairs and updates. One function, `l10n.normalize`, maps a tag to a
 catalog: a language to its own catalog in any region (`es-419`, `de-AT`, `fr-CA`, `ru-KZ`),
 Chinese by script or region (`Hant`, `TW`, `HK` and `MO` are traditional, anything else
@@ -639,10 +639,10 @@ explicit list — no ignored files, no scratch, and no working tree to leak from
 way means the plugin is installed from the same bytes the archive's checksum covers, rather
 than from a second download.
 
-Two details of that registration. If the `codex-auto-resume-windows` marketplace name is
+Two details of that registration. If the `agent-auto-resume-windows` marketplace name is
 already registered from a different source, the installer removes that registration and adds
 this installation in its place. It then asks Codex to upgrade that one marketplace by name,
-`codex plugin marketplace upgrade codex-auto-resume-windows`, rather than the form without a
+`codex plugin marketplace upgrade agent-auto-resume-windows`, rather than the form without a
 name, which, by Codex's own help text, refreshes every Git marketplace you have configured. For
 the local marketplace it has just registered, the named upgrade does nothing; it fetches
 anything only if an earlier Git registration of that name survived the repointing. The named

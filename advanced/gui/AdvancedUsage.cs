@@ -1,6 +1,6 @@
 // ADVANCED-EDITION-CODE: in the advanced edition's window, never the standard one's.
 //
-// Codex Auto Resume - the Advanced features page's near-the-limit choices (v0.6.16-beta.4, the owner's additions to
+// Agent Auto Resume - the Advanced features page's near-the-limit choices (v0.6.16-beta.4, the owner's additions to
 // issue #29).
 //
 // Wrap up near a limit's words as they would be sent: under its drop-downs, for each window, the exact words the wrap-up
@@ -35,7 +35,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {

@@ -1,6 +1,6 @@
 """An installation root outside the person's profile is made private to them before the program goes into it.
 
-A home moved with CODEX_AUTO_RESUME_PLUGIN_HOME to a folder under a drive root inherits the root's
+A home moved with AGENT_AUTO_RESUME_PLUGIN_HOME to a folder under a drive root inherits the root's
 `Authenticated Users:(OI)(CI)(IO)(M)`, so every other account on the PC could replace the launcher, the program or
 the runtime that run as the person at each sign-in (the v0.6.18 security review, R2). install.ps1 now gives such a
 root a protected access list - the person, SYSTEM and Administrators, inherited below - and leaves a root inside the

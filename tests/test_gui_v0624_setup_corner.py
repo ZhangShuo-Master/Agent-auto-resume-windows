@@ -67,7 +67,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal static class SetupNative
     {
@@ -172,7 +172,7 @@ namespace CodexAutoResume
 
         static InstallerWindow Make()
         {
-            var flow = new InstallerFlow(InstallerFlow.Install, "C:\\Users\\ExampleUser\\.codex-auto-resume", "standard", null, "9.9.9");
+            var flow = new InstallerFlow(InstallerFlow.Install, "C:\\Users\\ExampleUser\\.agent-auto-resume", "standard", null, "9.9.9");
             InstallerWindow.Speaker speaker = delegate(string other) { return new InstallerWords(null, other); };
             var window = new InstallerWindow(flow, speaker("en"), speaker, null, null, null);
             window.StartPosition = FormStartPosition.Manual;
@@ -364,7 +364,7 @@ class SetupCornerTests(unittest.TestCase):
         probe.write_text(PROBE, encoding="utf-8")
         exe = work / "SetupCorner.exe"
         built = subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
-                                "/main:CodexAutoResume.SetupCornerProbe", "/win32manifest:" + str(ROOT / "gui" / "app.manifest"),
+                                "/main:AgentAutoResume.SetupCornerProbe", "/win32manifest:" + str(ROOT / "gui" / "app.manifest"),
                                 "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                                 *[str(path) for path in guiscan.sources()], str(probe)],
                                capture_output=True, timeout=600, creationflags=NO_WINDOW)

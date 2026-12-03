@@ -1,4 +1,4 @@
-// Codex Auto Resume - the status light and the mark, drawn as the icon and the popup draw them.
+// Agent Auto Resume - the status light and the mark, drawn as the icon and the popup draw them.
 //
 // The same brand tables the notification-area icon's frames are composed from, so the window's
 // light and the icon's are the same light at the same moment in the same cycle.
@@ -13,7 +13,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// The status light: a flat dot whose colour says what the watcher is doing, and that blinks
     /// the way the notification-area icon's head does to say it is alive.

@@ -47,7 +47,7 @@ import make_setup  # noqa: E402  (the Setup programs' file names)
 SCHEMA = "1.12.0"
 # The publisher segment of both package identifiers: the GitHub owner the product is published under, which is
 # also the author in the plugin manifest and the Publisher field below. A segment may hold a hyphen.
-PUBLISHER = "songyb111-gachon"
+PUBLISHER = "ZhangShuo-Master"
 # The first version whose Setup program installs without anyone answering: its Install.cmd and Uninstall.cmd read
 # UNATTENDED_SWITCH and ask nothing and wait for no key, and the installation keeps the entry in Add or remove
 # programs that `winget list`, `upgrade` and `uninstall` find it by (src/codex_auto_resume/addremove.py).
@@ -59,7 +59,7 @@ UNATTENDED_SWITCH = "-Silent"
 EDITION_CHANGE_REFUSED = 14
 LOCALES = ("en-US", "ko-KR")
 EDITIONS = ("standard", "advanced")
-SUFFIX = {"standard": "CodexAutoResume", "advanced": "CodexAutoResume.Advanced"}
+SUFFIX = {"standard": "AgentAutoResume", "advanced": "AgentAutoResume.Advanced"}
 SHORT = "Waits out a Codex usage limit, then continues the same conversation."
 SHORT_KO = "Codex \uc791\uc5c5\uc774 \uc0ac\uc6a9\ub7c9 \ud55c\ub3c4\ub85c \uba48\ucd94\uba74 \ud55c\ub3c4\uac00 \ud480\ub9b4 \ub54c\uae4c\uc9c0 \uae30\ub2e4\ub838\ub2e4\uac00 \uac19\uc740 \ub300\ud654\ub97c \uc774\uc5b4 \uac11\ub2c8\ub2e4."
 LONG = ("A Windows watcher for the Codex desktop app. When a task stops because of a usage limit, a rate limit or a "

@@ -26,6 +26,7 @@ import time
 from pathlib import Path
 
 from . import config, homes as homes_module, l10n, notice_presence, notify, settings as settings_module
+from .antigravity import history as ag_history
 from .codex import HistoryNotYet, LocalSource
 from .codex.chains import memory as chain_memory
 from .diagnostics import Redactor, _compatibility
@@ -185,17 +186,29 @@ def _summary(rows, watcher_running, cloud):
 
 
 def sources_for(control) -> list:
-    """(label, reader) for each Codex home the watcher knows: the default (label None) first, then each one
-    Settings add, by its number (2, 3, ...) - never its folder or the alias a person gave it."""
+    """(label, reader) for each Codex and Antigravity home the watcher knows."""
     chains = chain_memory(control.paths.split_chains_file, writable=False)        # the watcher's, read only
-    found = [(None, LocalSource(config.codex_home(), chains=chains))]
     try:
-        named = control.get_settings().get(homes_module.FIELD) or []
+        settings = control.get_settings()
     except Exception:
-        named = []
-    for number, entry in enumerate(named if isinstance(named, list) else [], 2):
-        if isinstance(entry, dict) and isinstance(entry.get("path"), str):
-            found.append((number, LocalSource(Path(entry["path"]), chains=chains)))
+        settings = {}
+    if not isinstance(settings, dict):
+        settings = {}
+    found = []
+    if settings.get("codex_enabled", True):
+        found.append((None, LocalSource(config.codex_home(), chains=chains)))
+        named = settings.get(homes_module.FIELD) or []
+        for number, entry in enumerate(named if isinstance(named, list) else [], 2):
+            if isinstance(entry, dict) and isinstance(entry.get("path"), str):
+                found.append((number, LocalSource(Path(entry["path"]), chains=chains)))
+    next_number = max(2, len(found) + 1)
+    if settings.get("antigravity_enabled", True):
+        try:
+            for _key, (_alias, ag_source) in ag_history.discover_sources(settings=settings).items():
+                found.append((next_number, ag_source))
+                next_number += 1
+        except Exception:
+            pass
     return found
 
 

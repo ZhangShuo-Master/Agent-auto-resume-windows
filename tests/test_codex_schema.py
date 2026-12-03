@@ -112,6 +112,7 @@ class OneHomeForTheSqlTests(unittest.TestCase):
     # one question of its own - it belongs with the reader, and goes there when `compat/` is
     # built (step 11 of the plan), not before.
     ALLOWED = {"codex_auto_resume/codex/history.py": "everything asked of Codex",
+               "codex_auto_resume/antigravity/history.py": "everything asked of Antigravity",
                # compatio.py's probes are compat/probes.py since v0.6.10-alpha.
                "codex_auto_resume/compat/probes.py": "the registry's probe of Codex's own schema",
                # v0.6.19: this PC's own compatibility report reads the product's own state read-only, as

@@ -49,10 +49,10 @@ Add-Type -AssemblyName System.Windows.Forms
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$bridgeType = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$persistentType = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
-$parse = $assembly.GetType('CodexAutoResume.Json', $true).GetMethod('Parse', $static)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$bridgeType = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$persistentType = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
+$parse = $assembly.GetType('AgentAutoResume.Json', $true).GetMethod('Parse', $static)
 $ownState = [Windows.Forms.Control].GetMethod('GetState', $instance)
 $work = [string]$env:CAR_WORK
 $times = [int]$env:CAR_TIMES
@@ -169,22 +169,22 @@ $out.dueBounds = @($bounds.Width, $next.Bounds.Width)
 # The three controls that measured their words on every call a layout made: asked their size the way a table asks it
 # - several widths, in several passes - each of their words is measured once and remembered (Soft.Measure), keyed by
 # text, font, width and format, so a second pass reads the answer instead of measuring again.
-$soft = $assembly.GetType('CodexAutoResume.Soft', $true)
+$soft = $assembly.GetType('AgentAutoResume.Soft', $true)
 $measured = $soft.GetField('measured', $static).GetValue($null)
 function Count-Measured([string]$text) { return @($measured.Keys | Where-Object { $_.EndsWith('|' + $text) }).Count }
 $font = [Drawing.SystemFonts]::MessageBoxFont
 $remembered = @{}
-$line = [Activator]::CreateInstance($assembly.GetType('CodexAutoResume.LineLabel', $true), $true)
+$line = [Activator]::CreateInstance($assembly.GetType('AgentAutoResume.LineLabel', $true), $true)
 $line.Font = $font
 $line.Text = 'payments-api-retry probe line'
 foreach ($pass in 1..4) { foreach ($width in @(0, 1, 120, 600)) { $null = $line.GetPreferredSize([Drawing.Size]::new($width, 0)) } }
 $remembered.line = Count-Measured $line.Text
-$check = [Activator]::CreateInstance($assembly.GetType('CodexAutoResume.SoftCheck', $true), $true)
+$check = [Activator]::CreateInstance($assembly.GetType('AgentAutoResume.SoftCheck', $true), $true)
 $check.Font = $font
 $check.Text = 'Show a notification probe switch'
 foreach ($pass in 1..4) { foreach ($width in @(0, 1, 600)) { $null = $check.GetPreferredSize([Drawing.Size]::new($width, 0)) } }
 $remembered.check = Count-Measured $check.Text
-$cardType = $assembly.GetType('CodexAutoResume.ChoiceCard', $true)
+$cardType = $assembly.GetType('AgentAutoResume.ChoiceCard', $true)
 $choice = $cardType.GetConstructors($instance)[0].Invoke([object[]]@('probe', 'Probe card title', 'Probe card help'))
 $choice.Font = $font
 $heightFor = $cardType.GetMethod('HeightFor', $instance)
@@ -208,7 +208,7 @@ class WaitingWindowTests(unittest.TestCase):
         if os.name != "nt" or not CSC.is_file():
             return
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                         *[str(path) for path in guiscan.sources()]],

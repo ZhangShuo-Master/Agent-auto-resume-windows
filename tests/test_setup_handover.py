@@ -2,7 +2,7 @@ r"""The setup handover (v0.6.26): a verified archive that names its own setup pr
 
 From v0.6.27 the product is not Python, so its archive need not be the shape Test-Archive requires. The last Python
 release's bootstrap learns one explicit way to install such a release: an archive that carries setup-handover.json at
-its root (format codex-auto-resume/setup-handover/1, with the version, the edition and the setup program's path inside
+its root (format agent-auto-resume/setup-handover/1, with the version, the edition and the setup program's path inside
 the archive) is checked, unpacked, and handed to that program, started with install.ps1's own switches after
 `-Handover <update|another|install> -Edition <edition>`, and waited for. The run says `update: handover <from> <version>
 <code>` or `pick: handover <version> <edition> <code>` and exits 17: neither failed nor installed by the bootstrap.
@@ -46,7 +46,7 @@ CSC = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Microsoft.NET" / "Framewo
 RELEASE = json.loads((ROOT / "scripts" / "release.json").read_text(encoding="utf-8"))
 TAG = "https://github.com/%s/%s/releases/tag/" % (RELEASE["owner"], RELEASE["repo"])
 NOWHERE = "https://127.0.0.1:1/releases"
-FORMAT = "codex-auto-resume/setup-handover/1"
+FORMAT = "agent-auto-resume/setup-handover/1"
 SETUP = "payload/app/bin/setup.exe"
 
 # The stand-in setup program. Every path through it ends with a code and nothing on the screen: no window is made, and
@@ -63,7 +63,7 @@ static class Program
         {
             string folder = Path.GetDirectoryName(typeof(Program).Assembly.Location);
             var text = new StringBuilder();
-            text.Append("home=").Append(Environment.GetEnvironmentVariable("CODEX_AUTO_RESUME_PLUGIN_HOME")).Append('\n');
+            text.Append("home=").Append(Environment.GetEnvironmentVariable("AGENT_AUTO_RESUME_PLUGIN_HOME")).Append('\n');
             text.Append("beside=").Append(File.Exists(Path.Combine(folder, "beside.txt"))).Append('\n');
             text.Append("compat=").Append(Environment.GetEnvironmentVariable("__COMPAT_LAYER")).Append('\n');
             text.Append("lock=").Append(Free() ? "free" : "held").Append('\n');
@@ -81,7 +81,7 @@ static class Program
     // Whether the install lock is free for another process: the bootstrap must hold none while this program installs.
     static bool Free()
     {
-        using (var held = new System.Threading.Mutex(false, @"Local\CodexAutoResume.Install"))
+        using (var held = new System.Threading.Mutex(false, @"Local\AgentAutoResume.Install"))
         {
             bool got;
             try { got = held.WaitOne(0); }
@@ -172,7 +172,7 @@ class HandoverRunTests(unittest.TestCase):
         (self.home / "runtime" / "python.exe").write_bytes(b"not a real interpreter")
         (self.home / "app" / ".codex-plugin").mkdir(parents=True)
         (self.home / "app" / ".codex-plugin" / "plugin.json").write_text(
-            json.dumps({"name": "codex-auto-resume", "version": version}), encoding="utf-8")
+            json.dumps({"name": "agent-auto-resume", "version": version}), encoding="utf-8")
         (self.home / "app" / "scripts").mkdir()
         (self.home / "app" / "src" / "codex_auto_resume").mkdir(parents=True)
         if edition == "advanced":
@@ -199,7 +199,7 @@ class HandoverRunTests(unittest.TestCase):
                     entries.append("payload/app/src/%s/__init__.py" % PACKAGE)
                 for entry in entries:
                     if entry.endswith(".codex-plugin/plugin.json"):
-                        bundle.writestr(entry, json.dumps({"name": "codex-auto-resume", "version": plugin_version}))
+                        bundle.writestr(entry, json.dumps({"name": "agent-auto-resume", "version": plugin_version}))
                     elif entry == "install/install.ps1":
                         bundle.writestr(entry, stub_installer())
                     else:
@@ -207,7 +207,7 @@ class HandoverRunTests(unittest.TestCase):
         return path
 
     def run_it(self, latest=None, served=None, setup_code=None, given="", digest=None, **arguments):
-        environment = dict(os.environ, CODEX_AUTO_RESUME_PLUGIN_HOME=str(self.home), CODEX_AUTO_RESUME_OUTSIDE="1",
+        environment = dict(os.environ, AGENT_AUTO_RESUME_PLUGIN_HOME=str(self.home), AGENT_AUTO_RESUME_OUTSIDE="1",
                            TEMP=str(self.temp), TMP=str(self.temp),
                            CAR_SCRIPT=str(self.plugin / "scripts" / "bootstrap.ps1"),
                            CAR_ARGUMENTS=json.dumps(arguments), CAR_REQUESTS=str(self.requests),
@@ -235,7 +235,7 @@ class HandoverRunTests(unittest.TestCase):
         return said
 
     def assertLeftNothing(self):
-        self.assertEqual(sorted(self.temp.glob("codex-auto-resume-*")), [], "the run's folder outlived it")
+        self.assertEqual(sorted(self.temp.glob("agent-auto-resume-*")), [], "the run's folder outlived it")
 
     def refused(self, path: Path, why: str, **arguments):
         code, output = self.run_it(ArchivePath=str(path), **arguments)
@@ -350,7 +350,7 @@ class HandoverRunTests(unittest.TestCase):
     # ----------------------------------------------------------------------------- 3. version, edition, format
     def test_another_version_edition_or_format_is_refused(self):
         cases = ({"version": "9.9.8"}, {"edition": "advanced"}, {"edition": "Standard"},
-                 {"format": "codex-auto-resume/setup-handover/2"}, {"format": None}, {"version": 9},
+                 {"format": "agent-auto-resume/setup-handover/2"}, {"format": None}, {"version": 9},
                  {"setup": None})
         for said in cases:
             with self.subTest(said):
@@ -401,12 +401,12 @@ class HandoverRunTests(unittest.TestCase):
     def test_a_python_shaped_archive_without_the_marker_is_installed_as_before(self):
         code, output = self.run_it(ArchivePath=str(self.archive(python=True, marker=None)), NoStartup=True)
         self.assertEqual(code, 0, output[-2000:])
-        self.assertIn("Archive contents verified as Codex Auto Resume v9.9.9", output)
+        self.assertIn("Archive contents verified as Agent Auto Resume v9.9.9", output)
         self.assertIn("  Installing", output)
         for word in ("setup program", "handover", "Handing over"):
             self.assertNotIn(word, output)
         self.assertEqual(json.loads(self.installed.read_text(encoding="utf-8-sig")),
-                         {"PluginName": "codex-auto-resume", "SkipStartup": "True"})
+                         {"PluginName": "agent-auto-resume", "SkipStartup": "True"})
         self.assertFalse(self.handed.exists())
         self.assertLeftNothing()
 
@@ -417,7 +417,7 @@ class HandoverRunTests(unittest.TestCase):
     def test_a_python_shaped_archive_with_the_marker_passes_test_archive_then_hands_over(self):
         code, output = self.run_it(ArchivePath=str(self.archive(python=True)))
         self.assertEqual(code, 17, output[-2000:])
-        verified = output.index("Archive contents verified as Codex Auto Resume v9.9.9")
+        verified = output.index("Archive contents verified as Agent Auto Resume v9.9.9")
         self.assertLess(verified, output.index("Handing over to the setup program of v9.9.9"))
         self.assertFalse(self.installed.exists(), "the marker wins: install.ps1 is not run")
         self.assertEqual(self.handed_over()["arguments"], ["-Handover", "install", "-Edition", "standard"])
@@ -526,8 +526,8 @@ PROBE = r"""
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$flow = $assembly.GetType('CodexAutoResume.InstallerFlow', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$flow = $assembly.GetType('AgentAutoResume.InstallerFlow', $true)
 $flags = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $run = $form.GetMethod('RunBootstrap', $flags)
 $pick = $form.GetMethod('PickLine', $flags)
@@ -573,7 +573,7 @@ class DashboardReadsTheHandoverTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll", *[str(path) for path in guiscan.sources()]],

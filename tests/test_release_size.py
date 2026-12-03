@@ -94,7 +94,7 @@ class ShippedListTests(unittest.TestCase):
         return {name.replace("./assets/", "", 1) for name in named}
 
     def test_the_assets_that_ship_are_the_plugins_and_the_icon(self):
-        self.assertEqual(set(self.make.SHIPPED_ASSETS), self.plugin_paths() | {"codex-auto-resume.ico"})
+        self.assertEqual(set(self.make.SHIPPED_ASSETS), self.plugin_paths() | {"agent-auto-resume.ico"})
 
     def test_no_other_asset_reaches_the_payload(self):
         shipped = {name[len("assets/"):] for name in self.app if name.startswith("assets/")}
@@ -391,7 +391,7 @@ class BudgetTests(unittest.TestCase):
             return "locales"
         if name.startswith("src/codex_auto_resume/mcp/assets/"):
             return "panel assets"
-        if name.startswith(("src/codex_auto_resume_advanced/", "skills/codex-auto-resume-advanced/")):
+        if name.startswith(("src/codex_auto_resume_advanced/", "skills/agent-auto-resume-advanced/")):
             return "advanced"
         return name.split("/")[0]
 

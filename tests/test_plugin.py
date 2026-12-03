@@ -28,10 +28,10 @@ import srcscan  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / ".codex-plugin" / "plugin.json"
 MARKETPLACE = ROOT / ".agents" / "plugins" / "marketplace.json"
-SKILL = ROOT / "skills" / "codex-auto-resume" / "SKILL.md"
+SKILL = ROOT / "skills" / "agent-auto-resume" / "SKILL.md"
 MCP_COMPANION = ROOT / "build" / "plugin-mcp.json"
-PLUGIN_NAME = "codex-auto-resume"
-OURS = "codex-auto-resume-windows"   # the marketplace this product ships under
+PLUGIN_NAME = "agent-auto-resume"
+OURS = "agent-auto-resume-windows"   # the marketplace this product ships under
 
 
 class MutexHolder:
@@ -121,7 +121,7 @@ class ManifestTests(unittest.TestCase):
         self.assertTrue(command.startswith("./"), command)
         self.assertNotIn("..", command)
         self.assertNotIn(":", command)
-        self.assertIn(command.rsplit("/", 1)[-1], {"codex-auto-resume-mcp.exe"})
+        self.assertIn(command.rsplit("/", 1)[-1], {"agent-auto-resume-mcp.exe"})
 
     def test_the_mcp_server_declares_no_environment_or_network(self):
         server = json.loads(MCP_COMPANION.read_text(encoding="utf-8"))["mcpServers"][PLUGIN_NAME]
@@ -232,12 +232,12 @@ class AutostartOwnershipTests(unittest.TestCase):
         self.assertTrue(startup.belongs_to(command, home))
 
     def test_launcher_inside_the_home_belongs_to_it(self):
-        home = Path(r"C:\Users\someone\AppData\Local\codex-auto-resume")
+        home = Path(r"C:\Users\someone\AppData\Local\agent-auto-resume")
         command = startup.command_line(home / "watcher-launcher.py", None, launcher=Path(r"C:\Py\pythonw.exe"))
         self.assertTrue(startup.belongs_to(command, home))
 
     def test_a_different_installation_is_not_ours(self):
-        mine = Path(r"C:\Users\someone\AppData\Local\codex-auto-resume")
+        mine = Path(r"C:\Users\someone\AppData\Local\agent-auto-resume")
         theirs = Path(r"C:\Users\someone\checkout")
         command = startup.command_line(theirs / "src" / "auto_resume.py", theirs, launcher=Path(r"C:\Py\pythonw.exe"))
         self.assertFalse(startup.belongs_to(command, mine))
@@ -338,7 +338,7 @@ class BridgeTests(unittest.TestCase):
         #
         # The named functions below were guarded one at a time, and `install_protocol`
         # was not among them - so every run of this suite wrote a real
-        # `codex-auto-resume:` handler into the user's HKCU, pointing at a temp
+        # `agent-auto-resume:` handler into the user's HKCU, pointing at a temp
         # directory that no longer existed by the time the test finished. It was found
         # by an uninstall correctly reporting that the handler belonged to a different
         # installation. Faking the registry module itself covers every function at once,
@@ -399,7 +399,7 @@ class BridgeTests(unittest.TestCase):
 
     def _through_launcher(self, command: str) -> list[str]:
         """What the launcher would hand to the command-line interface for this command."""
-        sample = "codex-auto-resume:cancel?i=" + "ab" * 32
+        sample = "agent-auto-resume:cancel?i=" + "ab" * 32
         argv = startup.parse_command(command)
         # Windows substitutes the real URI for %1 before launching. The interpreter's own options (remote debugging
         # off, v0.6.19-beta.3) are the interpreter's: the launcher sees what follows its own path.
@@ -849,8 +849,8 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("checksum mismatch", self.text)
 
     def test_it_checks_the_archive_carries_the_runtime_and_the_plugin(self):
-        for required in ("payload/runtime/python.exe", "payload/app/mcp/codex-auto-resume-mcp.exe",
-                         "payload/CodexAutoResumeSettings.exe"):
+        for required in ("payload/runtime/python.exe", "payload/app/mcp/agent-auto-resume-mcp.exe",
+                         "payload/AgentAutoResumeSettings.exe"):
             self.assertIn(required, self.text)
 
     # What the bootstraps of v0.5.2 to v0.6.4 require of an archive ($required in Test-Archive, and from
@@ -858,9 +858,9 @@ class ReleaseWorkflowTests(unittest.TestCase):
     # update, so an archive missing any of these is one they refuse: the release must never publish it.
     PUBLISHED_BOOTSTRAPS_REQUIRE = frozenset({
         "payload/runtime/python.exe", "payload/app/src/codex_auto_resume/mcpserver.py",
-        "payload/app/mcp/codex-auto-resume-mcp.exe", "payload/app/.mcp.json",
+        "payload/app/mcp/agent-auto-resume-mcp.exe", "payload/app/.mcp.json",
         "payload/app/.codex-plugin/plugin.json", "payload/app/scripts/plugin_setup.py",
-        "payload/CodexAutoResumeSettings.exe", "payload/codex-auto-resume.ico",
+        "payload/AgentAutoResumeSettings.exe", "payload/agent-auto-resume.ico",
         "install/install.ps1", "Install.cmd"})
 
     def checked(self):
@@ -988,7 +988,7 @@ class PythonFloorTests(unittest.TestCase):
                      "python3 scripts/plugin_setup.py"):
             self.assertNotIn(gone, text, gone)
         self.assertIn("bootstrap.ps1", text)
-        self.assertIn(r".codex-auto-resume\runtime\python.exe", text)
+        self.assertIn(r".agent-auto-resume\runtime\python.exe", text)
 
     def test_the_bundled_runtime_is_at_least_the_floor(self):
         builder = _load("make_release", ROOT / "build" / "make_release.py")

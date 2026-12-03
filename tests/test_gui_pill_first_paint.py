@@ -42,7 +42,7 @@ using System.IO;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal static class PillFirstProbe
     {
@@ -138,7 +138,7 @@ class PillFirstPaintTests(unittest.TestCase):
         cls.answers = {}
         # Two installations: one whose plugin.json names the version (the window's own folder is its root), and one with
         # none - a copy of the window anywhere else.
-        for name, manifest in (("installed", {"name": "codex-auto-resume", "version": "0.6.24"}), ("bare", None)):
+        for name, manifest in (("installed", {"name": "agent-auto-resume", "version": "0.6.24"}), ("bare", None)):
             folder = work / name
             folder.mkdir()
             for copied in ("strings.json", "scales.json"):
@@ -149,7 +149,7 @@ class PillFirstPaintTests(unittest.TestCase):
                 (folder / "app" / "src" / "codex_auto_resume").mkdir(parents=True)
             exe = folder / "PillFirst.exe"
             built = subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
-                                    "/main:CodexAutoResume.PillFirstProbe",
+                                    "/main:AgentAutoResume.PillFirstProbe",
                                     "/win32manifest:" + str(ROOT / "gui" / "app.manifest"),
                                     "/reference:System.dll", "/reference:System.Drawing.dll",
                                     "/reference:System.Windows.Forms.dll",

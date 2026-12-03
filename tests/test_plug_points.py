@@ -942,7 +942,7 @@ class ProofReaderTests(PluggedCase):
         self.assertEqual([row["id"] for row in self.h.source.queued_rows(T1, cid)], [queued])
 
     def test_nothing_wider_than_a_proof_is_looked_for(self):
-        for wrong in ("a", "", "codex", T1, "[codex-auto-resume:zz]", None, 7):
+        for wrong in ("a", "", "codex", T1, "[agent-auto-resume:zz]", None, 7):
             with self.subTest(wrong=wrong):
                 with self.assertRaises(Exception):
                     self.h.source.marker_rows(T1, wrong)
@@ -2172,7 +2172,7 @@ class SupervisionTests(unittest.TestCase):
         relaunch.assert_called_once()
         self.assertEqual(plug.asked, [("supervise", ({"phase": "start"},))])
         plug.asked.clear()
-        self.launch(["activate", "codex-auto-resume:open?page=pending"], 0, plug)
+        self.launch(["activate", "agent-auto-resume:open?page=pending"], 0, plug)
         self.assertEqual(plug.asked, [])
 
     def test_an_engine_from_before_editions_has_no_plug_to_ask(self):

@@ -26,7 +26,7 @@ class Mutex:
     """
     def __init__(self, name: str, timeout: float = 5.0):
         identity = os.path.normcase(str(Path.home().resolve())) + "\0" + str(name)
-        self.name = "Local\\codex-auto-resume-" + hashlib.sha256(identity.encode("utf-8")).hexdigest()
+        self.name = "Local\\agent-auto-resume-" + hashlib.sha256(identity.encode("utf-8")).hexdigest()
         self.timeout = max(0.0, min(float(timeout), 60.0))
         self.handle = None
         self.abandoned = False
@@ -67,7 +67,7 @@ class StopEvent:
 
     def __init__(self, name: str):
         identity = os.path.normcase(str(Path.home().resolve())) + "::stop::" + str(name)
-        self.name = "Local\\codex-auto-resume-stop-" + hashlib.sha256(identity.encode("utf-8")).hexdigest()
+        self.name = "Local\\agent-auto-resume-stop-" + hashlib.sha256(identity.encode("utf-8")).hexdigest()
         self.handle = None
 
     @staticmethod
@@ -131,7 +131,7 @@ class WakeEvent:
 
     def __init__(self, name: str):
         identity = os.path.normcase(str(Path.home().resolve())) + "::wake::" + str(name)
-        self.name = "Local\\codex-auto-resume-wake-" + hashlib.sha256(identity.encode("utf-8")).hexdigest()
+        self.name = "Local\\agent-auto-resume-wake-" + hashlib.sha256(identity.encode("utf-8")).hexdigest()
         self.handle = None
 
     def __enter__(self):
@@ -173,7 +173,7 @@ class DemoEvent(WakeEvent):
 
     def __init__(self, name: str):
         identity = os.path.normcase(str(Path.home().resolve())) + "::demo::" + str(name)
-        self.name = "Local\\codex-auto-resume-demo-" + hashlib.sha256(identity.encode("utf-8")).hexdigest()
+        self.name = "Local\\agent-auto-resume-demo-" + hashlib.sha256(identity.encode("utf-8")).hexdigest()
         self.handle = None
 
     def taken(self) -> bool:

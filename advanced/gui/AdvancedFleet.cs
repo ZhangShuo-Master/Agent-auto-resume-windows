@@ -1,6 +1,6 @@
 // ADVANCED-EDITION-CODE: in the advanced edition's window, never the standard one's.
 //
-// Codex Auto Resume - See your other PCs: the Overview's Other PCs list, and the card this PC's name and folder are chosen on
+// Agent Auto Resume - See your other PCs: the Overview's Other PCs list, and the card this PC's name and folder are chosen on
 // (v0.6.22, plans/v0619-design/D-remote.md).
 //
 // While the capability is on, the Overview gains a card under its two rows of cards: flat hairline rows, one for each other
@@ -28,7 +28,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {

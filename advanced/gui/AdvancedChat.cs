@@ -1,6 +1,6 @@
 // ADVANCED-EDITION-CODE: in the advanced edition's window, never the standard one's.
 //
-// Codex Auto Resume - chat with a conversation, on a Chat page of its own (v0.6.19).
+// Agent Auto Resume - chat with a conversation, on a Chat page of its own (v0.6.19).
 //
 // While Chat with a conversation in the Dashboard is on, a Chat tab sits right of the Advanced features tab (and only
 // then); it opens the Chat page, and is drawn as the chosen tab while that page is on screen (the owner's decision of
@@ -29,7 +29,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {

@@ -1,4 +1,4 @@
-// Codex Auto Resume - the window's JSON reader, and the words it keeps.
+// Agent Auto Resume - the window's JSON reader, and the words it keeps.
 //
 // The window talks to the watcher in JSON and has no framework to read it with, so this is the
 // reader: values, objects, arrays and the escapes, and nothing else. `StringsCache` is beside
@@ -15,7 +15,7 @@ using System.Text;
 using System.Windows.Forms;
 using System.Windows.Forms.Automation;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal static class Json
     {
@@ -294,7 +294,7 @@ namespace CodexAutoResume
                     if (preference == null) return null;
                     key.Append(PreferencePart).Append(preference);
                 }
-                foreach (string name in new[] { "CODEX_AUTO_RESUME_LANG", "LC_ALL", "LC_MESSAGES", "LANG" })
+                foreach (string name in new[] { "AGENT_AUTO_RESUME_LANG", "LC_ALL", "LC_MESSAGES", "LANG" })
                     key.Append('|').Append(name).Append(' ').Append(Environment.GetEnvironmentVariable(name) ?? "");
                 key.Append("|windows ").Append(PreferredLanguages());
                 return key.ToString();

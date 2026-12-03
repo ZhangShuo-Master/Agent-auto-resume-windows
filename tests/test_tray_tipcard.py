@@ -466,7 +466,7 @@ class AccessibleTests(unittest.TestCase):
     class Card:
         hwnd = None
         visible = True
-        text = "Codex Auto Resume · Advanced\n2 waiting · next check in 3:20\n5-hour 87%"
+        text = "Agent Auto Resume · Advanced\n2 waiting · next check in 3:20\n5-hour 87%"
 
     @staticmethod
     def call(pointer, slot, *types):

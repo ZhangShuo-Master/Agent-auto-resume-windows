@@ -293,11 +293,15 @@ class WatchLoop:
                 pass
 
     def _new_reading(self, engine):
-        """The engine's last usage reading, the first time the heartbeat is handed it (v0.6.11) - None
-        otherwise, which leaves the one stored as it is. Asked of what the engine already read; this
-        reads nothing."""
+        """The engine's last usage reading, falling back to Antigravity only if Codex is absent."""
+        homes = getattr(self, "_homes", None)
         try:
-            reading = engine.last_usage() if engine is not None else None
+            if engine is not None:
+                reading = engine.last_usage()
+            elif homes is not None:
+                reading = homes.last_antigravity_usage()
+            else:
+                reading = None
         except Exception:
             return None
         if reading is None or reading[0] == getattr(self, "_reading_kept", None):
@@ -386,28 +390,44 @@ class WatchLoop:
                     # this tick, never end the watcher for the whole session.
                     # v0.6.13: and built again when Codex has moved or replaced its engine, which an
                     # update does - discovery and every engine check then run as at the start.
-                    if engine is not None and self.engine_moved():
+                    self.refresh_settings(engine)
+                    if getattr(self, "_settings_good", True) is False:
+                        raise Unreadable("not read yet", True)
+                    codex_on = bool((self.settings or {}).get("codex_enabled", True))
+                    if not codex_on:
                         engine = None
-                    if engine is None:
-                        try:
-                            engine = self.engine(store)
-                        finally:
-                            # With or without an engine: a refused engine is reported as
-                            # what it is, and the gate's word is settled before any tick.
-                            self._compatibility_tick()
-                    else:
-                        self.refresh_settings(engine)
                         self._compatibility_tick()
+                    else:
+                        if engine is not None and self.engine_moved():
+                            engine = None
+                        if engine is None:
+                            try:
+                                engine = self.engine(store)
+                            except (StateFromNewerVersion, RecordSchemaMismatch, Unreadable, StoreError):
+                                raise
+                            except Exception:
+                                self._record_failure("initialising Codex adapter")
+                                engine = None
+                            finally:
+                                self._compatibility_tick()
+                        else:
+                            self._compatibility_tick()
                     enabled = store.settings()["enabled"]
                     if enabled != last_enabled:
                         self.logger.info("auto-resume is %s", "enabled" if enabled else "disabled (kill switch active; no submissions)")
                         last_enabled = enabled
                     # Before any gate runs: what fell due during a long sleep waits for a person first.
                     if waking is not None:
-                        waking.before(engine, self.settings)
-                    engine.tick()
-                    ok = True
+                        target_for_sleep = engine if engine is not None else self._homes.first_active_engine()
+                        slept = waking.before(target_for_sleep, self.settings)
+                        if slept:
+                            self._homes.clear_caches_after_sleep()
+                    if engine is not None:
+                        engine.tick()
+                        ok = True
                     self._other_homes(store)
+                    if engine is None and (not codex_on or self._homes.has_active_antigravity()):
+                        ok = True
                 except (StateFromNewerVersion, RecordSchemaMismatch):
                     # A newer version's state, or its rows met mid-tick: never a corruption,
                     # and never something this version should keep trying to read.
@@ -423,7 +443,8 @@ class WatchLoop:
                 except Exception:
                     self._record_failure("initialising Codex adapter" if engine is None else "tick")
                 awake = self._keep_awake(waking, store, ok)
-                self._after_work(afterwork, store, engine, ok, waking)
+                afterwork_engine = self._homes.afterwork_engine(engine)
+                self._after_work(afterwork, store, afterwork_engine, ok, waking)
                 # v0.6.11: after the tick, never inside it - its memory, and whether the guard stops it.
                 stopping = self._memory(health, guard=not once)
                 self._heartbeat(store, session, started, ok, engine, awake, health)
@@ -438,7 +459,7 @@ class WatchLoop:
                     self._edition_surface(store)
                 last_tick = time.monotonic()
                 if once:
-                    if engine is None:
+                    if bool((self.settings or {}).get("codex_enabled", True)) and engine is None and not self._homes.has_active_antigravity():
                         exit_code = EXIT_ERROR
                     end = WatcherEnd.CLEAN
                     break
@@ -489,7 +510,10 @@ class WatchLoop:
             # An engine not built because the settings file cannot be read (review K5; App.engine raises Unreadable
             # while `_settings_good` is False) is no engine missing: that file has its own word, and the engine is not
             # looked for until it can be read.
-            missing = engine is None and getattr(self, "_settings_good", True) is not False
+            homes = getattr(self, "_homes", None)
+            ag_active = homes is not None and homes.has_active_antigravity()
+            codex_on = bool((self.settings or {}).get("codex_enabled", True))
+            missing = codex_on and engine is None and getattr(self, "_settings_good", True) is not False and not ag_active
             unreadable = getattr(engine, "detection_failed", None) is True
             # The process list is asked only where a detection rule is met: a tick that met none counts nothing.
             judge.tick(_app_runs() if missing or unreadable else False,

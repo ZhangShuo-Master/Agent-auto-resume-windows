@@ -74,7 +74,7 @@ class WatcherStartedAgainTests(unittest.TestCase):
                   "$SkipStartup = $false\n$InstallHome = %s\n$OwnedHome = $InstallHome\n"
                   "$AppDir = Join-Path $InstallHome 'app'\n$RunDir = Join-Path $InstallHome 'runtime'\n"
                   "$Python = Join-Path $RunDir 'python.exe'\n"
-                  "$Journal = Join-Path $InstallHome '.codex-auto-resume-install-journal.json'\n"
+                  "$Journal = Join-Path $InstallHome '.agent-auto-resume-install-journal.json'\n"
                   % (ps_literal(self.calls), setup_code, ps_literal(self.home)) + body)
         path = self.folder / "probe.ps1"
         path.write_text(source, encoding="utf-8-sig")

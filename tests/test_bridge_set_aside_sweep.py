@@ -1,6 +1,6 @@
 """The Dashboard's bridge sweeps what an update set aside and could not delete (v0.6.24, the owner 2026-11-15).
 
-An in-app update renames the running CodexAutoResumeSettings.exe - the window that runs the update - to
+An in-app update renames the running AgentAutoResumeSettings.exe - the window that runs the update - to
 `.old-<stamp>`. The watcher's sweep (runtime/setaside.py) runs as the watcher starts, while that window is still open,
 so the v0.6.23 final's live acceptance found the previous exe in the installation after the in-app update, until the
 next install; an update over a stopped watcher starts no watcher at all. The long-lived bridge of the Dashboard that
@@ -49,7 +49,7 @@ class SweepSoonTests(unittest.TestCase):
         self.assertTrue(worker.daemon, "never keeps the bridge alive")
 
     def test_an_old_window_still_open_is_left_and_taken_once_it_has_gone(self):
-        old = self.home / ("CodexAutoResumeSettings.exe.old-" + STAMP)
+        old = self.home / ("AgentAutoResumeSettings.exe.old-" + STAMP)
         old.write_bytes(b"MZ" * 1000)
         handle = open(old, "rb")             # as a running program holds its file: no delete while open
         self.addCleanup(lambda: handle.closed or handle.close())
@@ -64,9 +64,9 @@ class SweepSoonTests(unittest.TestCase):
         self.assertEqual(self.waited, list(controlcli.SWEEP_AFTER[:3]), "looked again while it was in use, then stopped")
 
     def test_it_stops_after_a_look_that_leaves_nothing(self):
-        old = self.home / ("CodexAutoResumeSettings.exe.old-" + STAMP)
+        old = self.home / ("AgentAutoResumeSettings.exe.old-" + STAMP)
         old.write_bytes(b"MZ")
-        keep = self.home / "CodexAutoResumeSettings.exe"
+        keep = self.home / "AgentAutoResumeSettings.exe"
         keep.write_bytes(b"MZ")
         self.run_soon()
         self.assertFalse(old.exists())
@@ -75,7 +75,7 @@ class SweepSoonTests(unittest.TestCase):
         self.assertGreater(controlcli.SWEEP_AFTER[0], 0)
 
     def test_a_copy_in_use_to_the_end_is_left_for_the_next_start(self):
-        old = self.home / ("CodexAutoResumeSettings.exe.old-" + STAMP)
+        old = self.home / ("AgentAutoResumeSettings.exe.old-" + STAMP)
         old.write_bytes(b"MZ")
         with open(old, "rb"):
             self.run_soon()
@@ -86,7 +86,7 @@ class SweepSoonTests(unittest.TestCase):
         """It is the watcher's own sweep: nothing while an install runs, or its copy journal is there - and a closed
         gate is a reason to look again later, not an end (the v0.6.24 review: a Dashboard opened during an update or a
         Repair looked once and never again)."""
-        old = self.home / ("CodexAutoResumeSettings.exe.old-" + STAMP)
+        old = self.home / ("AgentAutoResumeSettings.exe.old-" + STAMP)
         old.write_bytes(b"MZ")
         with patch.object(windows, "install_in_progress", return_value=True):
             self.run_soon()
@@ -99,7 +99,7 @@ class SweepSoonTests(unittest.TestCase):
         self.assertEqual(self.waited, list(controlcli.SWEEP_AFTER))
 
     def test_an_install_that_ends_between_two_looks_is_swept_after_it(self):
-        old = self.home / ("CodexAutoResumeSettings.exe.old-" + STAMP)
+        old = self.home / ("AgentAutoResumeSettings.exe.old-" + STAMP)
         old.write_bytes(b"MZ")
         with patch.object(windows, "install_in_progress", side_effect=[True, False]):
             self.run_soon()
@@ -159,7 +159,7 @@ class RunningProgramTests(unittest.TestCase):
 
     def test_where_the_list_cannot_be_made_every_folder_is_left(self):
         tree = self.plant()
-        old = self.home / ("CodexAutoResumeSettings.exe.old-" + STAMP)
+        old = self.home / ("AgentAutoResumeSettings.exe.old-" + STAMP)
         old.write_bytes(b"MZ")
         self.assertEqual(self.sweep(running=lambda: None), (1, 1))
         self.assertTrue(tree.exists())

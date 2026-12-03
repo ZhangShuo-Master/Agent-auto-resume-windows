@@ -1,7 +1,7 @@
 {
  "events": [
   {
-   "line": "Codex Auto Resume setup: unpacking ${archive} into C:\\Users\\ExampleUser\\AppData\\Local\\Temp\\CodexAutoResume-Setup-5f0c2a9e41b7d386",
+   "line": "Agent Auto Resume setup: unpacking ${archive} into C:\\Users\\ExampleUser\\AppData\\Local\\Temp\\AgentAutoResume-Setup-5f0c2a9e41b7d386",
    "hold": 300
   },
   {

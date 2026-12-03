@@ -326,7 +326,7 @@ class StopFlagTests(ac.AdvancedCase):
         kernel.signalled = True
         self.assertTrue(flag.signalled())
         name = stopflag.event_name(self.paths)
-        self.assertTrue(name.startswith("Local\\codex-auto-resume-stop-"))
+        self.assertTrue(name.startswith("Local\\agent-auto-resume-stop-"))
         self.assertEqual(kernel.calls, [("create", True, False, name), ("wait", 77, 0), ("wait", 77, 0)])
         for verb in ("set", "reset"):
             self.assertFalse(any(call[0] == verb for call in kernel.calls), "never signalled or reset here")

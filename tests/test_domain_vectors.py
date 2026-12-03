@@ -135,30 +135,30 @@ class MarkerTests(unittest.TestCase):
                 for key, marked in ((KEY, KEY[:16]), ("rec-0001", "rec-0001")):
                     with self.subTest(key):
                         self.assertTrue(store.register(failure(key, THREAD, str(uuid.uuid4())), 111.0))
-                        self.assertEqual(store.get(key)["marker"], "[codex-auto-resume:%s]" % marked)
+                        self.assertEqual(store.get(key)["marker"], "[agent-auto-resume:%s]" % marked)
 
     def test_the_history_reader_looks_only_for_a_marker_of_an_exact_id(self):
         accepted = []
-        for text in ("[codex-auto-resume:%s]" % KEY, "[codex-auto-resume:%s]" % KEY.upper(),
-                     "[codex-auto-resume:%s]\n" % KEY, " [codex-auto-resume:%s]" % KEY,
-                     "[codex-auto-resume:%s]" % KEY[:-1], "[codex-auto-resume:rec-0001]",
-                     "[codex-auto-resume: %s]" % KEY, "codex-auto-resume:%s" % KEY, None,
+        for text in ("[agent-auto-resume:%s]" % KEY, "[agent-auto-resume:%s]" % KEY.upper(),
+                     "[agent-auto-resume:%s]\n" % KEY, " [agent-auto-resume:%s]" % KEY,
+                     "[agent-auto-resume:%s]" % KEY[:-1], "[agent-auto-resume:rec-0001]",
+                     "[agent-auto-resume: %s]" % KEY, "agent-auto-resume:%s" % KEY, None,
                      # v0.6.11's short marker, and the spellings next to it that are not one.
-                     "[codex-auto-resume:%s]" % KEY[:16], "[codex-auto-resume:%s]" % KEY[:16].upper(),
-                     "[codex-auto-resume:%s]" % KEY[:15], "[codex-auto-resume:%s]" % KEY[:17],
-                     "[codex-auto-resume:%s]" % (KEY[:15] + "g"), " [codex-auto-resume:%s]" % KEY[:16]):
+                     "[agent-auto-resume:%s]" % KEY[:16], "[agent-auto-resume:%s]" % KEY[:16].upper(),
+                     "[agent-auto-resume:%s]" % KEY[:15], "[agent-auto-resume:%s]" % KEY[:17],
+                     "[agent-auto-resume:%s]" % (KEY[:15] + "g"), " [agent-auto-resume:%s]" % KEY[:16]):
             try:
                 codex.LocalSource._identity(THREAD, text)
             except codex.SourceError:
                 continue
             accepted.append(text)
-        self.assertEqual(accepted, ["[codex-auto-resume:%s]" % KEY, "[codex-auto-resume:%s]" % KEY[:16]])
+        self.assertEqual(accepted, ["[agent-auto-resume:%s]" % KEY, "[agent-auto-resume:%s]" % KEY[:16]])
 
     def test_the_one_implementation_writes_and_reads_the_same_marker(self):
-        self.assertEqual(ids.marker(KEY), "[codex-auto-resume:%s]" % KEY)
-        self.assertEqual(ids.marker("rec-0001"), "[codex-auto-resume:rec-0001]")
-        self.assertEqual(ids.short_marker(KEY), "[codex-auto-resume:%s]" % KEY[:16])
-        self.assertEqual(ids.short_marker("rec-0001"), "[codex-auto-resume:rec-0001]")
+        self.assertEqual(ids.marker(KEY), "[agent-auto-resume:%s]" % KEY)
+        self.assertEqual(ids.marker("rec-0001"), "[agent-auto-resume:rec-0001]")
+        self.assertEqual(ids.short_marker(KEY), "[agent-auto-resume:%s]" % KEY[:16])
+        self.assertEqual(ids.short_marker("rec-0001"), "[agent-auto-resume:rec-0001]")
         self.assertEqual(ids.record_markers(KEY), (ids.short_marker(KEY), ids.marker(KEY)))
         self.assertEqual(ids.record_markers("rec-0001"), (ids.marker("rec-0001"),))
         self.assertTrue(ids.is_marker(ids.marker(KEY)))
@@ -220,8 +220,13 @@ class GateVectorTests(unittest.TestCase):
 # settings, and nothing else moved: notice_click (what a click on a notice opens) and notices_stay (the kinds of
 # notice that stay until clicked, none by default).
 DEFAULT_FILE = """{
+  "agy_exe": null,
+  "antigravity_auto_discover": true,
+  "antigravity_enabled": true,
+  "antigravity_homes": [],
   "ask_after_sleep_minutes": "off",
   "chain_time_ceiling": "off",
+  "codex_enabled": true,
   "codex_exe": null,
   "codex_homes": [],
   "config_version": 2,
@@ -499,14 +504,14 @@ class InterruptionIdAcceptanceTests(unittest.TestCase):
         for name, value in KEYS.items():
             if isinstance(value, str):
                 with self.subTest(name):
-                    self.assertEqual(notify.parse_cancel_uri("codex-auto-resume:cancel?i=" + quote(value, safe="")),
+                    self.assertEqual(notify.parse_cancel_uri("agent-auto-resume:cancel?i=" + quote(value, safe="")),
                                      KEY if name in HANDED_OVER else None)
 
     def test_the_history_reader_takes_only_the_exact_id_in_a_marker(self):
         for name, value in KEYS.items():
             if isinstance(value, str):
                 with self.subTest(name):
-                    self.assertEqual(answer(lambda: codex.LocalSource._identity(THREAD, "[codex-auto-resume:%s]" % value)),
+                    self.assertEqual(answer(lambda: codex.LocalSource._identity(THREAD, "[agent-auto-resume:%s]" % value)),
                                      ("ok", None) if name == "exact"
                                      else (codex.SourceError, "Invalid delivery identity", None))
 
@@ -515,7 +520,7 @@ class InterruptionIdAcceptanceTests(unittest.TestCase):
             for name, value in KEYS.items():
                 row = dict(self.row, **{field: value})
                 if field == "interruption_id":
-                    row["marker"] = "[codex-auto-resume:%s]" % value
+                    row["marker"] = "[agent-auto-resume:%s]" % value
                 with self.subTest(field=field, key=name):
                     kept = name in STORE_KEYS or (field == "parent_interruption_id" and value is None)
                     self.assertEqual(answer(lambda: store_module._validated_record(row)[field]),

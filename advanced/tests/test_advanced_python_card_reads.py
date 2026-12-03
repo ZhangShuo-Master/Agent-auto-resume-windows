@@ -40,7 +40,7 @@ Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::SetUnhandledExceptionMode([Windows.Forms.UnhandledExceptionMode]::ThrowException)
 try {
   $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-  $F = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+  $F = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
   $flags = [Reflection.BindingFlags]'Static,NonPublic,Public'
   $placeOf = $F.GetMethod('PlaceOf', $flags)
   $atPlace = $F.GetMethod('AtPlace', $flags)

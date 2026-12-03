@@ -41,7 +41,7 @@ public static class CarPlainVeil {
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-function T([string]$name) { return $assembly.GetType('CodexAutoResume.' + $name, $true) }
+function T([string]$name) { return $assembly.GetType('AgentAutoResume.' + $name, $true) }
 function P($target, [string]$name) { return $target.GetType().GetProperty($name, $instance).GetValue($target, $null) }
 function Pump([int]$ms) { $until = [DateTime]::Now.AddMilliseconds($ms); while ([DateTime]::Now -lt $until) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 3 } }
 $null = (T 'Palette').GetMethod('Adopt', $static, $null, [Type[]]@([string]), $null).Invoke($null, [object[]]@('light'))

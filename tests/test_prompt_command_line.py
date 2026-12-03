@@ -22,7 +22,7 @@ from codex_auto_resume.codex import transport
 
 THREAD = "0a1b2c3d-0001-7000-8000-000000000001"
 QUEUE = "0a1b2c3d-0003-7000-8000-000000000003"
-MARKER = "[codex-auto-resume:0123456789abcdef]"
+MARKER = "[agent-auto-resume:0123456789abcdef]"
 # The longest program path the room is made for: MAX_PATH, under a folder with a space, so it is quoted.
 LONGEST_EXE = "C:\\Program Files\\" + "a" * (260 - len("C:\\Program Files\\"))
 

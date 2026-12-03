@@ -166,7 +166,7 @@ Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Windows.Forms
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $flags = [Reflection.BindingFlags]'Static,NonPublic,Public'
-$place = $assembly.GetType('CodexAutoResume.SettingsForm', $true).GetMethod('RenderMenuPlace', $flags)
+$place = $assembly.GetType('AgentAutoResume.SettingsForm', $true).GetMethod('RenderMenuPlace', $flags)
 $reach = [Windows.Forms.Padding]::new(18, 18, 18, 18)
 $out = @()
 foreach ($case in @(@(100, 100), @(950, 100), @(100, 600), @(950, 600))) {

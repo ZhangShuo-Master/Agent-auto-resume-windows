@@ -557,3 +557,63 @@ def _local_free(pointer) -> None:
     k.LocalFree.argtypes = [C.c_void_p]
     k.LocalFree.restype = C.c_void_p
     k.LocalFree(pointer)
+
+
+class _TcpRowOwnerPid(C.Structure):
+    _fields_ = [("state", W.DWORD), ("local_addr", W.DWORD), ("local_port", W.DWORD),
+                ("remote_addr", W.DWORD), ("remote_port", W.DWORD), ("owning_pid", W.DWORD)]
+
+
+_AF_INET = 2
+_TCP_TABLE_OWNER_PID_LISTENER = 3
+_MIB_TCP_STATE_LISTEN = 2
+_LOOPBACK_NET_ORDER = 0x0100007F
+_ANY_NET_ORDER = 0
+
+
+def tcp_listener_pid(port: int) -> int | None:
+    """PID listening on loopback TCP `port`, or None when absent, ambiguous, or unreadable.
+
+    Uses `iphlpapi!GetExtendedTcpTable` directly without opening sockets or importing
+    networking modules.
+    """
+    if os.name != "nt" or type(port) is not int or not 1 <= port <= 65535:
+        return None
+    try:
+        iphlpapi = C.WinDLL("iphlpapi", use_last_error=True)
+        iphlpapi.GetExtendedTcpTable.argtypes = [C.c_void_p, C.POINTER(W.DWORD), W.BOOL,
+                                                 W.ULONG, C.c_int, W.ULONG]
+        iphlpapi.GetExtendedTcpTable.restype = W.DWORD
+    except Exception:
+        return None
+    size = W.DWORD(0)
+    status = iphlpapi.GetExtendedTcpTable(None, C.byref(size), False, _AF_INET, _TCP_TABLE_OWNER_PID_LISTENER, 0)
+    if status not in (0, 122) or not size.value or size.value > 16 * 1024 * 1024:
+        return None
+    buf = C.create_string_buffer(size.value)
+    status = iphlpapi.GetExtendedTcpTable(buf, C.byref(size), False, _AF_INET, _TCP_TABLE_OWNER_PID_LISTENER, 0)
+    if status != 0 or size.value < C.sizeof(W.DWORD):
+        return None
+    count = W.DWORD.from_buffer(buf, 0).value
+    row_size = C.sizeof(_TcpRowOwnerPid)
+    max_rows = (size.value - C.sizeof(W.DWORD)) // row_size
+    if count > max_rows:
+        count = max_rows
+    exact, wildcard = set(), set()
+    for index in range(count):
+        row = _TcpRowOwnerPid.from_buffer(buf, C.sizeof(W.DWORD) + index * row_size)
+        if row.state != _MIB_TCP_STATE_LISTEN:
+            continue
+        raw_port = row.local_port & 0xFFFF
+        host_port = ((raw_port & 0xFF) << 8) | ((raw_port >> 8) & 0xFF)
+        if host_port != port or row.owning_pid <= 0:
+            continue
+        if row.local_addr == _LOOPBACK_NET_ORDER:
+            exact.add(int(row.owning_pid))
+        elif row.local_addr == _ANY_NET_ORDER:
+            wildcard.add(int(row.owning_pid))
+    if exact:
+        return next(iter(exact)) if len(exact) == 1 else None
+    if len(wildcard) == 1:
+        return next(iter(wildcard))
+    return None

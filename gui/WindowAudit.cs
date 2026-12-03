@@ -1,4 +1,4 @@
-// Codex Auto Resume - the layout audit: the window checking its own layout, on demand.
+// Agent Auto Resume - the layout audit: the window checking its own layout, on demand.
 //
 // Run by tests/test_gui_layout.py in every language at every scaling, and never by the window
 // a person opens. It reports what overlaps, what is clipped and what is off its card, in the
@@ -15,7 +15,7 @@ using System.Text;
 using System.Windows.Forms;
 using System.Windows.Forms.Automation;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {
@@ -118,7 +118,7 @@ namespace CodexAutoResume
                 var current = Json.Parse(settingsJson) as Dictionary<string, object>;
                 var snapshot = string.IsNullOrEmpty(snapshotJson) ? null : Json.Parse(snapshotJson) as Dictionary<string, object>;
                 // A bridge rooted where nothing is: anything that still asked it would fail at once.
-                string nowhere = Path.Combine(Path.GetTempPath(), "codex-auto-resume-layout-audit-" + Guid.NewGuid().ToString("N"));
+                string nowhere = Path.Combine(Path.GetTempPath(), "agent-auto-resume-layout-audit-" + Guid.NewGuid().ToString("N"));
                 using (var form = new SettingsForm(new PersistentBridge(nowhere, new Bridge(nowhere)), catalog, windowFont))
                 {
                     form.auditing = true;
@@ -451,7 +451,7 @@ namespace CodexAutoResume
                                                      defaultBefore.Style, GraphicsUnit.Point));
                 var catalog = Json.Parse(stringsJson) as Dictionary<string, object>;
                 var states = Json.Parse(statesJson) as List<object>;
-                string nowhere = Path.Combine(Path.GetTempPath(), "codex-auto-resume-layout-audit-" + Guid.NewGuid().ToString("N"));
+                string nowhere = Path.Combine(Path.GetTempPath(), "agent-auto-resume-layout-audit-" + Guid.NewGuid().ToString("N"));
                 using (var form = new SettingsForm(new PersistentBridge(nowhere, new Bridge(nowhere)), catalog, windowFont))
                 {
                     form.auditing = true;
@@ -1937,7 +1937,7 @@ namespace CodexAutoResume
                                                      defaultBefore.Style, GraphicsUnit.Point));
                 var catalog = Json.Parse(stringsJson) as Dictionary<string, object>;
                 var snapshot = Json.Parse(snapshotJson) as Dictionary<string, object>;
-                string nowhere = Path.Combine(Path.GetTempPath(), "codex-auto-resume-layout-audit-" + Guid.NewGuid().ToString("N"));
+                string nowhere = Path.Combine(Path.GetTempPath(), "agent-auto-resume-layout-audit-" + Guid.NewGuid().ToString("N"));
                 using (var form = new SettingsForm(new PersistentBridge(nowhere, new Bridge(nowhere)), catalog, windowFont))
                 {
                     form.auditing = true;

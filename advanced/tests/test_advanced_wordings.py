@@ -25,7 +25,7 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(wrapwords.check_custom("Stop at {stop_at}% of {window}; {percent} used, resets {reset}."),
                          "Stop at {stop_at}% of {window}; {percent} used, resets {reset}.")
         for text, code in (("", "empty"), ("   ", "empty"), (None, "empty"), ("x" * 2001, "too_long"),
-                           ("a\x00b", "control"), ("see [codex-auto-resume:00ff]", "marker"),
+                           ("a\x00b", "control"), ("see [agent-auto-resume:00ff]", "marker"),
                            ("{prompt}", "placeholder"), ("a { b", "placeholder"), ("a } b", "placeholder")):
             with self.subTest(text=repr(text)[:20]):
                 with self.assertRaises(wrapwords.WordingError) as raised:

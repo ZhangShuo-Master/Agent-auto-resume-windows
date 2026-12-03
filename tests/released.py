@@ -60,7 +60,7 @@ def run(tag: str, script: str, *arguments):
     source = package(tag)
     with tempfile.TemporaryDirectory(prefix="released-home-") as home:
         environment = dict(os.environ, PYTHONPATH=str(source), **{name: home for name in (
-            "USERPROFILE", "HOME", "LOCALAPPDATA", "APPDATA", "CODEX_HOME", "CODEX_AUTO_RESUME_HOME")})
+            "USERPROFILE", "HOME", "LOCALAPPDATA", "APPDATA", "CODEX_HOME", "AGENT_AUTO_RESUME_HOME")})
         done = subprocess.run([sys.executable, "-c", script, *map(str, arguments)], capture_output=True,
                               text=True, encoding="utf-8", env=environment, cwd=home,
                               creationflags=NO_WINDOW, timeout=300)

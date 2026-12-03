@@ -1,4 +1,4 @@
-// Codex Auto Resume - the days with a look of their own, as this window draws them: brand's one list of shapes (Brand.DayScene).
+// Agent Auto Resume - the days with a look of their own, as this window draws them: brand's one list of shapes (Brand.DayScene).
 
 using System;
 using System.Collections.Generic;
@@ -7,7 +7,7 @@ using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// One shape of brand's list: brand.days.element_at, read here.
     internal sealed class DayElement

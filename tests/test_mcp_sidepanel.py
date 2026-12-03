@@ -154,7 +154,7 @@ class DisplayModeTests(unittest.TestCase):
                          (tools.SETTINGS_UI, "text/html+skybridge", "<!doctype html>"))
         (reply,) = converse({"jsonrpc": "2.0", "id": 4, "method": "resources/list"})
         self.assertEqual(reply["result"]["resources"], [{
-            "uri": tools.SETTINGS_UI, "name": "Codex Auto Resume settings",
+            "uri": tools.SETTINGS_UI, "name": "Agent Auto Resume settings",
             "description": "The settings panel shown by open_settings.", "mimeType": "text/html+skybridge"}])
 
 
@@ -292,7 +292,7 @@ class LateResultTests(unittest.TestCase):
     """The side panel's tab calls the tool itself, and Codex may hand the page its result after the page
     has started: a page with nothing to draw from takes it when the host says it changed."""
 
-    EMPTY = "window.__CODEX_AUTO_RESUME__ = undefined;"
+    EMPTY = "window.__AGENT_AUTO_RESUME__ = undefined;"
 
     def test_a_result_that_arrives_after_the_page_started_is_drawn(self):
         for given in ("window.openai.toolOutput = window.LATE; fire('window', 'openai:set_globals', {globals: {}});",
@@ -377,7 +377,7 @@ function attached(node) { return ROOT_NODE.all(function (n) { return n === node;
 
 
 def beside_page(body, mode="fullscreen", extra="", data=None):
-    served = "window.__SERVED__ = JSON.parse(JSON.stringify(window.__CODEX_AUTO_RESUME__));"
+    served = "window.__SERVED__ = JSON.parse(JSON.stringify(window.__AGENT_AUTO_RESUME__));"
     return page(SAVEBAR + body, mode=mode, data=data, extra=served + "\n" + READS + "\n" + extra)
 
 

@@ -1,4 +1,4 @@
-// Codex Auto Resume - the setup program's window drawing frames of itself, offscreen, for the install motion picture
+// Agent Auto Resume - the setup program's window drawing frames of itself, offscreen, for the install motion picture
 // (build/make_install_motion.py). Picture-build only.
 //
 // This file is never part of anything shipped: it is not in gui/window.sources and not in what build/make_setup.py
@@ -35,7 +35,7 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal static class InstallerRender
     {
@@ -214,7 +214,7 @@ namespace CodexAutoResume
                 // version): the setup program's FlowFor is told what it reads of an installation (its edition and version),
                 // and no installation is read or written anywhere.
                 bool update = Str(job, "flow") == "update";
-                var flow = CodexAutoResumeSetup.SetupWindow.FlowFor(new string[0], Str(job, "home"), Str(job, "edition"),
+                var flow = AgentAutoResumeSetup.SetupWindow.FlowFor(new string[0], Str(job, "home"), Str(job, "edition"),
                                                                     update ? Str(job, "edition") : null, Str(job, "version"),
                                                                     update ? (Str(job, "from") ?? "") : "");
                 words = speaker(language);
@@ -794,7 +794,7 @@ namespace CodexAutoResume
         {
             int width = square.Width, height = square.Height;
             // The class by its full name: inside SettingsForm a member named Shape (a test probe's helper) would hide it.
-            var edge = new WindowShape.Edge(width, height, Palette.RadiusCard, global::CodexAutoResume.Shape.Smoothing,
+            var edge = new WindowShape.Edge(width, height, Palette.RadiusCard, global::AgentAutoResume.Shape.Smoothing,
                                             (dpi > 0 ? dpi : 96) / 96.0);
             int[] pixels = Argb(square);
             WindowShape.CutStill(pixels, edge, Palette.Line);

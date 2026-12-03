@@ -29,7 +29,7 @@ import secrets
 import sys
 import time
 
-from . import config, homefind, homes, interface, logbook, machine, oncewords, startup
+from . import antigravity_homes, config, homefind, homes, interface, logbook, machine, oncewords, startup
 from .domain import ids
 from .domain.plug import DEFER, EXTRA, Surface
 from .settings import is_custom_text
@@ -149,8 +149,8 @@ def _installation(control) -> dict:
     for name, relative in (("owner_marker", config.OWNER_MARKER),
                            ("runtime_record", "runtime.json"),
                            ("mcp_manifest", "app/.mcp.json"),
-                           ("mcp_launcher", "app/mcp/codex-auto-resume-mcp.exe"),
-                           ("settings_window", "CodexAutoResumeSettings.exe"),
+                           ("mcp_launcher", "app/mcp/agent-auto-resume-mcp.exe"),
+                           ("settings_window", "AgentAutoResumeSettings.exe"),
                            ("bundled_runtime", "runtime/python.exe"),
                            # The watcher runs under this one or not at all: without it nothing
                            # is registered or started, rather than a console interpreter.
@@ -223,7 +223,7 @@ def collect(control, *, now=None, redact=None, check=None, report=None) -> dict:
     redact = redact or Redactor()
     now = time.time() if now is None else now
     bundle = {
-        "format": "codex-auto-resume-diagnostics/1",
+        "format": "agent-auto-resume-diagnostics/1",
         "created_at": now,
         "note": ("Redacted: ids are aliases valid only inside this file; paths, the Windows user "
                  "name and e-mail addresses are removed. The logs never held prompts or replies. "
@@ -233,12 +233,19 @@ def collect(control, *, now=None, redact=None, check=None, report=None) -> dict:
         "system": _system(),
     }
     settings = control.get_settings()
-    settings = dict(settings, codex_exe="<set>" if settings.get("codex_exe") else None)
+    settings = dict(
+        settings,
+        codex_exe="<set>" if settings.get("codex_exe") else None,
+        agy_exe="<set>" if settings.get("agy_exe") else None,
+    )
     # Each further Codex home is a folder (with the Windows user name in it) and an alias the person wrote:
     # the bundle records only how many there are.
     if homes.FIELD in settings:
         named = settings[homes.FIELD]
         settings[homes.FIELD] = len(named) if isinstance(named, list) else None
+    if antigravity_homes.FIELD in settings:
+        ag_named = settings[antigravity_homes.FIELD]
+        settings[antigravity_homes.FIELD] = len(ag_named) if isinstance(ag_named, list) else None
     # v0.6.18: the folders set aside from the Dashboard's suggestion are paths too: only how many.
     if homefind.DISMISSED in settings:
         aside = settings[homefind.DISMISSED]
@@ -318,5 +325,5 @@ def write(control, target: Path, check=None, report=None) -> Path:
 
 
 def default_name(now=None) -> str:
-    return "codex-auto-resume-diagnostics-%s.json" % time.strftime("%Y%m%d-%H%M%S",
+    return "agent-auto-resume-diagnostics-%s.json" % time.strftime("%Y%m%d-%H%M%S",
                                                                    time.localtime(now or time.time()))

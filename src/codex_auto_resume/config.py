@@ -44,12 +44,12 @@ def _project_root(module: Path, levels: int = ROOT_SEARCH_LEVELS, package: str =
 
 
 PROJECT_ROOT = _project_root(Path(__file__).resolve())
-ENV_HOME = "CODEX_AUTO_RESUME_HOME"
-ENV_CODEX_EXE = "CODEX_AUTO_RESUME_CODEX_EXE"
+ENV_HOME = "AGENT_AUTO_RESUME_HOME"
+ENV_CODEX_EXE = "AGENT_AUTO_RESUME_CODEX_EXE"
 # Provenance marker: uninstall deletes ONLY inside a directory this tool created.
 # Without it, a name match alone could remove a user file that merely shares the name.
-OWNER_MARKER = ".owned-by-codex-auto-resume"
-OWNER_TEXT = "Created by codex-auto-resume. Deleting this file makes `uninstall` skip this directory.\n"
+OWNER_MARKER = ".owned-by-agent-auto-resume"
+OWNER_TEXT = "Created by agent-auto-resume. Deleting this file makes `uninstall` skip this directory.\n"
 
 
 class ConfigError(RuntimeError):
@@ -127,7 +127,7 @@ class Paths:
         self.entry_script = PROJECT_ROOT / "src" / "auto_resume.py"
         # Kept in the runtime home, not the versioned plugin cache: Windows reads the
         # icon lazily when it draws a toast, long after an update may have moved us.
-        self.icon_file = self.home / "codex-auto-resume.ico"
+        self.icon_file = self.home / "agent-auto-resume.ico"
 
     def confined(self, path: Path) -> bool:
         """True only if, after resolving ALL reparse points (NTFS junctions
@@ -138,7 +138,33 @@ class Paths:
             return False
         return resolved == self.home or resolved.is_relative_to(self.home)
 
+    def foreign_installation(self) -> bool:
+        """An upstream install or checkout must never acquire this application's ownership marker."""
+        for directory in (self.home, self.state_dir, self.logs_dir):
+            if (directory / ".owned-by-codex-auto-resume").exists():
+                return True
+        record = self.home / "runtime.json"
+        if record.is_file():
+            try:
+                identity = json.loads(record.read_text(encoding="utf-8-sig")).get("plugin_name")
+            except (OSError, ValueError, AttributeError):
+                return True
+            if identity not in ("agent-auto-resume", "agent-auto-resume-advanced"):
+                return True
+        for root in (self.home, self.home / "app"):
+            manifest = root / PLUGIN_MANIFEST
+            if manifest.exists():
+                try:
+                    name = json.loads(manifest.read_text(encoding="utf-8-sig"))["name"]
+                except (OSError, ValueError, KeyError, TypeError):
+                    return True
+                if name not in ("agent-auto-resume", "agent-auto-resume-advanced"):
+                    return True
+        return False
+
     def ensure(self) -> None:
+        if self.foreign_installation():
+            raise ConfigError("This directory belongs to another application.")
         for directory in (self.state_dir, self.logs_dir):
             if directory.is_symlink() or (directory.exists() and not self.confined(directory)):
                 raise ConfigError("Owned directory is a link/junction escaping the home; refusing")
@@ -178,7 +204,7 @@ class Paths:
         a deletion, to make the deletion's own check pass, would be theatre.
         """
         try:
-            if self.home.is_symlink() or not self.confined(self.home):
+            if self.foreign_installation() or self.home.is_symlink() or not self.confined(self.home):
                 return False
             self.home.mkdir(parents=True, exist_ok=True)
             marker = self.home / OWNER_MARKER
@@ -201,14 +227,14 @@ class Paths:
         1. the root carries our marker - written by `claim_home()` at install time;
         2. `config/` carries one - every installation has had that since v0.1, so an
            installation made before the root marker existed still uninstalls;
-        3. `runtime.json` names this very home - written by setup, and the only file
+        3. `runtime.json` names this product and this very home - written by setup, and the only file
            here that says which installation it belongs to.
 
         Any of the three is enough; none of them is true of a directory that merely
         happens to contain folders called `app` and `runtime`.
         """
         try:
-            if self.home.is_symlink() or not self.home.is_dir() or not self.confined(self.home):
+            if self.foreign_installation() or self.home.is_symlink() or not self.home.is_dir() or not self.confined(self.home):
                 return False
         except OSError:
             return False
@@ -218,7 +244,10 @@ class Paths:
         try:
             if not record.is_file() or record.is_symlink() or not self.confined(record):
                 return False
-            declared = json.loads(record.read_text(encoding="utf-8")).get("home")
+            data = json.loads(record.read_text(encoding="utf-8"))
+            if data.get("plugin_name") not in ("agent-auto-resume", "agent-auto-resume-advanced"):
+                return False
+            declared = data.get("home")
         except (OSError, ValueError, AttributeError):
             return False
         if not isinstance(declared, str) or not declared:

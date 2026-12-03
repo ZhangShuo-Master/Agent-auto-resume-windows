@@ -403,7 +403,7 @@ class InstalledHomeTests(unittest.TestCase):
 
     def homes(self, run):
         found = []
-        installed = Path(tempfile.gettempdir()) / "someone" / ".codex-auto-resume" / "app"
+        installed = Path(tempfile.gettempdir()) / "someone" / ".agent-auto-resume" / "app"
         for root, expected in ((installed, str(installed.parent)), (installed.parent / "checkout", None)):
             with self.subTest(root=str(root)), patch.object(config, "PROJECT_ROOT", root), \
                     patch.object(sys, "stdout", io.StringIO()), patch.object(sys, "stdin", io.StringIO()):
@@ -713,7 +713,7 @@ RULES = {
         and getattr(node.func.value.func, "id", None) == "float",
         {"domain/ids.py": "interruption_id"}),
     "the marker": (
-        spells("[codex-auto-resume:"),
+        spells("[agent-auto-resume:"),
         {"domain/ids.py": ""}),
     "a client id's pattern": (
         spells("[A-Za-z0-9-]{1,64}"),
@@ -759,7 +759,7 @@ class OneImplementationTests(unittest.TestCase):
             "a UUID's pattern": 'x = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")',
             "an interruption id's hex digits": 'x = any(c not in "0123456789abcdef" for c in text)',
             "an interruption's identity": "x = float(identity[2]).hex()",
-            "the marker": 'x = f"[codex-auto-resume:{key}]"',
+            "the marker": 'x = f"[agent-auto-resume:{key}]"',
             "a client id's pattern": 'x = re.compile(r"[A-Za-z0-9-]{1,64}")',
             "a stored record key's pattern": 'x = re.compile(r"[A-Za-z0-9_-]{1,128}")',
         }
@@ -767,7 +767,7 @@ class OneImplementationTests(unittest.TestCase):
         copies["the other spelling of whether a record may be in Codex's queue"] = (
             'x = state in S or (state == "submission_unknown" and row["queue_id"] is not None)')
         copies["the same, as SQL"] = "x = 'OR (state=submission_unknown AND queue_id IS NOT NULL)'"
-        copies["an interruption id, as a pattern"] = 'x = re.compile(r"[codex-auto-resume:[0-9a-f]{64}]")'
+        copies["an interruption id, as a pattern"] = 'x = re.compile(r"[agent-auto-resume:[0-9a-f]{64}]")'
         for rule, source in copies.items():
             with self.subTest(rule):
                 match = RULES[rule][0] if rule in RULES else RULES[{

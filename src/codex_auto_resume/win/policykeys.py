@@ -1,7 +1,7 @@
 r"""The administrator's policy keys, read and never written (v0.6.11; managed.py says what they mean).
 
 Two places are asked, HKEY_LOCAL_MACHINE's first and then HKEY_CURRENT_USER's, each at
-`Software\Policies\CodexAutoResume`, and only for the seven values managed.VALUES names, each opened
+`Software\Policies\AgentAutoResume`, and only for the seven values managed.VALUES names, each opened
 for reading alone. It is a content-free question - a switch, a number, two times of day - and the
 answer is handed to managed.parse as it came, data and type together, for it to judge.
 
@@ -20,7 +20,7 @@ from __future__ import annotations
 import os
 
 # Imported by name only, so this module needs nothing of the package at import.
-KEY = r"Software\Policies\CodexAutoResume"
+KEY = r"Software\Policies\AgentAutoResume"
 NAMES = ("DisableAutoResume", "ForceObserveOnly", "DisableUpdateCheck", "DisableStatusFile",
          "MaxRecoveryAttempts", "QuietHours", "DisablePowerAction")
 # A value that is there and could not be read, as (data, type): no registry type is negative, and

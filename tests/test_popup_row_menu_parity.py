@@ -281,7 +281,7 @@ class OpenerTests(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.home = Path(folder.name)
-        (self.home / "CodexAutoResumeSettings.exe").write_bytes(b"MZ")      # a file to find; never run
+        (self.home / "AgentAutoResumeSettings.exe").write_bytes(b"MZ")      # a file to find; never run
         self.started = Started()
         patcher = unittest.mock.patch.object(dashboard.subprocess, "Popen", self.started)
         patcher.start()
@@ -302,7 +302,7 @@ class OpenerTests(unittest.TestCase):
         with unittest.mock.patch.object(handover, "hand_over", lambda exe, page=None, row=None: False):
             self.assertTrue(tray.open_dashboard(self.home, "pending", row=("message", REAL_KEY, REAL_THREAD)))
             self.assertTrue(tray.open_dashboard(self.home, row=("once_words", REAL_KEY, REAL_THREAD)))
-        exe = str(self.home / "CodexAutoResumeSettings.exe")
+        exe = str(self.home / "AgentAutoResumeSettings.exe")
         self.assertEqual(self.started.calls, [
             [exe, "--page=pending", "--dialog=message:%s:%s" % (REAL_KEY, REAL_THREAD)],
             [exe, "--page=pending", "--dialog=once_words:%s:%s" % (REAL_KEY, REAL_THREAD)]])
@@ -312,7 +312,7 @@ class OpenerTests(unittest.TestCase):
         with unittest.mock.patch.object(handover, "hand_over", lambda exe, page=None: asked.append(page) or False):
             self.assertTrue(tray.open_dashboard(self.home, "pending"))
         self.assertEqual(asked, ["pending"])
-        self.assertEqual(self.started.calls, [[str(self.home / "CodexAutoResumeSettings.exe"), "--page=pending"]])
+        self.assertEqual(self.started.calls, [[str(self.home / "AgentAutoResumeSettings.exe"), "--page=pending"]])
 
     def test_a_malformed_row_is_refused_before_anything_is_asked_or_started(self):
         bad = [("settings", REAL_KEY, REAL_THREAD), ("message", REAL_KEY.upper(), REAL_THREAD),

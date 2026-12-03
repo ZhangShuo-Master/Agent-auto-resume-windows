@@ -33,7 +33,7 @@ from .notice_uris import (OPEN_CODEX_FLAG, SCHEME, cancel_asks_open_codex, cance
                           with_open_codex_flag)
 
 # The toast is sent under our own AppUserModelID, so Windows attributes it to
-# "Codex Auto Resume" instead of to whatever process raised it. Measured on Windows 11:
+# "Agent Auto Resume" instead of to whatever process raised it. Measured on Windows 11:
 # an unpackaged application may claim an AUMID, and delivery succeeds even before the
 # identity is registered - registration supplies the display name and icon, not the
 # ability to notify. A missing registration therefore degrades to an unnamed sender,
@@ -53,10 +53,10 @@ $ErrorActionPreference = 'Stop'
 [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime] | Out-Null
 [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom, ContentType=WindowsRuntime] | Out-Null
 $doc = New-Object Windows.Data.Xml.Dom.XmlDocument
-$doc.LoadXml($env:CODEX_AUTO_RESUME_ARG_XML)
+$doc.LoadXml($env:AGENT_AUTO_RESUME_ARG_XML)
 $toast = New-Object Windows.UI.Notifications.ToastNotification $doc
-if ($env:CODEX_AUTO_RESUME_ARG_SILENT -eq '1') { $toast.SuppressPopup = $true }
-[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($env:CODEX_AUTO_RESUME_ARG_AUMID).Show($toast)
+if ($env:AGENT_AUTO_RESUME_ARG_SILENT -eq '1') { $toast.SuppressPopup = $true }
+[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($env:AGENT_AUTO_RESUME_ARG_AUMID).Show($toast)
 """
 
 

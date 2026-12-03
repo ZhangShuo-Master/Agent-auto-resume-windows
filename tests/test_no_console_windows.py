@@ -365,7 +365,7 @@ class InterpreterTests(unittest.TestCase):
         with mock.patch.object(startup.sys, "executable", str(folder / "python.exe")), \
                 mock.patch.object(control.Control, "watcher_running", return_value=False), \
                 mock.patch("codex_auto_resume.win.homelock.INSTALL_LOCK",
-                           "Local\\CodexAutoResume.Install.test-%d" % os.getpid()), \
+                           "Local\\AgentAutoResume.Install.test-%d" % os.getpid()), \
                 mock.patch("subprocess.Popen") as popen:
             # The installer's lock under a name of the test's own: no installation refuses it first.
             with self.assertRaises(control.ControlError) as refused:
@@ -470,8 +470,8 @@ class PowerShellTests(unittest.TestCase):
     # the program to close. (file, -FilePath as written) -> (what it is, the assignment that says so).
     GUI_STARTS = {
         ("build/install/install.ps1", "$dashboard"):
-            ("the Dashboard an update closed, opened again: CodexAutoResumeSettings.exe, built /target:winexe",
-             "$dashboard = Join-Path $InstallHome 'CodexAutoResumeSettings.exe'"),
+            ("the Dashboard an update closed, opened again: AgentAutoResumeSettings.exe, built /target:winexe",
+             "$dashboard = Join-Path $InstallHome 'AgentAutoResumeSettings.exe'"),
         # v0.6.26: the setup program a verified archive hands over to, which Resolve-SetupProgram holds to the Windows
         # GUI subsystem before it may be started (tests/test_setup_handover.py).
         ("scripts/bootstrap.ps1", "$setupProgram"):
@@ -532,7 +532,7 @@ class WindowStartTests(unittest.TestCase):
         # v0.6.16, the installer window's three.
         # v0.6.17: the Dashboard after Finish and after an update, started in front from one place.
         ("gui/HostApp.cs", "exe"):
-            "the installation's Dashboard after Finish or an update, CodexAutoResumeSettings.exe, built /target:winexe",
+            "the installation's Dashboard after Finish or an update, AgentAutoResumeSettings.exe, built /target:winexe",
         ("gui/SettingsRemove.cs", "copy"):
             "the window's own copy in the temporary folder, which shows the uninstall: the same /target:winexe program",
         ("gui/InstallerWindow.cs", "Guide"):
@@ -609,8 +609,8 @@ class WindowStartTests(unittest.TestCase):
         # The MCP launcher is a console program on purpose - it speaks to Codex over stdio - and
         # its python.exe child is held above; Codex starts it windowless (measured 2026-09-26).
         script = _read("build/make_gui.ps1")
-        self.assertRegex(script, r"Build -Name 'CodexAutoResumeSettings\.exe' -Target 'winexe'")
-        self.assertRegex(script, r"Build -Name 'codex-auto-resume-mcp\.exe' -Target 'exe'")
+        self.assertRegex(script, r"Build -Name 'AgentAutoResumeSettings\.exe' -Target 'winexe'")
+        self.assertRegex(script, r"Build -Name 'agent-auto-resume-mcp\.exe' -Target 'exe'")
 
 
 # What a program at the end of a chain asks of its console, written where the test can read it.
@@ -635,9 +635,9 @@ print("--thread --message")
 '''
 # Constant, as pwsh.run requires; the values arrive as environment variables.
 SCRIPT = r'''
-$python = $env:CODEX_AUTO_RESUME_ARG_PYTHON
-$leaf = $env:CODEX_AUTO_RESUME_ARG_LEAF
-$answers = $env:CODEX_AUTO_RESUME_ARG_ANSWERS
+$python = $env:AGENT_AUTO_RESUME_ARG_PYTHON
+$leaf = $env:AGENT_AUTO_RESUME_ARG_LEAF
+$answers = $env:AGENT_AUTO_RESUME_ARG_ANSWERS
 & $python $leaf $answers 'python.exe by the call operator, as bootstrap.ps1 and install.ps1 run it'
 $line = '"{0}" "{1}" "python.exe by Start-Process -NoNewWindow, as install.ps1 runs codex.exe"' -f $leaf, $answers
 Start-Process -FilePath $python -ArgumentList $line -NoNewWindow -Wait

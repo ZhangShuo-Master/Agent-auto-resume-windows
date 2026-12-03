@@ -89,14 +89,14 @@ Add-Type -AssemblyName System.Windows.Forms
 [System.Windows.Forms.Application]::SetUnhandledExceptionMode('ThrowException')
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,Instance,NonPublic,Public'
-function T($name) { $assembly.GetType('CodexAutoResume.' + $name, $true) }
+function T($name) { $assembly.GetType('AgentAutoResume.' + $name, $true) }
 $FlowType = T 'InstallerFlow'
 $WindowType = T 'InstallerWindow'
 $WordsType = T 'InstallerWords'
 function Of($object, $name) { $object.GetType().GetProperty($name, $any).GetValue($object, $null) }
 function CallOn($object, $name, $arguments) { $object.GetType().GetMethod($name, $any).Invoke($object, [object[]]$arguments) }
 function NewFlow($mode, $edition, $installed, $from) {
-    $flow = $FlowType.GetConstructors($any)[0].Invoke([object[]]@([string]$mode, 'C:\Users\ExampleUser\.codex-auto-resume',
+    $flow = $FlowType.GetConstructors($any)[0].Invoke([object[]]@([string]$mode, 'C:\Users\ExampleUser\.agent-auto-resume',
                                                                [string]$edition, $installed, '9.9.9'))
     $FlowType.GetField('From', $any).SetValue($flow, [string]$from)
     $flow
@@ -258,8 +258,8 @@ class FinishPageTests(unittest.TestCase):
                 self.assertNotIn(left, rows)
                 self.assertLess(rows.index("Exit code: 0"), rows.index(again), "under the headline and the exit code")
                 self.assertEqual(self.answer[name]["light"], "monitoring", "the watcher runs")
-        self.assertEqual(self.answer["again"]["rows"][0], "Codex Auto Resume is updated.")
-        self.assertEqual(self.answer["again_repair"]["rows"][0], "Codex Auto Resume is repaired.")
+        self.assertEqual(self.answer["again"]["rows"][0], "Agent Auto Resume is updated.")
+        self.assertEqual(self.answer["again_repair"]["rows"][0], "Agent Auto Resume is repaired.")
 
     def test_a_watcher_left_stopped_keeps_its_own_box_and_not_this_one(self):
         again, left = catalog("en")[KEY], catalog("en")[LEFT_KEY]
@@ -309,7 +309,7 @@ class LayoutTests(unittest.TestCase):
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$audit = $assembly.GetType('CodexAutoResume.InstallerAudit', $true).GetMethod('LayoutAudit', [Reflection.BindingFlags]'Static,NonPublic')
+$audit = $assembly.GetType('AgentAutoResume.InstallerAudit', $true).GetMethod('LayoutAudit', [Reflection.BindingFlags]'Static,NonPublic')
 $catalog = [IO.File]::ReadAllText($env:CAR_CATALOG, [Text.Encoding]::UTF8)
 $out = @{}
 foreach ($pair in (ConvertFrom-Json $env:CAR_PAIRS)) {

@@ -75,6 +75,8 @@ LISTENING = re.compile(r"\.listen\(|\.bind\(\(|\bsocket\.socket\(|\b(?:Threading
                        r"|\bTcpListener\b|\bHttpListener\b|\bSocket\.Bind\b|\bcreate_server\b|\bstart_server\b")
 # The one file that may: the loopback API (courier/api.py), while local_api stands on.
 LISTENS = frozenset({COURIER + "api.py"})
+# Loopback-only IPC exception in standard runtime: strictly 127.0.0.1 HTTP Connect RPC to local Antigravity server.
+LOOPBACK_IPC_FILES = frozenset({"src/codex_auto_resume/antigravity/loopback.py"})
 
 
 def network_allowed(relative: str) -> bool:
@@ -145,7 +147,7 @@ DOCS = documents_here((
     "docs/PLUGIN.md", "docs/BRAND.md", "docs/COMPARISON.md",
     "docs/COMPARISON.ko.md", "docs/DEVELOPMENT.ko.md", "docs/GUIDE.md", "docs/GUIDE.ko.md",
     "docs/EDITIONS.md", "docs/EDITIONS.ko.md", "docs/STANDARDS.md", "docs/STANDARDS.ko.md",
-    "skills/codex-auto-resume/SKILL.md"))
+    "skills/agent-auto-resume/SKILL.md"))
 
 # The changelog is a record of what past releases did and must not be rewritten to match
 # today; docs/DEVELOPMENT.md is the same, a history rather than a description.
@@ -168,11 +170,34 @@ class CodePropertyTests(unittest.TestCase):
         CLI the person installed, which is not this product's code (test_only_the_report_starts_gh_and_only_for_github_com)."""
         offenders = []
         for path in tracked("src/*") + tracked("scripts/*.py") + tracked("advanced/src/*"):
-            if path.suffix != ".py" or network_allowed(str(path.relative_to(ROOT)).replace("\\", "/")):
+            rel = str(path.relative_to(ROOT)).replace("\\", "/")
+            if path.suffix != ".py" or network_allowed(rel) or rel in LOOPBACK_IPC_FILES:
                 continue
             for match in NETWORKING.finditer(path.read_text(encoding="utf-8")):
                 offenders.append("%s: %s" % (path.relative_to(ROOT), match.group().strip()))
         self.assertEqual(offenders, [], "the watcher would now be able to open a connection")
+
+    def test_antigravity_loopback_is_strictly_127_0_0_1_client_only(self):
+        """Antigravity loopback IPC uses client-only http.client locked to 127.0.0.1 and five RPC paths."""
+        import ast
+        path = ROOT / "src" / "codex_auto_resume" / "antigravity" / "loopback.py"
+        text = path.read_text(encoding="utf-8")
+        tree = ast.parse(text)
+        imported = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                imported.update(alias.name for alias in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                imported.add(node.module)
+        self.assertEqual(imported, {"__future__", "http.client", "json", "ssl"})
+        self.assertIn("verify_mode = ssl.CERT_NONE", text)
+        self.assertIn('LOOPBACK_HOST = "127.0.0.1"', text)
+        conns = [ast.unparse(node) for node in ast.walk(tree)
+                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                 and node.func.attr in ("HTTPConnection", "HTTPSConnection")]
+        self.assertEqual(len(conns), 2)
+        for call in conns:
+            self.assertIn("LOOPBACK_HOST", call)
 
     def test_exactly_one_shipped_file_reaches_the_network(self):
         """Exactly one in the standard edition, the bootstrap; and, in the advanced edition from v0.6.20, the
@@ -249,8 +274,8 @@ class CodePropertyTests(unittest.TestCase):
         # the versions a person may pick (v0.6.12). Any other use of that host is still a host nobody
         # expected.
         allowed = re.compile(r"^https://(?:github\.com|[a-z-]+\.githubusercontent\.com|"
-                             r"api\.github\.com/repos/songyb111-gachon/codex-auto-resume-windows/releases\?per_page=10$|"
-                             r"api\.github\.com/repos/songyb111-gachon/codex-auto-resume-windows/releases"
+                             r"api\.github\.com/repos/ZhangShuo-Master/Agent-auto-resume-windows/releases\?per_page=10$|"
+                             r"api\.github\.com/repos/ZhangShuo-Master/Agent-auto-resume-windows/releases"
                              r"\?per_page=30&page=\{page\}$|"
                              r"chatgpt\.com/backend-api/|"
                              r"www\.python\.org|agent-plugins\.org|schemas\.microsoft\.com|"
@@ -275,9 +300,9 @@ class CodePropertyTests(unittest.TestCase):
                 if url.startswith("https://api.github.com"):
                     api.add(url)
         self.assertEqual(offenders, [], "a shipped file names a host we do not expect")
-        self.assertEqual(api, {"https://api.github.com/repos/songyb111-gachon/codex-auto-resume-windows/releases"
+        self.assertEqual(api, {"https://api.github.com/repos/ZhangShuo-Master/Agent-auto-resume-windows/releases"
                                "?per_page=10",
-                               "https://api.github.com/repos/songyb111-gachon/codex-auto-resume-windows/releases"
+                               "https://api.github.com/repos/ZhangShuo-Master/Agent-auto-resume-windows/releases"
                                "?per_page=30&page={page}"},
                          "api.github.com is named for exactly the two addresses of the list of releases")
 
@@ -371,7 +396,7 @@ class WordingTests(unittest.TestCase):
                        if line.startswith("|") and re.search(r"(?i)telemetry|텔레메트리", line)]
                 self.assertTrue(row, "%s has no privacy row in its summary table" % name)
                 self.assertIn("api.github.com", row[0], "%s's privacy row names one request of two" % name)
-        skill = (ROOT / "skills" / "codex-auto-resume" / "SKILL.md").read_text(encoding="utf-8")
+        skill = (ROOT / "skills" / "agent-auto-resume" / "SKILL.md").read_text(encoding="utf-8")
         start = skill.index("- Its own runtime has no network code")
         passage = re.split(r"\n(?:- |\n)", skill[start + 2:], maxsplit=1)[0]
         self.assertIn("which release is newest", passage)
@@ -390,7 +415,7 @@ class WordingTests(unittest.TestCase):
                 self.assertTrue(row, "%s has no privacy row in its summary table" % name)
                 words = "다른 버전 설치" if name.endswith(".ko.md") else "Install another version"
                 self.assertIn(words, row[0], "%s's privacy row leaves the version picker's list unsaid" % name)
-        skill = (ROOT / "skills" / "codex-auto-resume" / "SKILL.md").read_text(encoding="utf-8")
+        skill = (ROOT / "skills" / "agent-auto-resume" / "SKILL.md").read_text(encoding="utf-8")
         start = skill.index("- Its own runtime has no network code")
         passage = re.split(r"\n(?:- |\n)", skill[start + 2:], maxsplit=1)[0]
         self.assertIn("Install another version", passage, "the skill tells Codex of the update check alone")
@@ -414,7 +439,8 @@ class WordingTests(unittest.TestCase):
                    "v0.5.6", "v0.5.7", "v0.6.0", "v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5",
                    "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.6.11", "v0.6.12",
                    "v0.6.13", "v0.6.14", "v0.6.15", "v0.6.16", "v0.6.17", "v0.6.18", "v0.6.19-beta", "v0.6.19-beta.2", "v0.6.19-beta.3", "v0.6.19-beta.4", "v0.6.19", "v0.6.20-beta", "v0.6.20-beta.2", "v0.6.20-beta.3", "v0.6.20-beta.4", "v0.6.20", "v0.6.21", "v0.6.22-beta", "v0.6.22-beta.2", "v0.6.22", "v0.6.23-beta", "v0.6.23-beta.2", "v0.6.23", "v0.6.24-beta", "v0.6.24-beta.2", "v0.6.24", "v0.6.25", "v0.6.26-beta", "v0.6.26-beta.2")
-        text = (ROOT / "docs" / "CHANGELOG.md").read_text(encoding="utf-8")
+        text = "\n".join((ROOT / "docs" / name).read_text(encoding="utf-8")
+                         for name in ("UPSTREAM_CHANGELOG.md", "CHANGELOG.md"))
         missing = [tag for tag in shipped
                    if not re.search(r"^##\s+%s\b" % re.escape(tag), text, re.M)]
         self.assertEqual(missing, [], "the changelog has lost a released version's section")
@@ -445,7 +471,8 @@ class WordingTests(unittest.TestCase):
                 if tag != current and re.fullmatch(r"v\d+\.\d+\.\d+", tag)]
         if not tags:
             self.skipTest("no earlier tags visible in this checkout")
-        text = (ROOT / "docs" / "CHANGELOG.md").read_text(encoding="utf-8")
+        text = "\n".join((ROOT / "docs" / name).read_text(encoding="utf-8")
+                         for name in ("UPSTREAM_CHANGELOG.md", "CHANGELOG.md"))
         missing = [tag for tag in tags
                    if not re.search(r"^##\s+%s\b" % re.escape(tag), text, re.M)]
         self.assertEqual(missing, [], "a tagged release has no changelog section")

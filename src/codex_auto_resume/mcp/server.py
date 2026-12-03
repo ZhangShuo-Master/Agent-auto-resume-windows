@@ -52,7 +52,7 @@ from .tools import (PANEL_DISPLAY_MODES, PANEL_PREFERRED_MODE, RESOURCES, SETTIN
 
 
 # v0.6.18: settings that hold a path a person chose, said only as whether one is set - as diagnostics.py says them.
-PATH_SETTINGS = frozenset({"codex_exe"})
+PATH_SETTINGS = frozenset({"codex_exe", "agy_exe"})
 
 
 def _no_homes(value):
@@ -76,7 +76,7 @@ class UnknownName(LookupError):
 
 PROTOCOL_VERSION = "2025-06-18"
 SUPPORTED_PROTOCOLS = (PROTOCOL_VERSION, "2025-03-26", "2024-11-05")
-SERVER_NAME = "codex-auto-resume"
+SERVER_NAME = "agent-auto-resume"
 # How long a finished server waits for its start-with-Codex launch (control.start_for_codex),
 # and never more: the thread is a daemon, so once the grace is up the interpreter does not wait
 # for it at exit. Without that, the advanced WMI route's PowerShell runs on this thread under a
@@ -203,7 +203,7 @@ class Server:
                              "resources": {"subscribe": False, "listChanged": False}},
             "serverInfo": {"name": SERVER_NAME, "version": self._version()},
             "instructions": (
-                "Manage Codex Auto Resume, which recovers the exact Codex task an "
+                "Manage Agent Auto Resume, which recovers the exact Codex task an "
                 "interruption stopped. Use open_settings when the user wants to see or "
                 "change how it behaves. Identify a pending recovery only by the exact "
                 "interruption id from list_pending; never by title, project or recency. "
@@ -372,7 +372,8 @@ class Server:
         if not arguments:
             raise ControlError("name at least one setting to change")
         # v0.6.15-beta: the Codex homes are the Dashboard's alone, refused by name whatever a schema offers.
-        dashboard = sorted(set(arguments) & DASHBOARD_ONLY)
+        # Antigravity enablement toggles a distinct provider and is also Dashboard/CLI controlled only.
+        dashboard = sorted(set(arguments) & (DASHBOARD_ONLY | {"antigravity_enabled"}))
         if dashboard:
             raise ControlError("not changeable from Codex: %s" % ", ".join(dashboard))
         # The schema already omits them; a client that ignores the schema is refused here.
@@ -500,7 +501,7 @@ class Server:
     # launched by Windows as well.
     ENDS_WITH_CODEX = {
         True: "It was started from inside Codex, which ends what its plugins start, so it stops "
-              "when Codex closes, if not sooner. Once Codex has closed, open Codex Auto Resume "
+              "when Codex closes, if not sooner. Once Codex has closed, open Agent Auto Resume "
               "from the Start menu and start it there, or turn on Run at Windows sign-in in the "
               "Dashboard so it starts with Windows.",
         None: "It was started from inside Codex, and Windows would not say whether Codex ends what "
@@ -530,7 +531,7 @@ class Server:
 def main(argv=None) -> int:
     import argparse
 
-    parser = argparse.ArgumentParser(prog="codex-auto-resume-mcp", add_help=True)
+    parser = argparse.ArgumentParser(prog="agent-auto-resume-mcp", add_help=True)
     parser.add_argument("--home", help="runtime home (default: the installed location)")
     args = parser.parse_args(argv)
     home = args.home or config.installed_home()

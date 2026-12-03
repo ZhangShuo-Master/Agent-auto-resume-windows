@@ -42,7 +42,7 @@ INSTALLER = ROOT / "build" / "install" / "install.ps1"
 POWERSHELL = (Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
               / "WindowsPowerShell" / "v1.0" / "powershell.exe")
 PACKAGE = editions.PACKAGE
-SKILL = "codex-auto-resume-advanced"
+SKILL = "agent-auto-resume-advanced"
 RELEASE = json.loads((ROOT / "scripts" / "release.json").read_text(encoding="utf-8"))
 TAG = "https://github.com/%s/%s/releases/tag/" % (RELEASE["owner"], RELEASE["repo"])
 # Nothing listens here, so a request that got past the stub would fail rather than leave.
@@ -53,7 +53,7 @@ def required_entries() -> list:
     """What Test-Archive requires of any archive, read from the script itself."""
     text = BOOTSTRAP.read_text(encoding="utf-8")
     listed = re.search(r"\$required = @\((.*?)\)", text, re.S)
-    return re.findall(r"'([^']+)'", listed.group(1)) + ["payload/codex-auto-resume.ico"]
+    return re.findall(r"'([^']+)'", listed.group(1)) + ["payload/agent-auto-resume.ico"]
 
 
 def archive(path: Path, version="9.9.9", extra=(), installer="x", raw=()) -> Path:
@@ -62,7 +62,7 @@ def archive(path: Path, version="9.9.9", extra=(), installer="x", raw=()) -> Pat
     with zipfile.ZipFile(path, "w") as bundle:
         for entry in required_entries() + list(extra):
             if entry.endswith(".codex-plugin/plugin.json"):
-                bundle.writestr(entry, json.dumps({"name": "codex-auto-resume", "version": version}))
+                bundle.writestr(entry, json.dumps({"name": "agent-auto-resume", "version": version}))
             elif entry == "install/install.ps1":
                 bundle.writestr(entry, installer)
             else:
@@ -358,7 +358,7 @@ class WholeScriptTests(unittest.TestCase):
         (self.home / "runtime" / "python.exe").write_bytes(b"not a real interpreter")
         (self.home / "app" / ".codex-plugin").mkdir(parents=True)
         (self.home / "app" / ".codex-plugin" / "plugin.json").write_text(
-            json.dumps({"name": "codex-auto-resume", "version": version}), encoding="utf-8")
+            json.dumps({"name": "agent-auto-resume", "version": version}), encoding="utf-8")
         (self.home / "app" / "scripts").mkdir()
         (self.home / "app" / "src" / "codex_auto_resume").mkdir(parents=True)
         if edition == "advanced":
@@ -377,11 +377,11 @@ class WholeScriptTests(unittest.TestCase):
         return sorted(str(path.relative_to(self.root)) for path in found)
 
     def workfolders(self) -> list:
-        return sorted(self.temp.glob("codex-auto-resume-*"))
+        return sorted(self.temp.glob("agent-auto-resume-*"))
 
     def run_it(self, latest=None, **arguments):
-        # CODEX_AUTO_RESUME_OUTSIDE=1: never the repair branch outside through WMI (bootstrap.ps1, the outside gate).
-        environment = dict(os.environ, CODEX_AUTO_RESUME_PLUGIN_HOME=str(self.home), CODEX_AUTO_RESUME_OUTSIDE="1",
+        # AGENT_AUTO_RESUME_OUTSIDE=1: never the repair branch outside through WMI (bootstrap.ps1, the outside gate).
+        environment = dict(os.environ, AGENT_AUTO_RESUME_PLUGIN_HOME=str(self.home), AGENT_AUTO_RESUME_OUTSIDE="1",
                            TEMP=str(self.temp), TMP=str(self.temp),
                            CAR_SCRIPT=str(self.plugin / "scripts" / "bootstrap.ps1"),
                            CAR_ARGUMENTS=json.dumps(arguments), CAR_REQUESTS=str(self.requests),
@@ -424,7 +424,7 @@ class WholeScriptTests(unittest.TestCase):
         self.assertLess(statement, output.index("edition: standard"))
         self.assertLess(statement, output.index("Downloading v9.9.9"))
         self.assertNotIn("already installed", output)
-        self.assertEqual(requests, [["", NOWHERE + "/download/v9.9.9/CodexAutoResume-v9.9.9-win-x64.zip"]])
+        self.assertEqual(requests, [["", NOWHERE + "/download/v9.9.9/AgentAutoResume-v9.9.9-win-x64.zip"]])
 
     def test_the_same_edition_at_the_same_version_is_still_checked_over(self):
         """The guard above is not a guard against the case it was never about."""
@@ -438,8 +438,8 @@ class WholeScriptTests(unittest.TestCase):
     def test_an_update_stays_in_the_installed_edition(self):
         """An advanced installation updates to the advanced archive, through the advanced
         template; a standard one to the name every published bootstrap has always built."""
-        names = {"standard": "CodexAutoResume-v9.9.9-win-x64.zip",
-                 "advanced": "CodexAutoResume-Advanced-v9.9.9-win-x64.zip"}
+        names = {"standard": "AgentAutoResume-v9.9.9-win-x64.zip",
+                 "advanced": "AgentAutoResume-Advanced-v9.9.9-win-x64.zip"}
         for edition, name in names.items():
             with self.subTest(edition):
                 shutil.rmtree(self.home, ignore_errors=True)
@@ -466,8 +466,8 @@ class WholeScriptTests(unittest.TestCase):
         self.assertEqual(requests, [])
 
     def test_with_nothing_installed_the_tree_decides(self):
-        for edition, name in (("standard", "CodexAutoResume-v9.9.9-win-x64.zip"),
-                              ("advanced", "CodexAutoResume-Advanced-v9.9.9-win-x64.zip")):
+        for edition, name in (("standard", "AgentAutoResume-v9.9.9-win-x64.zip"),
+                              ("advanced", "AgentAutoResume-Advanced-v9.9.9-win-x64.zip")):
             with self.subTest(edition):
                 self.requests.unlink(missing_ok=True)
                 self.tree(edition)
@@ -482,7 +482,7 @@ class WholeScriptTests(unittest.TestCase):
         self.installation("0.6.0", "standard")
         code, output, requests = self.run_it(ArchivePath=str(self.archive("standard")), NoStartup=True)
         self.assertEqual(code, 0, output[-1500:])
-        self.assertEqual(self.bound(), {"PluginName": "codex-auto-resume", "SkipStartup": "True"})
+        self.assertEqual(self.bound(), {"PluginName": "agent-auto-resume", "SkipStartup": "True"})
         self.assertEqual(requests, [])
 
     def test_only_an_asked_for_change_is_passed_on_as_allowed(self):
@@ -490,7 +490,7 @@ class WholeScriptTests(unittest.TestCase):
         code, output, _ = self.run_it(ArchivePath=str(self.archive("advanced")), Edition="Advanced",
                                       Force=True)
         self.assertEqual(code, 0, output[-1500:])
-        self.assertEqual(self.bound(), {"PluginName": "codex-auto-resume", "AllowEditionChange": "True"})
+        self.assertEqual(self.bound(), {"PluginName": "agent-auto-resume", "AllowEditionChange": "True"})
         self.assertLess(output.index("Standard edition -> Advanced edition"),
                         output.index("Using the archive you provided"))
 
@@ -498,7 +498,7 @@ class WholeScriptTests(unittest.TestCase):
         self.installation("0.6.0", "advanced")
         code, output, _ = self.run_it(ArchivePath=str(self.archive("advanced")))
         self.assertEqual(code, 0, output[-1500:])
-        self.assertEqual(self.bound(), {"PluginName": "codex-auto-resume"})
+        self.assertEqual(self.bound(), {"PluginName": "agent-auto-resume"})
         self.assertNotIn(" -> ", output)
 
     def test_an_archive_of_the_other_edition_is_never_unpacked(self):

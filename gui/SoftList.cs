@@ -1,4 +1,4 @@
-// Codex Auto Resume - lists, and the clipping that keeps their rows inside the card.
+// Agent Auto Resume - lists, and the clipping that keeps their rows inside the card.
 
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// A label whose lines end where the popup's and the panel's do (Soft.Wrap): Korean between its words,
     /// never inside one - a help line, a note, a value. Text without Korean is measured and drawn by Label

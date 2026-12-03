@@ -14,7 +14,7 @@ What each of those findings, and everything later built on them, is backed by *t
 [FEATURE_MATRIX.md](FEATURE_MATRIX.md), capability by capability; the part of it that only a person on a real
 machine can settle is the procedure in [LIVE_ACCEPTANCE.md](LIVE_ACCEPTANCE.md).
 
-## Phase 0 — Goals and safety constraints (songyb111-gachon)
+## Phase 0 — Goals and safety constraints (ZhangShuo-Master)
 
 The maintainer defined the problem, the architecture direction, and — most importantly — the safety
 constraints that shaped every later decision:

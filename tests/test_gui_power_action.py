@@ -332,11 +332,11 @@ Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $flags = [Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
-$F = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$PB = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
-$BT = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$J = $assembly.GetType('CodexAutoResume.Json', $true)
-$CH = $assembly.GetType('CodexAutoResume.Choice', $true)
+$F = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$PB = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
+$BT = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$J = $assembly.GetType('AgentAutoResume.Json', $true)
+$CH = $assembly.GetType('AgentAutoResume.Choice', $true)
 $utf8 = New-Object Text.UTF8Encoding $false
 function Read($name) { return [IO.File]::ReadAllText((Join-Path $env:CAR_WORK $name), $utf8) }
 function Parse([string]$text) { return ,$J.GetMethod('Parse', $flags).Invoke($null, [object[]]@($text)) }

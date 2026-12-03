@@ -219,7 +219,7 @@ FORBIDDEN_METHODS = frozenset({
 # ("commandExecution/approval", ...) were never ones Codex sends, so M6 counted nothing.
 # A refusal is a constant: nothing Codex sends chooses it or shapes it, and `_grants_nothing` is
 # checked again before one is written.
-_REJECTION = "declined by codex-auto-resume"
+_REJECTION = "declined by agent-auto-resume"
 DECLINE_ANSWERS = {
     # v2 CommandExecutionApprovalDecision / FileChangeApprovalDecision: "decline" - the agent is
     # told no and continues the turn ("cancel" would also interrupt it).
@@ -249,7 +249,7 @@ ACCEPTING_WORDS = frozenset({
 # A request this session answers with nothing but an error: every method not named above, and
 # above all those it must never answer - a token refresh, an attestation, a dynamic tool call -
 # which stay refused as they always were.
-_NOT_ANSWERED = {"code": -32601, "message": "declined by codex-auto-resume"}
+_NOT_ANSWERED = {"code": -32601, "message": "declined by agent-auto-resume"}
 
 
 def _words(value):

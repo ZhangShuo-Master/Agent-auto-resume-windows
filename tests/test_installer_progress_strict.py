@@ -40,7 +40,7 @@ class StrictModeTests(unittest.TestCase):
         self.assertIn("progress: files 2/2", done.stdout)
 
     def test_the_script_sets_its_table_where_it_reads_the_request(self):
-        at = INSTALL_PS1.index("$script:ProgressLines = $env:CODEX_AUTO_RESUME_PROGRESS_LINES -ceq '1'")
+        at = INSTALL_PS1.index("$script:ProgressLines = $env:AGENT_AUTO_RESUME_PROGRESS_LINES -ceq '1'")
         self.assertIn("$script:ProgressSaid = @{}", INSTALL_PS1[at:at + 200])
 
     def test_without_the_request_it_prints_nothing_under_strict_mode(self):

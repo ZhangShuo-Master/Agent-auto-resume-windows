@@ -1,4 +1,4 @@
-// Codex Auto Resume - the render mode: the window drawing frames of itself, offscreen, for the documentation's
+// Agent Auto Resume - the render mode: the window drawing frames of itself, offscreen, for the documentation's
 // motion pictures (build/make_motion.py).
 //
 // Never a window a person opens: it runs only when build/motion_window.py names a render job in
@@ -29,7 +29,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {
@@ -313,7 +313,7 @@ namespace CodexAutoResume
         private static SettingsForm OpenForRender(RenderWriter writer)
         {
             var strings = RenderAnswer("strings", null);
-            string nowhere = Path.Combine(Path.GetTempPath(), "codex-auto-resume-render-" + Guid.NewGuid().ToString("N"));
+            string nowhere = Path.Combine(Path.GetTempPath(), "agent-auto-resume-render-" + Guid.NewGuid().ToString("N"));
             var form = new SettingsForm(new PersistentBridge(nowhere, new Bridge(nowhere)), strings, RenderFont());
             form.rendering = true;
             // v0.6.20: the client area the window opened with - its opening size, as a language's face scales it (Microsoft
@@ -1352,7 +1352,7 @@ namespace CodexAutoResume
         }
 
         /// `icon` at `size` px for a picture: the image the .ico holds for that size, or the next larger, decoded as the PNG
-        /// it is. Every image in codex-auto-resume.ico is PNG-compressed, and System.Drawing's Icon paints such an image as
+        /// it is. Every image in agent-auto-resume.ico is PNG-compressed, and System.Drawing's Icon paints such an image as
         /// noise offscreen - DrawIcon, ToBitmap and a resized Icon alike (2026-10-30, the README's Timeline dialog); a real
         /// title bar is drawn by Windows and never meets this. An icon with no PNG image is drawn as before.
         internal static Bitmap IconImage(Icon icon, int size)
@@ -1525,7 +1525,7 @@ namespace CodexAutoResume
         internal static void LayDialog(Bitmap picture, Bitmap body, Point place, Color ground)
         {
             // The class by its full name: inside SettingsForm a member named Shape (a test probe's helper) would hide it.
-            var edge = new WindowShape.Edge(body.Width, body.Height, Palette.RadiusCard, global::CodexAutoResume.Shape.Smoothing,
+            var edge = new WindowShape.Edge(body.Width, body.Height, Palette.RadiusCard, global::AgentAutoResume.Shape.Smoothing,
                                             DisplayScale);
             int[] under = Argb(picture), drawn = Argb(body);
             WindowShape.Lay(under, picture.Width, picture.Height, drawn, place, edge,
@@ -1627,7 +1627,7 @@ namespace CodexAutoResume
         {
             int width = square.Width, height = square.Height;
             // The class by its full name: inside SettingsForm a member named Shape (a test probe's helper) would hide it.
-            var edge = new WindowShape.Edge(width, height, Palette.RadiusCard, global::CodexAutoResume.Shape.Smoothing,
+            var edge = new WindowShape.Edge(width, height, Palette.RadiusCard, global::AgentAutoResume.Shape.Smoothing,
                                             (dpi > 0 ? dpi : 96) / 96.0);
             int[] pixels = Argb(square);
             WindowShape.CutStill(pixels, edge, Palette.Line);

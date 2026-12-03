@@ -67,8 +67,8 @@ class NullTests(LauncherCase):
     def test_with_null_the_launcher_does_exactly_what_it_did(self):
         """Run, every exit code, and another command: one run of the watcher with the same arguments, the relaunch
         only for a newer state, its code returned - and no heartbeat read for NULL."""
-        for argv, command in (([], ["run"]), (["activate", "codex-auto-resume:open"], ["activate",
-                                                                                         "codex-auto-resume:open"])):
+        for argv, command in (([], ["run"]), (["activate", "agent-auto-resume:open"], ["activate",
+                                                                                         "agent-auto-resume:open"])):
             for code in CODES:
                 with self.subTest(argv=argv, code=code), \
                         patch.object(self.launcher, "_ended_cleanly") as read:
@@ -103,7 +103,7 @@ class AskedTests(LauncherCase):
 
     def test_another_command_asks_nothing(self):
         asked = Asked()
-        self.launch(["activate", "codex-auto-resume:open"], 0, asked)
+        self.launch(["activate", "agent-auto-resume:open"], 0, asked)
         self.assertEqual(asked.asked, [])
 
     def test_supervise_and_restart_are_the_points_words_and_only_supervise_changes_the_start(self):

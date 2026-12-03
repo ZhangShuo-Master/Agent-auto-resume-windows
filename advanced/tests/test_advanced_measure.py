@@ -270,8 +270,8 @@ SCHEMA_REFUSALS = {
     "item/commandExecution/requestApproval": {"decision": "decline"},
     "item/fileChange/requestApproval": {"decision": "decline"},
     "item/permissions/requestApproval": {"permissions": {}, "scope": "turn"},
-    "execCommandApproval": {"decision": {"denied": {"rejection": "declined by codex-auto-resume"}}},
-    "applyPatchApproval": {"decision": {"denied": {"rejection": "declined by codex-auto-resume"}}},
+    "execCommandApproval": {"decision": {"denied": {"rejection": "declined by agent-auto-resume"}}},
+    "applyPatchApproval": {"decision": {"denied": {"rejection": "declined by agent-auto-resume"}}},
     "item/tool/requestUserInput": {"answers": {}},
     "mcpServer/elicitation/request": {"action": "decline", "content": None},
 }
@@ -800,7 +800,7 @@ class M2bTests(unittest.TestCase):
         self.assertNotIn("thread/resume", protocol.methods_for(Measurement.M2B))
 
 
-SETTINGS_UI = "ui://codex-auto-resume/settings"
+SETTINGS_UI = "ui://agent-auto-resume/settings"
 
 
 def settings_tool(entrypoints=({"type": "thread"},), template=SETTINGS_UI):
@@ -862,9 +862,9 @@ class SidePanelMeasurementTests(unittest.TestCase):
 
     def test_mp1_finds_the_panel_by_its_servers_own_name_and_leaves_the_app_to_the_person(self):
         record, session = self.run_one(Measurement.MP1, lambda params: {
-            "data": [mcp_server("codex-auto-resume", settings_tool())], "nextCursor": None})
+            "data": [mcp_server("agent-auto-resume", settings_tool())], "nextCursor": None})
         self.assertEqual(session.calls, ["mcpServerStatus/list"])
-        self.assertEqual(session.params[0][1], {"serverName": "codex-auto-resume", "detail": "full"})
+        self.assertEqual(session.params[0][1], {"serverName": "agent-auto-resume", "detail": "full"})
         self.assertEqual(record["verdict"], str(Verdict.BLOCKED))
         self.assertEqual(record["observed"], {"servers": 1, "named_lookup": True, "server_listed": True,
                                               "template_kept": True, "entrypoint_kept": True,
@@ -885,7 +885,7 @@ class SidePanelMeasurementTests(unittest.TestCase):
         for entrypoints in (None, (), ({"type": "global"},)):
             with self.subTest(entrypoints=entrypoints):
                 record, _session = self.run_one(Measurement.MP1, lambda params: {
-                    "data": [mcp_server("codex-auto-resume", settings_tool(entrypoints))]})
+                    "data": [mcp_server("agent-auto-resume", settings_tool(entrypoints))]})
                 self.assertEqual(record["verdict"], str(Verdict.FAIL))
                 self.assertIs(record["observed"]["template_kept"], True)
                 self.assertIs(record["observed"]["entrypoint_kept"], False)
@@ -898,10 +898,10 @@ class SidePanelMeasurementTests(unittest.TestCase):
                 return {"data": [], "nextCursor": None}
             if params.get("cursor") is None:
                 return {"data": [other], "nextCursor": "page-2"}
-            return {"data": [mcp_server("codex-auto-resume@plugins", settings_tool())], "nextCursor": None}
+            return {"data": [mcp_server("agent-auto-resume@plugins", settings_tool())], "nextCursor": None}
         record, session = self.run_one(Measurement.MP1, answer)
         self.assertEqual([params for _method, params in session.params], [
-            {"serverName": "codex-auto-resume", "detail": "full"},
+            {"serverName": "agent-auto-resume", "detail": "full"},
             {"detail": "toolsAndAuthOnly", "limit": 10},
             {"detail": "toolsAndAuthOnly", "limit": 10, "cursor": "page-2"}])
         self.assertEqual(record["observed"]["servers"], 2)
@@ -913,7 +913,7 @@ class SidePanelMeasurementTests(unittest.TestCase):
         def answer(params):
             if "serverName" in params:
                 return protocol._refused_by_codex("mcpServerStatus/list", -32602)
-            return {"data": [mcp_server("codex-auto-resume", settings_tool())]}
+            return {"data": [mcp_server("agent-auto-resume", settings_tool())]}
         record, session = self.run_one(Measurement.MP1, answer)
         self.assertEqual(len(session.calls), 2)
         self.assertIs(record["observed"]["server_listed"], True)
@@ -929,17 +929,17 @@ class SidePanelMeasurementTests(unittest.TestCase):
 
     def test_mp1_with_no_template_listed_leaves_it_to_the_person(self):
         record, _session = self.run_one(Measurement.MP1, lambda params: {
-            "data": [mcp_server("codex-auto-resume", settings_tool(template=None))]})
+            "data": [mcp_server("agent-auto-resume", settings_tool(template=None))]})
         self.assertEqual(record["verdict"], str(Verdict.BLOCKED))
         self.assertIs(record["observed"]["template_kept"], False)
 
     def test_mp1_records_counts_and_booleans_and_nothing_a_server_said(self):
         tool = settings_tool()
-        tool["description"] = "Show the Codex Auto Resume settings panel"
+        tool["description"] = "Show the Agent Auto Resume settings panel"
         record, _session = self.run_one(Measurement.MP1, lambda params: {
-            "data": [mcp_server("codex-auto-resume", tool)]})
+            "data": [mcp_server("agent-auto-resume", tool)]})
         text = json.dumps([record["observed"], record["note"]])
-        for said in ("codex-auto-resume", "Show the Codex", "open_settings", SETTINGS_UI):
+        for said in ("agent-auto-resume", "Show the Codex", "open_settings", SETTINGS_UI):
             self.assertNotIn(said, text)
 
     def test_mp1_may_call_the_listing_alone_and_no_capability_calls_it(self):

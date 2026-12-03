@@ -1,4 +1,4 @@
-// Codex Auto Resume - the Dashboard: what the watcher is doing, what is waiting and when
+// Agent Auto Resume - the Dashboard: what the watcher is doing, what is waiting and when
 // it is next looked at, what happened before, how often it worked, the watcher's health,
 // and the settings - in one native window, with no local web server and no browser.
 //
@@ -34,7 +34,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.Automation;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// One control process for the life of the window, instead of one per call.
     ///

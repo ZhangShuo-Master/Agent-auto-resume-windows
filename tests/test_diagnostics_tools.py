@@ -107,12 +107,12 @@ class StateAccessTests(unittest.TestCase):
                 self.assertEqual(acl.verdict([OWN, "S-1-5-18", "S-1-5-32-544", other], OWN), "shared")
 
     def test_the_note_never_sends_a_person_to_where_the_folder_already_is(self):
-        """v0.6.11 said "install it where the installer puts it: .codex-auto-resume in your user folder" - and on
+        """v0.6.11 said "install it where the installer puts it: .agent-auto-resume in your user folder" - and on
         the owner's PC the folder was that one already (v0.6.17). The note now says how to take the other accounts'
         access away, on the folder's own Security tab, and names no place to move to."""
         for locale in l10n.LOCALES:
             with self.subTest(locale):
-                self.assertNotIn(".codex-auto-resume", l10n.catalog(locale)["diag.state_shared_note"])
+                self.assertNotIn(".agent-auto-resume", l10n.catalog(locale)["diag.state_shared_note"])
         self.assertIn("Properties > Security > Advanced", l10n.catalog("en")["diag.state_shared_note"])
 
     def test_it_never_raises_and_answers_one_of_three_words(self):

@@ -136,7 +136,7 @@ WINDOW_INPUTS = (
     # an input without anybody adding it here.
     "<window sources>",
     "gui/app.manifest",                   # its DPI awareness, and so its size
-    "assets/codex-auto-resume.ico",       # the mark in the title bar, which is captured
+    "assets/agent-auto-resume.ico",       # the mark in the title bar, which is captured
     "build/capture_window.ps1",           # how much of the window is captured (--capture)
     # v0.6.20: how a still is drawn offscreen - the window's render job and the answers it is given. v0.6.24: with no
     # title bar kept from a capture any more (the window's caption is its own).
@@ -316,7 +316,7 @@ def sample_panel_data(design: str | None = None) -> dict:
     status["enabled"] = True
     status["watcher_running"] = True
     status["startup_enabled"] = True
-    status["home"] = r"%USERPROFILE%\.codex-auto-resume"
+    status["home"] = r"%USERPROFILE%\.agent-auto-resume"
     # The rest of what `open_settings` returns, so the language choices and the Preview are
     # drawn the way Codex draws them. The system language is pinned to the page's own.
     return {"status": status, "schema": policy.describe(),
@@ -2810,13 +2810,13 @@ def scratch_installation(workspace: Path, theme: str | None = None, design: str 
     (home / "runtime").mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(make_release.fetch_runtime()) as bundle:
         bundle.extractall(home / "runtime")
-    exe = ROOT / "build" / "CodexAutoResumeSettings.exe"
+    exe = ROOT / "build" / "AgentAutoResumeSettings.exe"
     if not exe.is_file():
-        raise SystemExit("build/CodexAutoResumeSettings.exe is missing; run build/make_gui.ps1")
+        raise SystemExit("build/AgentAutoResumeSettings.exe is missing; run build/make_gui.ps1")
     shutil.copyfile(exe, home / exe.name)
     # The window loads its title-bar icon from beside itself at runtime, so a scratch
     # installation without it is photographed wearing the default Windows icon.
-    shutil.copyfile(ROOT / "assets" / "codex-auto-resume.ico", home / "codex-auto-resume.ico")
+    shutil.copyfile(ROOT / "assets" / "agent-auto-resume.ico", home / "agent-auto-resume.ico")
 
     # The defaults in the pinned theme (see `sample_settings`); recovery itself is switched on
     # through the engine in `render_window`, so the window shows the state it is in when it is
@@ -3074,7 +3074,7 @@ def render_window(targets: dict, theme: str | None = None, design: str | None = 
                     done = run_contained(
                         ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy",
                          "Bypass", "-File", str(ROOT / "build" / "capture_window.ps1"),
-                         "-Exe", str(home / "CodexAutoResumeSettings.exe"),
+                         "-Exe", str(home / "AgentAutoResumeSettings.exe"),
                          "-Out", str(target), "-Wait", str(CAPTURE_WAIT), "-Arguments",
                          # The Settings page opens on the section with the most to show.
                          "--page=settings --section=continuation" if page == "settings"
@@ -3126,7 +3126,7 @@ WINDOWS_AT_ONCE = 1
 # The most `--windows` may ask for: the turns are waited for together, and Windows waits for no more
 # than 64 objects at once (MAXIMUM_WAIT_OBJECTS).
 WINDOWS_AT_MOST = 64
-WINDOW_TURNS = "Local\\CodexAutoResume.Windows"
+WINDOW_TURNS = "Local\\AgentAutoResume.Windows"
 
 
 def windows_at_once(text) -> int:
@@ -3308,8 +3308,8 @@ def shown_path(path) -> str:
 #   for any scratch installation, "nothing registered", from a stand-in that refuses every
 #   write; CODEX_HOME points at the synthetic home and LOCALAPPDATA at the scratch
 #   installation's own, where the stand-in Codex engine is, so the engine the report
-#   describes is found - and no other; the product's own overrides (CODEX_AUTO_RESUME_HOME,
-#   CODEX_AUTO_RESUME_CODEX_EXE) are unset. The report itself reaches the window as the
+#   describes is found - and no other; the product's own overrides (AGENT_AUTO_RESUME_HOME,
+#   AGENT_AUTO_RESUME_CODEX_EXE) are unset. The report itself reaches the window as the
 #   reader's view, which carries no path: the digest of the engine's path and the engine's
 #   size and time bind the report on disk and are never part of an answer.
 #
@@ -4018,7 +4018,7 @@ def audit_title(theme: str, locale: str, scale: float) -> str:
     putting one wall-clock moment over all four.
     """
     moment = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(POPUP_NOW))
-    return ("Codex Auto Resume %s - %s - %s - every surface at %gx - the panel, popup and card at %s,"
+    return ("Agent Auto Resume %s - %s - %s - every surface at %gx - the panel, popup and card at %s,"
             " the window at its capture's moment, same offsets" % (config.version(), theme, locale, scale,
                                                                     moment))
 

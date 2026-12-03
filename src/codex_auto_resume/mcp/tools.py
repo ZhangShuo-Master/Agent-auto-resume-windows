@@ -17,7 +17,7 @@ import re
 from .. import controlcli, quiet, reasons as _reasons, settings as policy
 from ..domain import ids
 
-SETTINGS_UI = "ui://codex-auto-resume/settings"
+SETTINGS_UI = "ui://agent-auto-resume/settings"
 
 # v0.6.14: where else the Codex app may offer the settings panel - beside a conversation, not only in it. A
 # tool whose `_meta["openai/ui"]` declares a `thread` entrypoint is listed in a conversation's right side
@@ -160,6 +160,8 @@ def settings_schema() -> dict:
         # recovery silently stopped at the next watcher start.
         if entry.get("group") not in USER_GROUPS and name not in PANEL_APPEARANCE:
             continue
+        if name in ("codex_enabled", "antigravity_enabled"):
+            continue
         # Custom continuation text is the one thing in the continuation group Codex may not
         # write. Whatever it says is later sent into the user's conversations by the
         # watcher, on the user's behalf, when nobody is watching. A model that had been
@@ -208,7 +210,7 @@ TOOLS = [
     {
         "name": "open_settings",
         "title": "Open Auto Resume settings",
-        "description": "Show the Codex Auto Resume settings panel, with the current "
+        "description": "Show the Agent Auto Resume settings panel, with the current "
                        "status and every option. Read-only: opening it changes nothing.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
         "annotations": {"title": "Open Auto Resume settings", "readOnlyHint": True,
@@ -337,7 +339,7 @@ TOOLS = [
                        "here it runs inside Codex. Where Codex ends what its plugins start, "
                        "as Codex 26.915 was measured to, it stops when Codex closes, if not "
                        "sooner; the reply reads that from the job each time and says so. A "
-                       "watcher that outlives Codex is one started from Codex Auto Resume in "
+                       "watcher that outlives Codex is one started from Agent Auto Resume in "
                        "the Start menu once Codex has closed, or at Windows sign-in.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
         # Destructive: a watcher the user stopped would start recovering again.
@@ -464,7 +466,7 @@ TOOLS = [
 TOOLS.append({
     "name": "preview_recovery_message",
     "title": "Preview the recovery message",
-    "description": "Show the exact text Codex Auto Resume would send to continue a task after "
+    "description": "Show the exact text Agent Auto Resume would send to continue a task after "
                    "an interruption of the given kind, under the current settings or the "
                    "language and style given. Read-only: it saves nothing and sends nothing.",
     "inputSchema": {
@@ -535,7 +537,7 @@ def plugged_tools(declared) -> list:
 
 RESOURCES = [{
     "uri": SETTINGS_UI,
-    "name": "Codex Auto Resume settings",
+    "name": "Agent Auto Resume settings",
     "description": "The settings panel shown by open_settings.",
     "mimeType": "text/html+skybridge",
 }]

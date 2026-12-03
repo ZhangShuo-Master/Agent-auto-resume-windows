@@ -1,6 +1,6 @@
 // ADVANCED-EDITION-CODE: in the advanced edition's window, never the standard one's.
 //
-// Codex Auto Resume - See an example (v0.6.20; the owner's decision of 2026-10-29: the before and after of every capability
+// Agent Auto Resume - See an example (v0.6.20; the owner's decision of 2026-10-29: the before and after of every capability
 // in the app itself, drawn by the app - not pictures in the documentation).
 //
 // The open capability's About this feature card ends with See an example... (one place, the card button every card of the
@@ -31,7 +31,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {
@@ -40,7 +40,7 @@ namespace CodexAutoResume
         private const string ExampleProject = "example-project", ExampleService = "example-service",
                              ExampleApp = "example-app", ExampleDocs = "example-docs";
         // The marker a continuation of the standard edition ends with, of a made-up interruption (ids.short_marker).
-        private const string ExampleMarker = "[codex-auto-resume:0a1b2c3d4e5f6a7b]";
+        private const string ExampleMarker = "[agent-auto-resume:0a1b2c3d4e5f6a7b]";
         // The least width a pane takes beside the other, in logical pixels; narrower, they stand one above the other.
         private const int ExamplePaneLeast = 320;
         // The widest the dialog is drawn, in logical pixels.

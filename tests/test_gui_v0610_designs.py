@@ -66,7 +66,7 @@ $work = [string]$env:CAR_WORK
 $t = @{}
 foreach ($name in @('Palette', 'Tokens', 'Soft', 'Theme', 'HaloDot', 'SoftCard', 'SoftStack', 'NavButton', 'SoftCheck',
                     'SettingsForm')) {
-    $t[$name] = $assembly.GetType('CodexAutoResume.' + $name, $true)
+    $t[$name] = $assembly.GetType('AgentAutoResume.' + $name, $true)
 }
 # Answers for the window's inputs from Windows (Theme.HighContrastOn, Soft.WindowsAnimates), compiled, so they hold on
 # any thread.
@@ -309,7 +309,7 @@ class WindowDesignTests(unittest.TestCase):
         from test_gui_layout import fullest_snapshot
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                         *[str(path) for path in guiscan.sources()]],

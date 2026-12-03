@@ -81,7 +81,7 @@ def section(text: str, version: str) -> str:
     return body
 
 
-REPO = "https://github.com/songyb111-gachon/codex-auto-resume-windows"
+REPO = "https://github.com/ZhangShuo-Master/Agent-auto-resume-windows"
 
 # The first paragraph of every entry: `> **Short title.** One sentence on what the release set out to do.`
 # The title is what follows the version in the release's own title on GitHub.

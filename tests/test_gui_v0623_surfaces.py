@@ -340,13 +340,13 @@ class PanelTests(unittest.TestCase):
     def test_an_ordinary_page_carries_no_day(self):
         from codex_auto_resume.mcp import panel
         page = panel.settings_page(theme="light", text=1.0, face="Segoe UI")
-        self.assertNotIn("__CODEX_AUTO_RESUME_DAY__=", page)
-        self.assertIn('__CODEX_AUTO_RESUME_SWEEP__={"presses"', page)
+        self.assertNotIn("__AGENT_AUTO_RESUME_DAY__=", page)
+        self.assertIn('__AGENT_AUTO_RESUME_SWEEP__={"presses"', page)
 
     def test_a_days_page_carries_brands_own_list(self):
         from codex_auto_resume.mcp import panel
         page = panel.settings_page(theme="light", text=1.0, face="Segoe UI", day="chuseok")
-        marker = "window.__CODEX_AUTO_RESUME_DAY__="
+        marker = "window.__AGENT_AUTO_RESUME_DAY__="
         data = json.JSONDecoder().raw_decode(page[page.index(marker) + len(marker):].replace("\\u003c", "<"))[0]
         self.assertEqual(data["elements"], json.loads(json.dumps(brand.scene_elements("chuseok"))))
         self.assertEqual(data["ground"], brand.DAY_LOOKS["chuseok"][2])
@@ -389,7 +389,7 @@ class PanelTests(unittest.TestCase):
     def test_held_still_there_is_no_sweep_and_the_sentence_still_shows(self):
         body = self.body("versionPressed")
         self.assertIn("if (!still) playSweep();", body)
-        self.assertIn("window.__CODEX_AUTO_RESUME_ASIDE__ = [from, from + DAY_TABLE.sweep.aside_ms];", body)
+        self.assertIn("window.__AGENT_AUTO_RESUME_ASIDE__ = [from, from + DAY_TABLE.sweep.aside_ms];", body)
         self.assertIn("still ? 0 : DAY_TABLE.sweep.aside_after_ms", body)
         held = self.body("pageHoldsStill")
         self.assertIn("prefers-reduced-motion: reduce", held)

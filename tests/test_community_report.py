@@ -163,7 +163,7 @@ class RefusalTests(unittest.TestCase):
         self.assertRefused(refusals(lambda r: r["capabilities"]["usage_probe"].update(x=1)),
                            "capabilities.usage_probe: its keys")
         self.assertRefused(refusals(lambda r: r["local_checks"].pop("covers")), "local_checks: its keys")
-        self.assertRefused(refusals(lambda r: r.update(format="codex-auto-resume-compat-evidence/2")), "format is not")
+        self.assertRefused(refusals(lambda r: r.update(format="agent-auto-resume-compat-evidence/2")), "format is not")
 
     def test_only_the_ten_capabilities(self):
         """A report names the ten a record can exercise and no other (codex-compat-reporter 1.0.0 once
@@ -332,9 +332,9 @@ class ProductWrittenTests(unittest.TestCase):
         found, refused, recomputed = inspect(report, releases=self.WITH_BETA)
         self.assertEqual((refused, recomputed), ([], []))
         kept = reader.filed_copy(found)
-        self.assertEqual(kept["recorded_by"], reader.OURS["recorded_by"] % ("codex-auto-resume", "0.6.14-beta"))
+        self.assertEqual(kept["recorded_by"], reader.OURS["recorded_by"] % ("agent-auto-resume", "0.6.14-beta"))
         self.assertEqual(inspect(kept, releases=self.WITH_BETA)[1], [])
-        self.assertEqual(reader.TOOLS, ("codex-compat-reporter", "codex-auto-resume"))
+        self.assertEqual(reader.TOOLS, ("codex-compat-reporter", "agent-auto-resume"))
 
     def test_the_products_tool_version_is_its_own_version_from_v0_6_14(self):
         cases = {"reporter.tool_version is not the product_version": [

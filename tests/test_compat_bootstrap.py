@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BOOTSTRAP = ROOT / "scripts" / "bootstrap.ps1"
 POWERSHELL = (Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
               / "WindowsPowerShell" / "v1.0" / "powershell.exe")
-RAW = "https://raw.githubusercontent.com/songyb111-gachon/codex-auto-resume-windows/main/src/codex_auto_resume/data/codex_compat.json"
+RAW = "https://raw.githubusercontent.com/ZhangShuo-Master/Agent-auto-resume-windows/main/src/codex_auto_resume/data/codex_compat.json"
 # The document these tests hand the validator is one newer than the bundled baseline, whatever
 # sequence the data on main has reached: a literal turns into a rollback the day the data passes it.
 NEWER = json.loads((ROOT / "src" / "codex_auto_resume" / "data" / "codex_compat.json")
@@ -76,7 +76,7 @@ function Invoke-WebRequest {
 }
 
 function Get-Workfolders {
-    @(Get-ChildItem -LiteralPath ([IO.Path]::GetTempPath()) -Filter 'codex-auto-resume-compat-*' `
+    @(Get-ChildItem -LiteralPath ([IO.Path]::GetTempPath()) -Filter 'agent-auto-resume-compat-*' `
                     -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
 }
 $before = Get-Workfolders
@@ -94,7 +94,7 @@ $requests = @([IO.File]::ReadAllLines($env:CAR_REQUESTS) | Where-Object { $_ })
 
 
 def a_document(sequence=NEWER, **extra):
-    value = {"format": "codex-auto-resume-compat/1", "sequence": sequence,
+    value = {"format": "agent-auto-resume-compat/1", "sequence": sequence,
              "published_at": "2026-09-18T00:00:00Z", "expires_at": "2027-06-01T00:00:00Z",
              "min_product": "0.6.4", "requires_signature": False, "engines": [], "advisories": []}
     value.update(extra)
@@ -347,7 +347,7 @@ class WholeScriptTests(unittest.TestCase):
              "-File", str(self.script), *arguments],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300, text=True,
             encoding="utf-8", errors="replace",
-            env=dict(os.environ, CODEX_AUTO_RESUME_PLUGIN_HOME=str(home)))
+            env=dict(os.environ, AGENT_AUTO_RESUME_PLUGIN_HOME=str(home)))
 
     def test_the_copy_really_replaced_the_address(self):
         self.assertTrue(self.assert_constant_present)
@@ -463,7 +463,7 @@ class UpdateCheckWholeScriptTests(unittest.TestCase):
              "-Command", STUBBED_CHECK],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300, text=True,
             encoding="utf-8", errors="replace",
-            env=dict(os.environ, CODEX_AUTO_RESUME_PLUGIN_HOME=str(home), CAR_SCRIPT=str(self.script),
+            env=dict(os.environ, AGENT_AUTO_RESUME_PLUGIN_HOME=str(home), CAR_SCRIPT=str(self.script),
                      CAR_ASKED=str(asked), CAR_TAG_URL=tag))
         requests = asked.read_text(encoding="utf-8").split("\n") if asked.exists() else []
         return done, [line.split() for line in requests if line.strip()]

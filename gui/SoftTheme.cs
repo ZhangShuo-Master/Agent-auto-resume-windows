@@ -1,4 +1,4 @@
-// Codex Auto Resume - the window's vocabulary: its theme, its colours, its sizes and its motion.
+// Agent Auto Resume - the window's vocabulary: its theme, its colours, its sizes and its motion.
 //
 // Everything below is read from gui/Brand.cs, which is generated from the Python palette, so
 // this window, the panel in Codex and the notification-area popup cannot end up different
@@ -14,7 +14,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// Which theme the window is drawn in.
     ///
@@ -495,7 +495,7 @@ namespace CodexAutoResume
     internal static class Palette
     {
         /// "light", "dark" or "contrast".
-        internal static string Theme = CodexAutoResume.Theme.Light;
+        internal static string Theme = AgentAutoResume.Theme.Light;
         internal static bool Contrast;
         /// The design the window is drawn in, one of Brand's designs as Brand.DesignOf reads it (AdoptDesign).
         internal static string Design = Brand.DesignDefault;
@@ -518,7 +518,7 @@ namespace CodexAutoResume
 
         static Palette()
         {
-            Adopt(CodexAutoResume.Theme.ContrastOn() ? CodexAutoResume.Theme.Contrast : CodexAutoResume.Theme.Light);
+            Adopt(AgentAutoResume.Theme.ContrastOn() ? AgentAutoResume.Theme.Contrast : AgentAutoResume.Theme.Light);
         }
 
         /// Draws everything from here on in `design` (one of Brand's four; anything else is Soft, as the settings
@@ -533,9 +533,9 @@ namespace CodexAutoResume
         /// the design in effect (AdoptDesign).
         internal static void Adopt(string theme)
         {
-            Contrast = theme == CodexAutoResume.Theme.Contrast;
-            bool dark = theme == CodexAutoResume.Theme.Dark;
-            Theme = Contrast ? CodexAutoResume.Theme.Contrast : dark ? CodexAutoResume.Theme.Dark : CodexAutoResume.Theme.Light;
+            Contrast = theme == AgentAutoResume.Theme.Contrast;
+            bool dark = theme == AgentAutoResume.Theme.Dark;
+            Theme = Contrast ? AgentAutoResume.Theme.Contrast : dark ? AgentAutoResume.Theme.Dark : AgentAutoResume.Theme.Light;
             Tokens.Design = Design;
             Tokens.Adopt(dark);
             Elevation.Forget();
@@ -543,7 +543,7 @@ namespace CodexAutoResume
             Depth = !Contrast && Look.Depth;
             Halo = !Contrast && Look.Glow;
             AccentBar = !Contrast && Look.AccentBar;
-            Brand.Look corners = Brand.LookOf(CodexAutoResume.Design.Drawn(Theme, Design), dark);
+            Brand.Look corners = Brand.LookOf(AgentAutoResume.Design.Drawn(Theme, Design), dark);
             RadiusCard = corners.RadiusCard;
             RadiusControl = corners.RadiusControl;
             RadiusSmall = corners.RadiusSmall;

@@ -103,7 +103,7 @@ class RouteCase(unittest.TestCase):
             time.sleep(0.01)
         self.fail("the run never ended")
 
-    def resume(self, route, unheld=True, words="Continue.\n\n[codex-auto-resume:0123456789abcdef]"):
+    def resume(self, route, unheld=True, words="Continue.\n\n[agent-auto-resume:0123456789abcdef]"):
         return route.resume(THREAD, still_unloaded=lambda: unheld, words=words, client_id=CLIENT)
 
 

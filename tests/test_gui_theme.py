@@ -103,7 +103,7 @@ NOTE_WIDTHS = (1000, 784)
 # (argument list) -> what ParseArguments makes of it
 ARGUMENTS = [
     ([], {}),
-    (["C:\\app\\CodexAutoResumeSettings.exe"], {}),
+    (["C:\\app\\AgentAutoResumeSettings.exe"], {}),
     (["--settings"], {"page": "settings"}),
     (["--page=pending", "--section=appearance"], {"page": "pending", "section": "appearance"}),
     (["--page=nowhere", "--section=../../x"], {}),
@@ -242,7 +242,7 @@ def system_high_contrast() -> bool:
 
 
 def compile_window(work: Path) -> Path:
-    exe = work / "CodexAutoResumeSettings.exe"
+    exe = work / "AgentAutoResumeSettings.exe"
     subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                     "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                     *[str(path) for path in guiscan.sources()]],
@@ -261,13 +261,13 @@ $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
 $work = [string]$env:CAR_WORK
 $utf8 = New-Object Text.UTF8Encoding $false
-$themeType = $assembly.GetType('CodexAutoResume.Theme', $true)
-$paletteType = $assembly.GetType('CodexAutoResume.Palette', $true)
-$tokensType = $assembly.GetType('CodexAutoResume.Tokens', $true)
-$formType = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$elevation = $assembly.GetType('CodexAutoResume.Elevation', $true)
-$checkType = $assembly.GetType('CodexAutoResume.SoftCheck', $true)
-$jsonType = $assembly.GetType('CodexAutoResume.Json', $true)
+$themeType = $assembly.GetType('AgentAutoResume.Theme', $true)
+$paletteType = $assembly.GetType('AgentAutoResume.Palette', $true)
+$tokensType = $assembly.GetType('AgentAutoResume.Tokens', $true)
+$formType = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$elevation = $assembly.GetType('AgentAutoResume.Elevation', $true)
+$checkType = $assembly.GetType('AgentAutoResume.SoftCheck', $true)
+$jsonType = $assembly.GetType('AgentAutoResume.Json', $true)
 $parse = $jsonType.GetMethod('Parse', $static)
 $adopt = $paletteType.GetMethod('Adopt', $static)
 # An answer for the window's input from Windows' High Contrast (Theme.HighContrastOn), compiled, so it holds on any thread.
@@ -299,7 +299,7 @@ foreach ($name in (ConvertFrom-Json $env:CAR_STORED)) {
     $out.storedDesign[[string]$name] = [string]$call[2]
     $out.storedMotion[[string]$name] = [bool]$call[3]
 }
-$drawnOf = $assembly.GetType('CodexAutoResume.Design', $true).GetMethod('Drawn', $static)
+$drawnOf = $assembly.GetType('AgentAutoResume.Design', $true).GetMethod('Drawn', $static)
 $out.drawn = @()
 foreach ($case in (ConvertFrom-Json $env:CAR_DRAWN)) { $out.drawn += [string]$drawnOf.Invoke($null, [object[]]@($case[0], $case[1])) }
 
@@ -459,8 +459,8 @@ $schema = $parse.Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $wo
 $current = $parse.Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $work 'settings.json'), $utf8)))
 $snapshot = $parse.Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $work 'snapshot.json'), $utf8)))
 $nowhere = [string](Join-Path $work 'nowhere')
-$bridgeType = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$persistentType = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
+$bridgeType = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$persistentType = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
 $three = @($formType.GetConstructors($instance) | Where-Object { $_.GetParameters().Count -eq 3 })[0]
 function Invoke-Window($target, [string]$name, [object[]]$arguments) {
     $method = @($formType.GetMethods($instance) | Where-Object { $_.Name -eq $name -and $_.GetParameters().Count -eq $arguments.Count })[0]
@@ -576,8 +576,8 @@ foreach ($theme in @('light', 'dark')) {
     # [word, count, group, the colour it is filled with] for each bar.
     $null = Invoke-Window $window 'ApplyStatistics' @($parse.Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $work 'statistics.json'), $utf8))))
     $chart = Get-Field $window 'chart'
-    $chartType = $assembly.GetType('CodexAutoResume.OutcomeChart', $true)
-    $barType = $assembly.GetType('CodexAutoResume.OutcomeChart+Bar', $true)
+    $chartType = $assembly.GetType('AgentAutoResume.OutcomeChart', $true)
+    $barType = $assembly.GetType('AgentAutoResume.OutcomeChart+Bar', $true)
     $colorOf = $chartType.GetMethod('ColorOf', $instance)
     $entry.outcomes = @()
     foreach ($bar in $chartType.GetField('Bars', $instance).GetValue($chart)) {
@@ -1683,7 +1683,7 @@ class ThemeSourceRuleTests(unittest.TestCase):
         self.assertIn("ContrastOn()", guiscan.member_body("Theme", "Current"))
         self.assertIn("internal static Func<bool> HighContrastOn = HighContrast;", controls)
         self.assertIn("on != null ? on() : HighContrast()", guiscan.member_body("Theme", "ContrastOn"))
-        self.assertIn("Adopt(CodexAutoResume.Theme.ContrastOn() ?", controls)
+        self.assertIn("Adopt(AgentAutoResume.Theme.ContrastOn() ?", controls)
         # The one exception, stated (v0.6.26, fourth-round F2): the picture render stands its own answer, off, in that
         # input as a probe does, so a picture is the same on any machine - never the contrast palette, never every glide
         # cut. It is RenderFrames' alone, which runs only from a render job (RenderJob: null unless a capture's event,
@@ -1808,7 +1808,7 @@ class ThemeSourceRuleTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(len(made), len(named), "a mutex whose name cannot be read here")
                 # The installer's lock, which Repair takes (DashboardMaintenance.cs), is the only one.
-                self.assertEqual([m for m in named if m != "Local\\\\CodexAutoResume.Install"], [],
+                self.assertEqual([m for m in named if m != "Local\\\\AgentAutoResume.Install"], [],
                                  "a mutex other than the installer's lock")
 
     def test_the_note_about_a_pending_reopen_sits_in_the_save_card(self):

@@ -1,4 +1,4 @@
-"""The one-file installers: CodexAutoResume-Setup-v<version>.exe and CodexAutoResume-Advanced-Setup-v<version>.exe.
+"""The one-file installers: AgentAutoResume-Setup-v<version>.exe and AgentAutoResume-Advanced-Setup-v<version>.exe.
 
     python build/make_setup.py [--edition standard|advanced] [--dist build/dist]
     python build/make_setup.py --check [--edition ...] [--dist ...]
@@ -55,15 +55,15 @@ WINDOW = "build/setup/SetupWindow.cs"
 GROUPS = ("installer", "controls", "generated")
 JSON = "gui/WindowJson.cs"
 MANIFEST = "build/setup/setup.manifest"
-ICON = "assets/codex-auto-resume.ico"
+ICON = "assets/agent-auto-resume.ico"
 # The name of the one managed resource, the carried archive, as Setup.cs asks for it (Embedded.Resource).
 RESOURCE = "archive.zip"
 REFERENCES = ("System.dll", "System.IO.Compression.dll", "System.Drawing.dll", "System.Windows.Forms.dll")
 EDITIONS = ("standard", "advanced")
 # Each edition's file name, beside its archive's (scripts/release.json holds those). The release workflow
 # spells both in its publish job, and tests/test_setup.py holds it to these.
-NAMES = {"standard": "CodexAutoResume-Setup-v{version}.exe",
-         "advanced": "CodexAutoResume-Advanced-Setup-v{version}.exe"}
+NAMES = {"standard": "AgentAutoResume-Setup-v{version}.exe",
+         "advanced": "AgentAutoResume-Advanced-Setup-v{version}.exe"}
 WORDS = {"standard": "Standard", "advanced": "Advanced"}
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
@@ -135,7 +135,7 @@ def embedded_source(archive_name: str, data: bytes) -> str:
     """What Setup.cs holds the carried bytes to: the resource's name, the archive's, its length and SHA-256."""
     return "\r\n".join([
         "// Made by build/make_setup.py from the release archive it carries. Do not edit.",
-        "namespace CodexAutoResumeSetup",
+        "namespace AgentAutoResumeSetup",
         "{",
         "    internal static class Embedded",
         "    {",

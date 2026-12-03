@@ -90,10 +90,10 @@ Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $flags = [Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
-$F = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$BT = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$PB = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
-$J = $assembly.GetType('CodexAutoResume.Json', $true)
+$F = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$BT = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$PB = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
+$J = $assembly.GetType('AgentAutoResume.Json', $true)
 $utf8 = New-Object Text.UTF8Encoding $false
 function Box($r) { return @($r.X, $r.Y, $r.Width, $r.Height) }
 $reopen = $F.GetMethod('ReopenBounds', $flags)

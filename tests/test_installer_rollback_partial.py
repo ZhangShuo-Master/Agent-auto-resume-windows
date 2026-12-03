@@ -49,7 +49,7 @@ class PartialRollbackTests(unittest.TestCase):
                   block("function Write-CopyJournal", "function Restore-InterruptedCopy") + "\n" +
                   "$script:ProgressLines = $false\n$script:Failed = $false\n$InstallHome = %s\n$OwnedHome = $InstallHome\n"
                   "$Payload = %s\n$AppDir = Join-Path $InstallHome 'app'\n$RunDir = Join-Path $InstallHome 'runtime'\n"
-                  "$Journal = Join-Path $InstallHome '.codex-auto-resume-install-journal.json'\n"
+                  "$Journal = Join-Path $InstallHome '.agent-auto-resume-install-journal.json'\n"
                   % (ps_literal(self.home), ps_literal(self.folder / "payload")) + STUCK +
                   "$pairs = @(@{ src = 'app'; dst = $AppDir }, @{ src = 'runtime'; dst = $RunDir })\n" +
                   block("    $stamp = Get-Date -Format 'yyyyMMddHHmmss'", "    # Both trees are in place") +
@@ -73,7 +73,7 @@ class PartialRollbackTests(unittest.TestCase):
         done = self.rollback()
         self.assertNotIn("nothing was changed", done.stdout)
         self.assertIn("could not be put back", done.stdout)
-        self.assertTrue((self.home / ".codex-auto-resume-install-journal.json").is_file())
+        self.assertTrue((self.home / ".agent-auto-resume-install-journal.json").is_file())
         # The tree whose target was free still went back.
         self.assertEqual((self.home / "runtime" / "python.exe").read_text(encoding="utf-8"), "previous runtime")
 

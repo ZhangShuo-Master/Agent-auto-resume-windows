@@ -1,6 +1,6 @@
 // ADVANCED-EDITION-CODE: in the advanced edition's window, never the standard one's.
 //
-// Codex Auto Resume - the saved accounts' usage meters, on the automatic account switch's card (v0.6.22 final; the owner's
+// Agent Auto Resume - the saved accounts' usage meters, on the automatic account switch's card (v0.6.22 final; the owner's
 // mock of 2026-11-08).
 //
 // Each meter is a groove in the Soft design's inset look - the scroll bar's well (SoftBar.TrackFill, its hairline and the
@@ -25,7 +25,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// One usage meter: a groove, and the share left inside it. `Used` is the percentage used, as the bridge says it, or
     /// below zero for no reading; what is drawn is what is left of it (Left).

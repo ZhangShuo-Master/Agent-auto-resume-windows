@@ -71,7 +71,7 @@ class HeldFileKeepsTheRetryTests(unittest.TestCase):
         self.runtime = self.home / "runtime" / "python.exe"
         self.runtime.write_text("synthetic runtime fixture", encoding="utf-8")
         (self.home / "runtime" / "python313.dll").write_text("synthetic library fixture", encoding="utf-8")
-        self.marker = self.home / ".owned-by-codex-auto-resume"
+        self.marker = self.home / ".owned-by-agent-auto-resume"
         self.marker.write_text("synthetic ownership fixture", encoding="utf-8")
 
     def uninstall_tail(self) -> subprocess.CompletedProcess:

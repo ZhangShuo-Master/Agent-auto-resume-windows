@@ -36,7 +36,7 @@ import re
 import subprocess
 
 # Namespaced so a value can never collide with, or be mistaken for, a real setting.
-PREFIX = "CODEX_AUTO_RESUME_ARG_"
+PREFIX = "AGENT_AUTO_RESUME_ARG_"
 _NAME = re.compile(r"[A-Z][A-Z0-9_]{0,40}\Z")
 # Windows limits an environment variable to 32,767 characters. Everything passed here is
 # short; a value near the limit is a bug, and refusing it beats truncating it.
@@ -80,7 +80,7 @@ def environment(values: dict) -> dict:
 
 
 def reference(name: str) -> str:
-    """How a fixed script refers to a value: `$env:CODEX_AUTO_RESUME_ARG_NAME`."""
+    """How a fixed script refers to a value: `$env:AGENT_AUTO_RESUME_ARG_NAME`."""
     if not _NAME.match(name):
         raise PowerShellError("invalid argument name")
     return "$env:" + PREFIX + name

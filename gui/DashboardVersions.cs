@@ -1,4 +1,4 @@
-// Codex Auto Resume - Diagnostics' Install another version... (v0.6.12): this repository's versions, in
+// Agent Auto Resume - Diagnostics' Install another version... (v0.6.12): this repository's versions, in
 // either edition, each offered or refused with its reason, and the one a person picks installed in place of
 // the one they have.
 //
@@ -18,7 +18,7 @@ using System.IO;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {
@@ -575,7 +575,7 @@ namespace CodexAutoResume
                 detail = new InstallerWords(strings, openedLanguage).Outcome(InstallerFlow.Update, window.Code);
             // An update's rule (InstallUpdate): what ran before runs again on the version installed, this Dashboard too.
             if (outcome == "installed" && window.OpenDashboard &&
-                File.Exists(Path.Combine(root, "CodexAutoResumeSettings.exe")))
+                File.Exists(Path.Combine(root, "AgentAutoResumeSettings.exe")))
             {
                 if (converted != null)
                 {

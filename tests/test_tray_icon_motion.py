@@ -544,33 +544,18 @@ class FrameTests(unittest.TestCase):
             with self.subTest(size=size):
                 self.assertEqual(frames.compose(0, accent), bgra(brand.icon_render(size)))
 
-    def test_every_position_moves_only_the_head_and_goes_once_round(self):
-        accent = brand.rgb(brand.ICON_ACCENT)
-        frames = self.frames[32]
-        home = frames.compose(0, accent)
-        seen = set()
-        angles = []
-        for position in range(MOTION["positions"]):
-            frame = frames.compose(position, accent)
-            self.assertEqual(len(frame), 32 * 32 * 4)
-            seen.add(frame)
-            # Where the head is: the pixels closest to its colour, weighted.
-            total = sx = sy = 0.0
-            for index in range(0, len(frame), 4):
-                b, g, r, a = frame[index:index + 4]
-                weight = max(0, 90 - (abs(r - accent[0]) + abs(g - accent[1]) + abs(b - accent[2])))
-                x, y = (index // 4) % 32 + 0.5, (index // 4) // 32 + 0.5
-                total += weight
-                sx += weight * x
-                sy += weight * y
-            angle = math.degrees(math.atan2(-(sy / total - 16), sx / total - 16)) % 360
-            angles.append(angle)
-        self.assertEqual(len(seen), MOTION["positions"])
-        for position, angle in enumerate(angles):
-            expected = (brand.ICON_SHAPE["arc_end"] - 360.0 * position / MOTION["positions"]) % 360   # clockwise
-            difference = (angle - expected + 180) % 360 - 180
-            self.assertLess(abs(difference), 8.0, (position, angle, expected))
-        self.assertEqual(frames.compose(0, accent), home)
+    def test_active_frames_pulse_only_the_gold_indicator(self):
+        for size, frames in self.frames.items():
+            accent = brand.rgb(brand.ICON_ACCENT)
+            rest = frames.compose(0, accent)
+            changes = set()
+            for position in range(MOTION["positions"]):
+                frame = frames.compose(position, accent)
+                changes.update(i // 4 for i, (a, b) in enumerate(zip(frame, rest)) if a != b)
+            self.assertTrue(changes)
+            for i in changes:
+                self.assertIn(i % size, range(int(size * .60), math.ceil(size * .76)))
+                self.assertIn(i // size, range(int(size * .58), math.ceil(size * .74)))
 
     def test_nothing_is_drawn_on_top_of_the_mark(self):
         """v0.6.8: no badge. The frame is the mark and its head, and the corner a badge sat in is the .ico's own."""
@@ -588,7 +573,7 @@ class FrameTests(unittest.TestCase):
     def test_a_colour_touches_the_head_and_nothing_else(self):
         frames = self.frames[24]
         one, other = frames.compose(7, (255, 0, 0)), frames.compose(7, (0, 0, 255))
-        box = brand.icon_head_box(24, brand.ICON_SHAPE["arc_end"] - 360.0 * 7 / MOTION["positions"])
+        box = frames.heads[7][0]
         for index in range(0, len(one), 4):
             x, y = (index // 4) % 24, (index // 4) // 24
             if not (box[0] <= x < box[2] and box[1] <= y < box[3]):
@@ -605,7 +590,7 @@ class FrameTests(unittest.TestCase):
                 digest.update(frames.compose(position, colour))
             for level in range(TOP + 1):
                 digest.update(frames.compose(0, tray.icon_level_colour(colour, level)))
-        self.assertEqual(digest.hexdigest(), "13b12a2b3495a8fe52a1f15a627433eb568b0c08e0f636449de001248635a8ee")
+        self.assertEqual(digest.hexdigest(), "11e9b4b1c38aab760b79db5ffb8c11175767bd453244fa50095673a66698d9d5")
 
     def test_composed_frames_are_kept_and_the_store_is_bounded(self):
         frames = tray.IconFrames(16)
@@ -1142,7 +1127,7 @@ class PlacementTests(unittest.TestCase):
     machine's.
     """
 
-    EXE = r"C:\Users\ExampleUser\.codex-auto-resume\runtime\pythonw.exe"
+    EXE = r"C:\Users\ExampleUser\.agent-auto-resume\runtime\pythonw.exe"
     SETTINGS = place.NOTIFY_ICON_SETTINGS
     CHEVRON = place.TRAY_NOTIFY
 
@@ -1356,7 +1341,7 @@ class SwapTests(unittest.TestCase):
 @unittest.skipUnless(sys.platform == "win32", "Windows notification area")
 class LiveMotionTests(unittest.TestCase):
     def test_a_paused_icon_is_its_grey_frame_and_everything_goes_when_it_stops(self):
-        icon = tray.Tray(icon_path=ROOT / "assets" / "codex-auto-resume.ico", strings={})
+        icon = tray.Tray(icon_path=ROOT / "assets" / "agent-auto-resume.ico", strings={})
         self.assertTrue(icon.start())
         try:
             icon.update({"enabled": False})

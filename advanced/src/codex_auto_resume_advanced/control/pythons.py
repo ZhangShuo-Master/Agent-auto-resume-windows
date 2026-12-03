@@ -102,7 +102,7 @@ LAUNCHER_ASKS_SEEN = 48.0
 RESTART_SECONDS = 2 * (LAUNCHER_ASKS_SEEN + WATCHER_WAIT)
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 # What tells the launcher it was started to follow a stop (scripts/watcher_launcher.AFTER_STOP_MARK, kept there as this name).
-AFTER_STOP_MARK = "CODEX_AUTO_RESUME_AFTER_STOP"
+AFTER_STOP_MARK = "AGENT_AUTO_RESUME_AFTER_STOP"
 CODES = ("checked", "check_failed", "asked", "chosen", "next_start", "refused", "returned", "back")
 
 _LOCK = threading.Lock()

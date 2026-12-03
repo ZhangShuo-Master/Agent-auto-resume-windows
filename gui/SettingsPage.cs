@@ -1,4 +1,4 @@
-// Codex Auto Resume - the Settings page: its cards, its rows, its editors, and Save.
+// Agent Auto Resume - the Settings page: its cards, its rows, its editors, and Save.
 //
 // Every editor is built from the schema the watcher hands over, so a setting added there
 // appears here without an edit. Continuation's own three - the style, the global message and
@@ -15,7 +15,7 @@ using System.Text;
 using System.Windows.Forms;
 using System.Windows.Forms.Automation;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {

@@ -26,7 +26,7 @@ from codex_auto_resume_advanced.win import dpapi  # noqa: E402
 FIRST = json.dumps({"fixture": "first account", "n": 1}).encode("utf-8")
 SECOND = json.dumps({"fixture": "second account", "n": 2}).encode("utf-8")
 # The product's provenance marker the accounts folder carries, so uninstall's purge takes it (config.owned_account_files).
-MARKER = ".owned-by-codex-auto-resume"
+MARKER = ".owned-by-agent-auto-resume"
 
 
 def sealed(data):

@@ -129,7 +129,7 @@ class RefreshRouteTests(unittest.TestCase):
 
     def test_busy_looks_at_the_installers_lock_and_never_holds_it(self):
         run = method(self.dashboard, "private static void RunCompatibilityRefresh(")
-        self.assertIn('new System.Threading.Mutex(false, "Local\\\\CodexAutoResume.Install")', run)
+        self.assertIn('new System.Threading.Mutex(false, "Local\\\\AgentAutoResume.Install")', run)
         self.assertIn('outcome = "busy"', run)
         self.assertLess(run.index("gate.ReleaseMutex();"), run.index('bridge.CallOnce("compat-refresh"'),
                         "let go before the refresh, so an installation that starts meanwhile is not turned away")
@@ -243,8 +243,8 @@ Add-Type -AssemblyName System.Windows.Forms
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$parse = $assembly.GetType('CodexAutoResume.Json', $true).GetMethod('Parse', $static)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$parse = $assembly.GetType('AgentAutoResume.Json', $true).GetMethod('Parse', $static)
 $utf8 = New-Object Text.UTF8Encoding $false
 $work = [string]$env:CAR_WORK
 function Read-Json([string]$name) { return $parse.Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $work $name), $utf8))) }
@@ -271,8 +271,8 @@ function Invoke-Window($target, [string]$name, [object[]]$arguments) {
     return $m.Invoke($target, $arguments)
 }
 $nowhere = [string](Join-Path $work 'nowhere')
-$bridgeType = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$persistentType = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
+$bridgeType = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$persistentType = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
 $three = @($form.GetConstructors($instance) | Where-Object { $_.GetParameters().Count -eq 3 })[0]
 function New-Window($strings) {
     $once = $bridgeType.GetConstructors($instance)[0].Invoke([object[]]@($nowhere))
@@ -347,7 +347,7 @@ $out.callouts = @(@((Get-Field $calloutWindow 'compatNotice').Controls | ForEach
        text = [string]$_.AccessibleName; role = [string]$_.AccessibleRole; children = [int]$_.Controls.Count
        ink = [int]$_.ForeColor.ToArgb(); back = [int]$_.BackColor.ToArgb() } })
 $out.dpi = [double]$form.GetProperty('DpiScale', $static).GetValue($null, $null)
-$out.contrast = [bool]$assembly.GetType('CodexAutoResume.Palette', $true).GetField('Contrast', $static).GetValue($null)
+$out.contrast = [bool]$assembly.GetType('AgentAutoResume.Palette', $true).GetField('Contrast', $static).GetValue($null)
 $calloutWindow.Dispose()
 
 # The live check a refresh answered with stands until a report as new arrives.
@@ -421,7 +421,7 @@ foreach ($name in @('ok', 'reported', 'reported_both', 'reported_rejected', 'rep
     Invoke-Window $reportedWindow 'ApplyCompatibility' @((Read-Json ($name + '.json')), $false) | Out-Null
     $out.cards['r_' + $name] = Look $reportedWindow
 }
-$palette = $assembly.GetType('CodexAutoResume.Palette', $true)
+$palette = $assembly.GetType('AgentAutoResume.Palette', $true)
 $out.palette = @{}
 foreach ($name in @('Secondary', 'Ink', 'Success', 'Danger', 'Attention', 'Warning', 'Accent')) {
     $out.palette[$name] = [int]$palette.GetField($name, $static).GetValue($null).ToArgb()
@@ -466,7 +466,7 @@ class CardTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                         *[str(path) for path in guiscan.sources()]],

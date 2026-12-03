@@ -191,7 +191,7 @@ class AfterResetTests(StopCase):
         thread, text = self.starts[0]
         self.assertEqual(thread, T1)
         self.assertTrue(text.startswith(statement.CATALOGS.text("continue.after_reset", "en") + "\n\n"), text)
-        self.assertIn("[codex-auto-resume:", text)
+        self.assertIn("[agent-auto-resume:", text)
         self.assertIn("pause.continued", self.journal(plug))
         self.assertEqual(self.h.backend.send_calls, [], "never through the queue the app paused")
 

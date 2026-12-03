@@ -1,6 +1,6 @@
 # Privacy
 
-Codex Auto Resume runs on your machine. It has no server, no account and no telemetry, and
+Agent Auto Resume runs on your machine. It has no server, no account and no telemetry, and
 the watcher makes no outbound network request of its own.
 
 This page describes the standard edition. From v0.6.11 there is an advanced edition as well
@@ -11,8 +11,16 @@ adds. With none turned on and no measurement run, what it adds is little more th
 status saying which edition it is.
 
 It does cause network traffic, though, and that is worth stating up front rather than in a
-footnote. There are four kinds, and they are genuinely different:
+footnote. There are five kinds, and they are genuinely different:
 
+- **Google Antigravity, through local Antigravity Desktop / CLI.** When Antigravity monitoring
+  is enabled (`antigravity_enabled`) and `%USERPROFILE%\.gemini\antigravity` or
+  `antigravity-cli` is present, the watcher reads its conversation and step SQLite databases
+  read-only (`mode=ro`) and communicates strictly over local `127.0.0.1` loopback HTTP
+  Connect RPC with the running local Antigravity language server (verified by PID, creation
+  time, binary path and TCP listener ownership), optionally querying `agy.exe usage --json`
+  with telemetry disabled when needed. Any resumed turn then goes from Antigravity to Google
+  services under your existing Antigravity sign-in, just like any prompt you submit there.
 - **OpenAI, through Codex.** The watcher drives the official Codex binary already signed in
   on your machine. When a recovery is due, it asks Codex for your current usage, and Codex
   asks OpenAI. From v0.6.11 it keeps the numbers of the last answer, to show you, and asks for
@@ -25,13 +33,13 @@ footnote. There are four kinds, and they are genuinely different:
   Installing or updating from the Codex plugin downloads the release from GitHub, as does
   downloading the ZIP yourself. The installer then asks Codex to refresh marketplaces: the
   installers of v0.4.0 through v0.5.7 refresh every Git marketplace you have configured,
-  wherever it is hosted, while the installer from v0.6.0 refreshes only a surviving `codex-auto-resume-windows` registration, from
+  wherever it is hosted, while the installer from v0.6.0 refreshes only a surviving `agent-auto-resume-windows` registration, from
   wherever it points.
 
 - **GitHub, when you ask whether there is a newer version.** From v0.6.0 the Diagnostics
   page has a *Check for updates* button, and `scripts/bootstrap.ps1 -CheckOnly` does the
   same from a command line. Pressing it makes one HTTPS request to
-  `github.com/songyb111-gachon/codex-auto-resume-windows/releases/latest`. It is a `HEAD`
+  `github.com/ZhangShuo-Master/Agent-auto-resume-windows/releases/latest`. It is a `HEAD`
   request, so no page is transferred and none is read: the answer is the address the
   redirect ends at. Choosing to install then downloads that release's archive and its
   checksum, which is the same download the installer has always made.
@@ -39,7 +47,7 @@ footnote. There are four kinds, and they are genuinely different:
   From v0.6.11 the same press makes one more request once github.com has answered, because
   `releases/latest` never names a pre-release: one HTTPS `GET`, without signing in, to GitHub's
   list of this repository's ten newest releases,
-  `api.github.com/repos/songyb111-gachon/codex-auto-resume-windows/releases?per_page=10`. No
+  `api.github.com/repos/ZhangShuo-Master/Agent-auto-resume-windows/releases?per_page=10`. No
   redirect is followed, so it goes to api.github.com and nowhere else. The list is read for the
   newest pre-release newer than both your version and the newest release; if there is one and no
   release to offer first, the window asks whether to install it, with *Not now* as the default, and
@@ -51,7 +59,7 @@ footnote. There are four kinds, and they are genuinely different:
 
   *Install another version...*, on the same page, reads that list as well, all of it, because it
   shows every version you may pick: up to twenty HTTPS `GET` requests, without signing in, to
-  `api.github.com/repos/songyb111-gachon/codex-auto-resume-windows/releases?per_page=30&page={page}`,
+  `api.github.com/repos/ZhangShuo-Master/Agent-auto-resume-windows/releases?per_page=30&page={page}`,
   where only the page number changes, with no redirect followed. It reads them when you press the
   button and once more when you confirm a version, and at no other time; a page that cannot be read
   lists nothing and installs nothing. Confirming then downloads that one version's archive, and its
@@ -70,7 +78,7 @@ footnote. There are four kinds, and they are genuinely different:
   github.com could not be reached, or when too little of the check's time is left. Each refresh is
   one HTTPS `GET` to one constant address, with no query string: this repository's own data file on
   its main branch,
-  `raw.githubusercontent.com/songyb111-gachon/codex-auto-resume-windows/main/src/codex_auto_resume/data/codex_compat.json`.
+  `raw.githubusercontent.com/ZhangShuo-Master/Agent-auto-resume-windows/main/src/codex_auto_resume/data/codex_compat.json`.
   If a redirect ends anywhere but raw.githubusercontent.com, the download is refused; as for the
   release download, that check comes after the download, so a redirect would still send the
   request to the host it pointed at before the file is refused.
@@ -167,7 +175,7 @@ file with `-ArchivePath`.
   send the request there, with the details below, before the file is refused.
 - It downloads at most two things: this version's release archive and, only when the
   plugin carries no pinned digest for that version, the `.sha256` published beside it. From
-  v0.6.11 the archive is the installed edition's - `CodexAutoResume-Advanced-vX.Y.Z-win-x64.zip`
+  v0.6.11 the archive is the installed edition's - `AgentAutoResume-Advanced-vX.Y.Z-win-x64.zip`
   for the advanced edition - and nothing else changes.
 - The URL is built from constants in the repository and the plugin's own version. There is
   no "latest", and nothing you type becomes part of it.
@@ -186,11 +194,11 @@ its checks of the archive's contents apply.
 
 The installer it then runs copies the program into the installation directory, registers
 that copy with Codex as a local plugin marketplace, and installs the plugin from those files,
-so Codex does not fetch the plugin again. Installing repoints the `codex-auto-resume-windows`
+so Codex does not fetch the plugin again. Installing repoints the `agent-auto-resume-windows`
 marketplace at this installation, replacing whatever source that name had. The installer
 then asks Codex to refresh marketplaces, and how far that reaches depends on the version:
 
-- From v0.6.0, the installer runs `codex plugin marketplace upgrade codex-auto-resume-windows`
+- From v0.6.0, the installer runs `codex plugin marketplace upgrade agent-auto-resume-windows`
   — this product's marketplace, by name, and not the form that refreshes every Git marketplace
   you have configured. For the local marketplace just registered, that command does nothing; it
   only has an effect if an earlier registration under that name is still in place, and then Codex
@@ -212,12 +220,12 @@ On that route nothing in this tool checks the archive for you — `Install.cmd` 
 whatever it was unpacked from — so check the ZIP before you extract it. In PowerShell:
 
 ```powershell
-(Get-FileHash .\CodexAutoResume-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
+(Get-FileHash .\AgentAutoResume-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
 ```
 
 Compare the result, ignoring case, with the `.sha256` file published beside the archive,
 and with the digest pinned for that version in
-[`scripts/release.json`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/scripts/release.json)
+[`scripts/release.json`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/scripts/release.json)
 on the main branch. The pinned digest reaches you by a different channel — a commit in this
 repository, not a release asset. A version is pinned once its archive has been published,
 so for the newest release there may briefly be only the `.sha256` to compare with. With the
@@ -226,9 +234,9 @@ GitHub CLI you can also check which workflow built the archive, for releases fro
 roots):
 
 ```powershell
-gh attestation verify .\CodexAutoResume-vX.Y.Z-win-x64.zip `
-    --repo songyb111-gachon/codex-auto-resume-windows `
-    --signer-workflow songyb111-gachon/codex-auto-resume-windows/.github/workflows/release.yml `
+gh attestation verify .\AgentAutoResume-vX.Y.Z-win-x64.zip `
+    --repo ZhangShuo-Master/Agent-auto-resume-windows `
+    --signer-workflow ZhangShuo-Master/Agent-auto-resume-windows/.github/workflows/release.yml `
     --source-ref refs/tags/vX.Y.Z
 ```
 
@@ -306,7 +314,7 @@ the Dashboard, the popup and its menu can be drawn to match; and the integrity l
 watcher's single-instance mutex and stop event, a check that is new in v0.6.0. From v0.6.5 the
 notification card and the icon's motion ask a few more, all content-free and described under
 [Notifications](#notifications). From v0.6.11 an installed copy also reads, and never writes, the seven
-values an administrator may set under `Software\Policies\CodexAutoResume` in `HKEY_LOCAL_MACHINE` and
+values an administrator may set under `Software\Policies\AgentAutoResume` in `HKEY_LOCAL_MACHINE` and
 `HKEY_CURRENT_USER` - five switches, a number and a span of hours (the guide's *Settings an
 administrator manages*) - each time it reads its settings. Nothing else under that key is read, and a
 PC nobody manages has none. From v0.6.18, to suggest a Codex home this PC's Codex uses that is not
@@ -353,7 +361,7 @@ never write - to draw text at it. At the same moments they ask which face Window
 which of the product's own letters, in the language it speaks, that face and Segoe UI have a glyph for
 (`GetGlyphIndicesW`), so a language that font lacks letters of is set in Segoe UI. The Dashboard's Diagnostics also looks, when it opens, at which edition Codex's own
 copy of this plugin is: the names of the folders in Codex's plugin cache under
-`codex-auto-resume-windows`, and whether one folder is in the newest - no file is opened. From v0.6.11
+`agent-auto-resume-windows`, and whether one folder is in the newest - no file is opened. From v0.6.11
 it also asks, then, who Windows lets open this product's `config\` folder: the folder's access list
 (`GetNamedSecurityInfoW`, the list alone) and this account's own security identifier from its own
 token (`GetTokenInformation`, `TokenUser`), to compare the two. Only one word is kept of the answer -
@@ -407,11 +415,11 @@ interfaces:
 - `codex queue` adds its one continuation message to one exact conversation;
 - the App Server's `thread/queue/delete` withdraws that same message, when it has to;
 - at install and uninstall, `codex plugin marketplace add` registers the installation
-  directory as the `codex-auto-resume-windows` marketplace and `remove` removes it by name,
+  directory as the `agent-auto-resume-windows` marketplace and `remove` removes it by name,
   and `codex plugin add` and `remove` act on this plugin. In v0.4.0 through v0.5.7,
   `codex plugin marketplace upgrade` acts on every Git marketplace you have configured;
   acting on that marketplace alone, by name, is new in v0.6.0 (see [Installing it](#installing-it)). Installing repoints the
-  `codex-auto-resume-windows` marketplace at this installation, replacing whatever source
+  `agent-auto-resume-windows` marketplace at this installation, replacing whatever source
   that name had; uninstalling removes it only while it still points at this installation.
 
 Codex makes those changes itself. The Codex processes it starts may also update Codex's own
@@ -541,9 +549,9 @@ described at the top.
 
 ## What it stores, and where
 
-Its own records live in its installation directory, `%USERPROFILE%\.codex-auto-resume\` by
-default (or wherever `CODEX_AUTO_RESUME_PLUGIN_HOME`, or failing that
-`CODEX_AUTO_RESUME_HOME`, points):
+Its own records live in its installation directory, `%USERPROFILE%\.agent-auto-resume\` by
+default (or wherever `AGENT_AUTO_RESUME_PLUGIN_HOME`, or failing that
+`AGENT_AUTO_RESUME_HOME`, points):
 
 - `config/state.sqlite` — pending recoveries: conversation UUID, the interruption's id, the
   failed turn's id and ordinal, timestamps, failure category, for a usage limit the limit's
@@ -590,7 +598,7 @@ default (or wherever `CODEX_AUTO_RESUME_PLUGIN_HOME`, or failing that
   Interface language and the language Windows prefers, and the key that says whether the copy is
   still good - the window's version, the installation's full path (which normally includes your
   Windows user name), SHA-256 digests of the interface catalogs, the language modules and
-  `settings.json` (a digest of it, not its contents), the values of `CODEX_AUTO_RESUME_LANG`,
+  `settings.json` (a digest of it, not its contents), the values of `AGENT_AUTO_RESUME_LANG`,
   `LC_ALL`, `LC_MESSAGES` and `LANG`, and your Windows display languages. Nothing in it is about
   your conversations, and it holds no Custom message text. The window uses it only while that key
   still matches and writes a new one otherwise; deleting it only makes the next opening a little
@@ -708,13 +716,13 @@ icon notifications use, the sign-in launcher, and `runtime.json`, which records 
 plugin is installed.
 
 Outside that directory the watcher keeps one empty lock file per Codex home it watches, in
-`%LOCALAPPDATA%\codex-auto-resume\homes\`, named by a hash of the home's path (and one by the
+`%LOCALAPPDATA%\agent-auto-resume\homes\`, named by a hash of the home's path (and one by the
 folder's identity), so that two installations never watch the same home at once. They hold nothing.
 `Uninstall.cmd -Purge` removes them, except one another installation is still using; an uninstall
 that keeps your settings leaves them.
 
 One more file appears while an installation replaces one that is already there:
-`.codex-auto-resume-install-journal.json`, at the installation root. A first install writes
+`.agent-auto-resume-install-journal.json`, at the installation root. A first install writes
 none, because it has nothing to move aside. The installer writes it before it moves anything,
 and it holds the time it was written, the installation directory, and one entry per program
 folder being replaced - `app\` or `runtime\`, the path it lives at, and the `*.old-*` name it
@@ -744,7 +752,7 @@ Windows keeps the notifications it showed in its notification history for a whil
 you clear them - from v0.6.5 including the silent copy raised for each notification card.
 And each resumed conversation contains the continuation message (your Custom message, when that
 is what was sent), with its
-`[codex-auto-resume:…]` marker, in Codex's own history, like any message - or, in the advanced
+`[agent-auto-resume:…]` marker, in Codex's own history, like any message - or, in the advanced
 edition with the marker-free continuation on, without the marker, under a client id Codex keeps
 on the message.
 
@@ -753,7 +761,7 @@ needing administrator rights and none of it containing anything about your conve
 Start Menu shortcut carrying the tool's notification identity, which Windows requires before
 it will draw a toast at all; a shortcut on your Desktop, only if you asked for one; the registry entry that gives that identity its name and icon;
 the sign-in autostart value (unless you skip it); and the handler for the notification
-button's `codex-auto-resume:` link; and, from v0.6.16, the entry in Add or remove programs (one per-user key under
+button's `agent-auto-resume:` link; and, from v0.6.16, the entry in Add or remove programs (one per-user key under
 Windows' Uninstall key that names the version, the folder and the command that removes it, with a copy of the
 installer's own uninstall, `uninstall\install.ps1`, kept in the installation for it to name). Through the `codex plugin` commands it registers this
 plugin and its local marketplace in your Codex configuration, and Codex keeps its own copy
@@ -762,7 +770,7 @@ belongs to this installation, and asks Codex to remove the plugin and the market
 installation; Codex then removes its own copy.
 
 While the uninstall that Settings > Apps starts runs (v0.6.16), a copy of the Dashboard program is in a new folder
-of its own in your temporary folder, `CodexAutoResume-Uninstall-<random>`, so that the installation can be deleted
+of its own in your temporary folder, `AgentAutoResume-Uninstall-<random>`, so that the installation can be deleted
 while the window shows it. It holds the program and nothing of yours, and the folder is removed once the copy has
 ended.
 
@@ -780,7 +788,7 @@ derived the name from your first message, the label reflects it, as Codex's own 
 
 From v0.6.3 a transient interruption's notification also names the kind of interruption, and
 both interruption notifications carry an **Open Dashboard** button. It opens the Dashboard's
-Pending page through the same `codex-auto-resume:` handler as the cancel button, and does
+Pending page through the same `agent-auto-resume:` handler as the cancel button, and does
 nothing else.
 
 The popup that opens from the notification-area icon, new in v0.6.3, shows up to three
@@ -799,7 +807,7 @@ draws it on your machine, as it draws the popup; nothing new leaves the machine 
 service is involved, as none is for the toast. Once the card has been on screen, the same toast is
 raised silently - no banner, no sound - so Windows' notification history holds what it held before;
 if a card cannot be drawn, the toast is raised instead. A card's button does what the toast's
-does, in the watcher itself rather than through the `codex-auto-resume:` handler: cancel one
+does, in the watcher itself rather than through the `agent-auto-resume:` handler: cancel one
 recovery, open one page of the Dashboard or, from v0.6.12, stop the power action for one batch. Each press leaves one line in the log: the
 conversation's UUID when it cancelled one, or a refusal code or an exception class when nothing
 happened, as the toast's buttons do.
@@ -897,7 +905,7 @@ process and only when you press its button: it reads python.org's public list of
   nothing of them is kept but a count.
 
 - **What it reads.** Three values an administrator may set under
-  `Software\Policies\CodexAutoResume`, in `HKEY_LOCAL_MACHINE` and `HKEY_CURRENT_USER` -
+  `Software\Policies\AgentAutoResume`, in `HKEY_LOCAL_MACHINE` and `HKEY_CURRENT_USER` -
   nothing may be on or watched, only those listed may be, or watched and never on - read and never written: when the
   capabilities are listed, over that bridge or by the tool that lists them, when one is being
   turned on, and at each look while one is on or watched. While the goal continuation is on or
@@ -924,7 +932,7 @@ process and only when you press its button: it reads python.org's public list of
   (15 by default), and a waiting reset-credit rule or reset message about every 15 minutes
   (`account/rateLimits/read`, as the standard edition asks when a recovery is due); a reset credit the credit capability
   spends is one of your own, used on your account: the resumed
-  turn still runs in your Codex desktop app. A marker-free continuation arrives without the `[codex-auto-resume:…]` marker,
+  turn still runs in your Codex desktop app. A marker-free continuation arrives without the `[agent-auto-resume:…]` marker,
   and Codex keeps the client id on the message. A goal set active is left for Codex to carry on when
   the app next opens the conversation, under your own Codex settings. A measurement is the
   exception, below.
@@ -1035,7 +1043,7 @@ set up, each sent only the short closed message described under *What the courie
 *Control recovery from Telegram* on as well: the commands your paired chat sends and the closed answers, described above.
 
 **Other marketplace hosts**, through Codex's marketplace refresh at install: a surviving
-registration named `codex-auto-resume-windows` is refreshed from wherever it points, and the
+registration named `agent-auto-resume-windows` is refreshed from wherever it points, and the
 installers of v0.4.0 through v0.5.7 refresh every Git marketplace you have configured, from
 wherever each one points. Refreshing only this product's marketplace, by name, is new in
 v0.6.0.

@@ -36,13 +36,13 @@ class CancelUriTests(unittest.TestCase):
     def test_hostile_and_malformed_uris_are_rejected(self):
         cases = [
             "https://example.test/cancel?i=" + INTERRUPTION,      # wrong scheme
-            "codex-auto-resume:cancel",                            # no id
-            "codex-auto-resume:cancel?i=",                         # empty id
-            "codex-auto-resume:cancel?i=" + "z" * 64,             # not hex
-            "codex-auto-resume:cancel?i=" + "a" * 63,             # too short
-            "codex-auto-resume:cancel?i=" + "a" * 65,             # too long
-            "codex-auto-resume:cancel?i=%s&i=%s" % (INTERRUPTION, "b" * 64),   # ambiguous
-            "codex-auto-resume:cancel?i=../../etc/passwd",
+            "agent-auto-resume:cancel",                            # no id
+            "agent-auto-resume:cancel?i=",                         # empty id
+            "agent-auto-resume:cancel?i=" + "z" * 64,             # not hex
+            "agent-auto-resume:cancel?i=" + "a" * 63,             # too short
+            "agent-auto-resume:cancel?i=" + "a" * 65,             # too long
+            "agent-auto-resume:cancel?i=%s&i=%s" % (INTERRUPTION, "b" * 64),   # ambiguous
+            "agent-auto-resume:cancel?i=../../etc/passwd",
             "", None, 12345,
         ]
         for uri in cases:
@@ -61,7 +61,7 @@ class PowerStopUriTests(unittest.TestCase):
 
     def test_round_trip(self):
         uri = notify.power_stop_uri(self.NONCE)
-        self.assertEqual(uri, "codex-auto-resume:power-stop?n=" + self.NONCE)
+        self.assertEqual(uri, "agent-auto-resume:power-stop?n=" + self.NONCE)
         self.assertEqual(notify.parse_power_stop_uri(uri), self.NONCE)
 
     def test_it_is_no_other_request_and_no_other_request_is_it(self):
@@ -77,15 +77,15 @@ class PowerStopUriTests(unittest.TestCase):
     def test_exactly_one_nonce_of_sixteen_lowercase_hex_digits(self):
         cases = [
             "https://example.test/power-stop?n=" + self.NONCE,
-            "codex-auto-resume:power-stop",
-            "codex-auto-resume:power-stop?n=",
-            "codex-auto-resume:power-stop?n=" + self.NONCE.upper(),
-            "codex-auto-resume:power-stop?n=" + self.NONCE[:-1],
-            "codex-auto-resume:power-stop?n=" + self.NONCE + "0",
-            "codex-auto-resume:power-stop?n=" + "g" * 16,
-            "codex-auto-resume:power-stop?n=%s&n=%s" % (self.NONCE, "f" * 16),
-            "codex-auto-resume:power-stop?n=%s&action=shut_down" % self.NONCE,
-            "codex-auto-resume:power-stop?i=" + INTERRUPTION,
+            "agent-auto-resume:power-stop",
+            "agent-auto-resume:power-stop?n=",
+            "agent-auto-resume:power-stop?n=" + self.NONCE.upper(),
+            "agent-auto-resume:power-stop?n=" + self.NONCE[:-1],
+            "agent-auto-resume:power-stop?n=" + self.NONCE + "0",
+            "agent-auto-resume:power-stop?n=" + "g" * 16,
+            "agent-auto-resume:power-stop?n=%s&n=%s" % (self.NONCE, "f" * 16),
+            "agent-auto-resume:power-stop?n=%s&action=shut_down" % self.NONCE,
+            "agent-auto-resume:power-stop?i=" + INTERRUPTION,
             "", None, 7,
         ]
         for uri in cases:
@@ -101,7 +101,7 @@ class PowerStopUriTests(unittest.TestCase):
         xml = notify._toast_xml(content["title"], content["body"], content["button"], content["uri"],
                                 content["extra"], content["more"])
         self.assertEqual(xml.count("<action "), 2)
-        self.assertIn('arguments="codex-auto-resume:power-stop?n=%s"' % self.NONCE, xml)
+        self.assertIn('arguments="agent-auto-resume:power-stop?n=%s"' % self.NONCE, xml)
 
     def test_only_the_countdown_offers_a_stop(self):
         for event in ("power_now", "power_failed", "power_not_met", "power_stopped"):
@@ -118,7 +118,7 @@ class PowerStopUriTests(unittest.TestCase):
 
 class ToastPayloadTests(unittest.TestCase):
     def test_text_is_xml_escaped(self):
-        xml = notify._toast_xml('a"b&c<d>', "body & more", 'btn"x', "codex-auto-resume:cancel?i=1&j=2")
+        xml = notify._toast_xml('a"b&c<d>', "body & more", 'btn"x', "agent-auto-resume:cancel?i=1&j=2")
         self.assertNotIn("a\"b&c<d>", xml)
         self.assertIn("&amp;", xml)
         self.assertIn("&lt;d&gt;", xml)
@@ -127,13 +127,13 @@ class ToastPayloadTests(unittest.TestCase):
         # `saxutils` is imported when a toast is built rather than with the module. Pinned
         # character for character, so that move cannot change what is escaped or which
         # quote an attribute is given.
-        xml = notify._toast_xml('a"b&c<d>', "body & more", 'btn"x', "codex-auto-resume:cancel?i=1&j=2",
+        xml = notify._toast_xml('a"b&c<d>', "body & more", 'btn"x', "agent-auto-resume:cancel?i=1&j=2",
                                 extra=("it's <x>",), more=(("both ' and \" ", "u&v"), ("", "dropped")))
         self.assertEqual(xml, (
             '<toast duration="long"><visual><binding template="ToastGeneric">'
             '<text>a"b&amp;c&lt;d&gt;</text><text>it\'s &lt;x&gt;</text><text>body &amp; more</text>'
             '</binding></visual><actions>'
-            '<action content=\'btn"x\' activationType="protocol" arguments="codex-auto-resume:cancel?i=1&amp;j=2"/>'
+            '<action content=\'btn"x\' activationType="protocol" arguments="agent-auto-resume:cancel?i=1&amp;j=2"/>'
             '<action content="both \' and &quot; " activationType="protocol" arguments="u&amp;v"/>'
             '</actions></toast>'))
 
@@ -286,7 +286,7 @@ class SilentScriptTests(unittest.TestCase):
     """
 
     PROBE = (notify._SCRIPT.split("[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier")[0]
-             + "\n[System.IO.File]::WriteAllText($env:CODEX_AUTO_RESUME_ARG_OUT, [string]$toast.SuppressPopup)\n")
+             + "\n[System.IO.File]::WriteAllText($env:AGENT_AUTO_RESUME_ARG_OUT, [string]$toast.SuppressPopup)\n")
 
     def suppressed(self, values):
         import tempfile
@@ -451,7 +451,7 @@ class ActivationTests(unittest.TestCase):
         with patch.object(Store, "cancel_interruption") as cancel, \
              patch.object(Store, "cancel_thread") as thread_wide, \
              patch.object(Store, "get") as get:
-            code, _ = self.run_activate("codex-auto-resume:cancel?i=not-hex", self.home)
+            code, _ = self.run_activate("agent-auto-resume:cancel?i=not-hex", self.home)
         self.assertEqual(code, cli.EXIT_ERROR)
         get.assert_not_called()
         cancel.assert_not_called()

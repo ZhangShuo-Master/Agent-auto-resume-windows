@@ -174,7 +174,7 @@ def _launch_that_exits(_workspace):
         yield
 
 
-GOLDEN_INSTALL_LOCK = "Local\\CodexAutoResume.Install.golden-%d" % os.getpid()
+GOLDEN_INSTALL_LOCK = "Local\\AgentAutoResume.Install.golden-%d" % os.getpid()
 
 
 @contextmanager
@@ -344,6 +344,28 @@ def _home_found():
         with patch.object(homefind, "looks", return_value=True), \
                 patch.object(userenv, "codex_home", return_value=str(other)), \
                 patch.object(homefind, "app_homes", return_value=app):
+            yield
+    return using
+
+
+def _ag_home_found(live_version=None):
+    """A synthetic Antigravity Desktop home inside the scratch workspace for `antigravity-status`."""
+    @contextmanager
+    def using(workspace):
+        from codex_auto_resume.antigravity import compat as ag_compat, paths as ag_paths
+
+        ag_root = workspace / "ag-root"
+        desktop = ag_root / "antigravity"
+        (desktop / "conversations").mkdir(parents=True, exist_ok=True)
+        (desktop / "conversation_summaries.db").write_bytes(b"")
+        agy_bin = workspace / "localappdata" / "agy" / "bin"
+        agy_bin.mkdir(parents=True, exist_ok=True)
+        agy_exe = agy_bin / "agy.exe"
+        agy_exe.write_bytes(b"MZ")
+        env = dict(os.environ, **{ag_paths.ENV_ANTIGRAVITY_ROOT: str(ag_root),
+                                  "LOCALAPPDATA": str(workspace / "localappdata")})
+        with patch.dict(os.environ, env, clear=False), \
+                patch.object(ag_compat, "_probe_cli_version", return_value=live_version):
             yield
     return using
 
@@ -717,6 +739,11 @@ BRIDGE_CASES = {
         Case("live must be true or false", {"live": "yes"}),
         Case("the watcher's report on the pictures' Codex, with what others report of it", {},
              engine=True)],
+    "antigravity-status": [
+        Case("isolated scratch workspace with no Antigravity home", {}),
+        Case("discovered Antigravity home and CLI checked live", {"live": True},
+             using=_ag_home_found("2.4.1")),
+        Case("live must be true or false", {"live": "yes"})],
     "compat-import": [
         Case("a valid document becomes the cache",
              lambda workspace: {"path": _registry_document(workspace), "origin": "file"}),

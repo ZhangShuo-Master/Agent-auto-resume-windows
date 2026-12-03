@@ -121,7 +121,7 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(self.resolve(["ko-KR"], override="en"), "en")
 
     def test_the_override_wins_over_what_windows_prefers(self):
-        """`CODEX_AUTO_RESUME_LANG` is an instruction, not a hint."""
+        """`AGENT_AUTO_RESUME_LANG` is an instruction, not a hint."""
         self.assertEqual(self.resolve(["ko-KR"], override="ja"), "ja")
         self.assertEqual(self.resolve(["en-US"], override="zh-Hant-TW"), "zh-TW")
 

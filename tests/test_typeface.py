@@ -196,12 +196,12 @@ Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Windows.Forms
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $flags = [Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
-$T = $assembly.GetType('CodexAutoResume.Typeface', $true)
-$F = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$S = $assembly.GetType('CodexAutoResume.Soft', $true)
-$PB = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
-$BT = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$J = $assembly.GetType('CodexAutoResume.Json', $true)
+$T = $assembly.GetType('AgentAutoResume.Typeface', $true)
+$F = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$S = $assembly.GetType('AgentAutoResume.Soft', $true)
+$PB = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
+$BT = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$J = $assembly.GetType('AgentAutoResume.Json', $true)
 $utf8 = New-Object Text.UTF8Encoding $false
 function Parse($name) { return ,$J.GetMethod('Parse', $flags).Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $env:CAR_WORK $name), $utf8))) }
 function Static($type, $name, $arguments) {

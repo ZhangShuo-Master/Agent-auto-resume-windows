@@ -180,13 +180,13 @@ class ReleaseAttestationTests(unittest.TestCase):
         named = dict(re.findall(r"(?m)^      ([A-Z]+_ZIP): (.+?)\s*$", self.publish))
         self.assertEqual(sorted(named), sorted(self.ARCHIVES))
         for path in named.values():
-            self.assertRegex(path, r"^dist/CodexAutoResume-(Advanced-)?v\$\{\{ needs\.build\.outputs\.version \}\}-win-x64\.zip$")
+            self.assertRegex(path, r"^dist/AgentAutoResume-(Advanced-)?v\$\{\{ needs\.build\.outputs\.version \}\}-win-x64\.zip$")
 
     def test_the_publish_job_names_one_setup_program_per_edition(self):
         named = dict(re.findall(r"(?m)^      ([A-Z]+_SETUP): (.+?)\s*$", self.publish))
         self.assertEqual(sorted(named), sorted(self.SETUPS))
         for path in named.values():
-            self.assertRegex(path, r"^dist/CodexAutoResume-(Advanced-)?Setup-v\$\{\{ needs\.build\.outputs\.version \}\}\.exe$")
+            self.assertRegex(path, r"^dist/AgentAutoResume-(Advanced-)?Setup-v\$\{\{ needs\.build\.outputs\.version \}\}\.exe$")
 
     def test_one_step_attests_every_archive(self):
         self.assertEqual(self.source.count("uses: actions/attest-build-provenance@"), 1)
@@ -600,7 +600,7 @@ class CommunityFilePrivilegeTests(unittest.TestCase):
         self.assertIn("timeout-minutes: 30", self.plan)
         self.assertIn("timeout-minutes: 15", self.write)
         for block in (self.plan, self.write):
-            self.assertIn("if: github.repository == 'songyb111-gachon/codex-auto-resume-windows'", block)
+            self.assertIn("if: github.repository == 'ZhangShuo-Master/Agent-auto-resume-windows'", block)
         for line in self.source.splitlines():
             if "vars." in line:
                 self.assertRegex(line, r"^          [A-Z]+: \$\{\{ vars\.[A-Z_]+ \}\}$")

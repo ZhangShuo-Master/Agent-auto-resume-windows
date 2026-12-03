@@ -33,7 +33,7 @@ from ..hook.format import FORMAT, commands_in, declaration
 
 CAPABILITY = "stop_hook_continuation"
 HOOK_DIR = "hook"
-HOOK_EXE = "codex-auto-resume-hook.exe"
+HOOK_EXE = "agent-auto-resume-hook.exe"
 MANIFEST = (".codex-plugin", "plugin.json")
 ADVANCED_PACKAGE = ("src", "codex_auto_resume_advanced")
 

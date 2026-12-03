@@ -1,9 +1,9 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
-    "codex-auto-resume": {
+    "agent-auto-resume": {
       "type": "stdio",
-      "command": "./mcp/codex-auto-resume-mcp.exe",
+      "command": "./mcp/agent-auto-resume-mcp.exe",
       "args": [],
       "cwd": "."
     }

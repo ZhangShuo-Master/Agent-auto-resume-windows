@@ -122,7 +122,7 @@ $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
 $t = @{}
-foreach ($n in 'Palette','SettingsForm','Soft','Motion','SoftCombo','SoftDropList','SoftCheck','SoftList','SoftListHost','ISoftScroller') { $t[$n] = $assembly.GetType('CodexAutoResume.' + $n, $true) }
+foreach ($n in 'Palette','SettingsForm','Soft','Motion','SoftCombo','SoftDropList','SoftCheck','SoftList','SoftListHost','ISoftScroller') { $t[$n] = $assembly.GetType('AgentAutoResume.' + $n, $true) }
 function P($target, [string]$name) { return $target.GetType().GetProperty($name, $instance).GetValue($target, $null) }
 function F($target, [string]$name) { return $target.GetType().GetField($name, $instance).GetValue($target) }
 function Call($target, [string]$name, [object[]]$arguments) {
@@ -720,7 +720,7 @@ $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
 $t = @{}
-foreach ($n in 'Palette','Soft','SoftCombo','SoftDropList') { $t[$n] = $assembly.GetType('CodexAutoResume.' + $n, $true) }
+foreach ($n in 'Palette','Soft','SoftCombo','SoftDropList') { $t[$n] = $assembly.GetType('AgentAutoResume.' + $n, $true) }
 function P($target, [string]$name) { return $target.GetType().GetProperty($name, $instance).GetValue($target, $null) }
 function Pump([int]$ms) { $sw = [Diagnostics.Stopwatch]::StartNew(); do { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 3 } while ($sw.ElapsedMilliseconds -lt $ms) }
 # Events arrive on UI Automation's own threads, and on a busy runner late: main's CI on 2026-10-16 heard the open's
@@ -819,7 +819,7 @@ class ControlsTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll",

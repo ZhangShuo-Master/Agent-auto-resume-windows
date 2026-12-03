@@ -113,7 +113,7 @@ REPAIRS = {
 PROBE = r"""
 $ErrorActionPreference = 'Stop'
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $flags = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $retry = $form.GetMethod('CanRetryNow', $flags)
 $give = $form.GetMethod('CanGiveAttemptsBack', $flags)
@@ -205,14 +205,14 @@ $out.repair['incomplete'] = $arguments[3]
 # thread would be granted again and the case would quietly not be tested.
 $holder = Start-Process -PassThru -WindowStyle Hidden -FilePath 'powershell.exe' -ArgumentList @(
     '-NoProfile', '-NonInteractive', '-Command',
-    "`$m = New-Object System.Threading.Mutex(`$false, 'Local\CodexAutoResume.Install'); " +
+    "`$m = New-Object System.Threading.Mutex(`$false, 'Local\AgentAutoResume.Install'); " +
     "[void]`$m.WaitOne(0); Start-Sleep -Seconds 30")
 try {
     # Ready when this thread can no longer take it.
     $ready = $false
     for ($i = 0; $i -lt 100 -and -not $ready; $i++) {
         Start-Sleep -Milliseconds 100
-        $probeGate = New-Object System.Threading.Mutex($false, 'Local\CodexAutoResume.Install')
+        $probeGate = New-Object System.Threading.Mutex($false, 'Local\AgentAutoResume.Install')
         $got = $false
         try { $got = $probeGate.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $got = $true }
         if ($got) { $probeGate.ReleaseMutex() } else { $ready = $true }
@@ -305,7 +305,7 @@ class DecisionTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64",
                         "/out:" + str(exe), "/reference:System.dll",
                         "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",

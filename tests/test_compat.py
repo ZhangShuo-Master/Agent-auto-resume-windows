@@ -136,8 +136,8 @@ class DocumentTests(unittest.TestCase):
         self.assertEqual(parsed["advisories"][0]["capabilities"], frozenset({"exact_thread_recovery"}))
 
     def test_an_unknown_major_is_refused_whole(self):
-        for fmt in ("codex-auto-resume-compat/2", "codex-auto-resume-compat/1.1",
-                    "codex-auto-resume-compat/", "something-else/1", None, 1):
+        for fmt in ("agent-auto-resume-compat/2", "agent-auto-resume-compat/1.1",
+                    "agent-auto-resume-compat/", "something-else/1", None, 1):
             with self.subTest(fmt=fmt):
                 self.assertEqual(refused(document(format=fmt)), "unknown_format")
 
@@ -489,7 +489,7 @@ class ReportTests(unittest.TestCase):
     def test_it_refuses_anything_outside_the_vocabulary(self):
         report = json.loads(json.dumps(a_report()))
         mutations = [
-            lambda r: r.update(format="codex-auto-resume-compat-report/2"),
+            lambda r: r.update(format="agent-auto-resume-compat-report/2"),
             lambda r: r.update(checked_at="now"),
             lambda r: r.update(checked_at=NOW + 3600),                        # from the future
             lambda r: r.update(product="latest"),
@@ -824,7 +824,7 @@ def probe_release(tag, documents, versions):
                    "bundled": shown("src/codex_auto_resume/data/codex_compat.json"),
                    "documents": documents, "versions": versions}
         environment = dict(os.environ, **{name: str(home) for name in (
-            "USERPROFILE", "HOME", "LOCALAPPDATA", "APPDATA", "CODEX_HOME", "CODEX_AUTO_RESUME_HOME")})
+            "USERPROFILE", "HOME", "LOCALAPPDATA", "APPDATA", "CODEX_HOME", "AGENT_AUTO_RESUME_HOME")})
         done = subprocess.run([sys.executable, "-I", "-c", PROBE], input=json.dumps(payload), capture_output=True,
                               text=True, encoding="utf-8", env=environment, cwd=scratch)
         if done.returncode:

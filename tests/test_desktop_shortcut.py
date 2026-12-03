@@ -104,9 +104,9 @@ class Scratch(unittest.TestCase):
         self.desktop.mkdir()
         self.home = base / "home"
         self.home.mkdir()
-        self.window = self.home / "CodexAutoResumeSettings.exe"
+        self.window = self.home / "AgentAutoResumeSettings.exe"
         self.window.write_bytes(b"MZ this is not a real program")
-        self.icon = self.home / "codex-auto-resume.ico"
+        self.icon = self.home / "agent-auto-resume.ico"
         self.icon.write_bytes(b"\0\0\1\0")
         self.base = base
         guard = patch.dict(os.environ, {shortcut.DESKTOP_ENV: str(self.desktop), "APPDATA": str(base / "AppData")})
@@ -145,13 +145,13 @@ class WriterTests(Scratch):
     def test_it_opens_what_the_start_menu_entry_opens_with_the_same_name_and_icon(self):
         paths = config.Paths(self.home)
         make_desktop_shortcut(paths)
-        self.assertEqual([item.name for item in self.desktop.iterdir()], ["Codex Auto Resume.lnk"])
+        self.assertEqual([item.name for item in self.desktop.iterdir()], ["Agent Auto Resume.lnk"])
         from codex_auto_resume.commands.install import _what_the_entry_opens
         shortcut.install(**_what_the_entry_opens(paths))
         self.assertEqual(shortcut.shortcut_path().name, self.link.name)
         self.assertEqual(self.read(self.link), self.read(shortcut.shortcut_path()))
-        self.assertEqual(Path(self.read(self.link)["target"]).name, "CodexAutoResumeSettings.exe")
-        self.assertIn("codex-auto-resume.ico", self.read(self.link)["icon"])
+        self.assertEqual(Path(self.read(self.link)["target"]).name, "AgentAutoResumeSettings.exe")
+        self.assertIn("agent-auto-resume.ico", self.read(self.link)["icon"])
         self.assertIn(startup.AUMID.encode("utf-16-le"), self.link.read_bytes(), "the same identity as the Start Menu's")
 
     def test_ours_is_replaced_and_removed_and_removing_twice_is_nothing(self):
@@ -171,13 +171,13 @@ class WriterTests(Scratch):
         self.assertEqual(link.read_bytes(), before)
 
     def test_a_folder_that_only_begins_like_the_installation_is_not_inside_it(self):
-        link = self.someone_elses(self.base / "home-other" / "CodexAutoResumeSettings.exe")
+        link = self.someone_elses(self.base / "home-other" / "AgentAutoResumeSettings.exe")
         before = link.read_bytes()
         self.assertFalse(shortcut.uninstall_desktop(self.home))
         self.assertEqual(link.read_bytes(), before)
 
     def test_another_name_is_never_touched_even_with_its_target_inside(self):
-        link = self.someone_elses(self.window, "Codex Auto Resume - Copy.lnk")
+        link = self.someone_elses(self.window, "Agent Auto Resume - Copy.lnk")
         before = link.read_bytes()
         self.assertFalse(shortcut.uninstall_desktop(self.home))
         make_desktop_shortcut(config.Paths(self.home))
@@ -416,8 +416,8 @@ internal static class Stub
 {
     private static int Main()
     {
-        string desktop = Environment.GetEnvironmentVariable("CODEX_AUTO_RESUME_DESKTOP") ?? "";
-        string home = Environment.GetEnvironmentVariable("CODEX_AUTO_RESUME_PLUGIN_HOME") ?? "";
+        string desktop = Environment.GetEnvironmentVariable("AGENT_AUTO_RESUME_DESKTOP") ?? "";
+        string home = Environment.GetEnvironmentVariable("AGENT_AUTO_RESUME_PLUGIN_HOME") ?? "";
         string work = Environment.GetEnvironmentVariable("CAR_WORK") ?? "";
         if (work.Length == 0 || !desktop.StartsWith(work, StringComparison.OrdinalIgnoreCase) ||
             !home.StartsWith(work, StringComparison.OrdinalIgnoreCase)) return 99;
@@ -466,7 +466,7 @@ def _stub_homes(work: Path) -> dict:
     for name in ("ok", "bare"):
         home = work / ("home-" + name)
         home.mkdir()
-        (home / "CodexAutoResumeSettings.exe").write_bytes(b"MZ")
+        (home / "AgentAutoResumeSettings.exe").write_bytes(b"MZ")
         homes[name] = home
     (homes["ok"] / "runtime").mkdir()
     shutil.copyfile(stub, homes["ok"] / "runtime" / "python.exe")
@@ -483,10 +483,10 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,Instance,NonPublic,Public'
-$FlowType = $assembly.GetType('CodexAutoResume.InstallerFlow', $true)
-$Desktop = $assembly.GetType('CodexAutoResume.DesktopShortcut', $true)
+$FlowType = $assembly.GetType('AgentAutoResume.InstallerFlow', $true)
+$Desktop = $assembly.GetType('AgentAutoResume.DesktopShortcut', $true)
 function NewFlow($mode, $installed) {
-    $FlowType.GetConstructors($any)[0].Invoke([object[]]@([string]$mode, 'C:\Users\ExampleUser\.codex-auto-resume', 'standard', $installed, '9.9.9'))
+    $FlowType.GetConstructors($any)[0].Invoke([object[]]@([string]$mode, 'C:\Users\ExampleUser\.agent-auto-resume', 'standard', $installed, '9.9.9'))
 }
 function Know($flow, $there) { $null = $FlowType.GetMethod('KnowDesktopShortcut', $any).Invoke($flow, [object[]]@([bool]$there)) }
 function Field($flow, $name) { $FlowType.GetField($name, $any).GetValue($flow) }
@@ -531,11 +531,11 @@ $out.inside = @(
     $inside.Invoke($null, [object[]]@('', 'C:\a\home')))
 $ours = $Desktop.GetMethod('OursAt', $any)
 $out.ours = @($ours.Invoke($null, [object[]]@($env:CAR_HOME)), $ours.Invoke($null, [object[]]@($env:CAR_OTHER_HOME)))
-$env:CODEX_AUTO_RESUME_DESKTOP = $env:CAR_EMPTY
+$env:AGENT_AUTO_RESUME_DESKTOP = $env:CAR_EMPTY
 $out.ours_absent = $ours.Invoke($null, [object[]]@($env:CAR_HOME))
-$env:CODEX_AUTO_RESUME_DESKTOP = $env:CAR_GARBAGE
+$env:AGENT_AUTO_RESUME_DESKTOP = $env:CAR_GARBAGE
 $out.ours_garbage = $ours.Invoke($null, [object[]]@($env:CAR_HOME))
-[Environment]::SetEnvironmentVariable('CODEX_AUTO_RESUME_DESKTOP', $null)
+[Environment]::SetEnvironmentVariable('AGENT_AUTO_RESUME_DESKTOP', $null)
 $out.folder_is_windows = ($Desktop.GetMethod('Folder', $any).Invoke($null, $null) -ceq [Environment]::GetFolderPath('DesktopDirectory'))
 # The change itself, on a Desktop and a home of the test's own: the installed engine is asked, and answers by its code.
 $change = $Desktop.GetMethod('Change', $any)
@@ -545,8 +545,8 @@ function Ask($place, $make) {
     @($code, [string]$arguments[2])
 }
 $out.change_nowhere = (Ask $env:CAR_BARE $true)[0]
-$env:CODEX_AUTO_RESUME_DESKTOP = $env:CAR_MAKE_DESKTOP
-$link = Join-Path $env:CAR_MAKE_DESKTOP 'Codex Auto Resume.lnk'
+$env:AGENT_AUTO_RESUME_DESKTOP = $env:CAR_MAKE_DESKTOP
+$link = Join-Path $env:CAR_MAKE_DESKTOP 'Agent Auto Resume.lnk'
 $out.change_made = (Ask $env:CAR_STUB_HOME $true)[0]
 $out.change_made_there = Test-Path -LiteralPath $link
 $out.change_removed = (Ask $env:CAR_STUB_HOME $false)[0]
@@ -573,7 +573,7 @@ Add-Type -AssemblyName System.Windows.Forms
 trap { [Console]::Error.WriteLine(($_ | Out-String)); exit 1 }
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,Instance,NonPublic,Public'
-function T($name) { $assembly.GetType('CodexAutoResume.' + $name, $true) }
+function T($name) { $assembly.GetType('AgentAutoResume.' + $name, $true) }
 $FlowType = T 'InstallerFlow'
 $catalog = (T 'Json').GetMethod('Parse', $any).Invoke($null, [object[]]@([IO.File]::ReadAllText($env:CAR_CATALOG, [Text.Encoding]::UTF8)))
 $words = (T 'InstallerWords').GetConstructors($any)[0].Invoke([object[]]@($catalog, 'en'))
@@ -621,7 +621,7 @@ function Pump($window, $limit) {
     for ($each = 0; $each -lt 8; $each++) { [System.Windows.Forms.Application]::DoEvents() }
 }
 function Calls() { if (Test-Path -LiteralPath $env:CAR_STUB_LOG) { @(Get-Content -LiteralPath $env:CAR_STUB_LOG).Count } else { 0 } }
-function LinkOf($desktop) { Join-Path $desktop 'Codex Auto Resume.lnk' }
+function LinkOf($desktop) { Join-Path $desktop 'Agent Auto Resume.lnk' }
 # .NET, never Get-FileHash: that cmdlet fails to resolve under the CI runner's PSModulePath.
 function Digest($path) { if (-not (Test-Path -LiteralPath $path)) { return '' }
     $sha = [Security.Cryptography.SHA256]::Create()
@@ -630,7 +630,7 @@ function Digest($path) { if (-not (Test-Path -LiteralPath $path)) { return '' }
 # One run of the window to its Finish page, then the Finish button once the box is set: `tick` is $true, $false or $null
 # (left as it is). The window is built and never shown; its worker's answer is pumped in.
 function Run($name, $mode, $installed, $place, $tick, [switch]$maintaining) {
-    $env:CODEX_AUTO_RESUME_DESKTOP = Desktop $name
+    $env:AGENT_AUTO_RESUME_DESKTOP = Desktop $name
     $flow = NewFlow $mode $installed $place
     if ($maintaining) { $FlowType.GetField('Maintaining', $any).SetValue($flow, $true) }
     $window = NewWindow $flow
@@ -669,7 +669,7 @@ function Run($name, $mode, $installed, $place, $tick, [switch]$maintaining) {
 $out = @{}
 
 # The pages before the run: no box on Options, none on Maintain, whichever way it goes.
-$env:CODEX_AUTO_RESUME_DESKTOP = Desktop 'first-keep'
+$env:AGENT_AUTO_RESUME_DESKTOP = Desktop 'first-keep'
 $window = NewWindow (NewFlow 'install' $null $env:CAR_HOME_OK)
 foreach ($page in @('welcome', 'options')) { $null = CallOn $window 'ShowPage' @($page); $out['first_' + $page] = Boxes $window }
 $window = NewWindow (NewFlow 'install' 'standard' $env:CAR_HOME_OK)
@@ -687,7 +687,7 @@ $window = NewWindow (NewFlow 'update' 'standard' $env:CAR_HOME_OK)
 $null = CallOn $window 'ShowPage' @('notes'); $out.notes = Boxes $window
 
 # The uninstall page says the shortcut goes only where one of ours is there.
-$flow = NewFlow 'uninstall' 'standard' 'C:\Users\ExampleUser\.codex-auto-resume'
+$flow = NewFlow 'uninstall' 'standard' 'C:\Users\ExampleUser\.agent-auto-resume'
 $window = NewWindow $flow
 $null = CallOn $window 'ShowPage' @('confirm'); $out.confirm_absent = Says $window
 $null = $FlowType.GetMethod('KnowDesktopShortcut', $any).Invoke($flow, [object[]]@($true))
@@ -696,12 +696,12 @@ $null = CallOn $window 'ShowPage' @('confirm'); $out.confirm_there = Says $windo
 
 # The Finish page: the box on a success, not on anything else.
 foreach ($case in @(@('failed', 1), @('refused', 14), @('still', -2), @('notstarted', -1))) {
-    $env:CODEX_AUTO_RESUME_DESKTOP = Desktop 'first-keep'
+    $env:AGENT_AUTO_RESUME_DESKTOP = Desktop 'first-keep'
     $window = NewWindow (NewFlow 'install' $null $env:CAR_HOME_OK)
     $null = CallOn $window 'Finished' @([int]$case[1], '  [x]  Something did not work.')
     $out['finish_' + $case[0]] = Boxes $window
 }
-$env:CODEX_AUTO_RESUME_DESKTOP = Desktop 'first-keep'
+$env:AGENT_AUTO_RESUME_DESKTOP = Desktop 'first-keep'
 $window = NewWindow (NewFlow 'uninstall' 'standard' $env:CAR_HOME_OK)
 $null = CallOn $window 'Finished' @([int]0, '')
 $out.finish_uninstall = Boxes $window
@@ -742,7 +742,7 @@ $out | ConvertTo-Json -Depth 4 -Compress
 def _make_ours(home: Path, desktop: Path) -> None:
     """A shortcut of ours on a Desktop of the test's own, as the engine writes one."""
     with patch.dict(os.environ, {shortcut.DESKTOP_ENV: str(desktop)}):
-        shortcut.install_desktop(home, target=home / "CodexAutoResumeSettings.exe")
+        shortcut.install_desktop(home, target=home / "AgentAutoResumeSettings.exe")
 
 
 @unittest.skipUnless(WINDOWS and CSC.is_file() and POWERSHELL.is_file(), "needs the in-box compiler and PowerShell")
@@ -755,7 +755,7 @@ class FlowTests(unittest.TestCase):
         desktop.mkdir()
         home = cls.work / "home"
         home.mkdir()
-        (home / "CodexAutoResumeSettings.exe").write_bytes(b"MZ")
+        (home / "AgentAutoResumeSettings.exe").write_bytes(b"MZ")
         (cls.work / "home-other").mkdir()
         (cls.work / "empty").mkdir()
         (cls.work / "garbage").mkdir()
@@ -763,14 +763,14 @@ class FlowTests(unittest.TestCase):
         (cls.work / "make").mkdir()
         homes = _stub_homes(cls.work)
         with patch.dict(os.environ, {shortcut.DESKTOP_ENV: str(desktop), "APPDATA": str(cls.work / "AppData")}):
-            shortcut.install_desktop(home, target=home / "CodexAutoResumeSettings.exe")
+            shortcut.install_desktop(home, target=home / "AgentAutoResumeSettings.exe")
         environment = {key: value for key, value in os.environ.items()}
         environment.pop(shortcut.DESKTOP_ENV, None)
         cls.log = cls.work / "stub.log"
         with patch.dict(os.environ, environment, clear=True):
             cls.result = _powershell(FLOW_PROBE, cls.work, 600, CAR_EXE=str(exe), CAR_HOME=str(home),
                                      CAR_OTHER_HOME=str(cls.work / "home-other"), CAR_EMPTY=str(cls.work / "empty"),
-                                     CAR_GARBAGE=str(cls.work / "garbage"), CODEX_AUTO_RESUME_DESKTOP=str(desktop),
+                                     CAR_GARBAGE=str(cls.work / "garbage"), AGENT_AUTO_RESUME_DESKTOP=str(desktop),
                                      CAR_BARE=str(homes["bare"]), CAR_STUB_HOME=str(homes["ok"]),
                                      CAR_MAKE_DESKTOP=str(cls.work / "make"), CAR_FOREIGN=str(cls.work / "theirs.exe"),
                                      CAR_WORK=str(cls.work), CAR_STUB_LOG=str(cls.log), CAR_REAL_PYTHON=sys.executable,
@@ -874,7 +874,7 @@ class WindowTests(unittest.TestCase):
                                  CAR_HOME_OK=str(homes["ok"]), CAR_HOME_BARE=str(homes["bare"]),
                                  CAR_WORK=str(cls.work), CAR_STUB_LOG=str(cls.log), CAR_REAL_PYTHON=sys.executable,
                                  CAR_FOREIGN=str(cls.work / "theirs.exe"), APPDATA=str(cls.work / "AppData"),
-                                 CODEX_AUTO_RESUME_DESKTOP=str(cls.work / "d-first-keep"))
+                                 AGENT_AUTO_RESUME_DESKTOP=str(cls.work / "d-first-keep"))
         cls.answer = json.loads(cls.result.stdout) if cls.result.returncode == 0 and cls.result.stdout.strip() else {}
         cls.homes = homes
 

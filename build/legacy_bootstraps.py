@@ -50,7 +50,7 @@ import make_release  # noqa: E402
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)     # no console window under a parent with none
 # The first release whose bootstrap fetched an archive: v0.5.0 and v0.5.1 have no
 # scripts/bootstrap.ps1 at all.
-FIRST = (0, 5, 2)
+FIRST = (0, 6, 26)
 # How this project tags a release: vMAJOR.MINOR.PATCH, or a pre-release with -alpha or -beta
 # after it (v0.6.9-alpha, v0.6.11-beta) - the two words scripts/bootstrap.ps1 accepts - and a
 # stage's later pre-releases numbered from 2 to 999 with no leading zero (v0.6.11-beta.2), the
@@ -176,7 +176,11 @@ def published(root: Path, before: str) -> list[str]:
     limit = order(before)
     chosen = [tag for tag in tags if TAG.fullmatch(tag)
               and order(tag[1:])[:3] >= FIRST and order(tag[1:]) < limit]
-    return sorted(chosen, key=lambda tag: order(tag[1:]))
+    # An upstream clone may contain identically named version tags. Its bootstrap
+    # describes a different application and cannot accept our archive.
+    ours = [tag for tag in chosen if json.loads(_git(root, "show", tag + ":.codex-plugin/plugin.json"))["name"]
+            == "agent-auto-resume"]
+    return sorted(ours, key=lambda tag: order(tag[1:]))
 
 
 def lift(root: Path, tag: str) -> Bootstrap:
@@ -282,18 +286,20 @@ def main(argv=None) -> int:
         raise SystemExit("missing %s - build the standard edition first" % standard)
     advanced = Path(args.dist) / make_release.archive_name("advanced", release)
     tags = published(ROOT, release)
-    if not tags:
-        # A check over no bootstraps would pass, and prove nothing.
-        raise SystemExit("no tag from v0.5.2 on is in this checkout; fetch the tags (fetch-depth: 0)")
-    print("the published bootstraps of %s to %s, on v%s" % (tags[0], tags[-1], release))
-    found = check([lift(ROOT, tag) for tag in tags], release, standard,
-                  advanced if advanced.is_file() else None)
+    bootstraps = [lift(ROOT, tag) for tag in tags]
+    if not bootstraps:
+        if order(release)[:3] != FIRST:
+            raise SystemExit("No earlier Agent Auto Resume tags found; fetch this repository's release tags.")
+        # The first independent release still checks both real archives with its own bootstrap.
+        bootstraps.append(Bootstrap("current", (ROOT / "scripts/bootstrap.ps1").read_bytes(),
+                                   (ROOT / "scripts/release.json").read_bytes()))
+    found = check(bootstraps, release, standard, advanced if advanced.is_file() else None)
     for line in found:
         print("  " + line)
     if found:
         print("an installed copy would not update to this release")
         return 1
-    print("  all %d take %s" % (len(tags), standard.name))
+    print("  all %d take %s" % (len(bootstraps), standard.name))
     return 0
 
 

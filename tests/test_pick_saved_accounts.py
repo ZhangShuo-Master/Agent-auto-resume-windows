@@ -116,9 +116,9 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,Instance,NonPublic,Public'
-$FlowType = $assembly.GetType('CodexAutoResume.InstallerFlow', $true)
+$FlowType = $assembly.GetType('AgentAutoResume.InstallerFlow', $true)
 function NewFlow($mode, $edition, $installed, $saved, $another) {
-    $flow = $FlowType.GetConstructors($any)[0].Invoke([object[]]@([string]$mode, 'C:\Users\ExampleUser\.codex-auto-resume', $edition, $installed, '9.9.9'))
+    $flow = $FlowType.GetConstructors($any)[0].Invoke([object[]]@([string]$mode, 'C:\Users\ExampleUser\.agent-auto-resume', $edition, $installed, '9.9.9'))
     $FlowType.GetField('SavedAccountsThere', $any).SetValue($flow, [bool]$saved)
     $FlowType.GetField('Another', $any).SetValue($flow, [bool]$another)
     $flow
@@ -148,7 +148,7 @@ class FlowTests(unittest.TestCase):
         cls.addClassCleanup(lambda: __import__("shutil").rmtree(cls.work, ignore_errors=True))
         exe = _build(cls.work)
         homes = cls.work / "homes"
-        marker = ".owned-by-codex-auto-resume"
+        marker = ".owned-by-agent-auto-resume"
         (homes / "marker_only" / "accounts").mkdir(parents=True)
         (homes / "marker_only" / "accounts" / marker).write_text("x", encoding="utf-8")
         (homes / "one_account" / "accounts").mkdir(parents=True)

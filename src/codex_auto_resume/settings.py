@@ -21,8 +21,8 @@ from pathlib import Path
 import sys
 import tempfile
 
-from . import (continuation, failures, guards, homefind, homes, l10n, ladder, memguard, needsyou, notice_kinds,
-               ownvalues, power, projects, quiet, reasons, settings_schema, statusfile)
+from . import (antigravity_homes, continuation, failures, guards, homefind, homes, l10n, ladder, memguard, needsyou,
+               notice_kinds, ownvalues, power, projects, quiet, reasons, settings_schema, statusfile)
 from .domain.vocabulary import (Design, ImportanceTier, NewConversationPolicy, NotifyEvent,
                                 ProjectPolicy, Theme)
 
@@ -135,29 +135,21 @@ FIELDS = {
     "notifications": (True, _boolean),
     # The watcher's notification-area icon. Showing it changes nothing about recovery.
     "show_tray": (True, _boolean),
-    # v0.6.5: notifications drawn as the product's own card beside the notification area, with a
-    # silent copy in Windows' notification center; off, every notification is Windows' own toast
-    # as before. It chooses where a notification is drawn, never whether there is one: that is
-    # `notifications` and `notify_<event>`. It changes nothing about recovery.
+    # v0.6.5: notifications drawn as a card beside the notification area, or Windows' own toast when off.
     "notification_card": (True, _boolean),
-    # v0.6.9: start the watcher when Codex starts this plugin's MCP server, as well as - or
-    # instead of - at Windows sign-in. Off by default. It decides when the watcher starts,
-    # never what it does once it runs: the MCP server launches the same launcher sign-in uses,
-    # only while no watcher runs and no installation holds its lock (control.start_for_codex).
+    # v0.6.9: start the watcher when Codex starts this plugin's MCP server; kept in NOT_YET_OFFERED.
     "start_with_codex": (False, _boolean),
-    # First in Appearance, so it comes before Reduce motion wherever the schema is listed.
-    # Changes nothing but colours; the notification-area icon stays as it is.
+    # Appearance: theme, Codex panel theme, design, and reduced motion.
     "theme": (DEFAULT_THEME, lambda v, d: _choice(v, d, THEMES)),
-    # The panel in Codex's own light or dark, or "same" as the Theme above (the default).
     "panel_theme": (DEFAULT_PANEL_THEME, lambda v, d: _choice(v, d, PANEL_THEMES)),
-    # v0.6.10: the design every surface is drawn in, after the themes and before Reduce motion.
-    # Added without raising CONFIG_VERSION, as panel_theme was: a file without it reads as Soft.
     "design": (DEFAULT_DESIGN, lambda v, d: _choice(v, d, DESIGNS)),
-    # Stops every animation - the status light, the controls, the card - on every surface, the
-    # panel in Codex included since v0.6.10, in every design, on top of Windows' own "Animation
-    # effects" switch, which is honoured anyway. It can only stop motion, never start it.
     "reduce_motion": (False, _boolean),
+    "codex_enabled": (True, _boolean),
     "codex_exe": (None, _optional_text),
+    "antigravity_enabled": (True, _boolean),
+    "antigravity_auto_discover": (True, _boolean),
+    "antigravity_homes": ([], antigravity_homes.coerce),
+    "agy_exe": (None, _optional_text),
 }
 # Every configurable category defaults ON: these are the failures already proven safe
 # to recover, and a fresh install should recover them.
@@ -478,7 +470,7 @@ def validate_update(changes) -> dict:
             raise SettingsError("invalid value for %s: it holds half of a character pair, which cannot be stored"
                                 % name)
         coerced = coercer(value, default)
-        if (coerced != value and not (name == "codex_exe" and value is None)
+        if (coerced != value and not (name in ("codex_exe", "agy_exe") and value is None)
                 and not (name in OWN and ownvalues.canonical(OWN[name], value) == coerced)):
             _refuse(name, value)
         clean[name] = coerced
@@ -691,7 +683,11 @@ ROW_ACTION_FIELDS = frozenset({projects.ALWAYS, projects.NEVER, continuation.BY_
 # editor draws them and MCP's schema never offers them - and update_settings refuses them by name besides.
 # v0.6.19: and where a click on a notice goes (`notice_click`), which waited in NOT_YET_OFFERED from v0.6.16 until the
 # in-app chat came: the advanced edition's chat card writes it while the chat is on, and nothing else does.
-DASHBOARD_ONLY = frozenset({homes.FIELD, homefind.SWITCH, homefind.DISMISSED, "notice_click"})
+DASHBOARD_ONLY = frozenset({
+    homes.FIELD, homefind.SWITCH, homefind.DISMISSED,
+    antigravity_homes.FIELD, antigravity_homes.AUTO_DISCOVER,
+    "notice_click",
+})
 
 
 def describe() -> list:

@@ -1,4 +1,4 @@
-// Codex Auto Resume - the clock, the snapshot, and everything read out of a reply.
+// Agent Auto Resume - the clock, the snapshot, and everything read out of a reply.
 //
 // One refresh at a time and one snapshot applied at a time, with the small readers that turn
 // a reply's numbers into the words a row shows.
@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.Automation;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {

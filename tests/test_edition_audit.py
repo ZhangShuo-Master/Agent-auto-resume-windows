@@ -48,7 +48,7 @@ PLUG = ("# %s: in the advanced edition's archive, never the standard one's.\n"
         "    def create(self, paths):\n"
         "        return paths\n" % SENTINEL).encode("utf-8")
 PAGE = ("// %s: in the advanced edition's window, never the standard one's.\n"
-        "namespace CodexAutoResume\n"
+        "namespace AgentAutoResume\n"
         "{\n"
         "    internal sealed partial class SettingsForm\n"
         "    {\n"
@@ -66,10 +66,10 @@ ADVANCED_FILES = {
 }
 CORE_PYTHON = ["class Plug:\n    edition = 'standard'\n    PLUG_API = 1\n\n    def create(self): return 1\n",
                "def tick(view):\n    return view\n"]
-CORE_CSHARP = ["namespace CodexAutoResume { internal sealed partial class SettingsForm {"
+CORE_CSHARP = ["namespace AgentAutoResume { internal sealed partial class SettingsForm {"
                " partial void DashboardBuilt(); string page = \"Overview\"; } }"]
-MANIFEST = {"name": "codex-auto-resume", "version": "0.6.11",
-            "interface": {"displayName": "Codex Auto Resume", "shortDescription": "Auto-resume"}}
+MANIFEST = {"name": "agent-auto-resume", "version": "0.6.11",
+            "interface": {"displayName": "Agent Auto Resume", "shortDescription": "Auto-resume"}}
 
 
 def manifest(display: str) -> bytes:
@@ -88,8 +88,8 @@ def pair() -> tuple[dict, dict]:
         "Install.cmd": b"@echo off\r\n",
         "install/install.ps1": ("$package = Join-Path $Src '%s'\r\n" % PACKAGE).encode(),
         audit.WINDOW: b"MZ\x00\x00the standard window\x00Overview",
-        "payload/codex-auto-resume.ico": b"\x00\x00\x01\x00an icon",
-        "payload/app/.codex-plugin/plugin.json": manifest("Codex Auto Resume"),
+        "payload/agent-auto-resume.ico": b"\x00\x00\x01\x00an icon",
+        "payload/app/.codex-plugin/plugin.json": manifest("Agent Auto Resume"),
         "payload/app/src/codex_auto_resume/edition.py": ('ADVANCED_PACKAGE = "%s"\n' % PACKAGE).encode(),
         "payload/app/src/codex_auto_resume/engine.py": b"def tick(view):\n    return view\n",
         "payload/app/src/codex_auto_resume/__init__.py": b"",
@@ -98,7 +98,7 @@ def pair() -> tuple[dict, dict]:
     }
     advanced = dict(standard)
     advanced[audit.WINDOW] = b"MZ\x00\x00the advanced window\x00ArmingPage"
-    advanced["payload/app/.codex-plugin/plugin.json"] = manifest("Codex Auto Resume Advanced")
+    advanced["payload/app/.codex-plugin/plugin.json"] = manifest("Agent Auto Resume Advanced")
     advanced["payload/app/src/%s/__init__.py" % PACKAGE] = ADVANCED_FILES["advanced/src/%s/__init__.py" % PACKAGE]
     advanced["payload/app/src/%s/plug.py" % PACKAGE] = PLUG
     advanced["payload/app/skills/%s/SKILL.md" % SKILL] = ADVANCED_FILES["advanced/skills/%s/SKILL.md" % SKILL]
@@ -375,7 +375,7 @@ class FaultTests(unittest.TestCase):
         manifest_entry = "payload/app/.codex-plugin/plugin.json"
         engine = "payload/app/src/codex_auto_resume/engine.py"
         wrong_name = json.loads(self.advanced[manifest_entry])
-        wrong_name["interface"]["displayName"] = "Codex Auto Resume Pro"
+        wrong_name["interface"]["displayName"] = "Agent Auto Resume Pro"
         more = json.loads(self.advanced[manifest_entry])
         more["version"] = "0.6.12"
         cases = {
@@ -383,7 +383,7 @@ class FaultTests(unittest.TestCase):
             "differs": ({engine: b"def tick(view):\n    return None\n"},
                         "(f) %s differs in the advanced archive" % engine),
             "display name": ({manifest_entry: json.dumps(wrong_name, indent=2).encode() + b"\n"},
-                             "(f) the advanced manifest's display name is not 'Codex Auto Resume Advanced'"),
+                             "(f) the advanced manifest's display name is not 'Agent Auto Resume Advanced'"),
             "more than the name": ({manifest_entry: json.dumps(more, indent=2).encode() + b"\n"},
                                    "(f) the manifests differ in more than the display name"),
             "added elsewhere": ({"payload/app/src/codex_auto_resume/armed.py": b"x = 1\n"},
@@ -422,7 +422,7 @@ class Repository:
         "version = json.loads((root / '.codex-plugin' / 'plugin.json').read_text())['version']\n"
         "out = pathlib.Path(args.output)\n"
         "out.mkdir(parents=True, exist_ok=True)\n"
-        "with zipfile.ZipFile(out / ('CodexAutoResume-v%s-win-x64.zip' % version), 'w') as bundle:\n"
+        "with zipfile.ZipFile(out / ('AgentAutoResume-v%s-win-x64.zip' % version), 'w') as bundle:\n"
         "    for path in sorted(root.rglob('*')):\n"
         "        if path.is_file() and path.relative_to(root).parts[0] != 'build':\n"
         "            bundle.writestr(path.relative_to(root).as_posix(), path.read_bytes())\n"

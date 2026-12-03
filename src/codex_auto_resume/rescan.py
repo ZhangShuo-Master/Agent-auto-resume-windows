@@ -31,6 +31,7 @@ from pathlib import Path
 import time
 
 from . import config, homes as homes_module
+from .antigravity import history as ag_history
 from .codex import LocalSource, rollout
 from .codex.chains import memory as chain_memory
 from .domain import ids
@@ -135,20 +136,29 @@ def judge(engine, row, kin, deadline=None) -> tuple:
 
 
 def sources_for(control) -> dict:
-    """{home_key: reader} for each Codex home the watcher knows: the default ('') and each one Settings add, by the key
-    its records carry (homes.key) - made as Diagnostics' check makes them (checkup.sources_for), the split ids
-    remembered read only."""
+    """{home_key: reader} for each Codex and Antigravity home the watcher knows."""
     chains = chain_memory(control.paths.split_chains_file, writable=False)        # the watcher's, read only
-    found = {"": LocalSource(config.codex_home(), chains=chains)}
     try:
-        named = control.get_settings().get(homes_module.FIELD) or []
+        settings = control.get_settings()
     except Exception:
-        named = []
-    for entry in named if isinstance(named, list) else []:
+        settings = {}
+    if not isinstance(settings, dict):
+        settings = {}
+    found = {}
+    if settings.get("codex_enabled", True):
+        found[""] = LocalSource(config.codex_home(), chains=chains)
+        named = settings.get(homes_module.FIELD) or []
+        for entry in named if isinstance(named, list) else []:
+            try:
+                found.setdefault(homes_module.key(entry["path"]), LocalSource(Path(entry["path"]), chains=chains))
+            except Exception:
+                continue
+    if settings.get("antigravity_enabled", True):
         try:
-            found.setdefault(homes_module.key(entry["path"]), LocalSource(Path(entry["path"]), chains=chains))
+            for key, (_alias, ag_source) in ag_history.discover_sources(settings=settings).items():
+                found.setdefault(key, ag_source)
         except Exception:
-            continue
+            pass
     return found
 
 

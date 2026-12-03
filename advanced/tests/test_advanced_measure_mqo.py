@@ -92,7 +92,7 @@ class ShapeTests(MqoCase):
         self.assertEqual(self.looked_for[:1], [measure._SAMPLE_MQO_CLIENT_ID], "core's proof, by that client id")
         (add,) = [params for method, params in self.calls() if method == "thread/queue/add"]
         self.assertEqual(add["clientUserMessageId"], measure._SAMPLE_MQO_CLIENT_ID)
-        self.assertNotIn("codex-auto-resume", json.dumps(add), "no marker")
+        self.assertNotIn("agent-auto-resume", json.dumps(add), "no marker")
         self.assertTrue({method for method, _params in self.calls()} <= set(protocol.MEASUREMENT_METHODS[MQO]))
         self.assertIn("open the throwaway conversation in the Desktop", record["note"])
 

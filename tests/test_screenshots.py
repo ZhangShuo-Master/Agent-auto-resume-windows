@@ -262,7 +262,7 @@ class ManifestTests(unittest.TestCase):
         # in compile order - so a file added to the window is an input without this list, or
         # any other, being edited.
         self.assertIn("<window sources>", inputs)
-        expected = {"<window sources>", "gui/app.manifest", "assets/codex-auto-resume.ico",
+        expected = {"<window sources>", "gui/app.manifest", "assets/agent-auto-resume.ico",
                     ".codex-plugin/plugin.json", "build/capture_window.ps1",
                     "build/make_gui.ps1", "build/make_screenshots.py",
                     # v0.6.20: the stills are drawn offscreen by the render job. v0.6.24: the window draws its
@@ -895,7 +895,7 @@ class BreathingPictureTests(unittest.TestCase):
         g = self.generator
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "popup.png"
-            with patch.dict(os.environ, {"CODEX_AUTO_RESUME_LANG": "en"}):
+            with patch.dict(os.environ, {"AGENT_AUTO_RESUME_LANG": "en"}):
                 record = g.render_popup(target, "en")
                 width, height, pictures = apng_frames(target)
                 timeline = g.light_timeline(record)
@@ -1352,9 +1352,9 @@ class EnvelopeTests(unittest.TestCase):
             temp.mkdir()
             profile.mkdir()
             elsewhere = {"TEMP": str(temp), "TMP": str(temp), "USERPROFILE": str(profile),
-                         "CODEX_AUTO_RESUME_LANG": "fr",
-                         "CODEX_AUTO_RESUME_HOME": str(Path(scratch) / "another-home"),
-                         "CODEX_AUTO_RESUME_CODEX_EXE": str(Path(scratch) / "codex.exe"),
+                         "AGENT_AUTO_RESUME_LANG": "fr",
+                         "AGENT_AUTO_RESUME_HOME": str(Path(scratch) / "another-home"),
+                         "AGENT_AUTO_RESUME_CODEX_EXE": str(Path(scratch) / "codex.exe"),
                          "CODEX_HOME": str(Path(scratch) / "another-codex")}
             with patch.dict(os.environ, elsewhere), patch.object(tempfile, "tempdir", str(temp)), \
                     patch.object(time, "time", return_value=time.time() + 365 * 86400):
@@ -1711,7 +1711,7 @@ class PopupDrawingTests(unittest.TestCase):
             "    return '%ds' % seconds\n"
             "\n"
             "def tooltip(snapshot):\n"
-            "    return 'Codex Auto Resume'\n")
+            "    return 'Agent Auto Resume'\n")
     POPUP_WITH_THE_ICON = (
         "import ctypes\n"
         "from . import brand\n"
@@ -1762,7 +1762,7 @@ class PopupDrawingTests(unittest.TestCase):
             changed[name] = changed[name].replace(old, new, 1)
             with self.subTest(what):
                 self.assertNotEqual(self.digest(changed), before, what + " did not move the digest")
-        changed = dict(moved, **{"tray.py": moved["tray.py"].replace("'Codex Auto Resume'", "'Codex'")})
+        changed = dict(moved, **{"tray.py": moved["tray.py"].replace("'Agent Auto Resume'", "'Codex'")})
         self.assertNotEqual(changed["tray.py"], moved["tray.py"])
         self.assertEqual(self.digest(changed), before, "the icon's own tooltip is not the popup's drawing")
 
@@ -2596,7 +2596,7 @@ class FasterRunTests(unittest.TestCase):
         for count in (1, 2, 3):
             # A name of this test's own, so a generator running on this machine is neither waited for nor held up.
             with self.subTest(windows=count), patch.object(g, "WINDOWS_AT_ONCE", count), \
-                    patch.object(g, "WINDOW_TURNS", "Local\\CodexAutoResume.Test.%s" % uuid.uuid4().hex):
+                    patch.object(g, "WINDOW_TURNS", "Local\\AgentAutoResume.Test.%s" % uuid.uuid4().hex):
                 # Each turn in a thread of its own, as each capture takes one: a turn is a mutex, which the thread
                 # holding it would simply take again.
                 holding = [threading.Event() for _turn in range(count)]
@@ -2666,7 +2666,7 @@ class FasterRunTests(unittest.TestCase):
         g = self.generator
         if os.name != "nt":
             self.skipTest("a turn is a Windows mutex")
-        name = "Local\\CodexAutoResume.Test.%s" % uuid.uuid4().hex
+        name = "Local\\AgentAutoResume.Test.%s" % uuid.uuid4().hex
         takes = ("import sys, time; sys.path.insert(0, sys.argv[1]); import make_screenshots as g; "
                  "g.WINDOW_TURNS = sys.argv[2]; g.WINDOWS_AT_ONCE = int(sys.argv[3]); turn = g.window_turn(); "
                  "turn.__enter__(); print('held', flush=True); time.sleep(60)")
@@ -3002,7 +3002,7 @@ POWERSHELL = (Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
 CLOCK_PROBE = r"""
 $ErrorActionPreference = 'Stop'
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $flags = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $when = $form.GetMethod('When', $flags)
 $clock = $form.GetMethod('ClockTime', $flags)
@@ -3032,7 +3032,7 @@ class PinnedClockTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        cls.exe = work / "CodexAutoResumeSettings.exe"
+        cls.exe = work / "AgentAutoResumeSettings.exe"
         import subprocess
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(cls.exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
@@ -3138,8 +3138,8 @@ public static class Held {
 '@
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$bridgeType = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$persistentType = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
+$bridgeType = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$persistentType = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
 $nowhere = [string](Join-Path $env:CAR_WORK 'nowhere')
 $once = $bridgeType.GetConstructors($instance)[0].Invoke([object[]]@($nowhere))
 $bridge = $persistentType.GetConstructors($instance)[0].Invoke([object[]]@($nowhere, $once))
@@ -3175,7 +3175,7 @@ class QueuedReadTests(unittest.TestCase):
         import subprocess
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                         *[str(path) for path in guiscan.sources()]],
@@ -3239,7 +3239,7 @@ $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
 $t = @{}
-foreach ($n in 'Palette','Soft','SettingsForm','ChoiceCard','SoftPage','SoftBar') { $t[$n] = $assembly.GetType('CodexAutoResume.' + $n, $true) }
+foreach ($n in 'Palette','Soft','SettingsForm','ChoiceCard','SoftPage','SoftBar') { $t[$n] = $assembly.GetType('AgentAutoResume.' + $n, $true) }
 function P($target, [string]$name) { return $target.GetType().GetProperty($name, $instance).GetValue($target, $null) }
 function F($target, [string]$name) { return $target.GetType().GetField($name, $instance).GetValue($target) }
 function Hex([Drawing.Color]$c) { return ('#{0:X2}{1:X2}{2:X2}' -f $c.R, $c.G, $c.B) }
@@ -3317,7 +3317,7 @@ class PointerShutOutTests(unittest.TestCase):
         import subprocess
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                         *[str(path) for path in guiscan.sources()]],
@@ -3325,7 +3325,7 @@ class PointerShutOutTests(unittest.TestCase):
         probe = work / "pointer.ps1"
         probe.write_text(POINTER_PROBE, encoding="utf-8")
         cls.results, cls.answers = {}, {}
-        for who, ready in (("person", None), ("capture", "Local\\CodexAutoResume.Still.pointer-probe")):
+        for who, ready in (("person", None), ("capture", "Local\\AgentAutoResume.Still.pointer-probe")):
             env = {key: value for key, value in os.environ.items() if key.upper() != "CODEX_AR_STILL_READY"}
             if ready:
                 env["CODEX_AR_STILL_READY"] = ready

@@ -1,4 +1,4 @@
-// Codex Auto Resume - which Python this installation's programs run under (v0.6.23).
+// Agent Auto Resume - which Python this installation's programs run under (v0.6.23).
 //
 // The C# reader of the record src/codex_auto_resume/chosen_runtime.py reads: <home>\runtimes\chosen.json, {"version":
 // "3.15.2"}. The window's bridges, the MCP launcher and the hook launcher ask here for the interpreter they start. Only the
@@ -16,7 +16,7 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal static class RuntimeChoice
     {

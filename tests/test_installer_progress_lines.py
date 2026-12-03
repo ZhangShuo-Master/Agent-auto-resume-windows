@@ -10,7 +10,7 @@ next milestone; nothing moves it with time. What it draws glides up to that plac
   line of another step ignored, no line at all exactly as before; the glide, which never overshoots or goes back; no
   motion under a capture; the window keeping the lines out of the log it shows.
 * ScriptTests - install.ps1's own pieces, lifted into scratch folders as tests/test_installer.py lifts them (never the
-  real installer, never a real home): no progress line without CODEX_AUTO_RESUME_PROGRESS_LINES and real counts with
+  real installer, never a real home): no progress line without AGENT_AUTO_RESUME_PROGRESS_LINES and real counts with
   it, at most one a percent; the copy and the removal counting what they do; the variable kept from what lives on.
 * PythonTests - setup's steps and the health check's checks, counted only when asked.
 * RouteTests - every way the window starts an installer asks for the lines, and only that way.
@@ -40,7 +40,7 @@ from test_installer_window import CSC, INSTALLING, NO_WINDOW, POWERSHELL, REMOVI
 FLOW = (ROOT / "gui" / "InstallerFlow.cs").read_text(encoding="utf-8")
 INSTALL_PS1 = (ROOT / "build" / "install" / "install.ps1").read_text(encoding="utf-8")
 BOOTSTRAP = (ROOT / "scripts" / "bootstrap.ps1").read_text(encoding="utf-8")
-VARIABLE = "CODEX_AUTO_RESUME_PROGRESS_LINES"
+VARIABLE = "AGENT_AUTO_RESUME_PROGRESS_LINES"
 
 PARSE = ["progress: files 3/10", "    progress: setup 1/7", "progress: remove_files 0/4", "progress: check 8/8",
          "progress: files 11/10", "progress: files 3/0", "progress: files -1/10", "progress: Files 3/10",
@@ -56,7 +56,7 @@ PROGRESSED = [
 ]
 
 # A first installation with progress lines between its steps, as install.ps1 and setup print them for the window.
-COUNTED = ["Codex Auto Resume", "edition: standard", "  [ok] Found Codex", "  Installing program files",
+COUNTED = ["Agent Auto Resume", "edition: standard", "  [ok] Found Codex", "  Installing program files",
            "  Copying the program files into place", "  progress: files 1/4", "  progress: files 2/4",
            "  progress: setup 1/7", "  progress: files 4/4", "  [ok] Bundled Python 3.13 (no system Python needed)",
            "  Registering the Codex plugin", "  progress: plugin 1/3", "  progress: plugin 2/3", "  progress: plugin 3/3",
@@ -69,7 +69,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing, System.Windows.Forms
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,Instance,NonPublic,Public'
-function T($name) { $assembly.GetType('CodexAutoResume.' + $name, $true) }
+function T($name) { $assembly.GetType('AgentAutoResume.' + $name, $true) }
 function Call($type, $name, $arguments) { (T $type).GetMethod($name, $any).Invoke($null, [object[]]$arguments) }
 function Of($object, $name) { $object.GetType().GetProperty($name, $any).GetValue($object, $null) }
 function Field($object, $name) { $object.GetType().GetField($name, $any).GetValue($object) }
@@ -138,7 +138,7 @@ foreach ($capture in @($false, $true)) { foreach ($seen in @($false, $true)) { f
 # The window, built and never shown: what each line leaves the bar at, and the log it keeps.
 $FlowType = T 'InstallerFlow'
 function NewFlow($mode) {
-    $FlowType.GetConstructors($any)[0].Invoke([object[]]@([string]$mode, 'C:\Users\ExampleUser\.codex-auto-resume',
+    $FlowType.GetConstructors($any)[0].Invoke([object[]]@([string]$mode, 'C:\Users\ExampleUser\.agent-auto-resume',
                                                       'standard', $null, '9.9.9'))
 }
 $WordsType = T 'InstallerWords'
@@ -360,7 +360,7 @@ class ScriptTests(unittest.TestCase):
 
     def test_progress_says_nothing_unless_the_window_asked(self):
         body = ("Progress 'files' 1 4\nProgress 'files' 4 4\n"
-                "Write-Host ('left: [' + $env:CODEX_AUTO_RESUME_PROGRESS_LINES + ']')\n")
+                "Write-Host ('left: [' + $env:AGENT_AUTO_RESUME_PROGRESS_LINES + ']')\n")
         quiet = self.run_lifted(body, asked=False)
         self.assertEqual(_progress_lines(quiet.stdout), [])
         asked = self.run_lifted(body, asked=True)
@@ -448,7 +448,7 @@ class ScriptTests(unittest.TestCase):
         function = _lift("function Invoke-Setup", "\nfunction ")
         body = (function + "\n$AppDir = '%s'\n$Python = '%s'\n" % (app, sys.executable) +
                 "foreach ($command in @('setup', 'doctor', 'stop', 'watcher-running')) { $null = Invoke-Setup @($command) }\n"
-                "Write-Host ('after: [' + $env:CODEX_AUTO_RESUME_PROGRESS_LINES + ']')\n")
+                "Write-Host ('after: [' + $env:AGENT_AUTO_RESUME_PROGRESS_LINES + ']')\n")
         asked = self.run_lifted(body, asked=True)
         self.assertIn("setup 1", asked.stdout)
         self.assertIn("doctor 1", asked.stdout)
@@ -559,9 +559,9 @@ class PythonTests(unittest.TestCase):
 class RouteTests(unittest.TestCase):
     def test_a_setup_program_asks_only_for_its_window(self):
         setup = (ROOT / "build" / "setup" / "Setup.cs").read_text(encoding="utf-8")
-        self.assertIn("if (heard != null) start.EnvironmentVariables[CodexAutoResume.InstallerProgress.Variable] = \"1\";",
+        self.assertIn("if (heard != null) start.EnvironmentVariables[AgentAutoResume.InstallerProgress.Variable] = \"1\";",
                       setup)
-        self.assertIn("else start.EnvironmentVariables.Remove(CodexAutoResume.InstallerProgress.Variable);", setup)
+        self.assertIn("else start.EnvironmentVariables.Remove(AgentAutoResume.InstallerProgress.Variable);", setup)
 
     def test_the_dashboard_s_update_asks_only_for_its_window_and_keeps_no_progress_line(self):
         dashboard = (ROOT / "gui" / "DashboardMaintenance.cs").read_text(encoding="utf-8")

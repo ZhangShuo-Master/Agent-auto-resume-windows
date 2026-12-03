@@ -227,7 +227,7 @@ class McpTests(SurfaceCase):
         self.assertIn("disarm", named)
 
     def test_the_advanced_skill_names_every_tool_and_none_that_turns_anything_on(self):
-        text = (ac.ROOT / "advanced" / "skills" / "codex-auto-resume-advanced" / "SKILL.md").read_text(
+        text = (ac.ROOT / "advanced" / "skills" / "agent-auto-resume-advanced" / "SKILL.md").read_text(
             encoding="utf-8")
         for tool in McpTool:
             self.assertIn("`%s`" % tool, text)
@@ -306,7 +306,7 @@ class ResetBridgeTests(ac.AdvancedCase):
                                  ({"bucket": "team"}, Refusal.OCCASION_INVALID),
                                  ({"words": "   "}, Refusal.MESSAGE_REFUSED),
                                  ({"words": "x" * 2001}, Refusal.MESSAGE_REFUSED),
-                                 ({"words": "see [codex-auto-resume:00]"}, Refusal.MESSAGE_REFUSED),
+                                 ({"words": "see [agent-auto-resume:00]"}, Refusal.MESSAGE_REFUSED),
                                  ({"thread_id": "not a conversation"}, Refusal.INVALID_REQUEST),
                                  ({"kind": "anything"}, Refusal.INVALID_REQUEST)):
             with self.subTest(changes=changes):

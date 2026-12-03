@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INSTALL_DIR = ROOT / "build" / "install"
 PS1 = INSTALL_DIR / "install.ps1"
 BOOTSTRAP = ROOT / "scripts" / "bootstrap.ps1"
-JOURNAL = ".codex-auto-resume-install-journal.json"
+JOURNAL = ".agent-auto-resume-install-journal.json"
 WINDOWS = os.name == "nt"
 POWERSHELL = shutil.which("powershell") or shutil.which("powershell.exe")
 
@@ -350,7 +350,7 @@ class PluginUpgradeUnderUseTests(unittest.TestCase):
 
     def test_only_our_own_launchers_are_stopped(self):
         # Never Codex, never the app-server, never anything else holding a file.
-        self.assertIn("Name='codex-auto-resume-mcp.exe'", self.text)
+        self.assertIn("Name='agent-auto-resume-mcp.exe'", self.text)
         for forbidden in ("Stop-Process -Name 'codex'", "Stop-Process -Name 'ChatGPT'",
                           "Name='codex.exe'", "Name='ChatGPT.exe'"):
             self.assertNotIn(forbidden, self.text)
@@ -605,8 +605,8 @@ $other = @{ PluginName = 'another-plugin' }
                               timeout=120, env=dict(os.environ, CAR_INSTALLER=str(PS1)))
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(done.stdout.strip().split("|"),
-                         ["True codex-auto-resume", "True codex-auto-resume", "True codex-auto-resume",
-                          "False codex-auto-resume", "False another-plugin"])
+                         ["True agent-auto-resume", "True agent-auto-resume", "True agent-auto-resume",
+                          "False agent-auto-resume", "False another-plugin"])
 
 
 class CrashDuringTheCopyTests(unittest.TestCase):
@@ -879,7 +879,7 @@ class UninstallRegistrationFailureTests(unittest.TestCase):
         (self.home / "runtime").mkdir()
         self.runtime = self.home / "runtime" / "python.exe"
         self.runtime.write_text("synthetic runtime fixture", encoding="utf-8")
-        self.marker = self.home / ".owned-by-codex-auto-resume"
+        self.marker = self.home / ".owned-by-agent-auto-resume"
         self.marker.write_text("synthetic ownership fixture", encoding="utf-8")
         self.state = self.home / "config" / "settings.json"
         self.state.parent.mkdir()
@@ -935,7 +935,7 @@ function Invoke-Codex {
         self.assert_retry_is_possible(self.uninstall_tail(marketplace_code=1))
 
     def test_a_locked_settings_window_keeps_the_runtime_for_retry(self):
-        window = self.home / "CodexAutoResumeSettings.exe"
+        window = self.home / "AgentAutoResumeSettings.exe"
         window.write_text("synthetic settings window fixture", encoding="utf-8")
         # Windows refuses deletion while this handle is open, as it does while an
         # executable is running. This is a real sharing violation on a fixture file.
@@ -965,7 +965,7 @@ class PayloadRootTests(unittest.TestCase):
     The root of the payload used to be copied with `Get-ChildItem -File`, so any file
     that ever appeared there landed in the installation home - including the names this
     product reads as proof that the home is ours (`runtime.json`,
-    `.owned-by-codex-auto-resume`) or as its state. An installer authors neither.
+    `.owned-by-agent-auto-resume`) or as its state. An installer authors neither.
     """
 
     def setUp(self):
@@ -975,16 +975,16 @@ class PayloadRootTests(unittest.TestCase):
         self.assertNotIn("Get-ChildItem -Path $Payload", self.text)
 
     def test_the_list_is_fixed_and_holds_the_window_and_its_icon(self):
-        self.assertIn("$rootFiles = @('CodexAutoResumeSettings.exe', 'codex-auto-resume.ico')",
+        self.assertIn("$rootFiles = @('AgentAutoResumeSettings.exe', 'agent-auto-resume.ico')",
                       self.text)
         self.assertIn("foreach ($name in $rootFiles) {", self.text)
 
     def test_it_is_the_list_the_release_build_puts_there(self):
         # Two lists of the same thing in two languages. They drift.
         build = (ROOT / "build" / "make_release.py").read_text(encoding="utf-8")
-        self.assertIn('GUI_EXE = "CodexAutoResumeSettings.exe"', build)
+        self.assertIn('GUI_EXE = "AgentAutoResumeSettings.exe"', build)
         self.assertIn('stage / "payload" / GUI_EXE', build)
-        self.assertIn('stage / "payload" / "codex-auto-resume.ico"', build)
+        self.assertIn('stage / "payload" / "agent-auto-resume.ico"', build)
 
     def test_a_missing_one_fails_the_way_a_missing_runtime_does(self):
         check = block(self.text, "foreach ($name in $rootFiles) {", "# Move everything aside first")
@@ -1012,12 +1012,12 @@ class ArchiveContentsTests(unittest.TestCase):
 
     ENTRIES = ("payload/runtime/python.exe",
                "payload/app/src/codex_auto_resume/mcpserver.py",
-               "payload/app/mcp/codex-auto-resume-mcp.exe",
+               "payload/app/mcp/agent-auto-resume-mcp.exe",
                "payload/app/.mcp.json",
                "payload/app/.codex-plugin/plugin.json",
                "payload/app/scripts/plugin_setup.py",
-               "payload/CodexAutoResumeSettings.exe",
-               "payload/codex-auto-resume.ico",
+               "payload/AgentAutoResumeSettings.exe",
+               "payload/agent-auto-resume.ico",
                "install/install.ps1",
                "Install.cmd")
 
@@ -1029,7 +1029,7 @@ class ArchiveContentsTests(unittest.TestCase):
 
     def test_the_payload_root_is_checked_against_a_fixed_list(self):
         check = block(self.text, "function Test-Archive", "function Get-InstalledVersion")
-        self.assertIn("$rootFiles = @('CodexAutoResumeSettings.exe', 'codex-auto-resume.ico')",
+        self.assertIn("$rootFiles = @('AgentAutoResumeSettings.exe', 'agent-auto-resume.ico')",
                       check)
         self.assertIn("unexpected file at the payload root", check)
 
@@ -1040,7 +1040,7 @@ class ArchiveContentsTests(unittest.TestCase):
                 if entry in omit:
                     continue
                 if entry.endswith(".codex-plugin/plugin.json"):
-                    bundle.writestr(entry, json.dumps({"name": "codex-auto-resume",
+                    bundle.writestr(entry, json.dumps({"name": "agent-auto-resume",
                                                        "version": "9.9.9"}))
                 else:
                     bundle.writestr(entry, "x")
@@ -1060,15 +1060,15 @@ class ArchiveContentsTests(unittest.TestCase):
     @unittest.skipUnless(WINDOWS and POWERSHELL, "the bootstrap is PowerShell on Windows")
     def test_an_extra_file_at_the_payload_root_is_refused(self):
         # The name is deliberately one the product treats as proof of ownership.
-        done = self.check(self.make_archive(extra=("payload/.owned-by-codex-auto-resume",)))
+        done = self.check(self.make_archive(extra=("payload/.owned-by-agent-auto-resume",)))
         self.assertEqual(done.returncode, 1, done.stdout)
         self.assertIn("unexpected file at the payload root", done.stdout)
 
     @unittest.skipUnless(WINDOWS and POWERSHELL, "the bootstrap is PowerShell on Windows")
     def test_a_payload_root_missing_the_icon_is_refused(self):
-        done = self.check(self.make_archive(omit=("payload/codex-auto-resume.ico",)))
+        done = self.check(self.make_archive(omit=("payload/agent-auto-resume.ico",)))
         self.assertEqual(done.returncode, 1, done.stdout)
-        self.assertIn("missing payload/codex-auto-resume.ico", done.stdout)
+        self.assertIn("missing payload/agent-auto-resume.ico", done.stdout)
 
     @unittest.skipUnless(WINDOWS and POWERSHELL, "the bootstrap is PowerShell on Windows")
     def test_a_deeper_file_is_not_mistaken_for_one_at_the_root(self):

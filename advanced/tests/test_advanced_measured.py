@@ -45,7 +45,7 @@ class OutcomeTests(unittest.TestCase):
 
     def test_what_settles_nothing_is_no_verdict_never_a_pass(self):
         for found in (record("blocked"), record("blocked", "blocked"), record("maybe"),
-                      record("pass", format="codex-auto-resume-live/1"), record("pass", codex_version=None),
+                      record("pass", format="agent-auto-resume-live/1"), record("pass", codex_version=None),
                       "pass", None, []):
             with self.subTest(found=found):
                 self.assertIsNone(evidence.outcome(found))

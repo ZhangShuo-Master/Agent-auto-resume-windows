@@ -255,7 +255,7 @@ class WaitingTests(RecordCase):
 
 
     def test_a_record_whose_words_fail_is_never_tried(self):
-        for words in ("[codex-auto-resume:00", continuation.build("usage_limit", style="minimal")):
+        for words in ("[agent-auto-resume:00", continuation.build("usage_limit", style="minimal")):
             with self.subTest(words=words[:30]):
                 h = self.fresh()
                 h.home.add_turn(T1)
@@ -323,7 +323,7 @@ class CheckedTests(unittest.TestCase):
         self.assertEqual(continuation.validate_prompt("x" * continuation.PROMPT_LIMIT), "x" * continuation.PROMPT_LIMIT)
         refused = {"x" * (continuation.PROMPT_LIMIT + 1): "too_long", "   \n\t": "empty", "": "empty",
                    "a\x00b": "control", "a\x1bb": "control", "a\x7fb": "control", 5: "not_text",
-                   "see " + ids.short_marker(KEY): "marker", "[codex-auto-resume:": "marker"}
+                   "see " + ids.short_marker(KEY): "marker", "[agent-auto-resume:": "marker"}
         minimal = l10n.text("continuation.minimal", "ko")
         refused[minimal] = "product_text"
         refused["  " + continuation.build("usage_limit", locale="de", style="standard").upper() + " "] = "product_text"

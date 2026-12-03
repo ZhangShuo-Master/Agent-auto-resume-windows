@@ -159,8 +159,8 @@ class AppWiringTests(unittest.TestCase):
         instance = self.app()
         seen = {}
         with patch.object(notifier, "activate", lambda uri, **kwargs: seen.update(kwargs, uri=uri) or "opened"):
-            self.assertEqual(instance._notice_action("codex-auto-resume:open?page=pending"), "opened")
-        self.assertEqual(seen["uri"], "codex-auto-resume:open?page=pending")
+            self.assertEqual(instance._notice_action("agent-auto-resume:open?page=pending"), "opened")
+        self.assertEqual(seen["uri"], "agent-auto-resume:open?page=pending")
         self.assertEqual(seen["control"].paths.home, self.paths.home)
         opened = []
         with patch.object(tray, "open_dashboard", lambda home, page=None: opened.append((home, page)) or True):
@@ -177,7 +177,7 @@ class AppWiringTests(unittest.TestCase):
         instance = self.app()
         lines = []
         with patch.object(instance, "logger", types.SimpleNamespace(info=lines.append)):
-            self.assertEqual(instance._notice_action("codex-auto-resume:cancel?i=zz"), "ignored")
+            self.assertEqual(instance._notice_action("agent-auto-resume:cancel?i=zz"), "ignored")
             with patch.object(tray, "open_dashboard", lambda home, page=None: False):
                 self.assertEqual(instance._notice_action(notify.open_uri("pending")), "not_installed")
         self.assertEqual(len(lines), 2, lines)
@@ -192,7 +192,7 @@ class IconHostTests(unittest.TestCase):
 
     def test_an_icon_with_an_inbox_hosts_the_cards_and_lets_go_when_it_goes(self):
         inbox = notifier.Inbox()
-        icon = tray.Tray(icon_path=ROOT / "assets" / "codex-auto-resume.ico", strings={}, inbox=inbox,
+        icon = tray.Tray(icon_path=ROOT / "assets" / "agent-auto-resume.ico", strings={}, inbox=inbox,
                          on_notice_action=lambda uri: None, on_notice_complete=lambda notice, shown: None)
         self.assertTrue(icon.start())
         try:

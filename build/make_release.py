@@ -33,7 +33,7 @@ that the standard one holds nothing of the advanced edition, and that the advanc
 from it only there.
 
 Each archive also goes out as a one-file installer: right after writing it, main() compiles that very file
-into CodexAutoResume[-Advanced]-Setup-v<version>.exe beside it (build/make_setup.py), with a .sha256 of its
+into AgentAutoResume[-Advanced]-Setup-v<version>.exe beside it (build/make_setup.py), with a .sha256 of its
 own. The archive is written first and not touched again, so it is what it was without the setup program.
 """
 from __future__ import annotations
@@ -78,7 +78,7 @@ APP_TREES = ("src", "scripts", "skills", ".codex-plugin", ".agents", "assets")
 # what Codex's plugin loader reads by .codex-plugin/plugin.json; every other picture is for the README on GitHub, and
 # the generators' JSON and sources are the build's. The scripts are what the installation runs or reads; the rest of
 # scripts/ is CI's and the maintainers'.
-SHIPPED_ASSETS = ("codex-auto-resume.ico", "icon.png", "logo.png", "logo-dark.png", "screenshot-panel.png",
+SHIPPED_ASSETS = ("agent-auto-resume.ico", "icon.png", "logo.png", "logo-dark.png", "screenshot-panel.png",
                   "screenshot-settings.png")
 SHIPPED_SCRIPTS = ("bootstrap.ps1", "plugin_setup.py", "release.json", "watcher_launcher.py")
 LISTED_TREES = {"assets": SHIPPED_ASSETS, "scripts": SHIPPED_SCRIPTS}
@@ -98,18 +98,18 @@ REQUIRED_APP_FILES = ("src/codex_auto_resume/data/codex_compat.json",
                       "src/codex_auto_resume/mcp/assets/panel.css",
                       "src/codex_auto_resume/mcp/assets/panel.js")
 # Built, not copied from the working tree: see build/make_gui.ps1.
-GUI_EXE = "CodexAutoResumeSettings.exe"
+GUI_EXE = "AgentAutoResumeSettings.exe"
 # Codex only accepts a plugin MCP command that is a bare executable name or a path
 # inside the plugin, so the launcher ships in the plugin payload and finds the bundled
 # interpreter itself. `.mcp.json` names it by that contained path.
-MCP_EXE = "codex-auto-resume-mcp.exe"
+MCP_EXE = "agent-auto-resume-mcp.exe"
 # Every top-level document the shipped README links to, so the installed copy does not
 # promise a privacy policy that is not beside it. Asserted by tests/test_plugin.py.
 #
 # English only: a release is built from a tag on main, and main holds no Korean document
 # (they are written on dev and read on the generated ko branch). The three Korean ones this
 # used to ship left with them; no published bootstrap requires any of them.
-APP_FILES = ("LICENSE", "README.md", "docs/PRIVACY.md", "docs/SECURITY.md", "docs/SUPPORT.md",
+APP_FILES = ("LICENSE", "README.md", "PROJECT_STATUS.md", "docs/PRIVACY.md", "docs/SECURITY.md", "docs/SUPPORT.md",
              "docs/CONTRIBUTING.md", "docs/CONTRIBUTORS.md", "docs/CHANGELOG.md", ".mcp.json")
 # Where an APP_FILES entry comes from when it is not at its own path in the repository. The
 # payload keeps `.mcp.json` at its root - every published bootstrap requires
@@ -122,11 +122,11 @@ APP_SOURCES = {".mcp.json": "build/plugin-mcp.json"}
 # copy in the archive is that entry, and CHANGELOG_PAGE says where the rest is. The file in the repository stays whole;
 # build/release_notes.py reads that one.
 CHANGELOG = "docs/CHANGELOG.md"
-CHANGELOG_PAGE = "https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/CHANGELOG.md"
+CHANGELOG_PAGE = "https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/CHANGELOG.md"
 # The README in the archive is a copy: a relative link or picture of the repository's README whose target the archive does
 # not carry (the guide, the pictures under docs/images/) would lead nowhere on a person's PC, so absolute_links makes it
 # the address of that file on GitHub at this release's tag. The repository's own README.md stays as it is.
-REPOSITORY_URL = "https://github.com/songyb111-gachon/codex-auto-resume-windows"
+REPOSITORY_URL = "https://github.com/ZhangShuo-Master/Agent-auto-resume-windows"
 PICTURE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico")
 # Where a README names a path: a Markdown link or picture's (...), an HTML src= or href=, a reference definition.
 README_LINK = re.compile(r"""(\]\(\s*<?|\b(?:src|href)\s*=\s*["']|^\[[^\]\n]+\]:[ \t]*)([^)\s"'>]+)""", re.MULTILINE)
@@ -145,7 +145,7 @@ EDITIONS = ("standard", "advanced")
 # `src` directory (src/codex_auto_resume/edition.py), so that is where the payload puts it; the
 # skill goes beside the standard one, where Codex reads the plugin's skills.
 ADVANCED_PACKAGE = "codex_auto_resume_advanced"
-ADVANCED_SKILL = "codex-auto-resume-advanced"
+ADVANCED_SKILL = "agent-auto-resume-advanced"
 # What the advanced build adds, from where in the repository to where under payload/app. In the
 # repository both live under `advanced/`, outside every tree above: a plugin added from GitHub
 # never loads the skill (.codex-plugin/plugin.json reads ./skills/), and the standard build has
@@ -167,7 +167,7 @@ EXCLUDE_DIRS = {"__pycache__", ".git", ".github", "node_modules", ".pytest_cache
 # or a skill's `tests` folder from every archive, and the first to notice would be a user's import.
 EXCLUDE_ANYWHERE = {"__pycache__", ".git", "node_modules", ".pytest_cache", ".venv", "venv"}
 EXCLUDE_SUFFIXES = {".pyc", ".pyo", ".log", ".sqlite", ".sqlite-wal", ".sqlite-shm"}
-EXCLUDE_NAMES = {".owned-by-codex-auto-resume", "runtime.json", "settings.json",
+EXCLUDE_NAMES = {".owned-by-agent-auto-resume", "runtime.json", "settings.json",
                  "state.sqlite", ".DS_Store", "Thumbs.db"}
 
 # A fixed timestamp removes one source of build-to-build variation. The module docstring
@@ -532,10 +532,10 @@ def collect_gui(stage: Path, edition: str = "standard") -> int:
     # root and refuses an archive carrying either a missing one or an extra one, so building
     # without the icon produces a release that every install would reject - and it would say
     # so at the user's machine rather than here.
-    icon = ROOT / "assets" / "codex-auto-resume.ico"
+    icon = ROOT / "assets" / "agent-auto-resume.ico"
     if not icon.is_file():
-        raise SystemExit("missing assets/codex-auto-resume.ico - the payload root needs it")
-    shutil.copyfile(icon, stage / "payload" / "codex-auto-resume.ico")
+        raise SystemExit("missing assets/agent-auto-resume.ico - the payload root needs it")
+    shutil.copyfile(icon, stage / "payload" / "agent-auto-resume.ico")
 
     launcher = BUILT / MCP_EXE
     if not launcher.is_file():

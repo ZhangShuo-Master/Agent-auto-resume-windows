@@ -48,7 +48,7 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal static class SwapProbe
     {
@@ -136,12 +136,12 @@ namespace CodexAutoResume
 
         static void Run(Dictionary<string, object> said)
         {
-            var flow = new InstallerFlow(InstallerFlow.Install, "C:\\Users\\ExampleUser\\.codex-auto-resume", "standard", null, "9.9.9");
+            var flow = new InstallerFlow(InstallerFlow.Install, "C:\\Users\\ExampleUser\\.agent-auto-resume", "standard", null, "9.9.9");
             flow.Unpacks = true;
             InstallerWindow.Speaker speaker = delegate(string other) { return new InstallerWords(null, other); };
             InstallerWindow.Runner runner = delegate(InstallerFlow answered, Action<string> line, Action<double> unpacked)
             {
-                line("Codex Auto Resume setup: unpacking Test-v9.9.9-win-x64.zip into a folder");
+                line("Agent Auto Resume setup: unpacking Test-v9.9.9-win-x64.zip into a folder");
                 for (int i = 1; i <= 200; i++) unpacked(i / 200.0);
                 foreach (string each in new[] { "  [ok] Found Codex", "  Installing program files",
                                                 "  Copying the program files into place", "  Registering the Codex plugin",
@@ -234,7 +234,7 @@ class PageSwapTests(unittest.TestCase):
         probe.write_text(PROBE, encoding="utf-8")
         exe = work / "Swap.exe"
         built = subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
-                                "/main:CodexAutoResume.SwapProbe", "/win32manifest:" + str(ROOT / "gui" / "app.manifest"),
+                                "/main:AgentAutoResume.SwapProbe", "/win32manifest:" + str(ROOT / "gui" / "app.manifest"),
                                 "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                                 *[str(path) for path in guiscan.sources()], str(probe)],
                                capture_output=True, timeout=600, creationflags=NO_WINDOW)

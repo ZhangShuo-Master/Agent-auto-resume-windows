@@ -92,7 +92,7 @@ class ListingScanTests(unittest.TestCase):
             self.assertTrue(picture.startswith("./") and (ROOT / picture).is_file(), picture)
 
     def test_the_policy_links_name_documents_this_repository_has(self):
-        blob = "https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/"
+        blob = "https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/"
         for field, name in (("privacyPolicyURL", "docs/PRIVACY.md"), ("termsOfServiceURL", "LICENSE")):
             self.assertEqual(self.manifest["interface"][field], blob + name)
             self.assertTrue((ROOT / name).is_file(), name)

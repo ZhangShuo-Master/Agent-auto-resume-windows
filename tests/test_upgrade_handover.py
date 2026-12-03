@@ -151,11 +151,11 @@ class DashboardAfterUpdateTests(unittest.TestCase):
 
     def test_only_this_installations_dashboards_but_the_one_that_started_the_update(self):
         found = self.block("function Get-OwnedDashboardProcess {", "function Get-UpdateEventName {")
-        self.assertIn("-Filter \"Name='CodexAutoResumeSettings.exe'\"", found)
+        self.assertIn("-Filter \"Name='AgentAutoResumeSettings.exe'\"", found)
         self.assertIn("if (Test-PathInside $exe $OwnedHome) { $found += $process }", found)
         self.assertIn("$process.ProcessId -eq $starter", found)
-        self.assertIn('[void][int]::TryParse([string]$env:CODEX_AUTO_RESUME_UPDATING_DASHBOARD, [ref]$starter)', found)
-        self.assertIn('info.EnvironmentVariables["CODEX_AUTO_RESUME_UPDATING_DASHBOARD"] =', self.update)
+        self.assertIn('[void][int]::TryParse([string]$env:AGENT_AUTO_RESUME_UPDATING_DASHBOARD, [ref]$starter)', found)
+        self.assertIn('info.EnvironmentVariables["AGENT_AUTO_RESUME_UPDATING_DASHBOARD"] =', self.update)
 
     def test_the_dashboard_is_asked_before_the_files_move_and_never_ended(self):
         """Asked through its own close - the event, and for a window that does not answer it, WM_CLOSE - and never
@@ -261,9 +261,9 @@ class DashboardAfterUpdateTests(unittest.TestCase):
             home = Path(folder) / "home"
             (home / "config").mkdir(parents=True)
             if dashboard:
-                shutil.copyfile(dashboard, home / "CodexAutoResumeSettings.exe")
+                shutil.copyfile(dashboard, home / "AgentAutoResumeSettings.exe")
             else:
-                (home / "CodexAutoResumeSettings.exe").write_bytes(b"")
+                (home / "AgentAutoResumeSettings.exe").write_bytes(b"")
             started = Path(folder) / "started.txt"
             source = VOICE
             source += block(self.text, "function Resolve-Canonical {", "function Get-Edition {")
@@ -482,9 +482,9 @@ class DashboardAfterUpdateTests(unittest.TestCase):
         such a window answers by closing - and kept to be opened again on the page its command line named, else the
         Overview; one that answers is never sent it."""
         result, sent, left, _ = self.run_close([
-            (101, '"C:\\Users\\ExampleUser\\.codex-auto-resume\\CodexAutoResumeSettings.exe" --page=pending', "old"),
-            (102, '"C:\\Users\\ExampleUser\\.codex-auto-resume\\CodexAutoResumeSettings.exe"', "old"),
-            (103, '"C:\\Users\\ExampleUser\\.codex-auto-resume\\CodexAutoResumeSettings.exe" --page=history', "new")])
+            (101, '"C:\\Users\\ExampleUser\\.agent-auto-resume\\AgentAutoResumeSettings.exe" --page=pending', "old"),
+            (102, '"C:\\Users\\ExampleUser\\.agent-auto-resume\\AgentAutoResumeSettings.exe"', "old"),
+            (103, '"C:\\Users\\ExampleUser\\.agent-auto-resume\\AgentAutoResumeSettings.exe" --page=history', "new")])
         self.assertEqual(sent, [101, 102], "only the windows that said nothing are sent WM_CLOSE")
         self.assertEqual((result["unsaved"], result["stuck"]), (0, 0))
         self.assertEqual(result["fallback"], ["pending", ""])
@@ -554,10 +554,10 @@ class DashboardAfterUpdateTests(unittest.TestCase):
         from test_installer import ps_literal
         if not POWERSHELL.is_file():
             self.skipTest("Windows PowerShell")
-        lines = ['"C:\\x\\CodexAutoResumeSettings.exe" --page=pending', '"C:\\x\\CodexAutoResumeSettings.exe" --settings',
-                 '"C:\\x\\CodexAutoResumeSettings.exe"', '"C:\\x\\CodexAutoResumeSettings.exe" --page=Pending',
-                 '"C:\\x\\CodexAutoResumeSettings.exe" --page=pending;calc', '"C:\\x\\--page=history\\a.exe"',
-                 '"C:\\x\\CodexAutoResumeSettings.exe" --page=history --reopened=2', ""]
+        lines = ['"C:\\x\\AgentAutoResumeSettings.exe" --page=pending', '"C:\\x\\AgentAutoResumeSettings.exe" --settings',
+                 '"C:\\x\\AgentAutoResumeSettings.exe"', '"C:\\x\\AgentAutoResumeSettings.exe" --page=Pending',
+                 '"C:\\x\\AgentAutoResumeSettings.exe" --page=pending;calc', '"C:\\x\\--page=history\\a.exe"',
+                 '"C:\\x\\AgentAutoResumeSettings.exe" --page=history --reopened=2', ""]
         script = self.block("function Get-DashboardPage {", "function Test-DashboardAnswered {")
         script += "\n".join("'[' + (Get-DashboardPage %s) + ']'" % ps_literal(line) for line in lines) + "\n"
         with tempfile.TemporaryDirectory() as folder:
@@ -619,9 +619,9 @@ class DashboardAfterUpdateTests(unittest.TestCase):
         import subprocess
         source = self.block("function Get-UpdateEventName {", "function Get-OwnedWatcherProcess {")
         script = source + "\nforeach ($p in $args) { Get-UpdateEventName $p }\n"
-        homes = [r"C:\Users\ExampleUser\.codex-auto-resume", "C:\\Users\\ExampleUser\\.Codex-Auto-Resume\\",
+        homes = [r"C:\Users\ExampleUser\.agent-auto-resume", "C:\\Users\\ExampleUser\\.Codex-Auto-Resume\\",
                  r"D:\x y\z"]
-        expected = ["Local\\CodexAutoResume.CloseForUpdate." +
+        expected = ["Local\\AgentAutoResume.CloseForUpdate." +
                     hashlib.sha256(home.rstrip("\\").lower().encode("utf-8")).hexdigest()[:16] for home in homes]
         powershell = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
         if not powershell.is_file():
@@ -637,7 +637,7 @@ class DashboardAfterUpdateTests(unittest.TestCase):
         name = self.window[self.window.index("internal static string UpdateEventName(string root)"):]
         name = name[:name.index("\n        }\n")]
         for piece in ("Path.GetFullPath(root).TrimEnd('\\\\').ToLowerInvariant()", "new UTF8Encoding(false).GetBytes(full)",
-                      'new StringBuilder("Local\\\\CodexAutoResume.CloseForUpdate.")', "for (int i = 0; i < 8; i++)",
+                      'new StringBuilder("Local\\\\AgentAutoResume.CloseForUpdate.")', "for (int i = 0; i < 8; i++)",
                       'hash[i].ToString("x2", CultureInfo.InvariantCulture)'):
             self.assertIn(piece, name)
 

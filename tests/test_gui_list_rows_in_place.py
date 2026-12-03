@@ -72,8 +72,8 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -Namespace RowsInPlace -Name Native -MemberDefinition '[DllImport("user32.dll")] public static extern System.IntPtr SendMessage(System.IntPtr w, int m, System.IntPtr p, System.IntPtr l);'
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,Instance,NonPublic,Public'
-$listType = $assembly.GetType('CodexAutoResume.SoftList', $true)
-$hostType = $assembly.GetType('CodexAutoResume.SoftListHost', $true)
+$listType = $assembly.GetType('AgentAutoResume.SoftList', $true)
+$hostType = $assembly.GetType('AgentAutoResume.SoftListHost', $true)
 $out = @{}
 foreach ($rtl in @('No', 'Yes')) {
     $script:form = New-Object Windows.Forms.Form
@@ -122,7 +122,7 @@ class ListOnItsHostTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         compile_window(exe, advanced=False)
         script = work / "host.ps1"
         script.write_text(HOST, encoding="utf-8")
@@ -174,8 +174,8 @@ $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,Instance,NonPublic,Public'
 $work = [string]$env:CAR_WORK
 $utf8 = New-Object Text.UTF8Encoding $false
-$parse = $assembly.GetType('CodexAutoResume.Json', $true).GetMethod('Parse', $any)
-$type = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$parse = $assembly.GetType('AgentAutoResume.Json', $true).GetMethod('Parse', $any)
+$type = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 function Pump($times) { for ($k = 0; $k -lt $times; $k++) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 10 } }
 $out = @{}
 foreach ($locale in (ConvertFrom-Json $env:CAR_LOCALES)) {
@@ -184,8 +184,8 @@ foreach ($locale in (ConvertFrom-Json $env:CAR_LOCALES)) {
     $current = $parse.Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $work 'settings.json'), $utf8)))
     $snapshot = $parse.Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $work 'snapshot.json'), $utf8)))
     $nowhere = [string](Join-Path $work 'nowhere')
-    $once = $assembly.GetType('CodexAutoResume.Bridge', $true).GetConstructors($any)[0].Invoke([object[]]@($nowhere))
-    $two = @($assembly.GetType('CodexAutoResume.PersistentBridge', $true).GetConstructors($any) | Where-Object { $_.GetParameters().Count -eq 2 })[0]
+    $once = $assembly.GetType('AgentAutoResume.Bridge', $true).GetConstructors($any)[0].Invoke([object[]]@($nowhere))
+    $two = @($assembly.GetType('AgentAutoResume.PersistentBridge', $true).GetConstructors($any) | Where-Object { $_.GetParameters().Count -eq 2 })[0]
     $bridge = $two.Invoke([object[]]@($nowhere, $once))
     $three = @($type.GetConstructors($any) | Where-Object { $_.GetParameters().Count -eq 3 })[0]
     $frame = New-Object RowsQuietForm
@@ -249,7 +249,7 @@ class MirroredHistoryTests(unittest.TestCase):
         script.write_text(WINDOW, encoding="utf-8")
         cls.answers, cls.failures = {}, {}
         for edition in ("standard", "advanced"):
-            exe = work / ("CodexAutoResume-%s.exe" % edition)
+            exe = work / ("AgentAutoResume-%s.exe" % edition)
             compile_window(exe, advanced=edition == "advanced")
             result = run_probe(script, {"CAR_EXE": str(exe), "CAR_WORK": str(work), "CAR_LOCALES": json.dumps(RIGHT_TO_LEFT)},
                                600)

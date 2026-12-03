@@ -221,7 +221,7 @@ class FeederTests(unittest.TestCase):
 
     def kept_layout(self, **kept):
         """What codex/layout.py keeps (the layout seat's file), as its `read` hands it back."""
-        value = {"format": "codex-auto-resume/codex-layout/1", "code_version": "0.6.26", "engine_version": "0.170.0",
+        value = {"format": "agent-auto-resume/codex-layout/1", "code_version": "0.6.26", "engine_version": "0.170.0",
                  "app_version": "26.1201.1.0", "layout": {"mains": 1, "helpers": 3, "shape": None},
                  "catalogued": False, "last_good": None, "updated_from": None, "unpaired_after_update": False}
         value.update(kept)

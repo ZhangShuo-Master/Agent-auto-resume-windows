@@ -1,4 +1,4 @@
-// Codex Auto Resume - the controls a person acts on: buttons, checks, numbers, choices, text.
+// Agent Auto Resume - the controls a person acts on: buttons, checks, numbers, choices, text.
 //
 // A Button is still a Button, a check box a CheckBox and a choice a RadioButton. Only the
 // painting is ours, which is what keeps the keyboard and the screen reader working.
@@ -13,7 +13,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// A button: raised on its ground, or filled with the accent when it is the page's one
     /// primary action. Under the pointer a plain button comes up to the surface and the accent

@@ -30,7 +30,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 try { [System.Windows.Forms.Application]::SetUnhandledExceptionMode([System.Windows.Forms.UnhandledExceptionMode]::ThrowException) } catch { }
 $script:assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$script:form = $script:assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$script:form = $script:assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $script:flags = [Reflection.BindingFlags]'Static,NonPublic,Public'
 
 function To-Value {
@@ -72,7 +72,7 @@ WORDS = {"unavailable": "UNAVAILABLE", "refused": "REFUSED:{reason}", "no_state"
          "row": "ROW:{version}|{counted}|{records}|{delivered}", "too_many": "TOOMANY:{version}",
          "left_out": "LEFT:{hidden}|{routed}|{unknown}|{unplaced}", "sha": "SHA:{sha}",
          "worked": "W", "failed": "F", "neither": "N", "both": "B"}
-TEXT = '{\n  "format": "codex-auto-resume-own-report/1"\n}\n'
+TEXT = '{\n  "format": "agent-auto-resume-own-report/1"\n}\n'
 
 
 def entry(version, **counted):
@@ -105,7 +105,7 @@ class OwnReportTextTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name).resolve()
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll", *[str(path) for path in guiscan.sources()]],

@@ -1,11 +1,11 @@
-// Codex Auto Resume - the callout: a notice set apart, as the panel sets one apart.
+// Agent Auto Resume - the callout: a notice set apart, as the panel sets one apart.
 
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// A notice set apart from what is around it, the panel's `.callout` (v0.6.10): a flat `accent_soft` ground
     /// with the control's corners, an "i" badge - a circle in the accent with the letter in `on_accent` - and the

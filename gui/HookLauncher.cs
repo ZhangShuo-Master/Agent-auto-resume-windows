@@ -27,7 +27,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal static class HookLauncher
     {
@@ -38,14 +38,14 @@ namespace CodexAutoResume
         // Both overrides, in the order the rest of the product resolves them (McpLauncher.InstallHome).
         private static string InstallHome()
         {
-            string configured = Environment.GetEnvironmentVariable("CODEX_AUTO_RESUME_PLUGIN_HOME");
+            string configured = Environment.GetEnvironmentVariable("AGENT_AUTO_RESUME_PLUGIN_HOME");
             if (string.IsNullOrEmpty(configured))
-                configured = Environment.GetEnvironmentVariable("CODEX_AUTO_RESUME_HOME");
+                configured = Environment.GetEnvironmentVariable("AGENT_AUTO_RESUME_HOME");
             if (!string.IsNullOrEmpty(configured)) return configured;
             string profile = Environment.GetEnvironmentVariable("USERPROFILE");
             if (string.IsNullOrEmpty(profile))
                 profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            return Path.Combine(profile, ".codex-auto-resume");
+            return Path.Combine(profile, ".agent-auto-resume");
         }
 
         internal static int Main(string[] argv)

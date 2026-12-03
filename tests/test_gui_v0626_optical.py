@@ -41,7 +41,7 @@ Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
-function T([string]$name) { return $assembly.GetType('CodexAutoResume.' + $name, $true) }
+function T([string]$name) { return $assembly.GetType('AgentAutoResume.' + $name, $true) }
 $form = T 'SettingsForm'
 $work = [string]$env:CAR_WORK
 $utf8 = New-Object Text.UTF8Encoding $false

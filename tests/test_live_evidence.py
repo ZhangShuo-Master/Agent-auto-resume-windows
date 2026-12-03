@@ -222,7 +222,7 @@ class RefusalTests(unittest.TestCase):
                            "long hexadecimal run")
 
     def test_a_windows_path_is_refused(self):
-        self.assertRefused(evidence(note=r"installed to C:\Users\ExampleUser\.codex-auto-resume"),
+        self.assertRefused(evidence(note=r"installed to C:\Users\ExampleUser\.agent-auto-resume"),
                            "file-system path")
         self.assertRefused(evidence(observed=dict(observation("install-verify"),
                                                   install_root=r"D:\tools")),

@@ -143,7 +143,7 @@ class PanelDayTests(unittest.TestCase):
 class PanelDayDataTests(unittest.TestCase):
     def test_the_page_carries_brands_one_list_of_specks(self):
         page = mcpui.settings_page(theme="light", text=1.0, face="Segoe UI", day="chuseok")
-        marker = "window.__CODEX_AUTO_RESUME_DAY__="
+        marker = "window.__AGENT_AUTO_RESUME_DAY__="
         data = json.JSONDecoder().raw_decode(page[page.index(marker) + len(marker):].replace("\\u003c", "<"))[0]
         self.assertEqual(data["specks"], json.loads(json.dumps(brand.speck_elements("chuseok"))))
         self.assertEqual(data["speckBand"], brand.SPECK_BAND)

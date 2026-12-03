@@ -83,7 +83,7 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(refused(counts(entry(), entry())), "invalid_field")
 
     def test_the_file_is_refused_whole(self):
-        self.assertEqual(refused(counts(format="codex-auto-resume-reported/2")), "unknown_format")
+        self.assertEqual(refused(counts(format="agent-auto-resume-reported/2")), "unknown_format")
         self.assertEqual(refused(counts(extra=1)), "invalid_field")
         self.assertEqual(refused(json.dumps({"format": reported.FORMAT}).encode()), "invalid_field")
         self.assertEqual(refused(counts(versions={})), "invalid_field")
@@ -171,9 +171,9 @@ class KeptApartTests(unittest.TestCase):
         alone asks for (tests/test_compat_bootstrap_advanced.py): neither is the counts."""
         script = (ROOT / "scripts" / "bootstrap.ps1").read_text(encoding="utf-8")
         addresses = re.findall(r"https://raw\.githubusercontent\.com/[^\s'\"]+", script)
-        self.assertEqual(addresses, ["https://raw.githubusercontent.com/songyb111-gachon/codex-auto-resume-windows/"
+        self.assertEqual(addresses, ["https://raw.githubusercontent.com/ZhangShuo-Master/Agent-auto-resume-windows/"
                                      "main/src/codex_auto_resume/data/codex_compat.json",
-                                     "https://raw.githubusercontent.com/songyb111-gachon/codex-auto-resume-windows/"
+                                     "https://raw.githubusercontent.com/ZhangShuo-Master/Agent-auto-resume-windows/"
                                      "main/advanced/compat/codex_compat_advanced.json"])
         self.assertNotIn("reported.json", script)
         self.assertNotIn("evidence/community", script)

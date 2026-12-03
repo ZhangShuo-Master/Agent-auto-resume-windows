@@ -44,7 +44,7 @@ TASK_HOLD = HoldKind.WORKSPACE_CHANGED.value
 CONTEXT_HOLD = HoldKind.CONTEXT_COST.value
 # What a task whose workspace could not be read at all is recorded as: a digest nothing else has,
 # so it never matches - a task that could not be read counts as changed.
-UNREADABLE = hashlib.sha256(b"codex-auto-resume:task:unreadable").hexdigest()
+UNREADABLE = hashlib.sha256(b"agent-auto-resume:task:unreadable").hexdigest()
 # The largest count kept, far past any conversation: a number from Codex beyond it is not a count.
 MAX_TOKENS = 2 ** 53
 

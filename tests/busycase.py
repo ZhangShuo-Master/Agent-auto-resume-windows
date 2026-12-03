@@ -62,10 +62,10 @@ try {
     [Windows.Forms.Application]::EnableVisualStyles()
     $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
     $flags = [Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
-    $F = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-    $PB = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
-    $BT = $assembly.GetType('CodexAutoResume.Bridge', $true)
-    $J = $assembly.GetType('CodexAutoResume.Json', $true)
+    $F = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+    $PB = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
+    $BT = $assembly.GetType('AgentAutoResume.Bridge', $true)
+    $J = $assembly.GetType('AgentAutoResume.Json', $true)
     $work = [string]$env:CAR_WORK
     $home_ = [string]$env:CAR_HOME
     $gate = [string]$env:CAR_FAKE_GATE

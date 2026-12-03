@@ -71,7 +71,7 @@ $answer = Remove-SavedAccounts -Asked $asked -EditionChange $change -Edition $en
 def sealed_accounts(home: Path) -> Path:
     accounts = home / "accounts"
     accounts.mkdir(parents=True)
-    (accounts / ".owned-by-codex-auto-resume").write_text("x", encoding="utf-8")
+    (accounts / ".owned-by-agent-auto-resume").write_text("x", encoding="utf-8")
     (accounts / "one.dat").write_bytes(b"sealed one")
     (accounts / "scratch-0123456789ab").mkdir()
     (accounts / "scratch-0123456789ab" / "auth.json").write_bytes(b"{}")
@@ -196,10 +196,10 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,Instance,NonPublic,Public'
-$FlowType = $assembly.GetType('CodexAutoResume.InstallerFlow', $true)
-$SetupType = $assembly.GetType('CodexAutoResumeSetup.SetupWindow', $true)
+$FlowType = $assembly.GetType('AgentAutoResume.InstallerFlow', $true)
+$SetupType = $assembly.GetType('AgentAutoResumeSetup.SetupWindow', $true)
 function NewFlow($mode, $edition, $installed, $saved, $change, $delete) {
-    $flow = $FlowType.GetConstructors($any)[0].Invoke([object[]]@([string]$mode, 'C:\Users\ExampleUser\.codex-auto-resume', $edition, $installed, '9.9.9'))
+    $flow = $FlowType.GetConstructors($any)[0].Invoke([object[]]@([string]$mode, 'C:\Users\ExampleUser\.agent-auto-resume', $edition, $installed, '9.9.9'))
     $FlowType.GetField('SavedAccountsThere', $any).SetValue($flow, [bool]$saved)
     $FlowType.GetField('ChangeEdition', $any).SetValue($flow, [bool]$change)
     $FlowType.GetField('DeleteSavedAccounts', $any).SetValue($flow, [bool]$delete)
@@ -228,17 +228,17 @@ foreach ($name in $cases.Keys) {
 }
 # A switch the setup program was started with is the box's first answer, and is passed once, only where it applies.
 $flow = $SetupType.GetMethod('FlowFor', $any).Invoke($null, [object[]]@([string[]]@('-AllowEditionChange', '-DeleteSavedAccounts'),
-    'C:\Users\ExampleUser\.codex-auto-resume', 'standard', 'advanced', '9.9.9', '9.9.8'))
+    'C:\Users\ExampleUser\.agent-auto-resume', 'standard', 'advanced', '9.9.9', '9.9.8'))
 $out.preset_box = [bool]$FlowType.GetField('DeleteSavedAccounts', $any).GetValue($flow)
 $out.preset_there = Switches $flow @('-AllowEditionChange', '-DeleteSavedAccounts')
 $FlowType.GetField('SavedAccountsThere', $any).SetValue($flow, $true)
 $out.preset_offered = Switches $flow @('-AllowEditionChange', '-DeleteSavedAccounts')
 $flow = $SetupType.GetMethod('FlowFor', $any).Invoke($null, [object[]]@([string[]]@('-AllowEditionChange'),
-    'C:\Users\ExampleUser\.codex-auto-resume', 'standard', 'advanced', '9.9.9', '9.9.8'))
+    'C:\Users\ExampleUser\.agent-auto-resume', 'standard', 'advanced', '9.9.9', '9.9.8'))
 $FlowType.GetField('SavedAccountsThere', $any).SetValue($flow, $true)
 $out.silent_keeps = Switches $flow @('-AllowEditionChange')
 $flow = $SetupType.GetMethod('FlowFor', $any).Invoke($null, [object[]]@([string[]]@('-DeleteSavedAccounts'),
-    'C:\Users\ExampleUser\.codex-auto-resume', 'standard', 'standard', '9.9.9', '9.9.8'))
+    'C:\Users\ExampleUser\.agent-auto-resume', 'standard', 'standard', '9.9.9', '9.9.8'))
 $FlowType.GetField('SavedAccountsThere', $any).SetValue($flow, $true)
 $out.preset_no_change = Switches $flow @('-DeleteSavedAccounts')
 # A real folder on disk, as the window reads it as it opens.
@@ -252,12 +252,12 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,Instance,NonPublic,Public'
-function T($name) { $assembly.GetType('CodexAutoResume.' + $name, $true) }
+function T($name) { $assembly.GetType('AgentAutoResume.' + $name, $true) }
 $FlowType = T 'InstallerFlow'
 $catalog = (T 'Json').GetMethod('Parse', $any).Invoke($null, [object[]]@([IO.File]::ReadAllText($env:CAR_CATALOG, [Text.Encoding]::UTF8)))
 $words = (T 'InstallerWords').GetConstructors($any)[0].Invoke([object[]]@($catalog, 'en'))
 function NewFlow($edition, $installed, $saved) {
-    $flow = $FlowType.GetConstructors($any)[0].Invoke([object[]]@('install', 'C:\Users\ExampleUser\.codex-auto-resume', $edition, $installed, '9.9.9'))
+    $flow = $FlowType.GetConstructors($any)[0].Invoke([object[]]@('install', 'C:\Users\ExampleUser\.agent-auto-resume', $edition, $installed, '9.9.9'))
     $FlowType.GetField('SavedAccountsThere', $any).SetValue($flow, [bool]$saved)
     $flow
 }

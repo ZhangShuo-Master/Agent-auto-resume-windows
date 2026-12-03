@@ -1,4 +1,4 @@
-// Codex Auto Resume - removing the installation from Windows' list of installed programs, in the installer window.
+// Agent Auto Resume - removing the installation from Windows' list of installed programs, in the installer window.
 //
 // The entry in Add or remove programs (src/codex_auto_resume/addremove.py) runs this program with
 // `--uninstall <home>\uninstall\install.ps1`: the installer's kept copy of itself, the one Uninstall.cmd runs. The
@@ -25,13 +25,13 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal static class SettingsRemove
     {
         internal const string Asked = "--uninstall";
         internal const string Copied = "--uninstall-from";
-        internal const string FolderPrefix = "CodexAutoResume-Uninstall-";
+        internal const string FolderPrefix = "AgentAutoResume-Uninstall-";
 
         /// Whether the command line asks for the uninstall window.
         internal static bool IsAsked(string[] argv)
@@ -50,7 +50,7 @@ namespace CodexAutoResume
             return Removing(self, argv[1], parent);
         }
 
-        internal const string NotItsOwn = "Codex Auto Resume cannot be removed from here: this is not its installation's own uninstaller.";
+        internal const string NotItsOwn = "Agent Auto Resume cannot be removed from here: this is not its installation's own uninstaller.";
 
         /// Says the uninstall cannot run from here in the uninstall's own window, as every question the window asks is
         /// drawn by the window (tests/test_gui_v066_dialog.py): finished before it began, with the reason in its log,
@@ -233,7 +233,7 @@ namespace CodexAutoResume
             start.RedirectStandardError = true;
             start.StandardOutputEncoding = Encoding.UTF8;
             start.StandardErrorEncoding = Encoding.UTF8;
-            start.EnvironmentVariables["CODEX_AUTO_RESUME_PLUGIN_HOME"] = home;
+            start.EnvironmentVariables["AGENT_AUTO_RESUME_PLUGIN_HOME"] = home;
             // How much of each step is done, for the installer window's bar (InstallerProgress.Variable).
             start.EnvironmentVariables[InstallerProgress.Variable] = "1";
             start.WorkingDirectory = Path.GetTempPath();
@@ -261,7 +261,7 @@ namespace CodexAutoResume
         internal const string TidyScript =
             "$p = [int]$env:CODEX_AR_UNINSTALL_PID; try { Wait-Process -Id $p -Timeout 120 -ErrorAction Stop } catch { }; " +
             "$f = $env:CODEX_AR_UNINSTALL_FOLDER; $t = [IO.Path]::GetTempPath().TrimEnd('\\'); " +
-            "if ((Split-Path -Leaf $f) -like 'CodexAutoResume-Uninstall-*' -and (Split-Path -Parent $f) -eq $t) " +
+            "if ((Split-Path -Leaf $f) -like 'AgentAutoResume-Uninstall-*' -and (Split-Path -Parent $f) -eq $t) " +
             "{ Remove-Item -LiteralPath $f -Recurse -Force -ErrorAction SilentlyContinue }";
 
         private static void Tidy(string folder)

@@ -38,8 +38,8 @@ import tempfile
 # 21 when it is. A missing or non-zero ReturnValue becomes a distinct non-zero exit, so the caller
 # learns the create failed, and its code, without any output being read.
 _WMI_CREATE = r"""
-$cmd = $env:CODEX_AUTO_RESUME_ARG_WMI_COMMAND
-$pidfile = $env:CODEX_AUTO_RESUME_ARG_WMI_PIDFILE
+$cmd = $env:AGENT_AUTO_RESUME_ARG_WMI_COMMAND
+$pidfile = $env:AGENT_AUTO_RESUME_ARG_WMI_PIDFILE
 $startup = New-CimInstance -Namespace root/cimv2 -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }
 $r = Invoke-CimMethod -Namespace root/cimv2 -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmd; ProcessStartupInformation = $startup }
 if ($null -eq $r) { exit 4 }

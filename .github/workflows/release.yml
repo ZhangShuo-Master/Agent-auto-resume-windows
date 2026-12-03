@@ -29,7 +29,7 @@ name: release
 # audited and checked here, attested together, and published by the one release, so neither
 # edition can go out without the other or under a different version.
 #
-# Each archive also goes out as a one-file installer, CodexAutoResume[-Advanced]-Setup-v<version>.exe,
+# Each archive also goes out as a one-file installer, AgentAutoResume[-Advanced]-Setup-v<version>.exe,
 # which carries that archive byte for byte and runs its Install.cmd (build/make_setup.py). make_release.py
 # builds it from the archive it has just written; it is checked, audited, attested and published with the
 # archives, and the archives, their names and every bootstrap that takes them are what they were.
@@ -277,8 +277,8 @@ jobs:
           # which is the name a bootstrap of that edition asks for (tests/test_convergence.py
           # holds these to the templates).
           $archives = [ordered]@{
-            standard = "build/dist/CodexAutoResume-v$($env:VERSION)-win-x64.zip"
-            advanced = "build/dist/CodexAutoResume-Advanced-v$($env:VERSION)-win-x64.zip"
+            standard = "build/dist/AgentAutoResume-v$($env:VERSION)-win-x64.zip"
+            advanced = "build/dist/AgentAutoResume-Advanced-v$($env:VERSION)-win-x64.zip"
           }
           foreach ($edition in $archives.Keys) {
             $zip = $archives[$edition]
@@ -297,12 +297,12 @@ jobs:
             $names = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $zip)).Entries.FullName
             foreach ($required in @('payload/runtime/python.exe',
                                     'payload/app/src/codex_auto_resume/mcpserver.py',
-                                    'payload/app/mcp/codex-auto-resume-mcp.exe',
+                                    'payload/app/mcp/agent-auto-resume-mcp.exe',
                                     'payload/app/.mcp.json',
                                     'payload/app/.codex-plugin/plugin.json',
                                     'payload/app/scripts/plugin_setup.py',
-                                    'payload/CodexAutoResumeSettings.exe',
-                                    'payload/codex-auto-resume.ico',
+                                    'payload/AgentAutoResumeSettings.exe',
+                                    'payload/agent-auto-resume.ico',
                                     'install/install.ps1',
                                     'Install.cmd')) {
               if ($names -notcontains $required) { throw "the $edition archive is missing $required" }
@@ -376,11 +376,11 @@ jobs:
       GH_REPO: ${{ github.repository }}
       # Each edition's archive, named as the build job named it. Values, not code: every step
       # reads them as variables, and the first step below refuses a version of any other shape.
-      STANDARD_ZIP: dist/CodexAutoResume-v${{ needs.build.outputs.version }}-win-x64.zip
-      ADVANCED_ZIP: dist/CodexAutoResume-Advanced-v${{ needs.build.outputs.version }}-win-x64.zip
+      STANDARD_ZIP: dist/AgentAutoResume-v${{ needs.build.outputs.version }}-win-x64.zip
+      ADVANCED_ZIP: dist/AgentAutoResume-Advanced-v${{ needs.build.outputs.version }}-win-x64.zip
       # And each edition's setup program, which the build job held to its archive byte for byte.
-      STANDARD_SETUP: dist/CodexAutoResume-Setup-v${{ needs.build.outputs.version }}.exe
-      ADVANCED_SETUP: dist/CodexAutoResume-Advanced-Setup-v${{ needs.build.outputs.version }}.exe
+      STANDARD_SETUP: dist/AgentAutoResume-Setup-v${{ needs.build.outputs.version }}.exe
+      ADVANCED_SETUP: dist/AgentAutoResume-Advanced-Setup-v${{ needs.build.outputs.version }}.exe
 
     steps:
       # No checkout. Nothing in this job runs the repository's code.
@@ -424,7 +424,7 @@ jobs:
             grep -qx 'payload/runtime/python.exe' <<<"$listing" \
               || { echo "::error::An archive lists no payload/runtime/python.exe"; exit 1; }
           done
-          held="$(grep -iE '^payload/app/(src/codex_auto_resume_advanced|skills/codex-auto-resume-advanced)/' <<<"$standard" || true)"
+          held="$(grep -iE '^payload/app/(src/codex_auto_resume_advanced|skills/agent-auto-resume-advanced)/' <<<"$standard" || true)"
           if [[ -n "$held" ]]; then
             echo "::error::The standard archive holds the advanced edition:"
             echo "$held"

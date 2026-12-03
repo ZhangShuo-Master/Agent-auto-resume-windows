@@ -30,13 +30,13 @@ from test_notice_card import THREAD  # noqa: E402  (a fixture conversation)
 class LinkTests(unittest.TestCase):
     def test_the_chat_link_holds_the_conversation_and_reads_back_exactly(self):
         link = notify.chat_uri(THREAD)
-        self.assertEqual(link, "codex-auto-resume:chat?thread=" + THREAD)
+        self.assertEqual(link, "agent-auto-resume:chat?thread=" + THREAD)
         self.assertEqual(notify.parse_chat_uri(link), THREAD)
         self.assertIsNone(notify.parse_open_uri(link), "never read as a page")
         for bad in (None, "", "x", THREAD.upper(), "{%s}" % THREAD, THREAD + "&a=1", 7):
             with self.subTest(bad=bad):
                 self.assertIsNone(notify.chat_uri(bad))
-        for bad in (link + "&page=settings", link.upper(), "codex-auto-resume:chat?thread=" + THREAD + "/x",
+        for bad in (link + "&page=settings", link.upper(), "agent-auto-resume:chat?thread=" + THREAD + "/x",
                     "other:chat?thread=" + THREAD, None, 3):
             with self.subTest(bad=bad):
                 self.assertIsNone(notify.parse_chat_uri(bad))
@@ -54,7 +54,7 @@ class OpenTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             home = Path(folder)
             self.assertFalse(dashboard.open_chat(home, THREAD), "no window installed")
-            (home / "CodexAutoResumeSettings.exe").write_bytes(b"")
+            (home / "AgentAutoResumeSettings.exe").write_bytes(b"")
             with patch.object(subprocess, "Popen") as started:
                 self.assertTrue(dashboard.open_chat(home, THREAD))
             arguments, options = started.call_args

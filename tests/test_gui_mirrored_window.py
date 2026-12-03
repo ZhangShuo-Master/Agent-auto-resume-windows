@@ -181,8 +181,8 @@ Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$mirror = $assembly.GetType('CodexAutoResume.Mirror', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$mirror = $assembly.GetType('AgentAutoResume.Mirror', $true)
 $audit = $form.GetMethod('MirrorAudit', $static)
 $layout = $form.GetMethod('LayoutAudit', $static)
 $compared = $form.GetField('AuditedMirror', $static)
@@ -218,7 +218,7 @@ class MirrorAuditTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll",
@@ -278,9 +278,9 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -Namespace W8a -Name Native -MemberDefinition '[DllImport("user32.dll")] public static extern System.IntPtr SendMessage(System.IntPtr w, int m, System.IntPtr p, System.IntPtr l);'
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,Instance,NonPublic,Public'
-$mirror = $assembly.GetType('CodexAutoResume.Mirror', $true)
+$mirror = $assembly.GetType('AgentAutoResume.Mirror', $true)
 $arrow = $mirror.GetMethod('Arrow', $any)
-$combo = $assembly.GetType('CodexAutoResume.SoftCombo', $true)
+$combo = $assembly.GetType('AgentAutoResume.SoftCombo', $true)
 $out = @{ arrow = @(); combo = @{} }
 foreach ($key in @('Left', 'Right', 'Up', 'Shift, Left')) {
     $out.arrow += ,@([string]$arrow.Invoke($null, [object[]]@($false, [Windows.Forms.Keys]$key)),
@@ -303,8 +303,8 @@ foreach ($rtl in @('No', 'Yes')) {
     }
 }
 Add-Type -Namespace W8a -Name Scroll -MemberDefinition '[DllImport("user32.dll")] public static extern int GetScrollPos(System.IntPtr w, int bar);'
-$listType = $assembly.GetType('CodexAutoResume.SoftList', $true)
-$hostType = $assembly.GetType('CodexAutoResume.SoftListHost', $true)
+$listType = $assembly.GetType('AgentAutoResume.SoftList', $true)
+$hostType = $assembly.GetType('AgentAutoResume.SoftListHost', $true)
 $out.wide = @{}
 foreach ($rtl in @('No', 'Yes')) {
     $form = New-Object Windows.Forms.Form
@@ -337,7 +337,7 @@ class MirrorKeyTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll",

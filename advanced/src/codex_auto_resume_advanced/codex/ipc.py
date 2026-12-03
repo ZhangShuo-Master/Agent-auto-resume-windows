@@ -42,7 +42,7 @@ FRAMES_LIMIT = 200
 FRAME_LIMIT = 8 * 1024 * 1024
 # The request shapes and the versions the app checks exactly (the MIPC record, 2026-10-16; app 26.1007). Filled with
 # {thread}, {turn}, {message} and {text} where each request names them.
-CLIENT_TYPE = "codex-auto-resume"
+CLIENT_TYPE = "agent-auto-resume"
 REQUESTS = {
     "initialize": (0, {"clientType": CLIENT_TYPE}),
     "thread-owner-discovery": (1, {"hostId": "local", "conversationId": "{thread}"}),

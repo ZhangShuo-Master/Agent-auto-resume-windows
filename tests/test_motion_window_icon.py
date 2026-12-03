@@ -3,7 +3,7 @@ r"""v0.6.20 (the owner, 2026-10-30): in the README's first motion the Timeline d
 Two causes, both in how the pictures are made; the real window was never affected (Windows draws a title bar's icon):
 
 * The motion's own build of the window (build/motion_window.compile_window) wrote the exe into a scratch folder with no
-  codex-auto-resume.ico beside it. The window loads its icon from that file (SettingsForm: BaseDirectory) and the Timeline
+  agent-auto-resume.ico beside it. The window loads its icon from that file (SettingsForm: BaseDirectory) and the Timeline
   dialog takes the window's (`dialog.Icon = Icon`), so WindowRender painted Windows' default form icon. compile_window now
   embeds the icon (`/win32icon`, as build/make_gui.ps1 does) and puts the same file beside the exe.
 * With the icon there, the dialog showed a square of coloured noise: every image in the .ico is PNG-compressed, and
@@ -36,7 +36,7 @@ if str(ROOT / "build") not in sys.path:
 
 import motion_window  # noqa: E402
 
-ICON = ROOT / "assets" / "codex-auto-resume.ico"
+ICON = ROOT / "assets" / "agent-auto-resume.ico"
 POWERSHELL = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
@@ -92,7 +92,7 @@ class BuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as name:
             work = Path(name)
             exe = motion_window.compile_window(work / "window")
-            beside = exe.parent / "codex-auto-resume.ico"
+            beside = exe.parent / "agent-auto-resume.ico"
             self.assertTrue(beside.is_file(), "the window the motion draws has no icon beside it")
             self.assertEqual(beside.read_bytes(), ICON.read_bytes(), "the icon beside it is the product's own")
 
@@ -102,7 +102,7 @@ class BuildTests(unittest.TestCase):
                 "$ErrorActionPreference = 'Stop'\n"
                 "Add-Type -AssemblyName System.Drawing\n"
                 "$assembly = [Reflection.Assembly]::LoadFile('%s')\n"
-                "$type = $assembly.GetType('CodexAutoResume.SettingsForm')\n"
+                "$type = $assembly.GetType('AgentAutoResume.SettingsForm')\n"
                 "$method = $type.GetMethod('IconImage', [Reflection.BindingFlags]'Static,NonPublic,Public')\n"
                 "$given = [object[]]::new(2)\n"
                 "$given[0] = [System.Drawing.Icon]::new('%s')\n"
@@ -127,7 +127,7 @@ class BuildTests(unittest.TestCase):
 class SourceTests(unittest.TestCase):
     def test_the_window_loads_its_icon_from_the_file_beside_it(self):
         body = guiscan.type_body("SettingsForm", "gui/SettingsApp.cs")
-        self.assertIn('Path.Combine(root, "codex-auto-resume.ico")', body)
+        self.assertIn('Path.Combine(root, "agent-auto-resume.ico")', body)
         self.assertIn("Icon = new Icon(icon);", body)
 
     def test_the_timeline_dialog_wears_no_icon_and_a_picture_of_it_draws_none(self):

@@ -1,6 +1,6 @@
 r"""v0.6.11: the standard edition's policy keys - read, never written, and only ever holding back.
 
-An administrator's six values under Software\Policies\CodexAutoResume (managed.py) are read by
+An administrator's six values under Software\Policies\AgentAutoResume (managed.py) are read by
 win/policykeys.py and applied after the settings are read and coerced, never to the file. Each one
 restricts: a switch pauses recovery, forces Observe only, turns off the update check or the status
 file; a number is a ceiling on the attempts; a window of quiet hours holds beside a person's own. A
@@ -104,7 +104,7 @@ class ParseTests(unittest.TestCase):
     def test_the_reader_asks_for_exactly_the_values_this_reads(self):
         self.assertEqual(policykeys.NAMES, managed.VALUES)
         self.assertEqual(policykeys.KEY, managed.KEY)
-        self.assertEqual(managed.KEY, r"Software\Policies\CodexAutoResume")
+        self.assertEqual(managed.KEY, r"Software\Policies\AgentAutoResume")
         self.assertEqual(policykeys.UNREADABLE, (None, managed.REG_UNREADABLE))
 
     def test_a_value_that_could_not_be_read_holds_the_most_it_could(self):
@@ -322,7 +322,7 @@ class ReaderTests(unittest.TestCase):
             self.assertEqual(control_policy.managed_policy(), managed.NONE)
 
     def test_an_installed_copy_asks_and_is_held(self):
-        with patch.object(config, "installed_home", return_value=r"C:\Users\ExampleUser\.codex-auto-resume"), \
+        with patch.object(config, "installed_home", return_value=r"C:\Users\ExampleUser\.agent-auto-resume"), \
                 patch.object(policykeys, "read", return_value=[{"ForceObserveOnly": (1, DWORD)}, {}]):
             self.assertEqual(control_policy.managed_policy(), held(force_observe_only=True))
 

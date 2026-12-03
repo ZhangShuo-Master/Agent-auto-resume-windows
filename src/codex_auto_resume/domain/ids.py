@@ -14,7 +14,7 @@ The kinds:
 * **An interruption** (`InterruptionId`): 64 lowercase hex digits, which `interruption_id`
   makes from the failed turn. A chain of continuations is named by the id of the interruption
   that began it (`ChainOriginId`).
-* **The marker** (`Marker`) a continuation carries, `[codex-auto-resume:<16 hex>]` - the first
+* **The marker** (`Marker`) a continuation carries, `[agent-auto-resume:<16 hex>]` - the first
   16 of the interruption id's 64 digits, from v0.6.11, and the whole id before it: how the engine
   finds its own message in Codex's history, and knows it for its own. Both are read.
 * **A client id** (`ClientId`) Codex gives a queued message: 1 to 64 letters, digits and dashes.
@@ -191,7 +191,7 @@ def read_interruption_id(text: str):
 
 
 # ------------------------------------------------------------------------------- markers
-MARKER_PREFIX = "[codex-auto-resume:"
+MARKER_PREFIX = "[agent-auto-resume:"
 # How many of an interruption id's 64 hex digits the marker carries, from v0.6.11 (the owner:
 # the whole id was more than a person needs to see at the end of every continuation). A marker is
 # only ever looked for inside the one conversation its record belongs to, and a record is never
@@ -253,7 +253,7 @@ def continuation_client_id(key) -> ClientId:
 
 # The namespace `continuation_client_id` makes its ids in: this product's own, so no other
 # program's name-based UUIDs are ever among them.
-_CONTINUATION_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "urn:codex-auto-resume:continuation-client-id")
+_CONTINUATION_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "urn:agent-auto-resume:continuation-client-id")
 
 
 def is_delivery_proof(value) -> bool:

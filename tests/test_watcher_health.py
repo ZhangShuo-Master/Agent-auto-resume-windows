@@ -211,7 +211,7 @@ class StatusFileTests(HealthCase):
         self.assertTrue(self.paths.status_file.is_file())
         self.write()
         self.assertFalse(self.paths.status_file.exists())
-        self.paths.status_file.write_text('{"format": "codex-auto-resume/status/1"}', encoding="utf-8")
+        self.paths.status_file.write_text('{"format": "agent-auto-resume/status/1"}', encoding="utf-8")
         self.write()
         self.assertTrue(self.paths.status_file.exists(), "removed once, when it went off - not every tick")
 

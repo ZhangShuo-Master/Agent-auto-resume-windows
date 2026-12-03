@@ -1,6 +1,6 @@
 // ADVANCED-EDITION-CODE: in the advanced edition's window, never the standard one's.
 //
-// Codex Auto Resume - the turns run here, on the Advanced features page (v0.6.16-beta.4).
+// Agent Auto Resume - the turns run here, on the Advanced features page (v0.6.16-beta.4).
 //
 // While Run a conversation here while Codex is closed, Compact a full conversation or the model fallback is on or
 // watched, its column has a card under its limits: each turn that capability runs here now, a flat line saying for
@@ -26,7 +26,7 @@ using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {

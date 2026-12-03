@@ -33,9 +33,9 @@ Add-Type -AssemblyName System.Windows.Forms
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$soft = $assembly.GetType('CodexAutoResume.Soft', $true)
-$parse = $assembly.GetType('CodexAutoResume.Json', $true).GetMethod('Parse', $static)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$soft = $assembly.GetType('AgentAutoResume.Soft', $true)
+$parse = $assembly.GetType('AgentAutoResume.Json', $true).GetMethod('Parse', $static)
 $work = [string]$env:CAR_WORK
 $utf8 = New-Object Text.UTF8Encoding $false
 function Read-Json([string]$name) { return $parse.Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $work $name), $utf8))) }
@@ -46,8 +46,8 @@ function Invoke-Window($target, [string]$name, [object[]]$arguments) {
 }
 $own = $soft.GetMethod('OwnVisible', $static)
 $nowhere = [string](Join-Path $work 'nowhere')
-$bridgeType = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$persistentType = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
+$bridgeType = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$persistentType = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
 $three = @($form.GetConstructors($instance) | Where-Object { $_.GetParameters().Count -eq 3 })[0]
 function New-Window {
     $once = $bridgeType.GetConstructors($instance)[0].Invoke([object[]]@($nowhere))

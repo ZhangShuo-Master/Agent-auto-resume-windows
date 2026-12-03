@@ -1,6 +1,6 @@
 """The one-file installers: build/make_setup.py and build/setup/Setup.cs.
 
-Each release ships CodexAutoResume-Setup-v<version>.exe and CodexAutoResume-Advanced-Setup-v<version>.exe: the
+Each release ships AgentAutoResume-Setup-v<version>.exe and AgentAutoResume-Advanced-Setup-v<version>.exe: the
 edition's release ZIP, byte for byte, inside a small program that unpacks it into a new folder of its own and
 runs that archive's Install.cmd there. What is held here:
 
@@ -73,10 +73,10 @@ RECORDER = (
 TEST_ENTRIES = {"Install.cmd": RECORDER.encode("ascii"),
                 "install/install.ps1": b"# never run: the test's Install.cmd does not call it\r\n",
                 "payload/app/src/codex_auto_resume/__init__.py": b"",
-                "payload/app/.codex-plugin/plugin.json": b'{"name": "codex-auto-resume", "version": "9.9.9"}\n',
+                "payload/app/.codex-plugin/plugin.json": b'{"name": "agent-auto-resume", "version": "9.9.9"}\n',
                 "payload/runtime/python.exe": b"MZ not a program"}
 VERSION = "9.9.9"
-FOLDER = re.compile(r"\ACodexAutoResume-Setup-[0-9a-f]{16}\Z")
+FOLDER = re.compile(r"\AAgentAutoResume-Setup-[0-9a-f]{16}\Z")
 
 # Windows' own DLLs, copied beside the setup program as a DLL of one of their names could be waiting in
 # Downloads: the four codex-compat-reporter 1.4.0 loaded from its own folder (bcrypt, profapi, CRYPTSP,
@@ -183,13 +183,13 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn(elevated, self.image)
 
     def test_its_name_and_version_resource_say_the_edition(self):
-        self.assertEqual(make_setup.setup_name("standard", "0.6.11"), "CodexAutoResume-Setup-v0.6.11.exe")
+        self.assertEqual(make_setup.setup_name("standard", "0.6.11"), "AgentAutoResume-Setup-v0.6.11.exe")
         self.assertEqual(make_setup.setup_name("advanced", "0.6.11-beta.2"),
-                         "CodexAutoResume-Advanced-Setup-v0.6.11-beta.2.exe")
-        self.assertEqual(self.exe.name, "CodexAutoResume-Setup-v9.9.9.exe")
-        self.assertIn("Codex Auto Resume setup (Standard edition)".encode("utf-16-le"), self.image)
+                         "AgentAutoResume-Advanced-Setup-v0.6.11-beta.2.exe")
+        self.assertEqual(self.exe.name, "AgentAutoResume-Setup-v9.9.9.exe")
+        self.assertIn("Agent Auto Resume setup (Standard edition)".encode("utf-16-le"), self.image)
         advanced = make_setup.build(self.archive, self.work / "advanced", "advanced", VERSION).read_bytes()
-        self.assertIn("Codex Auto Resume setup (Advanced edition)".encode("utf-16-le"), advanced)
+        self.assertIn("Agent Auto Resume setup (Advanced edition)".encode("utf-16-le"), advanced)
         self.assertNotIn("(Advanced edition)".encode("utf-16-le"), self.image)
         with self.assertRaises(ValueError):
             make_setup.version_source("standard", "0.6.11-beta.1")
@@ -390,7 +390,7 @@ class LongTempTests(unittest.TestCase):
         longest = max(len(name) for name in LONG_ENTRIES)
         # The folder it makes is about 240 characters: under 248, where cmd.exe can still be started in it, while
         # its files run past 260. A TEMP that is long already needs no more.
-        folder = len(str(scratch.temp)) + len("\\CodexAutoResume-Setup-0123456789abcdef")
+        folder = len(str(scratch.temp)) + len("\\AgentAutoResume-Setup-0123456789abcdef")
         if folder > 246:
             self.skipTest("this test's own temporary folder leaves no room under 248 characters")
         if folder < 239:
@@ -443,16 +443,16 @@ class SilentTests(unittest.TestCase):
         forms = {}
         for name, present in documents.items():
             if present and (ROOT / name).is_file():
-                spans = re.findall(r"`(cmd /c \.\\CodexAutoResume-Setup-vX\.Y\.Z\.exe -Silent)`",
+                spans = re.findall(r"`(cmd /c \.\\AgentAutoResume-Setup-vX\.Y\.Z\.exe -Silent)`",
                                    (ROOT / name).read_text(encoding="utf-8"))
                 self.assertEqual(len(spans), 1, "%s gives the form PowerShell waits with" % name)
                 forms[name] = spans[0]
         self.assertTrue(forms)
-        forms["the bare form"] = "& .\\CodexAutoResume-Setup-vX.Y.Z.exe -Silent"
+        forms["the bare form"] = "& .\\AgentAutoResume-Setup-vX.Y.Z.exe -Silent"
         for name, form in forms.items():
             with self.subTest(name):
                 scratch = Scratch(self)
-                shutil.copyfile(exe, scratch.base / "CodexAutoResume-Setup-vX.Y.Z.exe")
+                shutil.copyfile(exe, scratch.base / "AgentAutoResume-Setup-vX.Y.Z.exe")
                 environment = dict(os.environ, TEMP=str(scratch.temp), TMP=str(scratch.temp),
                                    SETUP_TEST_RECORD=str(scratch.record), SETUP_TEST_EXIT="7")
                 done = subprocess.run([str(powershell), "-NoProfile", "-NonInteractive", "-Command",
@@ -525,7 +525,7 @@ class SourceTests(unittest.TestCase):
         # tests/test_no_console_windows.py holds that line.
         self.assertEqual(WINDOW.count("Process.Start("), 0)
         self.assertIn("string exe = Path.Combine(home, Dashboard);", WINDOW)
-        self.assertIn('internal const string Dashboard = "CodexAutoResumeSettings.exe";', WINDOW)
+        self.assertIn('internal const string Dashboard = "AgentAutoResumeSettings.exe";', WINDOW)
 
     def test_without_the_switch_or_a_hook_it_is_the_window_and_a_stop_is_a_message_box(self):
         started = method("Started")
@@ -632,7 +632,7 @@ class ReleaseTests(unittest.TestCase):
                 self.assertTrue(make_setup.NAMES[edition].endswith("-v{version}.exe"))
 
 
-RELEASES = "https://github.com/songyb111-gachon/codex-auto-resume-windows/releases"
+RELEASES = "https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/releases"
 LATEST = RELEASES + "/latest"
 # The first release published with the setup programs.
 SETUP_SINCE = (0, 6, 11)

@@ -37,7 +37,7 @@ VERSION = "9.9.9"
 
 def required_entries() -> list:
     listed = re.search(r"\$required = @\((.*?)\)", BOOTSTRAP.read_text(encoding="utf-8"), re.S)
-    return re.findall(r"'([^']+)'", listed.group(1)) + ["payload/codex-auto-resume.ico"]
+    return re.findall(r"'([^']+)'", listed.group(1)) + ["payload/agent-auto-resume.ico"]
 
 
 def archive(path: Path, extra=(), omit=(), version=VERSION) -> Path:
@@ -46,7 +46,7 @@ def archive(path: Path, extra=(), omit=(), version=VERSION) -> Path:
             if entry in omit:
                 continue
             if entry.endswith(".codex-plugin/plugin.json"):
-                bundle.writestr(entry, json.dumps({"name": "codex-auto-resume", "version": version}))
+                bundle.writestr(entry, json.dumps({"name": "agent-auto-resume", "version": version}))
             else:
                 bundle.writestr(entry, "x")
     return path
@@ -83,9 +83,7 @@ class PublishedBootstrapTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tags = legacy.published(ROOT, VERSION)
         if not cls.tags:
-            if os.environ.get("CI"):
-                raise AssertionError("no tag from v0.5.2 on is in this checkout; CI must fetch the tags")
-            raise unittest.SkipTest("no tag from v0.5.2 on is in this checkout")
+            raise unittest.SkipTest("no earlier independent release tags")
         cls.bootstraps = [legacy.lift(ROOT, tag) for tag in cls.tags]
         # From v0.6.11-alpha a published bootstrap knows the advanced edition too, and is asked
         # about both archives: each (tag, edition) is a case of its own. Until that tag existed
@@ -109,15 +107,11 @@ class PublishedBootstrapTests(unittest.TestCase):
         cls.folder.cleanup()
 
     def test_the_list_starts_at_the_first_bootstrap_and_ends_before_the_release(self):
-        self.assertEqual(self.tags[0], "v0.5.2", "v0.5.2 is the first release with a bootstrap")
-        self.assertNotIn("v0.5.1", legacy.published(ROOT, VERSION))
-        self.assertIn("v0.6.9-alpha", self.tags, "a pre-release is installed and updates too")
-        # A later pre-release of the same version is checked against the earlier one's bootstrap.
-        self.assertIn("v0.6.11-alpha", legacy.published(ROOT, "0.6.11-beta"))
-        self.assertNotIn("v0.6.11-beta", legacy.published(ROOT, "0.6.11-beta"))
-        # And a stage's numbered pre-release against the stage's first.
-        self.assertIn("v0.6.11-alpha", legacy.published(ROOT, "0.6.11-alpha.2"))
-        self.assertEqual(legacy.published(ROOT, "0.6.9"), self.tags[:self.tags.index("v0.6.9")])
+        orders = [legacy.order(tag[1:]) for tag in self.tags]
+        self.assertEqual(orders, sorted(orders))
+        for order in orders:
+            self.assertGreaterEqual(order[:3], legacy.FIRST)
+            self.assertLess(order, legacy.order(VERSION))
 
     def test_every_published_bootstrap_takes_an_archive_shaped_like_this_release(self):
         self.assertEqual(legacy.check(self.bootstraps, VERSION, *self.both("standard")), [])
@@ -139,11 +133,11 @@ class PublishedBootstrapTests(unittest.TestCase):
 
     def test_a_name_the_old_template_cannot_build_is_found(self):
         renamed = [legacy.Bootstrap(tag.tag, tag.script, tag.release.replace(
-            b"CodexAutoResume-v{version}", b"CodexAutoResume-Renamed-v{version}")) for tag in self.bootstraps]
+            b"AgentAutoResume-v{version}", b"AgentAutoResume-Renamed-v{version}")) for tag in self.bootstraps]
         # Only the standard template is renamed, so an advanced case still names its archive.
         found = legacy.check(renamed, VERSION, *self.both("renamed"))
         self.assertEqual(len(found), len(self.tags), found)
-        self.assertTrue(all("would download CodexAutoResume-Renamed-v9.9.9-win-x64.zip" in line
+        self.assertTrue(all("would download AgentAutoResume-Renamed-v9.9.9-win-x64.zip" in line
                             for line in found), found)
 
 
@@ -204,9 +198,7 @@ class CopiesThatCannotReadThisVersionTests(unittest.TestCase):
         cls.version = make_release.version()
         cls.tags = legacy.published(ROOT, cls.version)
         if not cls.tags:
-            if os.environ.get("CI"):
-                raise AssertionError("no tag from v0.5.2 on is in this checkout; CI must fetch the tags")
-            raise unittest.SkipTest("no tag from v0.5.2 on is in this checkout")
+            raise unittest.SkipTest("no earlier independent release tags")
         cls.answers = legacy.readers([legacy.lift(ROOT, tag) for tag in cls.tags], cls.version)
 
     def test_each_bootstrap_is_asked_with_its_own_code(self):

@@ -1,6 +1,6 @@
-# Codex Auto Resume roadmap: v0.6.3 → v0.6.28
+# Agent Auto Resume roadmap: v0.6.3 → v0.6.28
 
-This is the current development direction for Codex Auto Resume from v0.6.3.
+This is the current development direction for Agent Auto Resume from v0.6.3.
 
 This is a **planned roadmap, not a promise**. Details may change as Codex evolves or as testing
 reveals better or safer implementation paths.
@@ -530,8 +530,8 @@ the final adds to v0.6.11-alpha and v0.6.11-beta - all of it already in v0.6.11-
   release, installed only if you say yes. The owner amended two of the project's standards for it:
   C5, under which the update check asked for the latest release alone and took only a plain
   version, and I12, under which an update never went to a pre-release.
-- **A setup program per edition.** Each release also carries `CodexAutoResume-Setup-v<version>.exe`
-  and `CodexAutoResume-Advanced-Setup-v<version>.exe`: one file holding its edition's archive, which
+- **A setup program per edition.** Each release also carries `AgentAutoResume-Setup-v<version>.exe`
+  and `AgentAutoResume-Advanced-Setup-v<version>.exe`: one file holding its edition's archive, which
   runs that archive's own `Install.cmd`, with nothing to unzip.
 - **Interface work.** The edition shown beside the version, the Careful style folded into Detailed,
   and **Custom...** and **Unlimited** beside the presets. A version and edition picker in the
@@ -744,7 +744,7 @@ advanced edition, writes the report codex-compat-reporter writes from this PC's 
 it whole, saves it, and - only while it is on, never while recovery is paused, and only after the
 person types `send` - opens the pull request through gh, the GitHub CLI they installed, or shows
 the web's steps without it. The project's check takes a report the product wrote itself
-(`reporter.tool` `codex-auto-resume`, from v0.6.14).
+(`reporter.tool` `agent-auto-resume`, from v0.6.14).
 
 ---
 

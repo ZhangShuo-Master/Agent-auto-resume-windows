@@ -2,7 +2,7 @@
 """Marker-free continuation: the advanced edition's answer at P5 and P15.
 
 The standard edition sends every continuation with `codex queue` and ends its words with a short
-marker, `[codex-auto-resume:<16 hex>]`, which is how it proves the message arrived and finds the
+marker, `[agent-auto-resume:<16 hex>]`, which is how it proves the message arrived and finds the
 turn it started (A2, A4). This capability sends the words with no marker. Asked at P15 it answers
 CLIENT_ID, and asked at P5 it names itself as the channel; core then derives a client id from the
 interruption (ids.continuation_client_id - the same interruption, the same id), writes it into the

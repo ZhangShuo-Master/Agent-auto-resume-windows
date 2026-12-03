@@ -9,7 +9,7 @@ command a person runs from Settings > Apps shows it in the installer window: the
 program with `--uninstall` and that kept script (gui/SettingsRemove.cs), which runs the script's uninstall with
 -Silent and shows how far it is; the quiet command still runs the script itself, with no window.
 
-One key per edition, by a fixed name (`CodexAutoResume`, and the advanced edition's with its word added), and only
+One key per edition, by a fixed name (`AgentAutoResume`, and the advanced edition's with its word added), and only
 one of them at a time: an edition change writes the new edition's and takes the other's away, a repair or an
 update writes the same key again. Nothing is ever written to HKLM, and no other key is written. This module
 decides what the key says and whose it is; startup.py, the one module that touches the registry, reads, writes
@@ -30,30 +30,30 @@ import stat
 from . import startup
 
 UNINSTALL_ROOT = r"Software\Microsoft\Windows\CurrentVersion\Uninstall"
-BASE_NAME = "CodexAutoResume"
-PUBLISHER = "songyb111-gachon"
-DEFAULT_DISPLAY_NAME = "Codex Auto Resume"
+BASE_NAME = "AgentAutoResume"
+PUBLISHER = "ZhangShuo-Master"
+DEFAULT_DISPLAY_NAME = "Agent Auto Resume"
 # The first version that writes the entry and keeps the uninstaller. The bootstrap, the winget manifests and the tests
 # hold their own copies of this number to it; a hand-over to an older version removes the entry first.
 FIRST_VERSION = "0.6.16"
 # Set by install.ps1 around the engine's uninstall step: the installer removes the entry itself once every removal
 # has succeeded, so a failed uninstall stays listed and can be run again.
-KEEP_ENTRY_ENV = "CODEX_AUTO_RESUME_KEEP_ENTRY"
+KEEP_ENTRY_ENV = "AGENT_AUTO_RESUME_KEEP_ENTRY"
 KEPT_FOLDER = "uninstall"
 KEPT_SCRIPT = "install.ps1"
 # The installation's Dashboard program, which shows the uninstall in the installer window (gui/SettingsRemove.cs).
-WINDOW = "CodexAutoResumeSettings.exe"
+WINDOW = "AgentAutoResumeSettings.exe"
 WINDOW_SWITCH = "--uninstall"
 # The program's icon, which the installer puts beside the Dashboard program (build/make_release.py): the one Settings >
 # Apps shows beside the entry (DisplayIcon). The Dashboard program carries the same icon, for a home without the file.
-ICON = "codex-auto-resume.ico"
+ICON = "agent-auto-resume.ico"
 EDITIONS = ("standard", "advanced")
 VALUE_NAMES = ("DisplayName", "DisplayVersion", "Publisher", "InstallLocation", "UninstallString",
                "QuietUninstallString", "NoModify", "NoRepair", "DisplayIcon")
 
 
 def key_name(edition: str) -> str:
-    """The standard edition's key is `CodexAutoResume`; another edition adds its word, capitalised."""
+    """The standard edition's key is `AgentAutoResume`; another edition adds its word, capitalised."""
     return BASE_NAME + ("" if edition == "standard" else edition.capitalize())
 
 

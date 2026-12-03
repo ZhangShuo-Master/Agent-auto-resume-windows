@@ -33,7 +33,7 @@ THREAD = "0a1b2c3d-0001-7000-8000-000000000001"
 PROBE = r"""
 $ErrorActionPreference = 'Stop'
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $flags = [Reflection.BindingFlags]'Static,NonPublic,Public'
 function Method($name) { $m = $form.GetMethod($name, $flags); if (-not $m) { throw ('no ' + $name) }; return $m }
 
@@ -108,7 +108,7 @@ class ToolsTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll", *[str(path) for path in guiscan.sources()]],
@@ -160,10 +160,10 @@ Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::EnableVisualStyles()
 [Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$F = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$PB = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
-$BT = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$J = $assembly.GetType('CodexAutoResume.Json', $true)
+$F = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$PB = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
+$BT = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$J = $assembly.GetType('AgentAutoResume.Json', $true)
 $flags = [Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
 $utf8 = New-Object Text.UTF8Encoding $false
 # Returned whole (`,`): PowerShell would otherwise hand a dictionary on as its entries.
@@ -284,7 +284,7 @@ class WindowTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll", *[str(path) for path in guiscan.sources()]],

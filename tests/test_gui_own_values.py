@@ -41,11 +41,11 @@ PROBE = r"""
 $ErrorActionPreference = 'Stop'
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $flags = [Reflection.BindingFlags]'NonPublic,Public,Instance,Static'
-$json = $assembly.GetType('CodexAutoResume.Json', $true)
+$json = $assembly.GetType('AgentAutoResume.Json', $true)
 $parse = $json.GetMethod('Parse', $flags)
-$formType = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$bridgeType = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$persistentType = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
+$formType = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$bridgeType = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$persistentType = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
 [string]$nowhere = [IO.Path]::Combine([IO.Path]::GetTempPath(), 'car-own-' + [guid]::NewGuid().ToString('N'))
 $bridge = $bridgeType.GetConstructors($flags)[0].Invoke([object[]]@([string]$nowhere))
 $persistent = $persistentType.GetConstructors($flags)[0].Invoke([object[]]@([string]$nowhere, $bridge))
@@ -63,7 +63,7 @@ $build = $formType.GetMethod('BuildOwnValue', $flags)
 $preview = $formType.GetMethod('PreviewWaits', $flags)
 $out = @{ amounts = @{}; labels = @{}; hints = @{}; combos = @{}; dialogs = @{}; item = [string]$formType.GetField('OwnItem', $flags).GetValue($null) }
 # A drop-down item's stored value, a field the window keeps to itself.
-$choiceValue = $assembly.GetType('CodexAutoResume.Choice', $true).GetField('Value', $flags)
+$choiceValue = $assembly.GetType('AgentAutoResume.Choice', $true).GetField('Value', $flags)
 function ValueOf($item) { return [string]$choiceValue.GetValue($item) }
 
 foreach ($case in (ConvertFrom-Json $env:CAR_TAKEN).PSObject.Properties) {
@@ -84,7 +84,7 @@ foreach ($case in (ConvertFrom-Json $env:CAR_COMBOS)) {
 
 # A value taken with Custom... (TakeOwn), and the same value stored when the window opens: one width.
 $takeOwn = $formType.GetMethod('TakeOwn', $flags)
-$pickType = $assembly.GetType('CodexAutoResume.SettingsForm+OwnPick', $true)
+$pickType = $assembly.GetType('AgentAutoResume.SettingsForm+OwnPick', $true)
 $out.takes = @{}
 foreach ($case in (ConvertFrom-Json $env:CAR_TAKES)) {
     $field = $byName[[string]$case.name]
@@ -157,7 +157,7 @@ class WindowTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll", *[str(path) for path in guiscan.sources()]],

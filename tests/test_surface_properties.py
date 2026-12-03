@@ -474,7 +474,7 @@ class ShortcutTests(unittest.TestCase):
         cls.aumid = startup.AUMID
         cls.folder = tempfile.TemporaryDirectory()
         cls.appdata = Path(cls.folder.name) / "AppData" / "Roaming"
-        cls.target = Path(cls.folder.name) / "CodexAutoResumeSettings.exe"
+        cls.target = Path(cls.folder.name) / "AgentAutoResumeSettings.exe"
         cls.target.write_bytes(b"MZ this is not a real program")
         previous = os.environ.get("APPDATA")
         os.environ["APPDATA"] = str(cls.appdata)
@@ -528,7 +528,7 @@ class ShortcutTests(unittest.TestCase):
         self.assertTrue(target, result.stdout[-500:])
         self.assertTrue(os.path.samefile(target, str(self.target)),
                         "the shortcut points at %s, not at %s" % (target, self.target))
-        self.assertEqual(found.get("description", "").strip(), "Codex Auto Resume")
+        self.assertEqual(found.get("description", "").strip(), "Agent Auto Resume")
 
     def test_it_carries_the_identity_the_notifier_sends_toasts_under(self):
         from codex_auto_resume import notify

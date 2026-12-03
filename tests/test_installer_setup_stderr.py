@@ -82,7 +82,7 @@ class SetupStderrOutsideTests(unittest.TestCase):
                               capture_output=True, encoding="locale", errors="replace", timeout=120, creationflags=NO_WINDOW)
         self.assertEqual(made.returncode, 0, made.stderr)
         environment = {name: value for name, value in os.environ.items()
-                       if not name.upper().startswith("CODEX_AUTO_RESUME_RELAY_")}
+                       if not name.upper().startswith("AGENT_AUTO_RESUME_RELAY_")}
         for entry in variables.read_text(encoding="utf-8-sig").splitlines():
             name, _, value = entry.partition("=")
             environment[name] = value

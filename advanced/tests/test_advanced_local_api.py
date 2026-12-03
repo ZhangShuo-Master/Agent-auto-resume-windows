@@ -507,7 +507,7 @@ class HeaderTests(ServerCase):
             lowered = {name.lower(): value for name, value in headers.items()}
             self.assertEqual([name for name in lowered if name.startswith("access-control-")], [])
             self.assertNotIn("set-cookie", lowered)
-            self.assertEqual(lowered["server"], "codex-auto-resume")
+            self.assertEqual(lowered["server"], "agent-auto-resume")
             self.assertEqual(lowered["cache-control"], "no-store")
             self.assertEqual(lowered["x-content-type-options"], "nosniff")
             self.assertEqual(lowered["referrer-policy"], "no-referrer")

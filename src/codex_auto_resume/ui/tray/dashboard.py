@@ -55,7 +55,7 @@ def open_dashboard(home: Path, page: str = None, row=None) -> bool:
         if page not in (None, "pending"):
             raise ValueError("a row is on Pending")
         page, asked = "pending", row_argument(row)
-    exe = Path(home) / "CodexAutoResumeSettings.exe"
+    exe = Path(home) / "AgentAutoResumeSettings.exe"
     if not exe.is_file():
         return False
     # v0.6.20 (issue #55): the window has no single-instance rule of its own, so every open from the icon, its
@@ -86,7 +86,7 @@ def open_chat(home: Path, thread_id: str) -> bool:
     # (domain/ids.py, through machine as the UI reads the domain), made again here because the value is spliced in.
     if not machine.is_uuid(thread_id):
         raise ValueError("not a conversation")
-    exe = Path(home) / "CodexAutoResumeSettings.exe"
+    exe = Path(home) / "AgentAutoResumeSettings.exe"
     if not exe.is_file():
         return False
     subprocess.Popen([str(exe), "--page=advanced", "--capability=codex_chat", "--chat=" + thread_id], cwd=str(home),

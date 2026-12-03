@@ -41,7 +41,7 @@ def parse_codex_thread_uri(uri) -> str | None:
 
 # v0.6.19: this product's own link to the advanced edition's chat at one conversation, where a click on a notice may
 # go while the chat is on (notifier.click_uri) - notify.SCHEME's `chat` action, with nothing but a canonical UUID in it.
-CHAT_LINK = "codex-auto-resume:chat?thread="
+CHAT_LINK = "agent-auto-resume:chat?thread="
 
 
 def chat_uri(thread_id) -> str | None:

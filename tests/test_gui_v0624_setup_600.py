@@ -34,7 +34,7 @@ Add-Type -AssemblyName System.Windows.Forms
 [System.Windows.Forms.Application]::SetUnhandledExceptionMode('ThrowException')
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,Instance,NonPublic,Public'
-function T($name) { $assembly.GetType('CodexAutoResume.' + $name, $true) }
+function T($name) { $assembly.GetType('AgentAutoResume.' + $name, $true) }
 $FlowType = T 'InstallerFlow'
 $WindowType = T 'InstallerWindow'
 $WordsType = T 'InstallerWords'
@@ -51,7 +51,7 @@ function WordsOf($locale) {
     $WordsType.GetConstructors($any)[0].Invoke([object[]]@($parse.Invoke($null, [object[]]@([IO.File]::ReadAllText($path, [Text.Encoding]::UTF8))), $(if ($locale -eq 'canary') { 'en' } else { $locale })))
 }
 function NewFlow($mode, $edition, $installed, $from, $notes) {
-    $flow = $FlowType.GetConstructors($any)[0].Invoke([object[]]@([string]$mode, 'C:\Users\ExampleUser\.codex-auto-resume',
+    $flow = $FlowType.GetConstructors($any)[0].Invoke([object[]]@([string]$mode, 'C:\Users\ExampleUser\.agent-auto-resume',
                                                                [string]$edition, $installed, '9.9.9'))
     $FlowType.GetField('From', $any).SetValue($flow, [string]$from)
     if ($notes) { $FlowType.GetField('NotesText', $any).SetValue($flow, [string]$notes) }

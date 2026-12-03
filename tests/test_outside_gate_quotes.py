@@ -28,11 +28,11 @@ POWERSHELL = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 CURLY = "\u2019"
 CRAFTED = "x" + CURLY + "; Write-Host INJECTED-CODE-RAN #"
-RELAY = "CODEX_AUTO_RESUME_RELAY_"
+RELAY = "AGENT_AUTO_RESUME_RELAY_"
 
 STAND_IN = """param([switch]$Uninstall, [string]$PluginName, [Parameter(ValueFromRemainingArguments = $true)]$Rest)
 $seen = [ordered]@{ uninstall = [bool]$Uninstall; plugin = $PluginName; rest = @($Rest); variable = $env:CAR_QUOTED
-                   relay = @(Get-ChildItem Env: | Where-Object { $_.Name -like 'CODEX_AUTO_RESUME_RELAY_*' }).Count }
+                   relay = @(Get-ChildItem Env: | Where-Object { $_.Name -like 'AGENT_AUTO_RESUME_RELAY_*' }).Count }
 [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'seen.json'), (ConvertTo-Json $seen -Compress), [Text.Encoding]::UTF8)
 exit 0
 """

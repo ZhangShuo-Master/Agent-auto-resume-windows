@@ -37,7 +37,7 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 def compile_window(work: Path) -> Path:
-    exe = work / "CodexAutoResumeSettings.exe"
+    exe = work / "AgentAutoResumeSettings.exe"
     subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                     "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                     *[str(path) for path in guiscan.sources()]],
@@ -87,11 +87,11 @@ Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $flags = [Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
-$F = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$TS = $assembly.GetType('CodexAutoResume.TextScale', $true)
-$PB = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
-$BT = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$J = $assembly.GetType('CodexAutoResume.Json', $true)
+$F = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$TS = $assembly.GetType('AgentAutoResume.TextScale', $true)
+$PB = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
+$BT = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$J = $assembly.GetType('AgentAutoResume.Json', $true)
 $utf8 = New-Object Text.UTF8Encoding $false
 function Parse($name) { return ,$J.GetMethod('Parse', $flags).Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $env:CAR_WORK $name), $utf8))) }
 # Each argument as the object itself, never PowerShell's wrapper round it.
@@ -278,7 +278,7 @@ Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $audit = $form.GetMethod('LayoutAuditAt', $static)
 $spoken = $form.GetField('AuditedSpoken', $static)
 $utf8 = New-Object Text.UTF8Encoding $false

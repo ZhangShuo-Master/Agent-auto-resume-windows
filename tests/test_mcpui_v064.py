@@ -178,12 +178,12 @@ def run_page(body, data=None, locale="en", catalogs=None, root_attributes=None, 
         FAKE_DOM,
         prelude,
         "document.documentElement.attributes = %s;" % json.dumps(root_attributes or {}),
-        "window.__CODEX_AUTO_RESUME_STRINGS__ = %s;" % json.dumps(l10n.catalog(locale)),
-        "window.__CODEX_AUTO_RESUME_LOCALE__ = %s;" % json.dumps(locale),
-        "window.__CODEX_AUTO_RESUME_CATALOGS__ = %s;" % json.dumps(
+        "window.__AGENT_AUTO_RESUME_STRINGS__ = %s;" % json.dumps(l10n.catalog(locale)),
+        "window.__AGENT_AUTO_RESUME_LOCALE__ = %s;" % json.dumps(locale),
+        "window.__AGENT_AUTO_RESUME_CATALOGS__ = %s;" % json.dumps(
             mcpui.panel_catalogs() if catalogs is None else catalogs),
-        "window.__CODEX_AUTO_RESUME__ = %s;" % json.dumps(data),
-        "stored(window.__CODEX_AUTO_RESUME__.settings);",
+        "window.__AGENT_AUTO_RESUME__ = %s;" % json.dumps(data),
+        "stored(window.__AGENT_AUTO_RESUME__.settings);",
         host,
         mcpui._SCRIPT,
         "(async function () { await settle();" + body + "})().catch(function (e) {console.error(e); process.exit(1);});",
@@ -618,7 +618,7 @@ class ServedThemeTests(unittest.TestCase):
 class ServedLanguageTests(unittest.TestCase):
     def test_every_language_ships_every_word_the_script_can_ask_for(self):
         page = mcpui.settings_page()
-        catalogs = served(page, "__CODEX_AUTO_RESUME_CATALOGS__")
+        catalogs = served(page, "__AGENT_AUTO_RESUME_CATALOGS__")
         # Every offered language, and no held one (l10n.HELD): the page can only switch to what a
         # picker offers.
         self.assertEqual(set(catalogs), set(l10n.OFFERED))
@@ -636,11 +636,11 @@ class ServedLanguageTests(unittest.TestCase):
 
     def test_the_served_words_are_the_resolved_language_and_say_which_it_is(self):
         page = mcpui.settings_page()
-        self.assertEqual(served(page, "__CODEX_AUTO_RESUME_LOCALE__"), interface.language())
-        self.assertEqual(served(page, "__CODEX_AUTO_RESUME_STRINGS__"), interface.catalog())
+        self.assertEqual(served(page, "__AGENT_AUTO_RESUME_LOCALE__"), interface.language())
+        self.assertEqual(served(page, "__AGENT_AUTO_RESUME_STRINGS__"), interface.catalog())
         # Every value before the script, which reads them as it starts.
         script = page.index("<script>" + mcpui._SCRIPT)
-        for name in ("__CODEX_AUTO_RESUME_STRINGS__", "__CODEX_AUTO_RESUME_LOCALE__", "__CODEX_AUTO_RESUME_CATALOGS__"):
+        for name in ("__AGENT_AUTO_RESUME_STRINGS__", "__AGENT_AUTO_RESUME_LOCALE__", "__AGENT_AUTO_RESUME_CATALOGS__"):
             self.assertLess(page.index("window.%s=" % name), script, name)
 
     def test_the_script_asks_for_words_only_by_a_written_key_or_prefix(self):
@@ -660,7 +660,7 @@ class ServedLanguageTests(unittest.TestCase):
         page = mcpui.settings_page()
         for forbidden in ("http://", "https://", "<script src", "textarea", "contenteditable"):
             self.assertNotIn(forbidden, page.lower() if forbidden != "<script src" else page)
-        catalogs = page.split("window.__CODEX_AUTO_RESUME_CATALOGS__=", 1)[1].split(";</script>", 1)[0]
+        catalogs = page.split("window.__AGENT_AUTO_RESUME_CATALOGS__=", 1)[1].split(";</script>", 1)[0]
         self.assertNotIn("<", catalogs)
 
 

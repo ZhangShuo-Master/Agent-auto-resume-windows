@@ -97,7 +97,7 @@ AMENDED = {
     "test_recovery.LegacyCarryTests.test_T38_a_failure_of_a_legacy_recovery_turn_links_to_its_parent":
         "the legacy delivery counts as a success: success_denominator 1 (was 0)",
 }
-MARKER = re.compile(r"\[codex-auto-resume:([0-9a-f]{64}|[0-9a-f]{16})\]")
+MARKER = re.compile(r"\[agent-auto-resume:([0-9a-f]{64}|[0-9a-f]{16})\]")
 # The scenarios in shares of about equal time, share N run by tests/test_released_calls_<N>.py; an entry is a module or
 # a class, and a scenario is in the share whose entry names it most closely (test_neutral_plug.entry_of). test_outcomes'
 # T28 usage expiries and T18 usage chain, a week of ticks each, are most of the time, so they are shares of their own.
@@ -160,7 +160,7 @@ def amended_only(name: str) -> bool:
 
 def short(calls):
     """The calls, with every marker written as the first 16 of its digits."""
-    return json.loads(MARKER.sub(lambda found: "[codex-auto-resume:%s]" % found.group(1)[:16], json.dumps(calls)))
+    return json.loads(MARKER.sub(lambda found: "[agent-auto-resume:%s]" % found.group(1)[:16], json.dumps(calls)))
 
 
 def run_all(ids, source: Path, *, count=None, stall=neutral.STALL, modules=None) -> tuple:
@@ -175,7 +175,7 @@ def run_all(ids, source: Path, *, count=None, stall=neutral.STALL, modules=None)
         environment = dict(os.environ, PYTHONPATH=os.pathsep.join([str(source)] + ([str(modules)] if modules else []) + [str(HERE)]),
                            PYTHONIOENCODING="utf-8",
                            **{name: home for name in ("USERPROFILE", "HOME", "LOCALAPPDATA", "APPDATA",
-                                                       "CODEX_HOME", "CODEX_AUTO_RESUME_HOME")})
+                                                       "CODEX_HOME", "AGENT_AUTO_RESUME_HOME")})
         environment.pop(neutral.LEG, None)
         with open(Path(home) / "worker.log", "w", encoding="utf-8") as log, subprocess.Popen(
                 [sys.executable, "-c", "import callrecord; callrecord.serve()"], stdin=subprocess.PIPE,
@@ -320,9 +320,9 @@ class ReleasedCallsTests(unittest.TestCase):
 
     def test_the_comparison_sees_a_call_that_differs(self):
         call = ["send", ["0a1b2c3d-0001-7000-8000-000000000001",
-                         "Continue. [codex-auto-resume:%s]" % ("ab" * 32)], ["launch_guard"]]
-        self.assertEqual(short([call])[0][1][1], "Continue. [codex-auto-resume:%s]" % ("ab" * 8))
-        self.assertNotEqual(short([call]), [["send", [call[1][0], "Continue! [codex-auto-resume:%s]"
+                         "Continue. [agent-auto-resume:%s]" % ("ab" * 32)], ["launch_guard"]]
+        self.assertEqual(short([call])[0][1][1], "Continue. [agent-auto-resume:%s]" % ("ab" * 8))
+        self.assertNotEqual(short([call]), [["send", [call[1][0], "Continue! [agent-auto-resume:%s]"
                                                       % ("ab" * 8)], ["launch_guard"]]])
 
 

@@ -1,0 +1,167 @@
+{
+  "command": "antigravity-status",
+  "cases": [
+    {
+      "case": "isolated scratch workspace with no Antigravity home",
+      "argument": {},
+      "reply": {
+        "ok": true,
+        "antigravity": {
+          "status": "ok",
+          "enabled": true,
+          "codex_enabled": true,
+          "auto_discover": true,
+          "live": false,
+          "checked_at": 1800000000.0,
+          "engine_state": "unavailable",
+          "overall": "UNKNOWN",
+          "cli_found": false,
+          "cli_version": null,
+          "server_state": "no_home",
+          "homes": [],
+          "capabilities": {
+            "ag_home_history": {
+              "state": "UNKNOWN",
+              "tier": "required",
+              "source": "local",
+              "reason": "no_home"
+            },
+            "ag_protobuf_steps": {
+              "state": "UNKNOWN",
+              "tier": "required",
+              "source": "local",
+              "reason": "no_home"
+            },
+            "ag_projection_freshness": {
+              "state": "UNKNOWN",
+              "tier": "required",
+              "source": "local",
+              "reason": "no_home"
+            },
+            "ag_usage_limit_detection": {
+              "state": "UNKNOWN",
+              "tier": "required",
+              "source": "local",
+              "reason": "no_home"
+            },
+            "ag_usage_probe": {
+              "state": "UNKNOWN",
+              "tier": "optional",
+              "source": "local",
+              "reason": "rpc_when_open"
+            },
+            "ag_server_pairing": {
+              "state": "UNKNOWN",
+              "tier": "optional",
+              "source": "local",
+              "reason": "daemon_discovery"
+            },
+            "ag_loaded_state_detection": {
+              "state": "UNKNOWN",
+              "tier": "required",
+              "source": "local",
+              "reason": "no_home"
+            },
+            "ag_exact_delivery_withdraw": {
+              "state": "UNKNOWN",
+              "tier": "required",
+              "source": "local",
+              "reason": "no_delivery_route"
+            }
+          }
+        }
+      }
+    },
+    {
+      "case": "discovered Antigravity home and CLI checked live",
+      "argument": {
+        "live": true
+      },
+      "reply": {
+        "ok": true,
+        "antigravity": {
+          "status": "ok",
+          "enabled": true,
+          "codex_enabled": true,
+          "auto_discover": true,
+          "live": true,
+          "checked_at": 1800000000.0,
+          "engine_state": "checked",
+          "overall": "CHECKED",
+          "cli_found": true,
+          "cli_version": "2.4.1",
+          "server_state": "offline_cli",
+          "homes": [
+            {
+              "key": "",
+              "alias": "Antigravity",
+              "path": "<scratch>\\ag-root\\antigravity",
+              "state": "watched"
+            }
+          ],
+          "capabilities": {
+            "ag_home_history": {
+              "state": "CHECKED",
+              "tier": "required",
+              "source": "live",
+              "reason": "home_found"
+            },
+            "ag_protobuf_steps": {
+              "state": "CHECKED",
+              "tier": "required",
+              "source": "live",
+              "reason": "schema_supported"
+            },
+            "ag_projection_freshness": {
+              "state": "CHECKED",
+              "tier": "required",
+              "source": "live",
+              "reason": "db_mtime_and_steps"
+            },
+            "ag_usage_limit_detection": {
+              "state": "CHECKED",
+              "tier": "required",
+              "source": "live",
+              "reason": "trajectory_errors"
+            },
+            "ag_usage_probe": {
+              "state": "COMPATIBLE",
+              "tier": "optional",
+              "source": "live",
+              "reason": "rpc_when_open"
+            },
+            "ag_server_pairing": {
+              "state": "CHECKED",
+              "tier": "optional",
+              "source": "live",
+              "reason": "daemon_discovery"
+            },
+            "ag_loaded_state_detection": {
+              "state": "CHECKED",
+              "tier": "required",
+              "source": "live",
+              "reason": "step_and_rpc"
+            },
+            "ag_exact_delivery_withdraw": {
+              "state": "CHECKED",
+              "tier": "required",
+              "source": "live",
+              "reason": "rpc_or_cli"
+            }
+          }
+        }
+      }
+    },
+    {
+      "case": "live must be true or false",
+      "argument": {
+        "live": "yes"
+      },
+      "reply": {
+        "ok": false,
+        "error": "live must be true or false",
+        "error_code": "request_failed"
+      }
+    }
+  ]
+}

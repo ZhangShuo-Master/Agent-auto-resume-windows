@@ -216,7 +216,7 @@ class ToolSurfaceTests(McpTestCase):
         `restore_default_settings` and `start_watcher` shipped and went unmentioned for
         two releases, because nothing checked.
         """
-        skill = (Path(__file__).resolve().parents[1] / "skills" / "codex-auto-resume"
+        skill = (Path(__file__).resolve().parents[1] / "skills" / "agent-auto-resume"
                  / "SKILL.md").read_text(encoding="utf-8")
         preferred = skill.split("## Prefer the tools", 1)[1].split("##", 1)[0]
         named = set(re.findall(r"`([a-z_]+)`", preferred))
@@ -227,7 +227,7 @@ class ToolSurfaceTests(McpTestCase):
         instead of trying `update_settings` and failing. It said "five things" through v0.6.10 and still did
         once v0.6.11 added Keep this PC awake, the memory guard and the status file to the window's own; so
         every such setting is held to words in that sentence, and the sentence to giving no count."""
-        skill = (Path(__file__).resolve().parents[1] / "skills" / "codex-auto-resume"
+        skill = (Path(__file__).resolve().parents[1] / "skills" / "agent-auto-resume"
                  / "SKILL.md").read_text(encoding="utf-8")
         said = " ".join(skill.split("What `update_settings` can change:", 1)[1].split("\n\n", 1)[0].split())
         # Each setting the window draws and update_settings leaves out, and the words the skill names it by.
@@ -601,8 +601,8 @@ class WidgetTests(McpTestCase):
         substring check could not tell the two apart.
         """
         page = mcpui.settings_page()
-        self.assertNotIn("__CODEX_AUTO_RESUME__=", page)
-        self.assertIn("__CODEX_AUTO_RESUME_STRINGS__=", page)
+        self.assertNotIn("__AGENT_AUTO_RESUME__=", page)
+        self.assertIn("__AGENT_AUTO_RESUME_STRINGS__=", page)
         for value_only in ('"settings":', '"pending":', '"schema":', '"watcher_running"'):
             self.assertNotIn(value_only, page, value_only)
 
@@ -617,7 +617,7 @@ class WidgetTests(McpTestCase):
         from the catalog it was served is a refusal it can only show in English - which is
         the gap the codes exist to close.
         """
-        catalog = json.loads(mcpui.settings_page().split("__CODEX_AUTO_RESUME_STRINGS__=", 1)[1]
+        catalog = json.loads(mcpui.settings_page().split("__AGENT_AUTO_RESUME_STRINGS__=", 1)[1]
                              .split(";</script>", 1)[0])
         missing = sorted(code for code in control.ERROR_CODES
                          if not catalog.get("error." + code))

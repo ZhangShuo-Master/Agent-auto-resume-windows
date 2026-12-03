@@ -38,7 +38,7 @@ public static class Z {
 '@
     $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
     $flags = [Reflection.BindingFlags]'Static,NonPublic,Public'
-    $raise = $assembly.GetType('CodexAutoResume.HostApp', $true).GetMethod('RaiseWithoutFocus', $flags)
+    $raise = $assembly.GetType('AgentAutoResume.HostApp', $true).GetMethod('RaiseWithoutFocus', $flags)
     function Off-Screen {
         $form = New-Object Windows.Forms.Form
         $form.StartPosition = 'Manual'

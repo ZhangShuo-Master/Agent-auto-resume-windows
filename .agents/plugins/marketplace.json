@@ -1,11 +1,11 @@
 {
-  "name": "codex-auto-resume-windows",
+  "name": "agent-auto-resume-windows",
   "interface": {
-    "displayName": "Codex Auto Resume (Windows)"
+    "displayName": "Agent Auto Resume (Windows)"
   },
   "plugins": [
     {
-      "name": "codex-auto-resume",
+      "name": "agent-auto-resume",
       "source": {
         "source": "local",
         "path": "./"

@@ -161,7 +161,10 @@
                 "panel_theme": "same",
                 "design": "soft",
                 "reduce_motion": false,
+                "codex_enabled": true,
                 "codex_exe": null,
+                "antigravity_enabled": true,
+                "agy_exe": null,
                 "recover_usage_limit": true,
                 "recover_network_transient": true,
                 "recover_timeout": true,
@@ -351,7 +354,25 @@
                 "group": "appearance"
               },
               {
+                "name": "codex_enabled",
+                "default": true,
+                "type": "boolean",
+                "group": "agents"
+              },
+              {
                 "name": "codex_exe",
+                "default": null,
+                "type": "string",
+                "group": "advanced"
+              },
+              {
+                "name": "antigravity_enabled",
+                "default": true,
+                "type": "boolean",
+                "group": "agents"
+              },
+              {
+                "name": "agy_exe",
                 "default": null,
                 "type": "string",
                 "group": "advanced"
@@ -1246,7 +1267,10 @@
               "panel_theme": "same",
               "design": "soft",
               "reduce_motion": false,
+              "codex_enabled": true,
               "codex_exe": null,
+              "antigravity_enabled": true,
+              "agy_exe": null,
               "recover_usage_limit": true,
               "recover_network_transient": true,
               "recover_timeout": true,
@@ -1533,7 +1557,7 @@
             "system_language": "en"
           },
           "_meta": {
-            "openai/outputTemplate": "ui://codex-auto-resume/settings"
+            "openai/outputTemplate": "ui://agent-auto-resume/settings"
           }
         }
       }

@@ -104,8 +104,8 @@ Add-Type -AssemblyName System.Windows.Forms
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$chrome = $assembly.GetType('CodexAutoResume.Chrome', $true)
-$type = $assembly.GetType('CodexAutoResume.ChromeLayout', $true)
+$chrome = $assembly.GetType('AgentAutoResume.Chrome', $true)
+$type = $assembly.GetType('AgentAutoResume.ChromeLayout', $true)
 $hit = $chrome.GetMethod('Hit', $static)
 function Bare([object[]]$items) { $bare = New-Object 'object[]' $items.Length; for ($i = 0; $i -lt $items.Length; $i++) { $one = $items[$i]; if ($one -is [Management.Automation.PSObject]) { $one = $one.PSObject.BaseObject }; $bare[$i] = $one }; return ,$bare }
 function Rect($r) { return New-Object Drawing.Rectangle ([int]$r[0]), ([int]$r[1]), ([int]$r[2]), ([int]$r[3]) }

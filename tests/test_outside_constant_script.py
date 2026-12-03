@@ -5,7 +5,7 @@ bootstrap run themselves (or the installation's setup) again outside an MSIX app
 (Resolve-OutsideRun, Invoke-Outside). Until v0.6.23 the script given to -EncodedCommand was written afresh for each
 run with every path and value spliced in as a quoted literal (the 2026-11-12 standards audit, S3); now
 Get-OutsideSource is constant and Get-OutsideVariables puts what the run is to do into the environment block of the
-Win32_ProcessStartup, as CODEX_AUTO_RESUME_RELAY_* variables the run outside reads and takes out of its environment.
+Win32_ProcessStartup, as AGENT_AUTO_RESUME_RELAY_* variables the run outside reads and takes out of its environment.
 From v0.6.24 (issue #65) the constant is not on the command line at all, as base64 or otherwise: it is written to
 outside.ps1 in the run's own folder and started with -File, and the folder goes when the run ends.
 
@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = {"install.ps1": ROOT / "build" / "install" / "install.ps1", "bootstrap.ps1": ROOT / "scripts" / "bootstrap.ps1"}
 POWERSHELL = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-RELAY = "CODEX_AUTO_RESUME_RELAY_"
+RELAY = "AGENT_AUTO_RESUME_RELAY_"
 INJECTED = "INJECTED-CODE-RAN"
 QUOTES = "' \u2018 \u2019 \u201a \u201b \""
 
@@ -88,7 +88,7 @@ foreach ($run in $v) {
                                -Arguments @($run.argument) -Environment @{ CAR_QUOTED = $run.variable }
     $answers += ,([ordered]@{ code = $code; line = $script:lineSeen; file = $script:fileSeen; source = $script:sourceSeen
                              left = (Test-Path -LiteralPath ([string]$script:fileSeen))
-                             relay = @(@($script:startupSeen.EnvironmentVariables) | Where-Object { $_ -like 'CODEX_AUTO_RESUME_RELAY_*' }) })
+                             relay = @(@($script:startupSeen.EnvironmentVariables) | Where-Object { $_ -like 'AGENT_AUTO_RESUME_RELAY_*' }) })
 }
 'SOURCE ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((Get-OutsideSource)))
 'JSON ' + (ConvertTo-Json $answers -Compress -Depth 4)
@@ -96,7 +96,7 @@ foreach ($run in $v) {
 
 STAND_IN = """param([switch]$Uninstall, [string]$PluginName, [Parameter(ValueFromRemainingArguments = $true)]$Rest)
 $seen = [ordered]@{ uninstall = [bool]$Uninstall; plugin = $PluginName; rest = @($Rest); variable = $env:CAR_QUOTED
-                   relay = @(Get-ChildItem Env: | Where-Object { $_.Name -like 'CODEX_AUTO_RESUME_RELAY_*' }).Count }
+                   relay = @(Get-ChildItem Env: | Where-Object { $_.Name -like 'AGENT_AUTO_RESUME_RELAY_*' }).Count }
 [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'seen.json'), (ConvertTo-Json $seen -Compress), [Text.Encoding]::UTF8)
 Write-Host 'the stand-in ran'
 exit 3
@@ -133,7 +133,7 @@ class ConstantOutsideScriptTests(unittest.TestCase):
         probe.write_text(VOICE + outside_gate(SCRIPTS[name].read_text(encoding="utf-8")) + STUBS + BODY,
                          encoding="utf-8-sig")
         environment = {key: value for key, value in os.environ.items()
-                       if key.upper() != "CODEX_AUTO_RESUME_OUTSIDE" and not key.upper().startswith(RELAY)}
+                       if key.upper() != "AGENT_AUTO_RESUME_OUTSIDE" and not key.upper().startswith(RELAY)}
         environment.update(CAR_VALUES=str(given), TEMP=str(temp_folder), TMP=str(temp_folder))
         done = subprocess.run([str(POWERSHELL), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
                                "-File", str(probe)], capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -158,7 +158,7 @@ class ConstantOutsideScriptTests(unittest.TestCase):
             # installer's own folder names in its long form.
             self.assertTrue(os.path.samefile(Path(file).parent.parent, self.temp_folder),
                             "the run's own folder in TEMP: %s, not under %s" % (file, self.temp_folder))
-            self.assertTrue(Path(file).parent.name.startswith("CodexAutoResume-Outside-"), file)
+            self.assertTrue(Path(file).parent.name.startswith("AgentAutoResume-Outside-"), file)
             self.assertFalse(answer["left"], "the file goes with the run's folder")
             self.assertEqual(answer["source"], source, "the file holds the constant, unformatted")
             self.assertNotIn("EncodedCommand", line)

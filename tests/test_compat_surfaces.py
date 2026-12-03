@@ -173,7 +173,7 @@ class BridgeTests(unittest.TestCase):
 
     def test_a_refused_import_is_an_answer_with_a_code(self):
         download = Path(self.fixture.folder.name) / "bad.json"
-        download.write_text('{"format": "codex-auto-resume-compat/9"}', encoding="utf-8")
+        download.write_text('{"format": "agent-auto-resume-compat/9"}', encoding="utf-8")
         reply = self.dispatch("compat-import", {"path": str(download)})
         self.assertIs(reply["ok"], True)
         self.assertEqual((reply["result"]["imported"], reply["result"]["reason"]),
@@ -541,7 +541,7 @@ class ReportedTests(unittest.TestCase):
         self.counts(("codex-cli 0.153.4", 1, 0, 0, 0))
         self.assertEqual(self.view()["reported"]["state"], "none_yet", "counts, but none for this version")
         broken = self.folder / "broken.json"
-        broken.write_bytes(b'{"format": "codex-auto-resume-reported/1", "versions": [{"version": 7}]}')
+        broken.write_bytes(b'{"format": "agent-auto-resume-reported/1", "versions": [{"version": 7}]}')
         with patch.object(self.reported, "BUNDLED", broken):
             self.assertEqual(self.view()["reported"]["state"], "rejected")
         with patch.object(self.reported, "BUNDLED", self.folder / "absent.json"):
@@ -813,7 +813,7 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.builder.check_app_files(stage)
             target.parent.mkdir(parents=True)
-            target.write_text('{"format": "codex-auto-resume-compat/1"}', encoding="utf-8")
+            target.write_text('{"format": "agent-auto-resume-compat/1"}', encoding="utf-8")
             with self.assertRaises(SystemExit):
                 self.builder.check_app_files(stage)
             target.write_bytes(compatio.BUNDLED.read_bytes())

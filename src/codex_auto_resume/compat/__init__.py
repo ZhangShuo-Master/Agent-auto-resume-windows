@@ -19,7 +19,7 @@ from outside the release without that data being able to make anything less care
    only a local PASS, only to CHECKED or VERIFIED, for an exact version string. An unrunnable
    check stays UNKNOWN whatever the data claims. `resolve()` is those two rules, in that order.
 
-The data format carries one integer major (`codex-auto-resume-compat/1`). An unknown major,
+The data format carries one integer major (`agent-auto-resume-compat/1`). An unknown major,
 a malformed document, a duplicate key, a non-finite number, a range that tries to grant
 trust, or a document that says it requires a signature (nothing verifies one yet) is
 rejected *whole* - never partly read. Unknown keys, unknown capability ids and unknown state

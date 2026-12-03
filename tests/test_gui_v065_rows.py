@@ -103,11 +103,11 @@ public static class Pixels {
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$palette = $assembly.GetType('CodexAutoResume.Palette', $true)
-$soft = $assembly.GetType('CodexAutoResume.Soft', $true)
-$choiceType = $assembly.GetType('CodexAutoResume.ChoiceCard', $true)
-$parse = $assembly.GetType('CodexAutoResume.Json', $true).GetMethod('Parse', $static)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$palette = $assembly.GetType('AgentAutoResume.Palette', $true)
+$soft = $assembly.GetType('AgentAutoResume.Soft', $true)
+$choiceType = $assembly.GetType('AgentAutoResume.ChoiceCard', $true)
+$parse = $assembly.GetType('AgentAutoResume.Json', $true).GetMethod('Parse', $static)
 $work = [string]$env:CAR_WORK
 $utf8 = New-Object Text.UTF8Encoding $false
 function Read-Json([string]$name) { return $parse.Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $work $name), $utf8))) }
@@ -156,7 +156,7 @@ function Inks($bitmap, $list, [int]$ground) {
 # the last column taking the rest.
 $fitting = ConvertFrom-Json $env:CAR_FITTING
 $floorsOf = $form.GetMethod('ColumnFloors', $static)
-$switchWidth = [int]$assembly.GetType('CodexAutoResume.Brand', $true).GetField('SwitchWidth', $static).GetValue($null)
+$switchWidth = [int]$assembly.GetType('AgentAutoResume.Brand', $true).GetField('SwitchWidth', $static).GetValue($null)
 $chipSize = $soft.GetMethod('ChipSize', $static)
 $clock = $form.GetMethod('Now', $static)
 function Px([double]$value) { return [int][Math]::Round($value * [double]$form.GetField('dpiScale', $static).GetValue($null)) }
@@ -206,8 +206,8 @@ function Fitted($window, $list, [string]$name) {
 $soft.GetField('ReduceMotionSetting', $static).SetValue($null, $true)
 $systemScale = [double]$form.GetField('SystemScale', $static).GetValue($null)
 $nowhere = [string](Join-Path $work 'nowhere')
-$bridgeType = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$persistentType = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
+$bridgeType = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$persistentType = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
 $three = @($form.GetConstructors($instance) | Where-Object { $_.GetParameters().Count -eq 3 })[0]
 # Where the keyboard is while a list is not to have it: a text box in a window of the probe's own, off the screen.
 $sinkFrame = New-Object QuietForm
@@ -406,7 +406,7 @@ class RowTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                         *[str(path) for path in guiscan.sources()]],

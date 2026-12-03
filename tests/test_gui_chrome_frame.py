@@ -62,7 +62,7 @@ public static class Frames {
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$chrome = $assembly.GetType('CodexAutoResume.Chrome', $true)
+$chrome = $assembly.GetType('AgentAutoResume.Chrome', $true)
 function S([string]$name, [object[]]$arguments) {
     $m = @($chrome.GetMethods($static) | Where-Object { $_.Name -eq $name -and $_.GetParameters().Count -eq $arguments.Count })[0]
     return $m.Invoke($null, (Bare $arguments))
@@ -93,7 +93,7 @@ $back = S 'ClientOf' @($outer, $frame)
 $out.roundTrip = @($outer.Width, $outer.Height, $back.Width, $back.Height)
 # A SoftDialog given its client size before it has a window, as every dialog's Build* gives it - then its border changed,
 # as most of them change it after.
-$dialogType = $assembly.GetType('CodexAutoResume.SoftDialog', $true)
+$dialogType = $assembly.GetType('AgentAutoResume.SoftDialog', $true)
 foreach ($border in @('Sizable', 'FixedDialog')) {
     $dialog = [Activator]::CreateInstance($dialogType, $true)
     $dialog.ClientSize = New-Object Drawing.Size 600, 400

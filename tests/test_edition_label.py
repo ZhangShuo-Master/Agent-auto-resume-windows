@@ -101,17 +101,17 @@ class TooltipTests(unittest.TestCase):
     def test_the_title_names_the_edition_in_the_readers_word(self):
         english, korean = interface.STRINGS["en"], interface.STRINGS["ko"]
         paused = {"enabled": False}
-        self.assertEqual(tray.tooltip(paused, english, 0, "advanced"), "Codex Auto Resume · Advanced\nPaused")
+        self.assertEqual(tray.tooltip(paused, english, 0, "advanced"), "Agent Auto Resume · Advanced\nPaused")
         self.assertEqual(tray.tooltip(paused, korean, 0, "advanced"),
-                         "Codex Auto Resume · 고급판\n" + korean["tray.paused"])
+                         "Agent Auto Resume · 고급판\n" + korean["tray.paused"])
         self.assertEqual(tray.tooltip(paused, english, 0, edition.NOT_LOADED),
-                         "Codex Auto Resume · Advanced - not loaded\nPaused")
-        self.assertEqual(tray.tooltip({}, english, 0, "advanced"), "Codex Auto Resume · Advanced")
+                         "Agent Auto Resume · Advanced - not loaded\nPaused")
+        self.assertEqual(tray.tooltip({}, english, 0, "advanced"), "Agent Auto Resume · Advanced")
         # With no edition handed to it, the tooltip is what it was - and since v0.6.14 so is the standard edition's,
         # whose word is named in no language's title.
-        self.assertEqual(tray.tooltip(paused, english, 0), "Codex Auto Resume\nPaused")
-        self.assertEqual(tray.tooltip(paused, english, 0, "standard"), "Codex Auto Resume\nPaused")
-        self.assertEqual(tray.tooltip(paused, korean, 0, "standard"), "Codex Auto Resume\n" + korean["tray.paused"])
+        self.assertEqual(tray.tooltip(paused, english, 0), "Agent Auto Resume\nPaused")
+        self.assertEqual(tray.tooltip(paused, english, 0, "standard"), "Agent Auto Resume\nPaused")
+        self.assertEqual(tray.tooltip(paused, korean, 0, "standard"), "Agent Auto Resume\n" + korean["tray.paused"])
 
     def test_the_standard_edition_is_named_nowhere_in_the_tooltip(self):
         """v0.6.14 (the owner, 2026-10-05): the standard edition's tooltip is the one with no edition, in every
@@ -120,8 +120,8 @@ class TooltipTests(unittest.TestCase):
         self.assertEqual(tray.UNNAMED_EDITION, str(Edition.STANDARD))
         self.assertEqual(edition.shown(NULL), tray.UNNAMED_EDITION)
         english = interface.STRINGS["en"]
-        self.assertEqual(tray.tooltip({"enabled": False}, english, 0, "standard"), "Codex Auto Resume\nPaused")
-        self.assertEqual(tray.tooltip({}, english, 0, "standard"), "Codex Auto Resume")
+        self.assertEqual(tray.tooltip({"enabled": False}, english, 0, "standard"), "Agent Auto Resume\nPaused")
+        self.assertEqual(tray.tooltip({}, english, 0, "standard"), "Agent Auto Resume")
         snapshots = ({}, {"enabled": False}, {"failed": True}, {"enabled": True},
                      {"enabled": True, "waiting": 2, "running": 1, "next_at": 200})
         for language, strings in interface.STRINGS.items():
@@ -158,7 +158,7 @@ class PanelTests(unittest.TestCase):
         script = (ROOT / "src" / "codex_auto_resume" / "mcp" / "assets" / "panel.js").read_text(encoding="utf-8")
         heading = script[script.index("function renderHero("):]
         heading = heading[:heading.index("var line = ")]
-        self.assertIn("'Codex Auto Resume · ' + (status.version || '?')", heading)
+        self.assertIn("'Agent Auto Resume · ' + (status.version || '?')", heading)
         # v0.6.14: an advanced edition's word only - the standard edition is named nowhere beside the version.
         self.assertIn("var named = status.edition && status.edition !== '%s';" % tray.UNNAMED_EDITION, heading)
         self.assertIn("if (named) eyebrow.appendChild(element('span', 'edition', "
@@ -183,20 +183,20 @@ class PanelTests(unittest.TestCase):
             })()"""), data=data, locale="ko")
             word = l10n._read("ko")["edition." + code]
             with self.subTest(code):
-                self.assertEqual(shown["own"], "Codex Auto Resume · 0.6.11-beta.2 ")
+                self.assertEqual(shown["own"], "Agent Auto Resume · 0.6.11-beta.2 ")
                 self.assertEqual(shown["spans"], [["span", "edition", word]])
-                self.assertEqual(shown["text"], "Codex Auto Resume · 0.6.11-beta.2 " + word)
+                self.assertEqual(shown["text"], "Agent Auto Resume · 0.6.11-beta.2 " + word)
         # A status that names no edition shows the version alone, as before - and since v0.6.14 so does one that
         # names the standard edition: no space after the version, nothing after it.
         shown = run_page(say("ROOT_NODE.all(function (n) { return n.className === 'eyebrow'; })"
                              ".map(function (n) { return [n.textContent, n.children.length]; })"))
-        self.assertEqual(shown, [["Codex Auto Resume · 0", 0]])
+        self.assertEqual(shown, [["Agent Auto Resume · 0", 0]])
         data = snapshot(interface_language="ko")
         data["status"].update(version="0.6.11-beta.2", edition="standard")
         shown = run_page(say("ROOT_NODE.all(function (n) { return n.className === 'eyebrow'; })"
                              ".map(function (n) { return [n.textContent, n._text, n.children.length]; })"),
                          data=data, locale="ko")
-        self.assertEqual(shown, [["Codex Auto Resume · 0.6.11-beta.2", "Codex Auto Resume · 0.6.11-beta.2", 0]])
+        self.assertEqual(shown, [["Agent Auto Resume · 0.6.11-beta.2", "Agent Auto Resume · 0.6.11-beta.2", 0]])
 
     @unittest.skipUnless(NODE, "needs Node to run the panel's own code")
     def test_the_standard_edition_is_named_nowhere_in_the_heading(self):
@@ -211,7 +211,7 @@ class PanelTests(unittest.TestCase):
                       editions: ROOT_NODE.all(function (n) { return n.className === 'edition'; }).length};
             })()"""), data=data, locale=locale)
             with self.subTest(locale):
-                self.assertEqual(shown, {"text": "Codex Auto Resume · 0.6.14", "own": "Codex Auto Resume · 0.6.14",
+                self.assertEqual(shown, {"text": "Agent Auto Resume · 0.6.14", "own": "Agent Auto Resume · 0.6.14",
                                          "children": 0, "editions": 0})
                 self.assertNotIn(l10n._read(locale)["edition.standard"], shown["text"])
 
@@ -332,9 +332,9 @@ public static class Ink {
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$labelType = $assembly.GetType('CodexAutoResume.VersionLabel', $true)
-$wrapType = $assembly.GetType('CodexAutoResume.WrapLabel', $true)
-$palette = $assembly.GetType('CodexAutoResume.Palette', $true)
+$labelType = $assembly.GetType('AgentAutoResume.VersionLabel', $true)
+$wrapType = $assembly.GetType('AgentAutoResume.WrapLabel', $true)
+$palette = $assembly.GetType('AgentAutoResume.Palette', $true)
 $set = $labelType.GetMethod('Set', $instance)
 $placed = $labelType.GetMethod('Placed', $instance)
 $aside = $labelType.GetProperty('AsideFont', $instance)
@@ -418,7 +418,7 @@ foreach ($design in (ConvertFrom-Json $env:CAR_DESIGNS)) {
 }
 # v0.6.14: the window's own ShowVersion, as the save bar and Diagnostics call it, for each code the status carries and
 # for none - on a form whose constructor never ran, given the catalog's edition words and nothing else.
-$formType = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$formType = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $form = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($formType)
 $strings = [System.Collections.Generic.Dictionary[string,object]]::new()
 foreach ($pair in (ConvertFrom-Json $env:CAR_EDITION_WORDS).PSObject.Properties) { $strings[[string]$pair.Name] = [string]$pair.Value }
@@ -448,7 +448,7 @@ class QuietEditionTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64",
                         "/out:" + str(exe), "/reference:System.dll",
                         "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",

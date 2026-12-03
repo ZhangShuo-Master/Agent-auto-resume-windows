@@ -18,20 +18,20 @@ import subprocess
 import sys
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
-PLUGIN_NAME = "codex-auto-resume"
+PLUGIN_NAME = "agent-auto-resume"
 LAUNCHER_NAME = "watcher-launcher.py"
 RUNTIME_CONFIG = "runtime.json"
-ICON_NAME = "codex-auto-resume.ico"
-ENV_RUNTIME_HOME = "CODEX_AUTO_RESUME_PLUGIN_HOME"
+ICON_NAME = "agent-auto-resume.ico"
+ENV_RUNTIME_HOME = "AGENT_AUTO_RESUME_PLUGIN_HOME"
 # What the installer tells setup about the call it is making, as environment variables set for that one call and
 # never as arguments: the installer may be a newer version than the setup it runs (the bootstrap's check-over runs
 # the INSTALLED plugin_setup.py), and an older one rejects an argument it does not know - so `setup` would not run
 # at all - while it ignores a variable it does not read.
-ENV_WILL_LOOK_AGAIN = "CODEX_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN"   # "1": the caller looks at the watcher again after setup
-ENV_SAYS_LEFT_STOPPED = "CODEX_AUTO_RESUME_SETUP_SAYS_LEFT_STOPPED"  # "1": the caller reads EXIT_LEFT_STOPPED (v0.6.23)
-ENV_SAYS_STARTED_AGAIN = "CODEX_AUTO_RESUME_SETUP_SAYS_STARTED_AGAIN"  # "1": the caller reads EXIT_STARTED_AGAIN (v0.6.24)
-ENV_ENGLISH = "CODEX_AUTO_RESUME_SETUP_ENGLISH"                   # "1": the caller's log is English: say watcher-running so
-RUNTIME_DIR_NAME = ".codex-auto-resume"
+ENV_WILL_LOOK_AGAIN = "AGENT_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN"   # "1": the caller looks at the watcher again after setup
+ENV_SAYS_LEFT_STOPPED = "AGENT_AUTO_RESUME_SETUP_SAYS_LEFT_STOPPED"  # "1": the caller reads EXIT_LEFT_STOPPED (v0.6.23)
+ENV_SAYS_STARTED_AGAIN = "AGENT_AUTO_RESUME_SETUP_SAYS_STARTED_AGAIN"  # "1": the caller reads EXIT_STARTED_AGAIN (v0.6.24)
+ENV_ENGLISH = "AGENT_AUTO_RESUME_SETUP_ENGLISH"                   # "1": the caller's log is English: say watcher-running so
+RUNTIME_DIR_NAME = ".agent-auto-resume"
 # The directory names the installer creates under the root - and therefore the ones
 # it would destroy if it ever ran against a directory that merely contained them.
 OCCUPIED_NAMES = ("app", "runtime", "config", "logs")
@@ -262,7 +262,7 @@ def ended_by_itself(home: Path) -> bool:
     """Whether the watcher that is not running now ended in this sign-in of this start of Windows, unasked (v0.6.24).
 
     The heartbeat it wrote says how it ended (store watcher_status): every tick writes RUNNING, a watcher whose stop
-    event was signalled - Stop watcher on the Dashboard or in the Codex panel, the tray's Stop, `codex-auto-resume
+    event was signalled - Stop watcher on the Dashboard or in the Codex panel, the tray's Stop, `agent-auto-resume
     stop` - writes CLEAN as it exits, and the memory guard writes MEMORY_GUARD. A watcher ended from outside writes
     nothing: measured on this product's own PC (2026-11-12/13), a fast-startup shutdown logged the session off and
     ended the watcher with no stop line. An end with a restart, a shutdown or a sign-out is expected, not a fault (the
@@ -662,7 +662,7 @@ def passthrough(name: str):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="plugin_setup", description="Codex plugin control layer for codex-auto-resume.")
+    parser = argparse.ArgumentParser(prog="plugin_setup", description="Codex plugin control layer for agent-auto-resume.")
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("setup", help="prepare the runtime, enable auto resume and start the watcher")
     p.add_argument("--no-startup", action="store_true", help="do not register Windows sign-in autostart")
@@ -721,6 +721,9 @@ def main(argv=None) -> int:
         except (AttributeError, OSError):
             pass
     args = build_parser().parse_args(argv)
+    if config.Paths(runtime_home()).foreign_installation():
+        print("This location belongs to another application.", file=sys.stderr)
+        return EXIT_ERROR
     return COMMANDS[args.command](args)
 
 

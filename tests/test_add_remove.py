@@ -141,7 +141,7 @@ class InstallerSwitchTests(unittest.TestCase):
                 capture_output=True, encoding="locale", errors="replace", timeout=120, creationflags=NO_WINDOW,
                 # Run here, never again outside: a test run inside the Codex app or Claude would otherwise be
                 # relaunched through WMI, out of this test's reach (install.ps1, Resolve-OutsideRun; v0.6.17).
-                env=dict(os.environ, CODEX_AUTO_RESUME_PLUGIN_HOME=home, CODEX_AUTO_RESUME_OUTSIDE="1"))
+                env=dict(os.environ, AGENT_AUTO_RESUME_PLUGIN_HOME=home, AGENT_AUTO_RESUME_OUTSIDE="1"))
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertIn("No installed runtime found here", done.stdout)
         self.assertNotIn("parameter", (done.stdout + done.stderr).lower())
@@ -245,7 +245,7 @@ class InstallerFlowTests(unittest.TestCase):
 
     def test_it_is_kept_only_for_the_ordinary_home_and_before_the_engine_writes_the_entry(self):
         call = installer.block(self.text, "# The entry in Add or remove programs is written", "Step 'Setting up the watcher'")
-        self.assertIn("IsNullOrWhiteSpace($env:CODEX_AUTO_RESUME_PLUGIN_HOME)", call)
+        self.assertIn("IsNullOrWhiteSpace($env:AGENT_AUTO_RESUME_PLUGIN_HOME)", call)
         self.assertIn("Install-KeptUninstaller -Source $PSCommandPath", call)
         self.assertLess(self.text.index("Install-KeptUninstaller -Source"), self.text.rindex("$code = Invoke-Setup $setupArgs"))
         self.assertEqual(self.text.count("Install-KeptUninstaller -Source"), 1)
@@ -260,7 +260,7 @@ class InstallerFlowTests(unittest.TestCase):
         branch = installer.block(self.text, "if ($Uninstall)", "# -------------------------------------------------------------------------- install")
         removal = branch.index("$null = Remove-OwnedItem $kept")
         self.assertGreater(removal, branch.index("Some program files are still in use"))
-        self.assertLess(removal, branch.index("'.owned-by-codex-auto-resume'"))
+        self.assertLess(removal, branch.index("'.owned-by-agent-auto-resume'"))
         self.assertIn("-not $keptItem.LinkType", branch)
 
     def uninstall_tail(self, home: Path, entries: dict | None = None, log: Path | None = None):
@@ -294,7 +294,7 @@ class InstallerFlowTests(unittest.TestCase):
         (home / "app").mkdir(parents=True)
         (home / "runtime").mkdir()
         (home / "runtime" / "python.exe").write_text("fixture", encoding="utf-8")
-        (home / ".owned-by-codex-auto-resume").write_text("fixture", encoding="utf-8")
+        (home / ".owned-by-agent-auto-resume").write_text("fixture", encoding="utf-8")
         (home / "config").mkdir()
         (home / "config" / "settings.json").write_text("{}", encoding="utf-8")
         (home / "uninstall").mkdir()
@@ -334,9 +334,9 @@ class InstallerFlowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as name:
             home = self.installation(Path(name))
             log = Path(name) / "removed.txt"
-            done = self.uninstall_tail(home, {"CodexAutoResume": self.entry_for(home)}, log)
+            done = self.uninstall_tail(home, {"AgentAutoResume": self.entry_for(home)}, log)
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-            self.assertEqual(log.read_text(encoding="utf-8").split(), ["CodexAutoResume"])
+            self.assertEqual(log.read_text(encoding="utf-8").split(), ["AgentAutoResume"])
             self.assertIn("Removing the entry in Add or remove programs", done.stdout)
             self.assertFalse((home / "app").exists())
 
@@ -352,10 +352,10 @@ class InstallerFlowTests(unittest.TestCase):
                                (str(home / addremove.WINDOW), addremove.WINDOW_SWITCH, str(addremove.kept_script(home))))
             self.assertTrue(addremove.owned({"InstallLocation": str(home), "UninstallString": command}, home),
                             "the engine's own rule reads it as this installation's")
-            done = self.uninstall_tail(home, {"CodexAutoResumeAdvanced": (str(home), command)}, log)
+            done = self.uninstall_tail(home, {"AgentAutoResumeAdvanced": (str(home), command)}, log)
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
             self.assertTrue(log.exists(), "the entry was left behind: " + done.stdout)
-            self.assertEqual(log.read_text(encoding="utf-8").split(), ["CodexAutoResumeAdvanced"])
+            self.assertEqual(log.read_text(encoding="utf-8").split(), ["AgentAutoResumeAdvanced"])
         with tempfile.TemporaryDirectory() as name:
             home = self.installation(Path(name))
             other = Path(name) / "other-home"
@@ -363,7 +363,7 @@ class InstallerFlowTests(unittest.TestCase):
             command = " ".join(startup.quote_argument(argument) for argument in
                                (str(home / addremove.WINDOW), addremove.WINDOW_SWITCH,
                                 str(other / "uninstall" / "install.ps1")))
-            done = self.uninstall_tail(home, {"CodexAutoResumeAdvanced": (str(home), command)}, log)
+            done = self.uninstall_tail(home, {"AgentAutoResumeAdvanced": (str(home), command)}, log)
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
             self.assertFalse(log.exists(), "an entry that runs another home's script was removed")
 
@@ -372,11 +372,11 @@ class InstallerFlowTests(unittest.TestCase):
         program are all still there, so Settings > Apps offers the same uninstall again."""
         with tempfile.TemporaryDirectory() as name:
             home = self.installation(Path(name))
-            window = home / "CodexAutoResumeSettings.exe"
+            window = home / "AgentAutoResumeSettings.exe"
             window.write_text("fixture", encoding="utf-8")
             log = Path(name) / "removed.txt"
             with window.open("rb"):
-                done = self.uninstall_tail(home, {"CodexAutoResume": self.entry_for(home)}, log)
+                done = self.uninstall_tail(home, {"AgentAutoResume": self.entry_for(home)}, log)
             self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
             self.assertIn("run this uninstaller again", done.stdout)
             self.assertFalse(log.exists(), "the entry was removed although the uninstall failed")
@@ -389,8 +389,8 @@ class InstallerFlowTests(unittest.TestCase):
             other = Path(name) / "other-home"
             other.mkdir()
             log = Path(name) / "removed.txt"
-            entries = {"CodexAutoResume": self.entry_for(home, location=other),
-                       "CodexAutoResumeAdvanced": self.entry_for(home, script=other / "uninstall" / "install.ps1")}
+            entries = {"AgentAutoResume": self.entry_for(home, location=other),
+                       "AgentAutoResumeAdvanced": self.entry_for(home, script=other / "uninstall" / "install.ps1")}
             done = self.uninstall_tail(home, entries, log)
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
             self.assertFalse(log.exists(), "an entry of another installation was removed")
@@ -398,12 +398,12 @@ class InstallerFlowTests(unittest.TestCase):
     def test_the_engine_is_told_to_leave_the_entry_for_the_end(self):
         branch = installer.block(self.text, "if ($Uninstall)",
                                  "# -------------------------------------------------------------------------- install")
-        self.assertLess(branch.index("$env:CODEX_AUTO_RESUME_KEEP_ENTRY = '1'"), branch.index("Invoke-Setup $setupArgs"))
-        self.assertIn("finally { $env:CODEX_AUTO_RESUME_KEEP_ENTRY = $null }", branch)
+        self.assertLess(branch.index("$env:AGENT_AUTO_RESUME_KEEP_ENTRY = '1'"), branch.index("Invoke-Setup $setupArgs"))
+        self.assertIn("finally { $env:AGENT_AUTO_RESUME_KEEP_ENTRY = $null }", branch)
         self.assertGreater(branch.index("Remove-OwnUninstallEntry $OwnedHome"),
                            branch.index("Some program files are still in use"))
         self.assertEqual(branch.count("Remove-OwnUninstallEntry $OwnedHome"), 1)
-        self.assertEqual(addremove.KEEP_ENTRY_ENV, "CODEX_AUTO_RESUME_KEEP_ENTRY")
+        self.assertEqual(addremove.KEEP_ENTRY_ENV, "AGENT_AUTO_RESUME_KEEP_ENTRY")
 
     def test_the_two_registry_calls_are_the_only_ones_and_only_open_and_delete_the_uninstall_key(self):
         calls = re.findall(r"\[Microsoft\.Win32\.Registry\]::\w+\.\w+\(", self.text)
@@ -425,7 +425,7 @@ def short_name(path: Path) -> str:
 
 @unittest.skipUnless(WINDOWS and installer.POWERSHELL, "the installer is PowerShell on Windows")
 class UpdateFromTheDashboardTests(unittest.TestCase):
-    """GitHub #43. The Dashboard starts every update, and Repair, with CODEX_AUTO_RESUME_PLUGIN_HOME set to its own root
+    """GitHub #43. The Dashboard starts every update, and Repair, with AGENT_AUTO_RESUME_PLUGIN_HOME set to its own root
     (gui/DashboardMaintenance.cs, StartBootstrap and RunRepair), and install.ps1 kept the uninstaller only where that
     variable was empty - so an update from the Dashboard kept none, and the engine's setup, which writes the entry in
     Settings > Apps only where the kept uninstaller is (addremove.register), wrote none. The variable naming the ordinary
@@ -439,7 +439,7 @@ class UpdateFromTheDashboardTests(unittest.TestCase):
         self.temp = Path(tempfile.mkdtemp(prefix="dashboard-update-"))
         self.addCleanup(shutil.rmtree, self.temp, True)
         self.profile = self.temp / "Profile Of ExampleUser"
-        self.home = self.profile / ".codex-auto-resume"
+        self.home = self.profile / ".agent-auto-resume"
         (self.home / "app").mkdir(parents=True)
         self.text = PS1.read_text(encoding="utf-8")
 
@@ -454,11 +454,11 @@ class UpdateFromTheDashboardTests(unittest.TestCase):
         call = installer.block(text, "    # The entry in Add or remove programs is written", "    Step 'Setting up the watcher'")
         script = "# the installer that ran\n$env:USERPROFILE = %s\n" % installer.ps_literal(self.profile)
         if variable is None:
-            script += "$env:CODEX_AUTO_RESUME_PLUGIN_HOME = $null\n$OwnedHome = Resolve-Canonical %s\n" % (
+            script += "$env:AGENT_AUTO_RESUME_PLUGIN_HOME = $null\n$OwnedHome = Resolve-Canonical %s\n" % (
                 installer.ps_literal(self.home))
         else:
-            script += ("$env:CODEX_AUTO_RESUME_PLUGIN_HOME = %s\n"
-                       "$OwnedHome = Resolve-Canonical $env:CODEX_AUTO_RESUME_PLUGIN_HOME\n" % installer.ps_literal(variable))
+            script += ("$env:AGENT_AUTO_RESUME_PLUGIN_HOME = %s\n"
+                       "$OwnedHome = Resolve-Canonical $env:AGENT_AUTO_RESUME_PLUGIN_HOME\n" % installer.ps_literal(variable))
         script += "if ($true) {\n" + call + "}\n'kept: ' + (Test-Path -LiteralPath (Join-Path $OwnedHome 'uninstall\\install.ps1'))\n"
         return installer.run_probe(installer.VOICE + helpers, script)
 
@@ -472,7 +472,7 @@ class UpdateFromTheDashboardTests(unittest.TestCase):
         with patch.dict(os.environ, environment), patch.object(startup, "_winreg", return_value=registry):
             if variable is None:
                 os.environ.pop(plugin_setup.ENV_RUNTIME_HOME, None)
-            return addremove.register(plugin_setup.runtime_home(), "standard", "0.6.17", "Codex Auto Resume")
+            return addremove.register(plugin_setup.runtime_home(), "standard", "0.6.17", "Agent Auto Resume")
 
     def spellings(self) -> dict:
         home = str(self.home)
@@ -481,7 +481,7 @@ class UpdateFromTheDashboardTests(unittest.TestCase):
             "another case": home.upper(),
             "a trailing separator": home + "\\",
             "two trailing separators": home + "\\\\",
-            "dot and dot-dot": str(self.profile) + "\\.\\app-elsewhere\\..\\.codex-auto-resume",
+            "dot and dot-dot": str(self.profile) + "\\.\\app-elsewhere\\..\\.agent-auto-resume",
             "forward slashes": home.replace("\\", "/"),
             "extended-length prefix": "\\\\?\\" + home,
         }
@@ -498,7 +498,7 @@ class UpdateFromTheDashboardTests(unittest.TestCase):
                 self.assertIn("kept: True", done.stdout, done.stdout + done.stderr)
                 kept = self.home / "uninstall" / "install.ps1"
                 self.assertIn("# the installer that ran", kept.read_text(encoding="utf-8-sig"))
-                self.assertEqual(self.entry_written(variable), ["wrote CodexAutoResume"],
+                self.assertEqual(self.entry_written(variable), ["wrote AgentAutoResume"],
                                  "the engine wrote no entry in Settings > Apps")
         if "an 8.3 short name" not in self.spellings():
             self.skipTest("this volume gives no 8.3 short names; every other spelling passed")
@@ -506,12 +506,12 @@ class UpdateFromTheDashboardTests(unittest.TestCase):
     def test_with_no_variable_it_is_kept_as_before(self):
         done = self.update(None)
         self.assertIn("kept: True", done.stdout, done.stdout + done.stderr)
-        self.assertEqual(self.entry_written(None), ["wrote CodexAutoResume"])
+        self.assertEqual(self.entry_written(None), ["wrote AgentAutoResume"])
 
     def test_a_home_placed_elsewhere_still_gets_neither(self):
-        for elsewhere in (self.temp / "Elsewhere" / ".codex-auto-resume",       # the same name in another folder
-                          self.profile / ".codex-auto-resume-2",              # a name beside it
-                          self.profile / ".codex-auto-resume" / "inner",      # inside it
+        for elsewhere in (self.temp / "Elsewhere" / ".agent-auto-resume",       # the same name in another folder
+                          self.profile / ".agent-auto-resume-2",              # a name beside it
+                          self.profile / ".agent-auto-resume" / "inner",      # inside it
                           self.profile):                                       # the profile itself
             with self.subTest(elsewhere=str(elsewhere)):
                 (elsewhere / "app").mkdir(parents=True, exist_ok=True)
@@ -523,7 +523,7 @@ class UpdateFromTheDashboardTests(unittest.TestCase):
     def test_a_variable_naming_the_home_through_an_environment_variable_is_another_folder(self):
         """$InstallHome takes the variable as written, so `%USERPROFILE%` in it is a folder of that name and not the
         profile: the files go there, and the comparison is about where they went."""
-        literal = self.temp / "%USERPROFILE%" / ".codex-auto-resume"
+        literal = self.temp / "%USERPROFILE%" / ".agent-auto-resume"
         (literal / "app").mkdir(parents=True)
         done = self.update(str(literal))
         self.assertIn("kept: False", done.stdout, done.stdout + done.stderr)
@@ -610,7 +610,7 @@ class UninstallWithTheDashboardOpenTests(unittest.TestCase):
     def entry(self, home: Path) -> dict:
         command = " ".join(startup.quote_argument(argument) for argument in
                            (str(home / addremove.WINDOW), addremove.WINDOW_SWITCH, str(addremove.kept_script(home))))
-        return {"CodexAutoResumeAdvanced": (str(home), command)}
+        return {"AgentAutoResumeAdvanced": (str(home), command)}
 
     def assert_nothing_removed(self, home: Path, done, steps):
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
@@ -655,7 +655,7 @@ class UninstallWithTheDashboardOpenTests(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
             self.assertEqual(steps[0], "closed 501", steps)
             self.assertIn("setup uninstall", steps)
-            self.assertIn("entry CodexAutoResumeAdvanced", steps)
+            self.assertIn("entry AgentAutoResumeAdvanced", steps)
             self.assertIn("Closing the Dashboard so its files can be removed", done.stdout)
             self.assertFalse((home / "app").exists())
             self.assertTrue((home / "config" / "settings.json").is_file())
@@ -685,7 +685,7 @@ class UninstallWithTheDashboardOpenTests(unittest.TestCase):
             home = self.installation(Path(name))
             done, steps = self.run_uninstall(home, entries=self.entry(home))
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-            self.assertEqual(steps, ["setup uninstall", "entry CodexAutoResumeAdvanced"])
+            self.assertEqual(steps, ["setup uninstall", "entry AgentAutoResumeAdvanced"])
             self.assertNotIn("Closing the Dashboard", done.stdout)
 
     def test_the_check_comes_before_the_first_removal(self):
@@ -783,7 +783,7 @@ class Entry(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.home = Path(self.temp.name) / ".codex-auto-resume"
+        self.home = Path(self.temp.name) / ".agent-auto-resume"
         (self.home / "uninstall").mkdir(parents=True)
         (self.home / "uninstall" / "install.ps1").write_text("# kept", encoding="utf-8")
         self.registry = FakeWinreg()
@@ -798,14 +798,14 @@ class Entry(unittest.TestCase):
 @unittest.skipUnless(WINDOWS, "the registry is Windows'")
 class KeyTests(Entry):
     def test_one_key_with_the_values_windows_and_winget_read(self):
-        done = addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume")
-        self.assertEqual(done, ["wrote CodexAutoResume"])
+        done = addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume")
+        self.assertEqual(done, ["wrote AgentAutoResume"])
         self.assertEqual(list(self.registry.keys),
-                         [r"Software\Microsoft\Windows\CurrentVersion\Uninstall\CodexAutoResume"])
+                         [r"Software\Microsoft\Windows\CurrentVersion\Uninstall\AgentAutoResume"])
         values = self.values()
         self.assertEqual({key: values[key] for key in ("DisplayName", "DisplayVersion", "Publisher")},
-                         {"DisplayName": "Codex Auto Resume", "DisplayVersion": "1.2.3",
-                          "Publisher": "songyb111-gachon"})
+                         {"DisplayName": "Agent Auto Resume", "DisplayVersion": "1.2.3",
+                          "Publisher": "ZhangShuo-Master"})
         self.assertEqual(values["InstallLocation"], str(self.home))
         self.assertEqual((values["NoModify"], values["NoRepair"]), (1, 1))
         kinds = {name: kind for name, (value, kind) in self.registry.keys[addremove.key_path("standard")].items()}
@@ -819,21 +819,21 @@ class KeyTests(Entry):
         names the icon file the installer puts in the home, else the Dashboard program's own first icon; a home
         with neither gets no DisplayIcon rather than one naming nothing, and an update adds it to an entry written
         without it."""
-        addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume")
+        addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume")
         self.assertNotIn("DisplayIcon", self.values(), "nothing there to name")
         (self.home / addremove.WINDOW).write_bytes(b"MZ not a program")
-        self.assertEqual(addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume"),
-                         ["wrote CodexAutoResume"], "the icon is added to an entry that had none")
-        self.assertEqual(self.values()["DisplayIcon"], str(self.home / "CodexAutoResumeSettings.exe") + ",0")
-        (self.home / "codex-auto-resume.ico").write_bytes(b"\x00\x00\x01\x00")
-        addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume")
-        self.assertEqual(self.values()["DisplayIcon"], str(self.home / "codex-auto-resume.ico"))
-        self.assertEqual(addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume"), [],
+        self.assertEqual(addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume"),
+                         ["wrote AgentAutoResume"], "the icon is added to an entry that had none")
+        self.assertEqual(self.values()["DisplayIcon"], str(self.home / "AgentAutoResumeSettings.exe") + ",0")
+        (self.home / "agent-auto-resume.ico").write_bytes(b"\x00\x00\x01\x00")
+        addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume")
+        self.assertEqual(self.values()["DisplayIcon"], str(self.home / "agent-auto-resume.ico"))
+        self.assertEqual(addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume"), [],
                          "a repeat writes nothing: the icon is read back with the rest")
         self.assertEqual(addremove.ICON, config.Paths(self.home).icon_file.name)
 
     def test_the_commands_run_the_kept_installer_by_full_paths_and_the_quiet_one_adds_the_switch(self):
-        addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume")
+        addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume")
         values = self.values()
         loud, quiet = startup.parse_command(values["UninstallString"]), startup.parse_command(values["QuietUninstallString"])
         self.assertEqual(loud[0].lower(), str(addremove.powershell()).lower())
@@ -847,10 +847,10 @@ class KeyTests(Entry):
         one winget runs, is the kept script itself with -Silent and no window, as it was. Either names the kept
         script, so the key is this installation's by the same rule."""
         (self.home / addremove.WINDOW).write_bytes(b"MZ not a program")
-        addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume")
+        addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume")
         values = self.values()
         loud, quiet = startup.parse_command(values["UninstallString"]), startup.parse_command(values["QuietUninstallString"])
-        self.assertEqual(loud, [str(self.home / "CodexAutoResumeSettings.exe"), "--uninstall",
+        self.assertEqual(loud, [str(self.home / "AgentAutoResumeSettings.exe"), "--uninstall",
                                 str(self.home / "uninstall" / "install.ps1")])
         self.assertEqual(quiet[0].lower(), str(addremove.powershell()).lower())
         self.assertEqual(quiet[-2:], ["-Uninstall", "-Silent"])
@@ -863,10 +863,10 @@ class KeyTests(Entry):
         self.assertIn("window.Finished(InstallerFlow.NotStarted, NotItsOwn", window)
 
     def test_a_home_with_spaces_is_one_argument(self):
-        home = Path(self.temp.name) / "Example User" / ".codex-auto-resume"
+        home = Path(self.temp.name) / "Example User" / ".agent-auto-resume"
         (home / "uninstall").mkdir(parents=True)
         (home / "uninstall" / "install.ps1").write_text("# kept", encoding="utf-8")
-        addremove.register(home, "standard", "1.2.3", "Codex Auto Resume")
+        addremove.register(home, "standard", "1.2.3", "Agent Auto Resume")
         argv = startup.parse_command(self.values()["QuietUninstallString"])
         self.assertIn(str(home / "uninstall" / "install.ps1"), argv)
         self.assertTrue(addremove.owned(self.registry.keys[addremove.key_path("standard")] and
@@ -875,28 +875,28 @@ class KeyTests(Entry):
 
     def test_the_other_editions_key_has_its_own_fixed_name(self):
         self.assertEqual((addremove.key_name("standard"), addremove.key_name("advanced")),
-                         ("CodexAutoResume", "CodexAutoResumeAdvanced"))
-        addremove.register(self.home, "advanced", "1.2.3", "Codex Auto Resume Advanced")
+                         ("AgentAutoResume", "AgentAutoResumeAdvanced"))
+        addremove.register(self.home, "advanced", "1.2.3", "Agent Auto Resume Advanced")
         self.assertEqual(list(self.registry.keys), [addremove.key_path("advanced")])
-        self.assertEqual(self.values("advanced")["DisplayName"], "Codex Auto Resume Advanced")
+        self.assertEqual(self.values("advanced")["DisplayName"], "Agent Auto Resume Advanced")
 
     def test_an_update_rewrites_the_one_key_and_a_repeat_writes_nothing(self):
-        addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume")
+        addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume")
         writes = len(self.registry.writes)
-        self.assertEqual(addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume"), [])
+        self.assertEqual(addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume"), [])
         self.assertEqual(len(self.registry.writes), writes, "the same entry is not written again")
-        self.assertEqual(addremove.register(self.home, "standard", "1.2.4", "Codex Auto Resume"), ["wrote CodexAutoResume"])
+        self.assertEqual(addremove.register(self.home, "standard", "1.2.4", "Agent Auto Resume"), ["wrote AgentAutoResume"])
         self.assertEqual(self.values()["DisplayVersion"], "1.2.4")
         self.assertEqual(len(self.registry.keys), 1)
 
     def test_an_edition_change_leaves_exactly_one_key(self):
-        addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume")
-        done = addremove.register(self.home, "advanced", "1.2.3", "Codex Auto Resume Advanced")
-        self.assertEqual(done, ["wrote CodexAutoResumeAdvanced", "removed CodexAutoResume"])
+        addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume")
+        done = addremove.register(self.home, "advanced", "1.2.3", "Agent Auto Resume Advanced")
+        self.assertEqual(done, ["wrote AgentAutoResumeAdvanced", "removed AgentAutoResume"])
         self.assertEqual(list(self.registry.keys), [addremove.key_path("advanced")])
-        done = addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume")
+        done = addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume")
         self.assertEqual(list(self.registry.keys), [addremove.key_path("standard")])
-        self.assertEqual(done, ["wrote CodexAutoResume", "removed CodexAutoResumeAdvanced"])
+        self.assertEqual(done, ["wrote AgentAutoResume", "removed AgentAutoResumeAdvanced"])
 
     def test_nothing_is_written_without_a_kept_uninstaller_or_a_known_version(self):
         (self.home / "uninstall" / "install.ps1").unlink()
@@ -922,7 +922,7 @@ class KeyTests(Entry):
         shutil.rmtree(self.home / "uninstall")
         self.junction(self.home / "uninstall", outside)
         self.assertTrue(addremove.kept_script(self.home).is_file(), "is_file() follows it: the thing to refuse")
-        self.assertEqual(addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume"), [])
+        self.assertEqual(addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume"), [])
         self.assertEqual(self.registry.keys, {})
 
     def test_a_junction_in_the_place_of_the_kept_script_gets_no_entry_either(self):
@@ -930,7 +930,7 @@ class KeyTests(Entry):
         outside.mkdir()
         (self.home / "uninstall" / "install.ps1").unlink()
         self.junction(self.home / "uninstall" / "install.ps1", outside)
-        self.assertEqual(addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume"), [])
+        self.assertEqual(addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume"), [])
         self.assertEqual(self.registry.keys, {})
 
     def test_an_ordinary_kept_folder_and_script_are_plain(self):
@@ -940,7 +940,7 @@ class KeyTests(Entry):
     def test_the_display_name_is_the_installed_manifests_and_the_publisher_is_the_plugin_author(self):
         manifest = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8-sig"))
         self.assertEqual(addremove.display_name(ROOT / ".codex-plugin" / "plugin.json"), manifest["interface"]["displayName"])
-        self.assertEqual(addremove.display_name(ROOT / "no-such-manifest.json"), "Codex Auto Resume")
+        self.assertEqual(addremove.display_name(ROOT / "no-such-manifest.json"), "Agent Auto Resume")
         self.assertEqual(addremove.PUBLISHER, manifest["author"]["name"])
 
 
@@ -949,15 +949,15 @@ class ProvenanceTests(Entry):
     """Only a key that can be proved this installation's is overwritten or deleted."""
 
     def foreign(self, **changes):
-        addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume")
+        addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume")
         key = self.registry.keys[addremove.key_path("standard")]
         for name, value in changes.items():
             key[name] = (value, FakeWinreg.REG_SZ)
         return dict(key)
 
     def test_unregister_removes_this_installations_key(self):
-        addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume")
-        self.assertEqual(addremove.unregister(self.home), ["CodexAutoResume"])
+        addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume")
+        self.assertEqual(addremove.unregister(self.home), ["AgentAutoResume"])
         self.assertEqual(self.registry.keys, {})
         self.assertEqual(addremove.unregister(self.home), [], "nothing to remove is not an error")
 
@@ -984,15 +984,15 @@ class ProvenanceTests(Entry):
         other = Path(self.temp.name) / "other-home"
         self.registry.keys[addremove.key_path("standard")] = {
             "InstallLocation": (str(other), 1), "UninstallString": ("x", 1)}
-        addremove.register(self.home, "advanced", "1.2.3", "Codex Auto Resume Advanced")
+        addremove.register(self.home, "advanced", "1.2.3", "Agent Auto Resume Advanced")
         self.assertIn(addremove.key_path("standard"), self.registry.keys)
 
     def test_no_other_key_is_ever_touched(self):
         unrelated = {r"Software\Microsoft\Windows\CurrentVersion\Uninstall\SomethingElse": {"DisplayName": ("x", 1)},
-                     startup.RUN_KEY: {"CodexAutoResume": ("run", 1)}}
+                     startup.RUN_KEY: {"AgentAutoResume": ("run", 1)}}
         self.registry.keys.update({key: dict(value) for key, value in unrelated.items()})
-        addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume")
-        addremove.register(self.home, "advanced", "1.2.3", "Codex Auto Resume Advanced")
+        addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume")
+        addremove.register(self.home, "advanced", "1.2.3", "Agent Auto Resume Advanced")
         addremove.unregister(self.home)
         self.assertEqual(self.registry.keys, unrelated)
         self.assertEqual(set(self.registry.writes), {addremove.key_path("standard"), addremove.key_path("advanced")})
@@ -1004,7 +1004,7 @@ class WiringTests(Entry):
 
     def test_the_engines_uninstall_removes_the_entry_and_says_so(self):
         from codex_auto_resume import cli, shortcut
-        addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume")
+        addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume")
         out = io.StringIO()
         with patch.object(shortcut, "uninstall", return_value=False), patch.dict(
                 os.environ, {"LOCALAPPDATA": str(Path(self.temp.name) / "none"),
@@ -1027,7 +1027,7 @@ class WiringTests(Entry):
         return code, out.getvalue()
 
     def test_asked_to_keep_the_entry_the_engines_uninstall_leaves_it_for_the_installer(self):
-        addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume")
+        addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume")
         code, out = self.uninstall(**{addremove.KEEP_ENTRY_ENV: "1"})
         self.assertEqual(code, 0, out)
         self.assertIn(addremove.key_path("standard"), self.registry.keys, "the engine removed it early")
@@ -1071,7 +1071,7 @@ class RemoveEntryTests(Entry):
         return code, out.getvalue().strip()
 
     def test_the_entry_and_the_kept_uninstaller_are_both_taken_away(self):
-        addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume")
+        addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume")
         code, out = self.remove()
         self.assertEqual((code, out), (0, "entry: removed"))
         self.assertEqual(self.registry.keys, {})
@@ -1079,7 +1079,7 @@ class RemoveEntryTests(Entry):
         self.assertEqual(self.remove(), (0, "entry: none"))
 
     def test_an_entry_of_another_installation_stays_and_so_does_what_is_not_ours(self):
-        addremove.register(self.home, "standard", "1.2.3", "Codex Auto Resume")
+        addremove.register(self.home, "standard", "1.2.3", "Agent Auto Resume")
         key = self.registry.keys[addremove.key_path("standard")]
         key["InstallLocation"] = (str(Path(self.temp.name) / "other"), 1)
         (self.home / "uninstall" / "notes.txt").write_text("not ours", encoding="utf-8")

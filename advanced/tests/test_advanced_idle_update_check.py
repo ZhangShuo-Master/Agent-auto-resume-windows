@@ -118,8 +118,8 @@ class RunTests(unittest.TestCase):
         self.script.write_text("# not run\n", encoding="utf-8")
         for patched in (patch.object(subprocess, "Popen", self.Process),
                         patch("codex_auto_resume.pwsh.executable", lambda: r"C:\Windows\System32\psh.exe"),
-                        patch.dict("os.environ", {"CODEX_AUTO_RESUME_UPDATING_DASHBOARD": "1",
-                                                  "CODEX_AUTO_RESUME_PROGRESS_LINES": "1"})):
+                        patch.dict("os.environ", {"AGENT_AUTO_RESUME_UPDATING_DASHBOARD": "1",
+                                                  "AGENT_AUTO_RESUME_PROGRESS_LINES": "1"})):
             patched.start()
             self.addCleanup(patched.stop)
 

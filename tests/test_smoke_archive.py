@@ -65,7 +65,7 @@ home = Path(sys.argv[1])
 
 _WRITE = _GUARD + """\
 startup.install(startup.command_line(home / "src" / "auto_resume.py", home))
-startup.register_aumid(home / "codex-auto-resume.ico")
+startup.register_aumid(home / "agent-auto-resume.ico")
 startup.install_protocol(startup.protocol_command_line(home / "src" / "auto_resume.py", home))
 shortcut.install(target=sys.executable, description="smoke isolation test")
 print(json.dumps({"start menu entry": str(shortcut.shortcut_path())}))
@@ -165,17 +165,17 @@ class ContractTests(unittest.TestCase):
         base = {"PATH": r"C:\Windows", "SystemRoot": r"C:\Windows", "TEMP": r"C:\t",
                 "USERPROFILE": r"C:\Users\someone", "APPDATA": r"C:\Users\someone\AppData\Roaming",
                 "LOCALAPPDATA": r"C:\Users\someone\AppData\Local", "CODEX_HOME": r"C:\c",
-                "CODEX_AUTO_RESUME_HOME": r"C:\Users\someone\.codex-auto-resume",
+                "AGENT_AUTO_RESUME_HOME": r"C:\Users\someone\.agent-auto-resume",
                 "codex_auto_resume_codex_exe": r"C:\codex.exe"}
         with tempfile.TemporaryDirectory() as workspace:
             child = smoke.child_environment(workspace, base)
             for name in smoke.REDIRECTED:
                 self.assertTrue(smoke._inside(child[name], workspace), name)
-            self.assertEqual([name for name in child if name.upper().startswith("CODEX_AUTO_RESUME")],
+            self.assertEqual([name for name in child if name.upper().startswith("AGENT_AUTO_RESUME")],
                              [smoke.DESKTOP_ENV], "only the run's own Desktop, which is in the workspace")
             for name in ("PATH", "SystemRoot", "TEMP"):
                 self.assertEqual(child[name], base[name])
-        self.assertIn("CODEX_AUTO_RESUME_HOME", base, "the caller's mapping is not changed")
+        self.assertIn("AGENT_AUTO_RESUME_HOME", base, "the caller's mapping is not changed")
 
     def test_every_command_of_the_archive_goes_through_the_bootstrap(self):
         tree = ast.parse(SCRIPT.read_text(encoding="utf-8"))

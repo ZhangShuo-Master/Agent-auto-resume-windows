@@ -38,13 +38,13 @@ class ScriptWaitTests(unittest.TestCase):
 
     def test_the_setup_window_says_still_running_and_a_console_waits_as_it_did(self):
         body = block(SETUP, "static int Install(string folder")
-        self.assertIn("heard != null && waited.ElapsedMilliseconds >= CodexAutoResume.InstallerFlow.ScriptMilliseconds", body)
-        self.assertIn("return CodexAutoResume.InstallerFlow.StillRunning;", body)
+        self.assertIn("heard != null && waited.ElapsedMilliseconds >= AgentAutoResume.InstallerFlow.ScriptMilliseconds", body)
+        self.assertIn("return AgentAutoResume.InstallerFlow.StillRunning;", body)
         self.assertNotIn(".Kill(", body)
 
     def test_the_folder_a_script_still_runs_from_is_not_removed(self):
         body = block(SETUP, "static int InstallFrom(byte[] archive")
-        self.assertIn("stillRunning = code == CodexAutoResume.InstallerFlow.StillRunning;", body)
+        self.assertIn("stillRunning = code == AgentAutoResume.InstallerFlow.StillRunning;", body)
         self.assertIn("bool removed = stillRunning || folder.Remove();", body)
 
 

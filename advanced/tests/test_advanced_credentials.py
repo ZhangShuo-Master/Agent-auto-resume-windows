@@ -86,7 +86,7 @@ class SeamTests(ac.AdvancedCase):
         kept = Kept()
         secrets = self.secrets(kept)
         secrets.write("test_wake", "token", "s3cret")
-        self.assertEqual(kept.entries, {"CodexAutoResume/advanced/test_wake/token": "s3cret"})
+        self.assertEqual(kept.entries, {"AgentAutoResume/advanced/test_wake/token": "s3cret"})
         self.assertEqual(secrets.read("test_wake", "token"), "s3cret")
         self.assertTrue(secrets.delete("test_wake", "token"))
         self.assertIsNone(secrets.read("test_wake", "token"))
@@ -107,10 +107,10 @@ class SeamTests(ac.AdvancedCase):
         advapi32 = Advapi32()
         secrets = self.secrets(WindowsCredentials(advapi32))
         secrets.write("test_wake", "token", "s3crët")
-        target = "CodexAutoResume/advanced/test_wake/token"
+        target = "AgentAutoResume/advanced/test_wake/token"
         self.assertEqual(advapi32.written[target],
                          (credentials.CRED_TYPE_GENERIC, credentials.CRED_PERSIST_LOCAL_MACHINE,
-                          "codex-auto-resume", "s3crët".encode("utf-8")))
+                          "agent-auto-resume", "s3crët".encode("utf-8")))
         self.assertEqual(secrets.read("test_wake", "token"), "s3crët")
         self.assertEqual(advapi32.freed, 1)
         self.assertTrue(secrets.delete("test_wake", "token"))

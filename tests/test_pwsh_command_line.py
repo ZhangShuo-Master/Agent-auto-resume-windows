@@ -33,8 +33,8 @@ ADVANCED = ROOT / "advanced" / "src" / "codex_auto_resume_advanced"
 # The first line of every probe: what PowerShell received, compared with what was sent, and parsed again.
 CHECK = ("$received = $MyInvocation.MyCommand.Definition; $tokens = $null; $errors = $null; "
          "$null = [System.Management.Automation.Language.Parser]::ParseInput($received, [ref]$tokens, [ref]$errors); "
-         "if ($errors.Count -eq 0 -and $received -ceq $env:CODEX_AUTO_RESUME_ARG_EXPECT) { exit 41 }; "
-         "[System.IO.File]::WriteAllText($env:CODEX_AUTO_RESUME_ARG_OUT, $received, "
+         "if ($errors.Count -eq 0 -and $received -ceq $env:AGENT_AUTO_RESUME_ARG_EXPECT) { exit 41 }; "
+         "[System.IO.File]::WriteAllText($env:AGENT_AUTO_RESUME_ARG_OUT, $received, "
          "(New-Object System.Text.UTF8Encoding $false)); exit 42\n")
 
 AWKWARD = (

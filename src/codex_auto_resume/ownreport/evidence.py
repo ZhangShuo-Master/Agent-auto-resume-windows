@@ -1,7 +1,7 @@
 """What a compatibility report says of records already read: pure, and counted as
 codex-compat-reporter counts it.
 
-The report's format is the maintainer's own (`codex-auto-resume-compat-evidence/1`), and
+The report's format is the maintainer's own (`agent-auto-resume-compat-evidence/1`), and
 codex-compat-reporter 1.5.0 writes it today (codex_compat_report.py, `build`). Every report this
 product writes of this PC's own records - the Dashboard's, in either edition (v0.6.19) - writes the
 same body of the same records, so every rule here is that program's, in its order and to the

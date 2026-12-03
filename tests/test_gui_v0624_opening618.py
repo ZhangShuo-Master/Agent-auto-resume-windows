@@ -48,7 +48,7 @@ $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
 $utf8 = New-Object Text.UTF8Encoding $false
 $work = [string]$env:CAR_WORK
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $out = @{ states = @{} }
 try {
     $out.constants = @{
@@ -74,15 +74,15 @@ try {
     # The rows as FitOverview gave them at the opening size, in a window made taller until the band under them (past the
     # page's padding) is exactly `want` device pixels: the audit must be quiet at the most it allows and speak a pixel
     # past it. At this machine's scale, in English, with the fullest reply.
-    $json = $assembly.GetType('CodexAutoResume.Json', $true)
+    $json = $assembly.GetType('AgentAutoResume.Json', $true)
     $parse = $json.GetMethod('Parse', $static)
     $materialise = $form.GetMethod('Materialise', $static)
     $systemScale = [double]$form.GetField('SystemScale', $static).GetValue($null)
     $english = $parse.Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $work 'strings-en.json'), $utf8)))
     $snapshot = $parse.Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $work 'snapshot.json'), $utf8)))
     $nowhere = [string](Join-Path $work 'nowhere')
-    $bridgeType = $assembly.GetType('CodexAutoResume.Bridge', $true)
-    $persistentType = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
+    $bridgeType = $assembly.GetType('AgentAutoResume.Bridge', $true)
+    $persistentType = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
     $three = @($form.GetConstructors($instance) | Where-Object { $_.GetParameters().Count -eq 3 })[0]
     $px = $form.GetMethod('Px', $instance)
     function Get-Band([int]$more) {
@@ -133,7 +133,7 @@ class OpeningBandTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(layout.CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                         *[str(path) for path in guiscan.sources()]],

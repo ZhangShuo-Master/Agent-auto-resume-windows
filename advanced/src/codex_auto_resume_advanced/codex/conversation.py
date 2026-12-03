@@ -38,7 +38,7 @@ TEXTS = ("SELECT item_type, item_json FROM thread_items WHERE thread_id=? AND tu
          "ORDER BY rollout_ordinal")
 COUNTS = "SELECT item_type, count(*) FROM thread_items WHERE thread_id=? AND turn_id=? GROUP BY item_type"
 STATEMENTS = (LAST_TURNS, TEXTS, COUNTS)
-MARKER = re.compile(r"\s*\[codex-auto-resume:[0-9a-f]{16}\]\s*$")
+MARKER = re.compile(r"\s*\[agent-auto-resume:[0-9a-f]{16}\]\s*$")
 STATUSES = ("completed", "failed", "interrupted", "inProgress")
 
 

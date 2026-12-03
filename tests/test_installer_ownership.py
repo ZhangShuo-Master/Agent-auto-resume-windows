@@ -4,8 +4,8 @@ The installer is PowerShell, and PowerShell is where the destructive operations 
 deleting `app/` and `runtime/`, sweeping `*.old-*`, purging `config/` and `logs/`,
 force-stopping a running MCP launcher, removing a Codex marketplace. Every one of those
 used to act on a *name* - a directory called `app` under whatever `$InstallHome` pointed
-at, a process called `codex-auto-resume-mcp.exe`, a marketplace called
-`codex-auto-resume-windows` - and a name is not ownership.
+at, a process called `agent-auto-resume-mcp.exe`, a marketplace called
+`agent-auto-resume-windows` - and a name is not ownership.
 
 These tests drive the real functions out of `build/install/install.ps1` rather than a copy of
 them, by extracting the helper block and dot-sourcing it into a throwaway PowerShell
@@ -125,14 +125,28 @@ class InstallHomeProvenanceTests(unittest.TestCase):
         home = self.root / "legacy"
         paths = self.paths(home)
         paths.ensure()
-        self.assertFalse((home / ".owned-by-codex-auto-resume").exists())
+        self.assertFalse((home / ".owned-by-agent-auto-resume").exists())
         self.assertTrue(paths.owns_home())
 
     def test_a_runtime_record_naming_this_home_qualifies(self):
         home = self.root / "recorded"
         home.mkdir()
-        (home / "runtime.json").write_text(json.dumps({"home": str(home)}), encoding="utf-8")
+        (home / "runtime.json").write_text(json.dumps({"plugin_name": "agent-auto-resume", "home": str(home)}), encoding="utf-8")
         self.assertTrue(self.paths(home).owns_home())
+
+    def test_original_application_cannot_be_claimed_or_removed(self):
+        home = self.root / "upstream"
+        home.mkdir()
+        record = home / "runtime.json"
+        record.write_text(json.dumps({"home": str(home), "plugin_name": "codex-auto-resume"}), encoding="utf-8")
+        paths = self.paths(home)
+        self.assertFalse(paths.owns_home())
+        (home / ".owned-by-codex-auto-resume").touch()
+        self.assertFalse(paths.claim_home())
+        self.assertFalse(paths.owns_home())
+        with self.assertRaisesRegex(RuntimeError, "another application"):
+            paths.ensure()
+        self.assertFalse((home / "config").exists())
 
     def test_a_runtime_record_naming_somewhere_else_does_not(self):
         home = self.root / "lying"
@@ -305,7 +319,7 @@ class ProcessOwnershipTests(unittest.TestCase):
     """A process name is not ownership.
 
     The installer force-stops MCP launchers so that Codex releases the files it holds
-    open. It used to match on `Name='codex-auto-resume-mcp.exe'` alone, so anything
+    open. It used to match on `Name='agent-auto-resume-mcp.exe'` alone, so anything
     else running under that filename - another installation, a build, a test fixture -
     was killed by an unrelated install.
 
@@ -319,7 +333,7 @@ class ProcessOwnershipTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.foreign_dir = self.root / "somewhere-else"
         self.foreign_dir.mkdir()
-        self.foreign = self.foreign_dir / "codex-auto-resume-mcp.exe"
+        self.foreign = self.foreign_dir / "agent-auto-resume-mcp.exe"
         shutil.copyfile(Path(os.environ["SystemRoot"]) / "System32" / "cmd.exe", self.foreign)
 
     def start(self, executable: Path) -> subprocess.Popen:
@@ -372,7 +386,7 @@ class ProcessOwnershipTests(unittest.TestCase):
         installation = self.root / "home"
         mcp = installation / "app" / "mcp"
         mcp.mkdir(parents=True)
-        ours = mcp / "codex-auto-resume-mcp.exe"
+        ours = mcp / "agent-auto-resume-mcp.exe"
         shutil.copyfile(self.foreign, ours)
         process = self.start(ours)
         self.assertIsNone(process.poll(), "the fixture process died before it was checked")
@@ -417,12 +431,12 @@ class ArgumentQuotingTests(unittest.TestCase):
 
     def test_a_home_with_a_space_survives(self):
         self.round_trip(["plugin", "marketplace", "add",
-                         r"C:\Users\Example User\.codex-auto-resume\app"])
+                         r"C:\Users\Example User\.agent-auto-resume\app"])
 
     def test_a_folder_with_spaces_and_a_dash_survives(self):
         # `OneDrive - Company` also injects a bare `-` into option parsing when unquoted.
         self.round_trip(["plugin", "marketplace", "add",
-                         r"C:\Users\Example User\OneDrive - Company\.codex-auto-resume\app"])
+                         r"C:\Users\Example User\OneDrive - Company\.agent-auto-resume\app"])
 
     def test_a_trailing_backslash_does_not_swallow_the_next_argument(self):
         self.round_trip(["plugin", "marketplace", "add", "D:\\", "extra"])
@@ -432,10 +446,10 @@ class ArgumentQuotingTests(unittest.TestCase):
 
     def test_a_unicode_path_survives(self):
         self.round_trip(["plugin", "marketplace", "add",
-                         "C:\\Users\\\uc0ac\uc6a9\uc790 \uc774\ub984\\.codex-auto-resume\\app"])
+                         "C:\\Users\\\uc0ac\uc6a9\uc790 \uc774\ub984\\.agent-auto-resume\\app"])
 
     def test_the_ordinary_case_is_unchanged(self):
-        self.round_trip(["plugin", "add", "codex-auto-resume@codex-auto-resume-windows"])
+        self.round_trip(["plugin", "add", "agent-auto-resume@agent-auto-resume-windows"])
 
 
 class UninstallVerifierTests(unittest.TestCase):
@@ -459,7 +473,7 @@ class UninstallVerifierTests(unittest.TestCase):
 
     def run_engine(self, script: Path, home: Path) -> subprocess.CompletedProcess:
         environ = dict(os.environ)
-        environ["CODEX_AUTO_RESUME_PLUGIN_HOME"] = str(home)
+        environ["AGENT_AUTO_RESUME_PLUGIN_HOME"] = str(home)
         environ["PYTHONPATH"] = str(ROOT / "src")
         return subprocess.run([sys.executable, str(script), "verify-home"],
                               capture_output=True, text=True, encoding="utf-8",
@@ -535,7 +549,7 @@ class InstallHomeClaimTests(unittest.TestCase):
 
     def claim(self, home: Path) -> subprocess.CompletedProcess:
         environ = dict(os.environ)
-        environ["CODEX_AUTO_RESUME_PLUGIN_HOME"] = str(home)
+        environ["AGENT_AUTO_RESUME_PLUGIN_HOME"] = str(home)
         environ["PYTHONPATH"] = str(ROOT / "src")
         return subprocess.run([sys.executable, str(ROOT / "scripts" / "plugin_setup.py"),
                                "claim-home"],
@@ -649,7 +663,7 @@ class InstallerDeletionRoutingTests(unittest.TestCase):
     def test_the_uninstall_keeps_its_proof_until_the_last_step_can_fail(self):
         text = self.source()
         stuck = text.index("Fail 'Some program files are still in use")
-        marker = text.index("'runtime.json', '.owned-by-codex-auto-resume'")
+        marker = text.index("'runtime.json', '.owned-by-agent-auto-resume'")
         self.assertLess(stuck, marker,
                         "deleting the proof before a step that can abort makes the "
                         "advised retry refuse the half-deleted installation")

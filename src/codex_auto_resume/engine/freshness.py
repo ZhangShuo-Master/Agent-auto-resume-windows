@@ -41,12 +41,17 @@ class FreshnessMixin:
         return named if isinstance(named, str) and named in machine.REASONS and named.startswith(
             "app_server_unmatched") else "app_server_unmatched"
 
-    def usage(self):
+    def usage(self, thread_id=None):
         now = self.clock()
         # v0.6.18: a clock set back (a manual change, an NTP step) ends a cached reading too.
         if self._usage_cache is None or not 0 <= now - self._usage_cache[0] <= 30:
             self._usage_cache = (now, self.backend.usage())
-        return self._usage_cache[1]
+        reading = self._usage_cache[1]
+        if thread_id is not None and isinstance(reading, dict):
+            scoper = getattr(self.backend, "usage_for_thread", None)
+            if callable(scoper):
+                return scoper(reading, thread_id)
+        return reading
 
     def _schedule_gate(self, row, vector, now, quiet_until):
         """The schedule gate for `row`, and the record it is for: a usage reset still ahead is first put to
@@ -82,7 +87,7 @@ class FreshnessMixin:
         source = self.store.usage_check_taken(key)
         try:
             # A reading of the last 30 seconds answers it (C9): a Rescan's requests, one per recovery, are one reading.
-            available = self.usage().get("available")
+            available = self.usage(row["thread_id"]).get("available")
         except Exception:
             available = None
         read = ("usage_available" if available is True else "usage_unavailable" if available is False

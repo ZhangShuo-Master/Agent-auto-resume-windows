@@ -152,7 +152,7 @@ class ResendMixin:
         if (self.store.recent_claim_count(thread, now - 86400) >= self.options["max_submissions_per_thread_per_day"]
                 or (recent and now - max(recent) < self.options["thread_cooldown_seconds"])
                 or self._holds("attempt_budget", row, vector) or self.offline()
-                or self.usage().get("available") is not True):
+                or self.usage(row["thread_id"]).get("available") is not True):
             return
         vector["usage"] = machine.gate(machine.PASS)
         if self._holds("usage", row, vector) or self._guarded(row, vector, now):

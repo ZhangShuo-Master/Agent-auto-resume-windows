@@ -28,7 +28,7 @@ filer, reader = base.filer, base.reader
 
 CONTRIBUTORS = """# Contributors
 
-## songyb111-gachon
+## ZhangShuo-Master
 
 Project creator and maintainer.
 
@@ -211,7 +211,7 @@ class FilingCreditTests(CreditCase):
                                              "README.md": THANKS.encode()}.get, "KANO0222", VERSION), {})
 
     def test_a_bot_or_the_owner_is_never_credited(self):
-        for login in ("songyb111-gachon", "SONGYB111-GACHON", "github-actions[bot]", "dependabot[bot]"):
+        for login in ("ZhangShuo-Master", "ZHANGSHUO-MASTER", "github-actions[bot]", "dependabot[bot]"):
             with self.subTest(login=login):
                 self.assertFalse(filer.credit_login(login))
         self.assertTrue(filer.credit_login("User7"))
@@ -403,12 +403,12 @@ class WriteStepCreditTests(CreditCase):
 
     def test_a_korean_credit_for_the_owner_is_refused(self):
         """The W7 review's C4: the English step refuses the owner; the Korean ones do too, by their own check."""
-        owner = "- [@songyb111-gachon](https://github.com/songyb111-gachon) 님은 Codex %s에서 호환성을 보고해 주셨습니다." % VERSION
+        owner = "- [@ZhangShuo-Master](https://github.com/ZhangShuo-Master) 님은 Codex %s에서 호환성을 보고해 주셨습니다." % VERSION
         user = "- [@User7](https://github.com/User7) 님은 Codex %s에서 호환성을 보고해 주셨습니다." % VERSION
         for name, data in (
                 (filer.CONTRIBUTORS_KO, CONTRIBUTORS_KO.replace("\n\n## AI", "\n" + user + "\n" + owner + "\n\n## AI")),
                 (filer.THANKS_KO, THANKS_KO.replace(" 님 등)", ", [@User7](https://github.com/User7), "
-                                                             "[@Songyb111-Gachon](https://github.com/Songyb111-Gachon) 님 등)"))):
+                                                             "[@Zhangshuo-Master](https://github.com/Zhangshuo-Master) 님 등)"))):
             with self.subTest(name):
                 self.setUp()
                 self.forged_dev({name: data.encode("utf-8")}, shared=True)

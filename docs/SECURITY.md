@@ -52,7 +52,8 @@ belongs to that vendor's own reporting process, not here.
   failure carries no structured error at all is its message matched against a short fixed list of
   transport failures. Either way, only the category name is kept.
 - Its own state and settings.
-- Windows process and Restart Manager information needed to identify the desktop app and its engine.
+- Windows process and Restart Manager information needed to identify the desktop app and its engine, plus Antigravity SQLite state (`conversation_summaries.db`, `conversations/<uuid>.db`, read-only `mode=ro`), presence lockfiles, `daemon/hub_*.json` metadata, and loopback `127.0.0.1` TCP listener PID ownership (`iphlpapi!GetExtendedTcpTable`).
+- **Loopback IPC for Google Antigravity**: `src/codex_auto_resume/antigravity/loopback.py` is restricted client-only `http.client.HTTPConnection` locked to `127.0.0.1` for an explicit five-RPC allowlist (`GetStatus`, `RetrieveUserQuotaSummary`, `GetAllCascadeTrajectories`, `SendUserCascadeMessage`, `DeleteQueuedUserInputStep`) with redirects refused; `src/codex_auto_resume/antigravity/usage.py` runs only `agy.exe usage --json` with `ANTIGRAVITY_DISABLE_TELEMETRY=1` and `CREATE_NO_WINDOW`.
 
 No prompt, assistant or tool content is kept in its state or written to its main log, apart from
 the conversation title Codex shows, which may be derived from your first message: notifications
@@ -106,7 +107,7 @@ and caches, as any Codex process does.
 shortcut, a shortcut on the Desktop only if you asked for one, the sign-in autostart value unless you decline it, the notification sender identity
 Windows requires before it will draw a toast at all, and the handler for the notification
 button's own URL scheme, and, from v0.6.16, the entry in Windows' Add or remove programs: one per-user key
-under `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall` (`CodexAutoResume`; the other edition's adds its
+under `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall` (`AgentAutoResume`; the other edition's adds its
 word), naming this version and folder and the command that removes it, with a copy of the installer's own
 uninstall, `uninstall\install.ps1`, kept in the installation for that command to name. Through the `codex plugin`
 CLI it also registers a local plugin
@@ -120,7 +121,7 @@ described below.
 Dashboard to close has that window write its page and position to `config\reopen-after-update-<process id>.txt`,
 which the installer reads once to open the new version where it was and deletes. The uninstall that Settings >
 Apps starts copies the Dashboard program into a new folder of its own in the temporary folder,
-`%TEMP%\CodexAutoResume-Uninstall-<random>`, so that the installation can be deleted while the window shows it;
+`%TEMP%\AgentAutoResume-Uninstall-<random>`, so that the installation can be deleted while the window shows it;
 the folder is removed once the copy has ended.
 
 **Never reads**: `auth.json`, tokens, cookies, authorization headers, or process memory. The Codex
@@ -191,7 +192,7 @@ them `thread/goal/set`, `thread/queue/add` with words this product wrote, and `t
   From v0.6.11 the same press asks one more question once github.com has answered, because
   `releases/latest` never names a pre-release: one unauthenticated `GET` to GitHub's list of this
   repository's ten newest releases
-  (`api.github.com/repos/songyb111-gachon/codex-auto-resume-windows/releases?per_page=10`), with no
+  (`api.github.com/repos/ZhangShuo-Master/Agent-auto-resume-windows/releases?per_page=10`), with no
   redirect followed and nothing about the machine in it. It is the one body the update check
   parses, and it is read for one thing: the newest published pre-release - not a draft, tagged
   `vMAJOR.MINOR.PATCH-alpha` or `-beta` with a stage's number - that is newer than both the version
@@ -220,7 +221,7 @@ them `thread/goal/set`, `thread/queue/add` with words this product wrote, and `t
   an older version or the other edition and refused for anything else, so a stray `-Force` never
   widens a pick. The archive is downloaded, checked against its pin or its published `.sha256`,
   tested and unpacked as every install's is, and only then is the install lock
-  (`Local\CodexAutoResume.Install`) taken; a lock held elsewhere installs nothing. For a version that
+  (`Local\AgentAutoResume.Install`) taken; a lock held elsewhere installs nothing. For a version that
   reads an older state, the installed version's own `downgrade-state --to <that version's schema> --stop-watcher` then asks
   the watcher to stop and waits a minute at most - it is never killed, and a watcher that has not
   stopped gets nothing installed and the state left as it was, though the request stands and it may
@@ -272,7 +273,7 @@ them `thread/goal/set`, `thread/queue/add` with words this product wrote, and `t
   against the user's project and could run a script of the same name from it. The sign-in launcher
   starts the installed application; its fallback, for installations older than the application
   directory, searches Codex's plugin cache only under this product's own marketplace
-  (`codex-auto-resume-windows`), and the only other copy it will start is the one recorded when
+  (`agent-auto-resume-windows`), and the only other copy it will start is the one recorded when
   setup ran. If neither qualifies, the launcher logs that no engine was found and starts nothing.
   In v0.5.7 the skill gives the relative path, and the fallback accepts a same-named plugin from
   any marketplace in the cache.
@@ -310,7 +311,7 @@ them `thread/goal/set`, `thread/queue/add` with words this product wrote, and `t
   A guard's hold is a hold like any other: the claim and the last look before the send refuse it, and
   only Let it continue, bound to the exact record, lets it go. Each is off by default.
 - **An administrator's policy keys only hold back.** From v0.6.11 seven values under
-  `Software\Policies\CodexAutoResume`, in `HKEY_LOCAL_MACHINE` or `HKEY_CURRENT_USER`, are read and
+  `Software\Policies\AgentAutoResume`, in `HKEY_LOCAL_MACHINE` or `HKEY_CURRENT_USER`, are read and
   never written - `startup.py` is still the only code that writes the registry - and applied after the
   settings are read, never to the file: they can pause recovery, force Observe only, turn off the update
   check or the status file, lower the attempts' ceiling, add quiet hours and, from v0.6.12, turn the power action off, and nothing else. Both
@@ -429,7 +430,7 @@ them `thread/goal/set`, `thread/queue/add` with words this product wrote, and `t
   interruption recoverable and every gate has passed, it is attached only to a recoverable
   kind of interruption, and it cannot skip a check or choose a different conversation.
 - **A notification button can cancel one recovery or open one page, and nothing else.** The
-  `codex-auto-resume:` handler accepts exactly three requests. `cancel` names one interruption
+  `agent-auto-resume:` handler accepts exactly three requests. `cancel` names one interruption
   by its opaque id, which has to match a real record, and can only stop a recovery. `open`,
   new in v0.6.3 for the **Open Dashboard** button, names one page from a fixed list -
   Overview, Pending, History, Statistics, Diagnostics or Settings - and opens it. It changes no
@@ -621,7 +622,7 @@ edition - and the setup window says so first; it offers a box, off unless ticked
   never made for the Codex in force, a compatibility grade of Failed here, Incompatible or Unknown,
   or a Codex version not yet known is shown in its statement as a warning, and turning it on
   confirms each warning shown. What still refuses is an administrator's policy: three values under
-  `Software\Policies\CodexAutoResume`, in `HKEY_LOCAL_MACHINE` or `HKEY_CURRENT_USER`, read and
+  `Software\Policies\AgentAutoResume`, in `HKEY_LOCAL_MACHINE` or `HKEY_CURRENT_USER`, read and
   never written - one says nothing may be on or watched, one that only the
   ids listed may be, and one that a capability may be watched and never on. Both places count, together they are
   the stricter, and a value or a key that cannot be understood reads as the strictest. Like the
@@ -846,7 +847,7 @@ under.
   another installation, setup stops before writing any of the per-user entries above and says so.
   By then the installer has already copied the files and registered the Codex plugin and
   marketplace, including the repointing described next. And if the marketplace name
-  `codex-auto-resume-windows` is already registered from a different source, installing removes
+  `agent-auto-resume-windows` is already registered from a different source, installing removes
   that registration and registers the name again, pointing at this installation, without checking
   what the old source was.
 - **Upgrading.** Before replacing its files, an upgrade asks a running watcher to stop through its
@@ -858,8 +859,8 @@ under.
   they hold the plugin's files open and Codex cannot update the plugin; Codex starts a fresh one
   when it needs it.
 - **Uninstalling: directories.** The installation root has to be one we created: it carries our
-  provenance marker (`.owned-by-codex-auto-resume`), or its `config/` does, or its `runtime.json`
-  names that very directory. The root can be pointed anywhere by `CODEX_AUTO_RESUME_PLUGIN_HOME`,
+  provenance marker (`.owned-by-agent-auto-resume`), or its `config/` does, or its `runtime.json`
+  names that very directory. The root can be pointed anywhere by `AGENT_AUTO_RESUME_PLUGIN_HOME`,
   so a directory that merely contains folders called `app`, `runtime`, `config` and `logs` is
   refused and nothing in it is touched. Every path deleted is then re-checked against the
   *canonical* root, with junctions and symlinks resolved, so a link inside the installation
@@ -875,7 +876,7 @@ under.
   of your own, uninstalling this product leaves your configuration exactly where it is and says
   so. If Codex refuses a removal, that is reported as a refusal, never as a removal.
 - **Uninstalling: registry and Start Menu.** The sign-in entry, the notification identity, the
-  Start Menu shortcut, the `codex-auto-resume:` handler and the Add or remove programs entry are per-user singletons that a second
+  Start Menu shortcut, the `agent-auto-resume:` handler and the Add or remove programs entry are per-user singletons that a second
   installation would overwrite, so each is removed only when it still belongs to the
   installation being removed. A shortcut on the Desktop is no singleton of ours, since the Desktop is yours: it is
   replaced or removed only when its file name is exact and its target is inside the installation, and any other is
@@ -928,9 +929,9 @@ version resource described below are new in v0.6.0.
   Every archive from v0.5.4 on also carries a GitHub build provenance attestation, which ties it
   to the workflow run and the commit that built it.
 - **Two editions, one attestation.** From v0.6.11 a release publishes each edition's archive
-  (`CodexAutoResume-vX.Y.Z-win-x64.zip`, `CodexAutoResume-Advanced-vX.Y.Z-win-x64.zip`) and each
-  one's setup program (`CodexAutoResume-Setup-vX.Y.Z.exe`,
-  `CodexAutoResume-Advanced-Setup-vX.Y.Z.exe`), each with its `.sha256`, and one attestation names
+  (`AgentAutoResume-vX.Y.Z-win-x64.zip`, `AgentAutoResume-Advanced-vX.Y.Z-win-x64.zip`) and each
+  one's setup program (`AgentAutoResume-Setup-vX.Y.Z.exe`,
+  `AgentAutoResume-Advanced-Setup-vX.Y.Z.exe`), each with its `.sha256`, and one attestation names
   all four as its subjects (`tests/test_workflow_privilege.py`). `scripts/release.json` pins the
   standard archive's digest under `sha256` and the advanced archive's under `advanced`, each version
   in both in the same commit on `main`, and each edition's bootstrap checks its own archive against
@@ -973,12 +974,12 @@ repository published is the checking described under *Release integrity* and bel
 If you download the archive yourself, verify it before extracting it. In PowerShell:
 
 ```powershell
-(Get-FileHash .\CodexAutoResume-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
+(Get-FileHash .\AgentAutoResume-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
 ```
 
 Compare the result, ignoring case, with the `.sha256` file published beside the archive, and with
 the digest pinned for that version in
-[`scripts/release.json`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/scripts/release.json)
+[`scripts/release.json`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/scripts/release.json)
 on the `main` branch. The pin reaches you by a different channel - a commit on `main`, not a
 release asset - so it is the comparison that does not rest on the release page alone. It is still
 in the same repository; a change to it is a new commit on `main`, visible in its history unless
@@ -987,20 +988,20 @@ may not be pinned yet. For v0.5.4 and later, you can also check the build proven
 the GitHub CLI:
 
 ```powershell
-gh attestation verify .\CodexAutoResume-vX.Y.Z-win-x64.zip `
-    --repo songyb111-gachon/codex-auto-resume-windows `
-    --signer-workflow songyb111-gachon/codex-auto-resume-windows/.github/workflows/release.yml `
+gh attestation verify .\AgentAutoResume-vX.Y.Z-win-x64.zip `
+    --repo ZhangShuo-Master/Agent-auto-resume-windows `
+    --signer-workflow ZhangShuo-Master/Agent-auto-resume-windows/.github/workflows/release.yml `
     --source-ref refs/tags/vX.Y.Z
 ```
 
 The advanced edition's archive, from v0.6.11, is checked the same way, under its own name
-(`CodexAutoResume-Advanced-vX.Y.Z-win-x64.zip`) and against its own pin, under `advanced` in the
+(`AgentAutoResume-Advanced-vX.Y.Z-win-x64.zip`) and against its own pin, under `advanced` in the
 same file; so is each setup program, against its `.sha256` and the attestation.
 
 `Install.cmd` checks nothing about the archive it came in; this step is the check. The plugin route
 does the SHA-256 comparison itself, except for a file passed with `-ArchivePath` for a version with
 no pin, as described under *Release integrity*.
-[`docs/VERIFY.md`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/VERIFY.md)
+[`docs/VERIFY.md`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/VERIFY.md)
 goes through each step, what the plugin route checks for you, and how to rebuild a release and
 compare. Archives up to and including v0.5.7 were not built reproducibly, so a rebuild of those tags
 is not expected to match them byte for byte.
@@ -1099,7 +1100,7 @@ From the later review, fixed in v0.6.0 (v0.5.7 still has each of these):
 - **Whatever sat at the payload root was copied into the installation home.** It was a wildcard
   copy, so a stray file in a release landed in the home under whatever name it carried,
   including the two this product reads as proof that the home is its own
-  (`.owned-by-codex-auto-resume`, `runtime.json`). From v0.6.0 the two files that belong there
+  (`.owned-by-agent-auto-resume`, `runtime.json`). From v0.6.0 the two files that belong there
   are copied by name, and a payload missing either fails the install before anything is moved.
 - **An upgrade switched automatic recovery back on, and put back a sign-in start that had been
   removed.** Plain `setup` runs the engine's `enable`, so upgrading over an installation whose

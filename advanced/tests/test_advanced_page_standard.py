@@ -41,7 +41,7 @@ class StandardWindowTests(unittest.TestCase):
         root = cls.work / "root"
         shutil.copytree(ROOT / "gui", root / "gui")
         shutil.copytree(ROOT / "advanced" / "gui", root / "advanced" / "gui")
-        for name in (".codex-plugin/plugin.json", "assets/codex-auto-resume.ico", "build/make_gui.ps1",
+        for name in (".codex-plugin/plugin.json", "assets/agent-auto-resume.ico", "build/make_gui.ps1",
                      "build/normalize_pe.py", "build/gui_stamp.py"):
             (root / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, root / name)
@@ -61,7 +61,7 @@ class StandardWindowTests(unittest.TestCase):
                 self.fail("build/make_gui.ps1 failed:\n" + (run.stderr or run.stdout)[-2000:])
         self.standard = (self.root / "build" / WINDOW).read_bytes()
         self.advanced = (self.root / "build" / "advanced" / WINDOW).read_bytes()
-        self.launcher = (self.root / "build" / "codex-auto-resume-mcp.exe").read_bytes()
+        self.launcher = (self.root / "build" / "agent-auto-resume-mcp.exe").read_bytes()
 
     def test_the_standard_window_holds_no_name_and_no_literal_of_the_page(self):
         tree = edition_audit.inventory(ROOT)

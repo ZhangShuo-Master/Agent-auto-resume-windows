@@ -1,4 +1,4 @@
-// The setup programs' window (v0.6.16): what a double-clicked CodexAutoResume-Setup-v<version>.exe shows instead of
+// The setup programs' window (v0.6.16): what a double-clicked AgentAutoResume-Setup-v<version>.exe shows instead of
 // a console. The window itself is the product's (gui/InstallerWindow.cs, gui/InstallerFlow.cs, drawn with the
 // window's [controls] in its [generated] palette - gui/window.sources); this file gives it what a setup program
 // has and the settings window would have given it: the archive's edition, version and words, this machine's
@@ -19,9 +19,9 @@ using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
-using CodexAutoResume;
+using AgentAutoResume;
 
-namespace CodexAutoResumeSetup
+namespace AgentAutoResumeSetup
 {
     internal delegate int Installing(IList<string> switches, Action<string> heard, Action<double> unpacked);
 
@@ -30,19 +30,19 @@ namespace CodexAutoResumeSetup
         internal const string Locales = "payload/app/src/codex_auto_resume/locales/";
         internal const string Manifest = "payload/app/.codex-plugin/plugin.json";
         internal const string Docs = "payload/app/docs/";
-        internal const string Dashboard = "CodexAutoResumeSettings.exe";
+        internal const string Dashboard = "AgentAutoResumeSettings.exe";
 
         // A stop said before there is a window: Windows' own message box, in English, as Setup.cs says it.
         internal static void Tell(string text)
         {
-            MessageBox.Show(text, "Codex Auto Resume", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(text, "Agent Auto Resume", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         internal static int Run(byte[] archive, string[] arguments, Installing install)
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            string home = InstallerFlow.HomeFrom(Environment.GetEnvironmentVariable("CODEX_AUTO_RESUME_PLUGIN_HOME"),
+            string home = InstallerFlow.HomeFrom(Environment.GetEnvironmentVariable("AGENT_AUTO_RESUME_PLUGIN_HOME"),
                                                  Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
             // The Dashboard's look: the theme, design and motion the installation here stores, as the Dashboard and the
             // uninstall window open in them - and where there is none, what the Dashboard does by default.
@@ -194,7 +194,7 @@ namespace CodexAutoResumeSetup
     }
 }
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// The setup program's stand-in for the settings window's scale (SettingsForm.DpiScale in gui/SettingsApp.cs),
     /// which the window's controls are drawn at: the display's, measured as the settings window measures it, times
@@ -264,7 +264,7 @@ namespace CodexAutoResume
                 var font = new Font(box.FontFamily, (float)(box.SizeInPoints * displayScale / SettingsForm.SystemScale),
                                     box.Style, GraphicsUnit.Point);
                 var words = new InstallerWords(Json.Parse(catalogJson) as Dictionary<string, object>, language);
-                string home = @"C:\Users\ExampleUser\.codex-auto-resume";
+                string home = @"C:\Users\ExampleUser\.agent-auto-resume";
                 var cases = new List<KeyValuePair<string, InstallerFlow>>();
                 cases.Add(Case("first", new InstallerFlow(InstallerFlow.Install, home, InstallerFlow.Standard, null, "0.6.16")));
                 cases.Add(Case("update", new InstallerFlow(InstallerFlow.Install, home, InstallerFlow.Advanced, InstallerFlow.Advanced, "0.6.16")));

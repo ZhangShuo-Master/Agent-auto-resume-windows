@@ -28,15 +28,15 @@ FORMATS = ("pstats", "collapsed", "flamegraph", "gecko", "heatmap")
 
 # What an installation, or a home a watcher has run in, holds; and the script starter() writes into a scratch folder this
 # tool made, which is how a folder of an earlier run is known again.
-STATE_MARKERS = (".owned-by-codex-auto-resume", "runtime.json")
+STATE_MARKERS = (".owned-by-agent-auto-resume", "runtime.json")
 OUR_SCRIPT = "profile_target.py"
 
 
 def real_homes() -> list:
     """Every folder that is, or may be, the person's real installation: the default one in their profile, and the one an
-    installation moved with CODEX_AUTO_RESUME_PLUGIN_HOME lives in."""
-    homes = [Path.home() / ".codex-auto-resume"]
-    moved = os.environ.get("CODEX_AUTO_RESUME_PLUGIN_HOME", "").strip()
+    installation moved with AGENT_AUTO_RESUME_PLUGIN_HOME lives in."""
+    homes = [Path.home() / ".agent-auto-resume"]
+    moved = os.environ.get("AGENT_AUTO_RESUME_PLUGIN_HOME", "").strip()
     if moved:
         homes.append(Path(moved))
     return homes

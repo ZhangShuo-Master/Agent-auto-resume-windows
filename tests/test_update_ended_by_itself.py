@@ -4,7 +4,7 @@ The v0.6.16 rule left every watcher that was not running before an update stoppe
 owner (2026-11-14) wants "stopped by the person" told apart from "ended by itself", and an end with a restart, a
 shutdown or a sign-out is expected, not a fault: it keeps the v0.6.16 rule. The heartbeat tells them apart (store
 watcher_status): every tick writes RUNNING, with the sign-in and the start of Windows it runs in; a watcher whose stop
-event is signalled - Stop watcher on the Dashboard or in the Codex panel, the tray's Stop, `codex-auto-resume stop` -
+event is signalled - Stop watcher on the Dashboard or in the Codex panel, the tray's Stop, `agent-auto-resume stop` -
 writes CLEAN as it exits, and the memory guard writes MEMORY_GUARD. A watcher ended from outside writes nothing:
 measured on this product's PC (2026-11-12/13), a fast-startup shutdown logged the session off and ended the watcher
 with no stop line. control/watcher.how_it_ended reads RUNNING left in this sign-in and start as UNEXPECTED, and one
@@ -190,13 +190,13 @@ class InstallerWordTests(unittest.TestCase):
     def call(self, setup_code):
         text = INSTALL.read_text(encoding="utf-8")
         stubs = ("function Invoke-Setup { param([string[]]$Arguments)\n"
-                 "    $script:heard = [string]$env:CODEX_AUTO_RESUME_SETUP_SAYS_STARTED_AGAIN\n"
+                 "    $script:heard = [string]$env:AGENT_AUTO_RESUME_SETUP_SAYS_STARTED_AGAIN\n"
                  "    $global:LASTEXITCODE = %d; return %d }\n" % (setup_code, setup_code))
         script = ("$setupArgs = @('setup', '--keep-state', '--watcher-was-stopped')\n$watcherWasRunning = $false\n"
                   + stubs + block(text, *self.CALL)
                   + "Write-Host ('AGAIN ' + $watcherStartedAgain + ' LEFT ' + $watcherLeftStopped + ' CODE ' + $code)\n"
                   + "Write-Host ('HEARD ' + $script:heard + ' AFTER '"
-                    " + [string]$env:CODEX_AUTO_RESUME_SETUP_SAYS_STARTED_AGAIN + '.')\n")
+                    " + [string]$env:AGENT_AUTO_RESUME_SETUP_SAYS_STARTED_AGAIN + '.')\n")
         return self.run_script(script)
 
     def test_the_call_asks_for_the_answer_and_reads_it_as_a_success(self):

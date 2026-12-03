@@ -1166,7 +1166,7 @@ from test_advanced_headless import SAVED, Server  # noqa: E402
 from test_advanced_model_fallback import Codes  # noqa: E402
 
 DEFAULT_MODEL = "the-default-model"
-WORDS = "Continue.\n\n[codex-auto-resume:0123456789abcdef]"
+WORDS = "Continue.\n\n[agent-auto-resume:0123456789abcdef]"
 
 
 class FallbackBesideHeadlessRunTests(ac.AdvancedCase):

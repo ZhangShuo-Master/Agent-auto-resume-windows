@@ -14,7 +14,8 @@ from pathlib import Path
 import re
 import time
 
-from .. import config, homefind, homes, managed, notice_kinds, settings
+from .. import antigravity_homes, config, homefind, homes, managed, notice_kinds, settings
+from ..antigravity import paths as ag_paths
 from ..store import StoreError
 from ..win import folderid, policykeys, userenv
 from .errors import ControlError, _thread_id
@@ -142,16 +143,25 @@ class SettingsMixin:
         kept = [kind for kind in stored if kind not in listed and kind not in written]
         return dict(changes, **{notice_kinds.FIELD: written + kept}) if kept else changes
 
-    @staticmethod
-    def _strict_homes(changes) -> None:
-        """v0.6.15-beta: the Codex homes as written, checked against the folders on this PC (homes.strict):
-        each one that can be watched, none the default home or another under a second name."""
-        if not isinstance(changes, dict) or homes.FIELD not in changes:
+    def _strict_homes(self, changes) -> None:
+        """v0.6.15-beta: the Codex and Antigravity homes as written, checked against the folders on this PC:
+        each one that can be watched, none a default home or another under a second name."""
+        if not isinstance(changes, dict):
             return
-        try:
-            homes.strict(changes[homes.FIELD], config.codex_home(), folderid.identity)
-        except ValueError as exc:
-            raise settings.SettingsError(str(exc)) from None
+        if homes.FIELD in changes:
+            try:
+                homes.strict(changes[homes.FIELD], config.codex_home(), folderid.identity)
+            except ValueError as exc:
+                raise settings.SettingsError(str(exc)) from None
+        if antigravity_homes.FIELD in changes:
+            current = settings.load(self.settings_path())
+            auto_disc = bool(changes.get(antigravity_homes.AUTO_DISCOVER,
+                                         current.get(antigravity_homes.AUTO_DISCOVER, True)))
+            defaults = ag_paths.discover_homes() if auto_disc else []
+            try:
+                antigravity_homes.strict(changes[antigravity_homes.FIELD], defaults, folderid.identity)
+            except ValueError as exc:
+                raise settings.SettingsError(str(exc)) from None
 
     def home_suggestion(self) -> dict:
         """v0.6.18: the Codex home Settings > Advanced offers to watch too (homefind.offer) - one this PC's Codex
@@ -175,7 +185,11 @@ class SettingsMixin:
             # The Codex homes are where to watch, not a preference: Restore defaults keeps them, and with them
             # every recovery waiting there (removing a home cancels those, homes.py) - never through a read that failed.
             try:
-                kept = {homes.FIELD: settings.kept(self.settings_path())[homes.FIELD]}
+                stored_kept = settings.kept(self.settings_path())
+                kept = {
+                    homes.FIELD: stored_kept[homes.FIELD],
+                    antigravity_homes.FIELD: stored_kept[antigravity_homes.FIELD],
+                }
             except settings.Unreadable as exc:
                 if exc.transient:
                     raise

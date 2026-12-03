@@ -1,6 +1,6 @@
 // ADVANCED-EDITION-CODE: in the advanced edition's window, never the standard one's.
 //
-// Codex Auto Resume - the advanced edition's own page of the Dashboard: Advanced features.
+// Agent Auto Resume - the advanced edition's own page of the Dashboard: Advanced features.
 //
 // Every capability of this edition starts off, and stays off until a person turns it on - or has it
 // watched first - one at a time, here and nowhere else, after reading its statement (the owner's rules of
@@ -55,7 +55,7 @@ using System.Globalization;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {

@@ -1,4 +1,4 @@
-// Codex Auto Resume - the installer window's steps and choices, apart from any window.
+// Agent Auto Resume - the installer window's steps and choices, apart from any window.
 //
 // The setup programs (build/setup/Setup.cs), the Dashboard's update and the entry in Add or remove programs
 // all show one window (InstallerWindow). What it asks, which switches each answer becomes, how far along the
@@ -24,7 +24,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed class InstallerFlow
     {
@@ -285,12 +285,12 @@ namespace CodexAutoResume
             return false;
         }
 
-        /// install.ps1's $InstallHome: CODEX_AUTO_RESUME_PLUGIN_HOME where it is set, else .codex-auto-resume in the
+        /// install.ps1's $InstallHome: AGENT_AUTO_RESUME_PLUGIN_HOME where it is set, else .agent-auto-resume in the
         /// profile. Pure.
         internal static string HomeFrom(string pluginHome, string profile)
         {
             if (!string.IsNullOrWhiteSpace(pluginHome)) return pluginHome;
-            return Path.Combine(profile ?? "", ".codex-auto-resume");
+            return Path.Combine(profile ?? "", ".agent-auto-resume");
         }
 
         /// The edition of the tree whose `src` folder this is, by install.ps1's own rule (Get-Edition): the advanced
@@ -386,8 +386,8 @@ namespace CodexAutoResume
     /// a target inside the installation. Any other shortcut there is the person's.
     internal static class DesktopShortcut
     {
-        internal const string FileName = "Codex Auto Resume.lnk";
-        internal const string FolderVariable = "CODEX_AUTO_RESUME_DESKTOP";
+        internal const string FileName = "Agent Auto Resume.lnk";
+        internal const string FolderVariable = "AGENT_AUTO_RESUME_DESKTOP";
         /// The lines install.ps1 says of a shortcut it could not make, which the Finish page repeats.
         internal const string FailedLine = "[!]  The desktop shortcut could not be changed";
         internal const string TakenLine = "[!]  Another shortcut with the same name is on the Desktop";
@@ -455,7 +455,7 @@ namespace CodexAutoResume
                 info.RedirectStandardOutput = true;
                 info.RedirectStandardError = true;
                 // The installation this window belongs to: setup resolves its target from this variable.
-                info.EnvironmentVariables["CODEX_AUTO_RESUME_PLUGIN_HOME"] = home;
+                info.EnvironmentVariables["AGENT_AUTO_RESUME_PLUGIN_HOME"] = home;
                 using (Process process = Process.Start(info))
                 {
                     // Both pipes are read from the start, so a child that fills one cannot stall the wait.
@@ -899,7 +899,7 @@ namespace CodexAutoResume
         /// The variable this window sets for the installer it starts, and for no one else: with it, install.ps1 and the
         /// setup step it runs say how much of a step is done, as `progress: <step> <done>/<total>` lines of their own.
         /// Without it - Install.cmd's console, the CI logs, an older caller - they print exactly what they always did.
-        internal const string Variable = "CODEX_AUTO_RESUME_PROGRESS_LINES";
+        internal const string Variable = "AGENT_AUTO_RESUME_PROGRESS_LINES";
 
         internal const string ProgressPrefix = "progress: ";
 
@@ -1110,9 +1110,9 @@ namespace CodexAutoResume
         {
             if (code == 0)
             {
-                if (mode == InstallerFlow.Uninstall) return Say("installer.done.removed", "Codex Auto Resume is removed.");
-                if (mode == InstallerFlow.Update) return Say("installer.done.updated", "Codex Auto Resume is updated.");
-                return Say("installer.done.installed", "Codex Auto Resume is installed.");
+                if (mode == InstallerFlow.Uninstall) return Say("installer.done.removed", "Agent Auto Resume is removed.");
+                if (mode == InstallerFlow.Update) return Say("installer.done.updated", "Agent Auto Resume is updated.");
+                return Say("installer.done.installed", "Agent Auto Resume is installed.");
             }
             if (code == InstallerFlow.StillRunning && mode == InstallerFlow.Uninstall)
                 return Say("installer.done.still_removing", "It is taking longer than usual and is still working in the background. It finishes by itself, and there is nothing more to do.");
@@ -1248,7 +1248,7 @@ namespace CodexAutoResume
         internal static List<string> Preferred()
         {
             var found = new List<string>();
-            string own = Environment.GetEnvironmentVariable("CODEX_AUTO_RESUME_LANG");
+            string own = Environment.GetEnvironmentVariable("AGENT_AUTO_RESUME_LANG");
             if (!string.IsNullOrWhiteSpace(own))
             {
                 found.Add(own.Trim());

@@ -170,7 +170,7 @@ class ScratchHome(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.home = Path(folder.name) / "home"
         self.home.mkdir()
-        (self.home / "CodexAutoResumeSettings.exe").write_bytes(b"MZ")      # a file to find; never run
+        (self.home / "AgentAutoResumeSettings.exe").write_bytes(b"MZ")      # a file to find; never run
         self.started = Started()
         stand_in_for(self, dashboard.subprocess, "Popen", self.started)
 
@@ -182,14 +182,14 @@ class OpenAsksFirstTests(ScratchHome):
         with patch.object(handover, "hand_over", lambda exe, page=None: asked.append((Path(exe), page)) or True):
             self.assertTrue(tray.open_dashboard(self.home, "pending"))
             self.assertTrue(tray.open_dashboard(self.home))
-        self.assertEqual(asked, [(self.home / "CodexAutoResumeSettings.exe", "pending"),
-                                 (self.home / "CodexAutoResumeSettings.exe", None)])
+        self.assertEqual(asked, [(self.home / "AgentAutoResumeSettings.exe", "pending"),
+                                 (self.home / "AgentAutoResumeSettings.exe", None)])
         self.assertEqual(self.started.calls, [])
 
     def test_with_no_window_to_take_it_one_is_started_as_before(self):
         with patch.object(handover, "hand_over", lambda exe, page=None: False):
             self.assertTrue(tray.open_dashboard(self.home, "pending"))
-        self.assertEqual(self.started.calls, [[str(self.home / "CodexAutoResumeSettings.exe"), "--page=pending"]])
+        self.assertEqual(self.started.calls, [[str(self.home / "AgentAutoResumeSettings.exe"), "--page=pending"]])
 
     def test_a_page_not_of_the_window_is_refused_before_anything_is_asked(self):
         with patch.object(handover, "hand_over", lambda exe, page=None: self.fail("asked")):
@@ -197,7 +197,7 @@ class OpenAsksFirstTests(ScratchHome):
                 tray.open_dashboard(self.home, "--chat=x")
 
     def test_nothing_installed_asks_nothing_and_starts_nothing(self):
-        (self.home / "CodexAutoResumeSettings.exe").unlink()
+        (self.home / "AgentAutoResumeSettings.exe").unlink()
         with patch.object(handover, "hand_over", lambda exe, page=None: self.fail("asked")):
             self.assertFalse(tray.open_dashboard(self.home, "pending"))
         self.assertEqual(self.started.calls, [])
@@ -355,7 +355,7 @@ class WindowSideTests(unittest.TestCase):
 PROBE = r"""
 $ErrorActionPreference = 'Stop'
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $page = $form.GetMethod('OpenRequestPage', [Reflection.BindingFlags]'Static,NonPublic,Public')
 if (-not $page) { throw 'SettingsForm has no OpenRequestPage' }
 $out = New-Object System.Collections.ArrayList
@@ -377,7 +377,7 @@ class WindowDecisionTests(unittest.TestCase):
     def test_the_window_takes_its_pages_or_none_and_nothing_else(self):
         import json
         with tempfile.TemporaryDirectory() as folder:
-            exe = Path(folder) / "CodexAutoResumeSettings.exe"
+            exe = Path(folder) / "AgentAutoResumeSettings.exe"
             subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                             "/reference:System.dll", "/reference:System.Drawing.dll",
                             "/reference:System.Windows.Forms.dll", *[str(path) for path in guiscan.sources()]],

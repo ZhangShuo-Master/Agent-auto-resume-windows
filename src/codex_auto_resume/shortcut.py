@@ -28,12 +28,12 @@ import subprocess
 
 from . import pwsh
 
-SHORTCUT_NAME = "Codex Auto Resume.lnk"
+SHORTCUT_NAME = "Agent Auto Resume.lnk"
 TIMEOUT_SECONDS = 60
 
 # Where the Desktop shortcut goes instead of the person's Desktop: what a smoke run or a test sets, as they point APPDATA
 # for the Start Menu entry. Windows' known folder ignores a scratch USERPROFILE, so without it there is no scratch Desktop.
-DESKTOP_ENV = "CODEX_AUTO_RESUME_DESKTOP"
+DESKTOP_ENV = "AGENT_AUTO_RESUME_DESKTOP"
 FOLDERID_DESKTOP = "{B4BFCC3A-DB2C-424C-B029-7FE99A87C641}"
 
 # PKEY_AppUserModel_ID = {9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3}, 5
@@ -42,7 +42,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -Language CSharp -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
-namespace CodexAutoResumeShell {
+namespace AgentAutoResumeShell {
   [ComImport, Guid("00021401-0000-0000-C000-000000000046")] internal class CShellLink {}
   [ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
   internal interface IShellLinkW {
@@ -104,16 +104,16 @@ namespace CodexAutoResumeShell {
   }
 }
 '@
-[CodexAutoResumeShell.Maker]::Create($env:CODEX_AUTO_RESUME_ARG_LNK, $env:CODEX_AUTO_RESUME_ARG_TARGET, $env:CODEX_AUTO_RESUME_ARG_ARGS, $env:CODEX_AUTO_RESUME_ARG_WORKDIR, $env:CODEX_AUTO_RESUME_ARG_ICON, $env:CODEX_AUTO_RESUME_ARG_AUMID, $env:CODEX_AUTO_RESUME_ARG_DESC)
+[AgentAutoResumeShell.Maker]::Create($env:AGENT_AUTO_RESUME_ARG_LNK, $env:AGENT_AUTO_RESUME_ARG_TARGET, $env:AGENT_AUTO_RESUME_ARG_ARGS, $env:AGENT_AUTO_RESUME_ARG_WORKDIR, $env:AGENT_AUTO_RESUME_ARG_ICON, $env:AGENT_AUTO_RESUME_ARG_AUMID, $env:AGENT_AUTO_RESUME_ARG_DESC)
 """
 
 # Reads a shortcut, and saves nothing: whether its target is inside the installation (0) or not (3). 4: it has no target.
 _READER = r"""
 $ErrorActionPreference = 'Stop'
 $shell = New-Object -ComObject WScript.Shell
-$target = $shell.CreateShortcut($env:CODEX_AUTO_RESUME_ARG_LNK).TargetPath
+$target = $shell.CreateShortcut($env:AGENT_AUTO_RESUME_ARG_LNK).TargetPath
 if ([string]::IsNullOrEmpty($target)) { exit 4 }
-$root = [IO.Path]::GetFullPath($env:CODEX_AUTO_RESUME_ARG_ROOT).TrimEnd('\') + '\'
+$root = [IO.Path]::GetFullPath($env:AGENT_AUTO_RESUME_ARG_ROOT).TrimEnd('\') + '\'
 if ([IO.Path]::GetFullPath($target).StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { exit 0 }
 exit 3
 """
@@ -139,7 +139,7 @@ def exists() -> bool:
         return False
 
 
-def install(target, arguments="", icon=None, aumid=None, description="Codex Auto Resume") -> bool:
+def install(target, arguments="", icon=None, aumid=None, description="Agent Auto Resume") -> bool:
     """Create or replace our Start Menu shortcut. Returns True when written."""
     if pwsh.executable() is None:
         raise ShortcutError("PowerShell is unavailable; cannot create the Start Menu entry")
@@ -243,7 +243,7 @@ def _inside(link: Path, home) -> bool:
     raise ShortcutError("The shortcut on the Desktop could not be read")
 
 
-def install_desktop(home, target, arguments="", icon=None, aumid=None, description="Codex Auto Resume") -> bool:
+def install_desktop(home, target, arguments="", icon=None, aumid=None, description="Agent Auto Resume") -> bool:
     """Create or replace this installation's shortcut on the Desktop. Raises DesktopTaken where another shortcut has
     the name, and ShortcutError where it cannot be written; what it opens must be inside the installation, or it
     would not be ours to remove afterwards."""

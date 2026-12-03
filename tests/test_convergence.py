@@ -57,7 +57,7 @@ WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
 
 def make_home(tmp: Path, runtime: bool = True, app: bool = True) -> Path:
     """A directory shaped like an installation, with either half optionally missing."""
-    home = tmp / ".codex-auto-resume"
+    home = tmp / ".agent-auto-resume"
     if runtime:
         (home / "runtime").mkdir(parents=True, exist_ok=True)
         (home / "runtime" / "python.exe").write_bytes(b"")
@@ -182,8 +182,8 @@ class SetupRefusalTests(unittest.TestCase):
 class EngineResolutionTests(unittest.TestCase):
     """Which copy of the code the watcher loads. There is usually more than one."""
 
-    def cache(self, tmp: Path, name: str = "codex-auto-resume") -> Path:
-        version = tmp / ".codex" / "plugins" / "cache" / "codex-auto-resume-windows" / name / "9.9.9"
+    def cache(self, tmp: Path, name: str = "agent-auto-resume") -> Path:
+        version = tmp / ".codex" / "plugins" / "cache" / "agent-auto-resume-windows" / name / "9.9.9"
         (version / "src" / "codex_auto_resume").mkdir(parents=True)
         (version / "src" / "codex_auto_resume" / "cli.py").write_text("", encoding="utf-8")
         (version / "src" / "auto_resume.py").write_text("", encoding="utf-8")
@@ -207,7 +207,7 @@ class EngineResolutionTests(unittest.TestCase):
             os.utime(cached, (time.time() + 600, time.time() + 600))
             watcher_launcher.codex_home = lambda: tmp / ".codex"
             resolved = watcher_launcher.resolve_plugin_root(
-                {"mode": "plugin", "plugin_name": "codex-auto-resume", "home": str(home),
+                {"mode": "plugin", "plugin_name": "agent-auto-resume", "home": str(home),
                  "plugin_root": str(cached)})
             self.assertEqual(resolved, home / "app")
 
@@ -218,7 +218,7 @@ class EngineResolutionTests(unittest.TestCase):
             cached = self.cache(tmp)
             watcher_launcher.codex_home = lambda: tmp / ".codex"
             resolved = watcher_launcher.resolve_plugin_root(
-                {"mode": "plugin", "plugin_name": "codex-auto-resume", "home": str(home)})
+                {"mode": "plugin", "plugin_name": "agent-auto-resume", "home": str(home)})
             self.assertEqual(resolved, cached)
 
     def test_a_recorded_checkout_is_the_last_resort(self):
@@ -236,7 +236,7 @@ class EngineResolutionTests(unittest.TestCase):
             tmp = Path(name)
             watcher_launcher.codex_home = lambda: tmp / ".codex"
             self.assertIsNone(watcher_launcher.resolve_plugin_root(
-                {"mode": "plugin", "plugin_name": "codex-auto-resume",
+                {"mode": "plugin", "plugin_name": "agent-auto-resume",
                  "home": str(tmp / "nowhere")}))
 
 
@@ -247,7 +247,7 @@ class ReleaseManifestTests(unittest.TestCase):
     def test_the_download_location_is_pinned_and_https(self):
         download = self.release["download"]
         self.assertTrue(download.startswith(
-            "https://github.com/songyb111-gachon/codex-auto-resume-windows/releases/download/"),
+            "https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/releases/download/"),
             download)
         # The version is substituted, never supplied: the plugin can only ask for the
         # release that matches itself.
@@ -260,20 +260,20 @@ class ReleaseManifestTests(unittest.TestCase):
         downloads - the security review found `archive` accepted a path-traversal value
         with the whole suite green."""
         self.assertEqual(self.release["download"],
-                         "https://github.com/songyb111-gachon/codex-auto-resume-windows/releases/download/v{version}/")
-        self.assertEqual(self.release["archive"], "CodexAutoResume-v{version}-win-x64.zip")
+                         "https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/releases/download/v{version}/")
+        self.assertEqual(self.release["archive"], "AgentAutoResume-v{version}-win-x64.zip")
 
     def test_the_releases_list_is_exactly_this(self):
         """The one list the update check reads for a pre-release (v0.6.11): this repository's, on
         GitHub's API host, the ten newest, and nothing about the machine in it."""
         self.assertEqual(self.release["releases"],
-                         "https://api.github.com/repos/songyb111-gachon/codex-auto-resume-windows/releases?per_page=10")
+                         "https://api.github.com/repos/ZhangShuo-Master/Agent-auto-resume-windows/releases?per_page=10")
 
     def test_the_pickers_pages_are_exactly_these(self):
         """The same list, page by page, which Install another version... reads (v0.6.12): the same host
         and path, thirty to a page, and nothing about the machine in it - the page number is all."""
         self.assertEqual(self.release["release_pages"],
-                         "https://api.github.com/repos/songyb111-gachon/codex-auto-resume-windows/releases"
+                         "https://api.github.com/repos/ZhangShuo-Master/Agent-auto-resume-windows/releases"
                          "?per_page=30&page={page}")
 
     def test_a_tagged_current_version_is_pinned(self):
@@ -305,6 +305,10 @@ class ReleaseManifestTests(unittest.TestCase):
             self.skipTest("v%s is not tagged in this checkout" % current)
         tagged, head = (subprocess.run(["git", "-C", str(ROOT), "rev-parse", ref], capture_output=True,
                                        encoding="utf-8", errors="replace").stdout.strip() for ref in ("v%s^{commit}" % current, "HEAD"))
+        tag_manifest = subprocess.run(["git", "-C", str(ROOT), "show", "v%s:.codex-plugin/plugin.json" % current],
+                                      capture_output=True, encoding="utf-8")
+        if tag_manifest.returncode == 0 and json.loads(tag_manifest.stdout).get("name") == "codex-auto-resume":
+            self.skipTest("this local tag belongs to the upstream application")
         if tagged and tagged == head:
             self.skipTest("this is the commit v%s tags, which cannot carry its own digest" % current)
         self.assertTrue(self.release["sha256"].get(current),
@@ -350,7 +354,7 @@ class ReleaseManifestTests(unittest.TestCase):
         it means."""
         advanced = self.release["advanced"]
         self.assertEqual(set(advanced), {"archive", "sha256", "since"})
-        self.assertEqual(advanced["archive"], "CodexAutoResume-Advanced-v{version}-win-x64.zip")
+        self.assertEqual(advanced["archive"], "AgentAutoResume-Advanced-v{version}-win-x64.zip")
         self.assertEqual(set(re.findall(r"\{(\w+)\}", advanced["archive"])), {"version"})
         self.assertNotEqual(advanced["archive"], self.release["archive"])
         self.assertEqual(advanced["since"], "0.6.11")
@@ -687,7 +691,7 @@ class EditionReleaseTests(unittest.TestCase):
                 with self.subTest(name):
                     self.assertIsNotNone(refused.search(name))
         for name in ("payload/app/src/codex_auto_resume/edition.py",
-                     "payload/app/skills/codex-auto-resume/SKILL.md", "payload/runtime/python.exe"):
+                     "payload/app/skills/agent-auto-resume/SKILL.md", "payload/runtime/python.exe"):
             with self.subTest(name):
                 self.assertIsNone(refused.search(name))
         self.assertIn("grep -qx '%s__init__.py' <<<\"$advanced\"" % self.package, check)
@@ -781,12 +785,12 @@ class HostPortabilityTests(unittest.TestCase):
                          "the case where nothing was compared must not print an [ok]")
 
     def test_the_mcp_launcher_honours_the_same_home_override(self):
-        # Every other component resolves CODEX_AUTO_RESUME_PLUGIN_HOME first. The panel's
-        # launcher read only the older, narrower CODEX_AUTO_RESUME_HOME, so moving the
+        # Every other component resolves AGENT_AUTO_RESUME_PLUGIN_HOME first. The panel's
+        # launcher read only the older, narrower AGENT_AUTO_RESUME_HOME, so moving the
         # installation left the MCP server looking for it in the profile.
         text = (ROOT / "gui" / "McpLauncher.cs").read_text(encoding="utf-8")
-        first = text.index("CODEX_AUTO_RESUME_PLUGIN_HOME")
-        second = text.index('"CODEX_AUTO_RESUME_HOME"')
+        first = text.index("AGENT_AUTO_RESUME_PLUGIN_HOME")
+        second = text.index('"AGENT_AUTO_RESUME_HOME"')
         self.assertLess(first, second, "the plugin home must be consulted first")
 
 

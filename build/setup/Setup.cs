@@ -1,4 +1,4 @@
-// CodexAutoResume-Setup-v<version>.exe, and the advanced edition's CodexAutoResume-Advanced-Setup-v<version>.exe:
+// AgentAutoResume-Setup-v<version>.exe, and the advanced edition's AgentAutoResume-Advanced-Setup-v<version>.exe:
 // the release's ZIP in one file that installs when it is double-clicked, with nothing to unzip first.
 //
 // It carries one thing, its edition's release archive, byte for byte, as a managed resource, with the archive's
@@ -58,7 +58,7 @@ using Microsoft.Win32.SafeHandles;
 // for it in the program's folder first, by its full path, whatever SetDefaultDllDirectories says.
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 
-namespace CodexAutoResumeSetup
+namespace AgentAutoResumeSetup
 {
     // Its own exit codes, apart from every one Install.cmd passes back (0, 1 and 14 today).
     internal static class Codes
@@ -106,7 +106,7 @@ namespace CodexAutoResumeSetup
         static bool Hook(string[] arguments)
         {
             return arguments.Length > 0 && arguments[0].StartsWith("--", StringComparison.Ordinal) &&
-                   arguments[0] != CodexAutoResume.HostApp.Outside;
+                   arguments[0] != AgentAutoResume.HostApp.Outside;
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -114,8 +114,8 @@ namespace CodexAutoResumeSetup
         {
             // A window this program relaunched outside another app's view (below) is told so by one more word, which
             // nothing else is given and Install.cmd never sees.
-            bool relaunched = CodexAutoResume.HostApp.Relaunched(arguments);
-            arguments = CodexAutoResume.HostApp.Without(arguments);
+            bool relaunched = AgentAutoResume.HostApp.Relaunched(arguments);
+            arguments = AgentAutoResume.HostApp.Without(arguments);
             bool wait = !hook && !Passed.Silent(arguments);
             bool modules = arguments.Length == 1 && arguments[0] == "--loaded-modules";
             string into = arguments.Length == 2 && arguments[0] == "--unpack-into" ? arguments[1] : null;
@@ -130,15 +130,15 @@ namespace CodexAutoResumeSetup
                 // opens outside instead, once, and this program ends; where it cannot, the window says so before it
                 // installs (InstallerWindow.InsideNote). With -Silent there is no window to move, and install.ps1, which
                 // Install.cmd runs, gets out by itself and passes its output and exit code back through here.
-                string inside = CodexAutoResume.HostApp.Inside();
+                string inside = AgentAutoResume.HostApp.Inside();
                 if (inside != null && !relaunched &&
-                    CodexAutoResume.HostApp.Relaunch(typeof(Program).Assembly.Location,
-                                                     CodexAutoResume.HostApp.Arguments(arguments),
+                    AgentAutoResume.HostApp.Relaunch(typeof(Program).Assembly.Location,
+                                                     AgentAutoResume.HostApp.Arguments(arguments),
                                                      Environment.CurrentDirectory))
                 {
                     return 0;
                 }
-                CodexAutoResume.HostApp.StuckInside = inside;
+                AgentAutoResume.HostApp.StuckInside = inside;
                 return Windowed(arguments);
             }
             byte[] archive = Carried.Read();
@@ -149,7 +149,7 @@ namespace CodexAutoResumeSetup
             // Before the folder is made, so a console window closed at any moment after it finds it removed.
             Closing.Watch();
             string reason;
-            Folder folder = Folder.Fresh(into ?? "CodexAutoResume-Setup-" + Guid.NewGuid().ToString("N").Substring(0, 16),
+            Folder folder = Folder.Fresh(into ?? "AgentAutoResume-Setup-" + Guid.NewGuid().ToString("N").Substring(0, 16),
                                          out reason);
             if (folder == null)
             {
@@ -159,7 +159,7 @@ namespace CodexAutoResumeSetup
             {
                 if (!hook)
                 {
-                    Say.Line("Codex Auto Resume setup: unpacking " + Embedded.Archive + " into " + folder.Path);
+                    Say.Line("Agent Auto Resume setup: unpacking " + Embedded.Archive + " into " + folder.Path);
                 }
                 string failed = Unpacking.Into(archive, folder.Path);
                 if (Closing.Now)
@@ -224,7 +224,7 @@ namespace CodexAutoResumeSetup
         static int InstallFrom(byte[] archive, IList<string> switches, Action<string> heard, Action<double> unpacked)
         {
             string reason;
-            Folder folder = Folder.Fresh("CodexAutoResume-Setup-" + Guid.NewGuid().ToString("N").Substring(0, 16),
+            Folder folder = Folder.Fresh("AgentAutoResume-Setup-" + Guid.NewGuid().ToString("N").Substring(0, 16),
                                          out reason);
             if (folder == null)
             {
@@ -234,7 +234,7 @@ namespace CodexAutoResumeSetup
             bool stillRunning = false;
             try
             {
-                heard("Codex Auto Resume setup: unpacking " + Embedded.Archive + " into " + folder.Path);
+                heard("Agent Auto Resume setup: unpacking " + Embedded.Archive + " into " + folder.Path);
                 string failed = Unpacking.Into(archive, folder.Path, delegate(int done, int total)
                 {
                     unpacked(total > 0 ? (double)done / total : 1.0);
@@ -245,7 +245,7 @@ namespace CodexAutoResumeSetup
                     return Codes.NotUnpacked;
                 }
                 int code = Install(folder.Path, switches, heard);
-                stillRunning = code == CodexAutoResume.InstallerFlow.StillRunning;
+                stillRunning = code == AgentAutoResume.InstallerFlow.StillRunning;
                 return code;
             }
             finally
@@ -295,8 +295,8 @@ namespace CodexAutoResumeSetup
             start.RedirectStandardError = true;
             // The window reads how much of each step is done (InstallerProgress.Variable); a console run prints exactly
             // what it always did, whatever this program's own environment says.
-            if (heard != null) start.EnvironmentVariables[CodexAutoResume.InstallerProgress.Variable] = "1";
-            else start.EnvironmentVariables.Remove(CodexAutoResume.InstallerProgress.Variable);
+            if (heard != null) start.EnvironmentVariables[AgentAutoResume.InstallerProgress.Variable] = "1";
+            else start.EnvironmentVariables.Remove(AgentAutoResume.InstallerProgress.Variable);
             Closing.OutliveCtrlC();
             try
             {
@@ -315,9 +315,9 @@ namespace CodexAutoResumeSetup
                         }
                         // The window, which cannot be closed while this waits, says it is still working and leaves
                         // Install.cmd alone; a console has its own close button, and waits as it always did.
-                        if (heard != null && waited.ElapsedMilliseconds >= CodexAutoResume.InstallerFlow.ScriptMilliseconds)
+                        if (heard != null && waited.ElapsedMilliseconds >= AgentAutoResume.InstallerFlow.ScriptMilliseconds)
                         {
-                            return CodexAutoResume.InstallerFlow.StillRunning;
+                            return AgentAutoResume.InstallerFlow.StillRunning;
                         }
                     }
                     if (run.HasExited)

@@ -113,7 +113,7 @@ class RunTests(unittest.TestCase):
                 "[System.Windows.Forms.Application]::SetUnhandledExceptionMode('ThrowException')",
                 "try {",
                 "  $assembly = [Reflection.Assembly]::LoadFile('%s')" % exe,
-                "  $soft = $assembly.GetType('CodexAutoResume.Soft')",
+                "  $soft = $assembly.GetType('AgentAutoResume.Soft')",
                 "  $flags = [Reflection.BindingFlags]'Static,NonPublic,Public'",
                 "  $plain = New-Object System.Windows.Forms.Form",
                 "  $given = [object[]]::new(1); $given[0] = $plain.PSObject.BaseObject",

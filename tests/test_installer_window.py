@@ -64,26 +64,26 @@ PAIRS = [(scale, 1.0) for scale in SCALES] + [(1.0, text) for text in TEXT_SIZES
 TEST_ENTRIES = {"Install.cmd": b"@echo off\r\nexit /b 0\r\n",
                 "install/install.ps1": b"# never run\r\n",
                 "payload/app/src/codex_auto_resume/__init__.py": b"",
-                "payload/app/.codex-plugin/plugin.json": b'{"name": "codex-auto-resume", "version": "9.9.9"}\n'}
+                "payload/app/.codex-plugin/plugin.json": b'{"name": "agent-auto-resume", "version": "9.9.9"}\n'}
 
 # install.ps1's lines in the order a first installation prints them, the bootstrap's -Update before its own, and the
 # uninstall's: what the bar is read from (FlowTests), each one checked against the scripts (ScriptTests).
-INSTALLING = ["", "Codex Auto Resume", "edition: standard", "  [ok] Found Codex", "  Updating program files",
+INSTALLING = ["", "Agent Auto Resume", "edition: standard", "  [ok] Found Codex", "  Updating program files",
               "  Stopping the running watcher so the new version takes over", "  [ok] The previous watcher stopped",
               "  Closing the Dashboard so it opens again on the new version", "  [ok] The Dashboard closed",
               "  Copying the program files into place",
               "  [ok] Bundled Python 3.13 (no system Python needed)", "  Registering the Codex plugin",
               "  [ok] Codex plugin installed", "  Setting up the watcher", "    (the setup step's words, in any language)",
               "  Checking the installation", "Installed and running."]
-UPDATING = ["Codex Auto Resume - setting up", "edition: standard",
+UPDATING = ["Agent Auto Resume - setting up", "edition: standard",
             "  Asking github.com which release is newest. Nothing is uploaded, and no page is read.",
             "  Downloading v9.9.9 from github.com over HTTPS.", "  [ok] SHA-256 matches the digest pinned in this plugin",
-            "  [ok] Archive contents verified as Codex Auto Resume v9.9.9", "  Installing", "edition: standard",
+            "  [ok] Archive contents verified as Agent Auto Resume v9.9.9", "  Installing", "edition: standard",
             "  [ok] Found Codex", "  Updating program files", "  Stopping the running watcher so the new version takes over",
             "  Closing the Dashboard so it opens again on the new version", "  Copying the program files into place",
             "  [ok] Bundled Python 3.13 (no system Python needed)", "  Registering the Codex plugin",
             "  Setting up the watcher", "  Checking the installation", "Updated. Your settings and pending recoveries were kept."]
-REMOVING = ["Codex Auto Resume", "  Closing the Dashboard so its files can be removed", "  [ok] The Dashboard closed",
+REMOVING = ["Agent Auto Resume", "  Closing the Dashboard so its files can be removed", "  [ok] The Dashboard closed",
             "  Removing the watcher, autostart, notification identity and Start Menu entry",
             "  Removing the Codex plugin", "  Removing the marketplace this installation registered",
             "  Removing program files", "Removed. Settings and pending recoveries were kept."]
@@ -155,11 +155,11 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,Instance,NonPublic,Public'
-function T($name) { $assembly.GetType('CodexAutoResume.' + $name, $true) }
+function T($name) { $assembly.GetType('AgentAutoResume.' + $name, $true) }
 function Call($type, $name, $arguments) { (T $type).GetMethod($name, $any).Invoke($null, [object[]]$arguments) }
 $FlowType = T 'InstallerFlow'
 function NewFlow($mode, $edition, $installed) {
-    $FlowType.GetConstructors($any)[0].Invoke([object[]]@([string]$mode, 'C:\Users\ExampleUser\.codex-auto-resume',
+    $FlowType.GetConstructors($any)[0].Invoke([object[]]@([string]$mode, 'C:\Users\ExampleUser\.agent-auto-resume',
                                                       [string]$edition, $installed, '9.9.9'))
 }
 function SetField($flow, $field, $value) { $FlowType.GetField($field, $any).SetValue($flow, $value) }
@@ -330,11 +330,11 @@ $null = CallOn $clock 'Resume' @([long]5000)
 $out.clock += @((CallOn $clock 'Over' @([long]5500)), (CallOn $clock 'Over' @([long]5899)), (CallOn $clock 'Over' @([long]5900)))
 
 # What a setup program's window shows for its command line.
-$SetupType = $assembly.GetType('CodexAutoResumeSetup.SetupWindow', $true)
+$SetupType = $assembly.GetType('AgentAutoResumeSetup.SetupWindow', $true)
 $out.setup = @{}
 foreach ($case in @(@('plain'), @('uninstall', '-Uninstall'), @('purge', '-uninstall', '-Purge'), @('skip', '-SkipStartup'))) {
     $given = [string[]]@($case | Select-Object -Skip 1)
-    $flow = $SetupType.GetMethod('FlowFor', $any).Invoke($null, [object[]]@($given, 'C:\Users\ExampleUser\.codex-auto-resume',
+    $flow = $SetupType.GetMethod('FlowFor', $any).Invoke($null, [object[]]@($given, 'C:\Users\ExampleUser\.agent-auto-resume',
                                                                             'standard', 'standard', '9.9.9', '9.9.8'))
     $out.setup[$case[0]] = @([string]$FlowType.GetField('Mode', $any).GetValue($flow), (CallOn $flow 'Pages' @())[0],
                              ((Switches $flow $given) -join ' '))
@@ -348,7 +348,7 @@ foreach ($case in $input_.looks.PSObject.Properties) {
 
 # Over its own version, installed already: Repair or Remove first (the owner, 2026-10-17); a newer one updates.
 function SetupFlow($given, $installed, $from) {
-    $SetupType.GetMethod('FlowFor', $any).Invoke($null, [object[]]@([string[]]@($given), 'C:\Users\ExampleUser\.codex-auto-resume',
+    $SetupType.GetMethod('FlowFor', $any).Invoke($null, [object[]]@([string[]]@($given), 'C:\Users\ExampleUser\.agent-auto-resume',
                                                                       'standard', $installed, '9.9.9', $from))
 }
 function Told($flow, $given) {
@@ -400,7 +400,7 @@ AUDIT = r"""
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$audit = $assembly.GetType('CodexAutoResume.InstallerAudit', $true).GetMethod('LayoutAudit', [Reflection.BindingFlags]'Static,NonPublic')
+$audit = $assembly.GetType('AgentAutoResume.InstallerAudit', $true).GetMethod('LayoutAudit', [Reflection.BindingFlags]'Static,NonPublic')
 $out = @{}
 foreach ($case in (ConvertFrom-Json $env:CAR_CASES)) {
     $catalog = [IO.File]::ReadAllText([string]$case.catalog, [Text.Encoding]::UTF8)
@@ -533,7 +533,7 @@ class FlowTests(unittest.TestCase):
 
     def test_the_window_shows_the_phase_light_it_is_in(self):
         """The window's own light is the one InstallerFlow.Light gives: the acceptance's uninstall finished with it
-        lit (cyan) on "Codex Auto Resume is removed." (the owner, 2026-10-20) - off now, as after a failure, a
+        lit (cyan) on "Agent Auto Resume is removed." (the owner, 2026-10-20) - off now, as after a failure, a
         watcher not confirmed running and an installer that could not start; lit only where the watcher was."""
         self.assertEqual(self.answer["window_light"], {
             "confirm": "idle", "removed": "idle", "unconfirmed": "idle", "refused": "idle", "unstarted": "idle",
@@ -592,8 +592,8 @@ class FlowTests(unittest.TestCase):
         self.assertIn("$upgrade = Test-Path -LiteralPath $AppDir", INSTALL_PS1)
 
     def test_the_home_and_the_version_are_install_ps1s(self):
-        self.assertEqual(self.answer["home"], [r"C:\Users\ExampleUser\.codex-auto-resume", r"D:\Elsewhere"])
-        self.assertIn("$InstallHome = Join-Path $env:USERPROFILE '.codex-auto-resume'", INSTALL_PS1)
+        self.assertEqual(self.answer["home"], [r"C:\Users\ExampleUser\.agent-auto-resume", r"D:\Elsewhere"])
+        self.assertIn("$InstallHome = Join-Path $env:USERPROFILE '.agent-auto-resume'", INSTALL_PS1)
         self.assertEqual(self.answer["version"], ["1.2.3", ""])
 
     def test_an_update_shows_what_is_new_and_opens_the_dashboard_by_itself(self):
@@ -708,16 +708,16 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(maintain["window"], ["maintain", 2, "Repair", [True, False]], "Repair is the default")
         self.assertEqual(maintain["window_remove"], ["uninstall", "Next"])
         self.assertEqual(maintain["window_repair"], ["install", "Repair"])
-        self.assertEqual(maintain["finished"], "Codex Auto Resume is repaired.")
+        self.assertEqual(maintain["finished"], "Agent Auto Resume is repaired.")
 
     def test_each_code_says_what_it_means(self):
         outcome = self.answer["outcome"]
-        self.assertEqual(outcome["0"], ["Codex Auto Resume is installed.", None])
+        self.assertEqual(outcome["0"], ["Agent Auto Resume is installed.", None])
         self.assertEqual(outcome["1"][0], "It did not finish (exit code 1).")
         self.assertIn("other edition", outcome["14"][1])
         self.assertIn("setup program stopped", outcome["43"][1])
         self.assertIn("still working", outcome["-2"][0])
-        self.assertEqual(self.answer["removed"], "Codex Auto Resume is removed.")
+        self.assertEqual(self.answer["removed"], "Agent Auto Resume is removed.")
 
 
 def _phase_light_test(name, expected):
@@ -845,7 +845,7 @@ PRESENT = r"""
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$present = $assembly.GetType('CodexAutoResume.SettingsRemove', $true).GetMethod('Present', [Reflection.BindingFlags]'Static,NonPublic')
+$present = $assembly.GetType('AgentAutoResume.SettingsRemove', $true).GetMethod('Present', [Reflection.BindingFlags]'Static,NonPublic')
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'installer-window-present-probe'
 $form.StartPosition = 'Manual'
@@ -881,7 +881,7 @@ class UninstallWindowTests(unittest.TestCase):
         self.assertIn("AllowSetForegroundWindow(copied.Id);", guiscan.member_body("SettingsRemove", "CopyAndStart"))
         work = Path(tempfile.mkdtemp(prefix="installer-present-"))
         try:
-            exe = work / "CodexAutoResumeSettings.exe"
+            exe = work / "AgentAutoResumeSettings.exe"
             subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                             "/reference:System.dll", "/reference:System.Drawing.dll",
                             "/reference:System.Windows.Forms.dll", *[str(path) for path in guiscan.sources()]],
@@ -934,8 +934,8 @@ class SourceTests(unittest.TestCase):
     def test_the_uninstall_runs_only_this_installations_kept_script_and_tidies_only_its_own_folder(self):
         self.assertIn('Path.Combine(Path.Combine(home, "uninstall"), "install.ps1")', REMOVE)
         self.assertIn("if (KeptScript(home, named) == null) return Refuse(named, home);", REMOVE)
-        self.assertIn("'CodexAutoResume-Uninstall-*'", REMOVE)
-        self.assertIn('internal const string FolderPrefix = "CodexAutoResume-Uninstall-";', REMOVE)
+        self.assertIn("'AgentAutoResume-Uninstall-*'", REMOVE)
+        self.assertIn('internal const string FolderPrefix = "AgentAutoResume-Uninstall-";', REMOVE)
         tidy = REMOVE[REMOVE.index("internal const string TidyScript ="):REMOVE.index("private static void Tidy(")]
         self.assertNotIn("+ folder", tidy, "the folder is given in the environment, never in the script")
         main = guiscan.member_body("Program", "Main")
@@ -945,7 +945,7 @@ class SourceTests(unittest.TestCase):
         """The bootstrap's -AskFirst stops between its checks of the download and the installer: the changelog's
         folder, the question, and only `install` on its input goes on (`update: later` and 16 otherwise). The
         Dashboard writes the person's answer there, and reads `later` as an update put off, not one that failed."""
-        verified = BOOTSTRAP.index("Ok ('Archive contents verified as Codex Auto Resume v' + $target)")
+        verified = BOOTSTRAP.index("Ok ('Archive contents verified as Agent Auto Resume v' + $target)")
         asked = BOOTSTRAP.index("Write-Host ('ask: install v' + $target)")
         self.assertLess(verified, asked)
         self.assertLess(asked, BOOTSTRAP.index("$installer = Join-Path $unpacked 'install\\install.ps1'"))

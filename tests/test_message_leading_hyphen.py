@@ -20,7 +20,7 @@ from codex_auto_resume.codex import transport
 
 THREAD = "0a1b2c3d-0001-7000-8000-000000000001"
 QUEUE = "0a1b2c3d-0003-7000-8000-000000000003"
-MARKER = "\n\n[codex-auto-resume:0123456789abcdef]"
+MARKER = "\n\n[agent-auto-resume:0123456789abcdef]"
 
 
 def parsed(argv):

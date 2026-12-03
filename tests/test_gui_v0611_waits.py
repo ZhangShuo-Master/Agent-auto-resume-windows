@@ -30,7 +30,7 @@ CUSTOM = ["m2", "m30", "h1", "h3", "h6"]
 PROBE = r"""
 $ErrorActionPreference = 'Stop'
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $flags = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $preview = $form.GetMethod('PreviewWaits', $flags)
 $high = $form.GetMethod('AnyHigh', $flags)
@@ -102,7 +102,7 @@ class WaitsTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64",
                         "/out:" + str(exe), "/reference:System.dll",
                         "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",

@@ -48,12 +48,17 @@ WHERE = {
     wire.UsageWindow: [("bridge:status", "status.watcher.usage.windows[]"),
                        ("bridge:dashboard", "status.watcher.usage.windows[]")],
     wire.StatusSnapshot: [("bridge:status", "status"), ("bridge:dashboard", "status")],
+    wire.HomesView: [("bridge:status", "status.codex_homes"), ("bridge:dashboard", "status.codex_homes")],
+    wire.HomeView: [("bridge:status", "status.codex_homes.homes[]"),
+                    ("bridge:antigravity-status", "antigravity.homes[]")],
+    wire.AntigravityStatusView: [("bridge:antigravity-status", "antigravity")],
     wire.Statistics: [("bridge:statistics", "result"), ("bridge:dashboard", "week")],
     wire.Outcomes: [("bridge:statistics", "result.outcomes"), ("bridge:dashboard", "week.outcomes")],
     wire.CompatView: COMPAT,
     wire.CompatEngine: [(source, path + ".engine") for source, path in COMPAT],
     wire.CompatData: [(source, path + ".data") for source, path in COMPAT],
-    wire.CompatCapability: [(source, path + ".capabilities.*") for source, path in COMPAT],
+    wire.CompatCapability: [(source, path + ".capabilities.*") for source, path in COMPAT]
+                           + [("bridge:antigravity-status", "antigravity.capabilities.*")],
     # v0.6.10: what others report, beside the version. On the bridge only - the MCP summary
     # never carries it (tests/test_compat_surfaces.py).
     wire.CompatReported: [(source, path + ".reported") for source, path in COMPAT],

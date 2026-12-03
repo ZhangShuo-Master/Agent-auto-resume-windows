@@ -1,4 +1,4 @@
-// Codex Auto Resume - Diagnostics' own actions: export, stop, logs, repair and update.
+// Agent Auto Resume - Diagnostics' own actions: export, stop, logs, repair and update.
 //
 // Each runs a process and reports what it did in words the person can act on, which is why
 // they are together, and apart from the page that shows them.
@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.Automation;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {
@@ -25,7 +25,7 @@ namespace CodexAutoResume
             using (var save = new SaveFileDialog())
             {
                 save.Filter = "JSON (*.json)|*.json";
-                save.FileName = "codex-auto-resume-diagnostics-" +
+                save.FileName = "agent-auto-resume-diagnostics-" +
                                 DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + ".json";
                 // The export never replaces a file, so the dialog does not offer to either.
                 save.OverwritePrompt = false;
@@ -132,7 +132,7 @@ namespace CodexAutoResume
             // for the same reason: two processes rewriting the same registrations at once
             // is the one case the lock exists for. An abandoned lock means its holder died,
             // so it is taken rather than read as contention.
-            using (var gate = new System.Threading.Mutex(false, "Local\\CodexAutoResume.Install"))
+            using (var gate = new System.Threading.Mutex(false, "Local\\AgentAutoResume.Install"))
             {
                 bool held = false;
                 try { held = gate.WaitOne(0); }
@@ -149,7 +149,7 @@ namespace CodexAutoResume
                     // The installation this window belongs to. Setup resolves its target from
                     // this variable, so without it Repair would repair whichever installation
                     // the environment happens to point at - not the one being repaired.
-                    info.EnvironmentVariables["CODEX_AUTO_RESUME_PLUGIN_HOME"] = root;
+                    info.EnvironmentVariables["AGENT_AUTO_RESUME_PLUGIN_HOME"] = root;
                     info.CreateNoWindow = true;
                     info.RedirectStandardOutput = true;
                     info.RedirectStandardError = true;
@@ -405,7 +405,7 @@ namespace CodexAutoResume
         /// in front, which this window, where Open the Dashboard was just pressed, lets it be (v0.6.17).
         private static bool OpenNewDashboard(string root)
         {
-            string exe = Path.Combine(root, "CodexAutoResumeSettings.exe");
+            string exe = Path.Combine(root, "AgentAutoResumeSettings.exe");
             if (!File.Exists(exe)) return false;
             return HostApp.StartInFront(exe, null, root);
         }
@@ -490,10 +490,10 @@ namespace CodexAutoResume
                 info.UseShellExecute = false;
                 // The installation this window belongs to, not whichever one the environment
                 // happens to name.
-                info.EnvironmentVariables["CODEX_AUTO_RESUME_PLUGIN_HOME"] = root;
+                info.EnvironmentVariables["AGENT_AUTO_RESUME_PLUGIN_HOME"] = root;
                 // This window, which waits for the bootstrap: the installer leaves it open (install.ps1,
                 // Get-OwnedDashboardProcess), and it opens the new version itself.
-                info.EnvironmentVariables["CODEX_AUTO_RESUME_UPDATING_DASHBOARD"] =
+                info.EnvironmentVariables["AGENT_AUTO_RESUME_UPDATING_DASHBOARD"] =
                     OwnProcess.Id.ToString(CultureInfo.InvariantCulture);
                 info.CreateNoWindow = true;
                 info.RedirectStandardOutput = true;
@@ -752,7 +752,7 @@ namespace CodexAutoResume
                 @"^(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})-(alpha|beta)(\.([2-9]|[1-9][0-9]{1,2}))?\z",
                 System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
-        /// GitHub #43: true when `root` is the ordinary home (.codex-auto-resume in the profile, install.ps1's
+        /// GitHub #43: true when `root` is the ordinary home (.agent-auto-resume in the profile, install.ps1's
         /// Test-DefaultHome) and the uninstaller kept in it for the entry in Settings > Apps is missing - so setup wrote no
         /// entry (addremove.register writes one only where it is), and Repair cannot make one: the installation holds no
         /// other copy of install.ps1 (the archive's install\ folder is removed once it has run, and payload\app carries

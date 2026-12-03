@@ -225,7 +225,7 @@ class WriteTests(ReportCase):
         self.assertEqual(built["file_name"], "codex-cli-0.158.0.json")
         report, refused, recomputed = receiver().inspect(raw, author=LOGIN, now=time.time() + 60)
         self.assertEqual((refused, recomputed), ([], []))
-        self.assertEqual(json.loads(raw)["reporter"]["tool"], "codex-auto-resume")
+        self.assertEqual(json.loads(raw)["reporter"]["tool"], "agent-auto-resume")
         self.assertEqual(set(built["left_out"]), {"hidden", "another_route", "beyond_reach", "elsewhere", "unplaced"})
 
     def test_a_login_the_project_cannot_take_is_refused_before_anything_is_read(self):
@@ -233,7 +233,7 @@ class WriteTests(ReportCase):
         with mock.patch.object(records, "read") as read:
             for login, code in (("not a login", "login_invalid"), ("-dash", "login_invalid"), (None, "login_invalid"),
                                 ("COM1", "login_reserved"), ("nul", "login_reserved"),
-                                ("songyb111-gachon", "login_owner")):
+                                ("ZhangShuo-Master", "login_owner")):
                 with self.subTest(login):
                     self.refused(self.bridge(BUILD, {"login": login}), code)
             read.assert_not_called()

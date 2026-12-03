@@ -35,9 +35,9 @@ SAMPLE = {
     "owner": "example-owner",
     "repo": "example-repo",
     "download": "https://github.com/example-owner/example-repo/releases/download/v{version}/",
-    "archive": "CodexAutoResume-v{version}-win-x64.zip",
+    "archive": "AgentAutoResume-v{version}-win-x64.zip",
     "sha256": {"0.6.15": "1" * 64, "0.6.16": "3" * 64},
-    "advanced": {"archive": "CodexAutoResume-Advanced-v{version}-win-x64.zip", "since": "0.6.11",
+    "advanced": {"archive": "AgentAutoResume-Advanced-v{version}-win-x64.zip", "since": "0.6.11",
                  "sha256": {"0.6.15": "2" * 64, "0.6.16": "4" * 64}},
 }
 DIGESTS = {"standard": "ab" * 32, "advanced": "cd" * 32}
@@ -236,13 +236,13 @@ class IdentityTests(Made):
                 self.assertEqual(path.parent.relative_to(self.out), expected)
                 self.assertTrue(path.name.startswith(ident + "."))
         self.assertEqual(wm.folder("standard", "1.2.3"),
-                         Path("manifests", "s", wm.PUBLISHER, "CodexAutoResume", "1.2.3"))
+                         Path("manifests", "s", wm.PUBLISHER, "AgentAutoResume", "1.2.3"))
 
     def test_names_people_see(self):
         standard = self.files("standard")["defaultLocale"]["PackageName"]
         advanced = self.files("advanced")["defaultLocale"]["PackageName"]
-        self.assertEqual(standard, "Codex Auto Resume")
-        self.assertEqual(advanced, "Codex Auto Resume Advanced")
+        self.assertEqual(standard, "Agent Auto Resume")
+        self.assertEqual(advanced, "Agent Auto Resume Advanced")
         for edition, name in (("standard", standard), ("advanced", advanced)):
             entry = self.files(edition)["installer"]["AppsAndFeaturesEntries"][0]
             self.assertEqual(entry["DisplayName"], name)
@@ -257,8 +257,8 @@ class InstallerPointTests(Made):
     def test_each_edition_points_at_its_setup_program_and_digest(self):
         for edition in wm.EDITIONS:
             entry = self.files(edition)["installer"]["Installers"][0]
-            name = {"standard": "CodexAutoResume-Setup-v0.6.15.exe",
-                    "advanced": "CodexAutoResume-Advanced-Setup-v0.6.15.exe"}[edition]
+            name = {"standard": "AgentAutoResume-Setup-v0.6.15.exe",
+                    "advanced": "AgentAutoResume-Advanced-Setup-v0.6.15.exe"}[edition]
             self.assertEqual(entry["InstallerUrl"],
                              "https://github.com/example-owner/example-repo/releases/download/v0.6.15/" + name)
             self.assertEqual(entry["InstallerSha256"], DIGESTS[edition].upper())
@@ -267,7 +267,7 @@ class InstallerPointTests(Made):
         release = json.loads((ROOT / "scripts" / "release.json").read_text(encoding="utf-8-sig"))
         url = wm.installer_url(release, "standard", "0.6.15")
         self.assertTrue(url.startswith(release["download"].replace("{version}", "0.6.15")))
-        self.assertTrue(url.endswith("/CodexAutoResume-Setup-v0.6.15.exe"))
+        self.assertTrue(url.endswith("/AgentAutoResume-Setup-v0.6.15.exe"))
         # The archives the setup programs carry are pinned for the last release, in both editions.
         self.assertTrue(wm.pinned(release, "standard", "0.6.15"))
         self.assertTrue(wm.pinned(release, "advanced", "0.6.15"))
@@ -338,7 +338,7 @@ class RefusalTests(unittest.TestCase):
         self.assertIn('"%s"' % wm.UNATTENDED_SWITCH, (ROOT / "build" / "setup" / "Setup.cs").read_text(encoding="utf-8"))
         self.assertIn("[switch]$Silent", (ROOT / "build" / "install" / "install.ps1").read_text(encoding="utf-8"))
         self.assertTrue(addremove.uninstall_command(Path("C:/home"), silent=True).endswith('"' + wm.UNATTENDED_SWITCH + '"'))
-        entry = {"standard": "Codex Auto Resume", "advanced": "Codex Auto Resume Advanced"}
+        entry = {"standard": "Agent Auto Resume", "advanced": "Agent Auto Resume Advanced"}
         for edition in wm.EDITIONS:
             self.assertEqual(wm.display_name(edition), entry[edition])
         self.assertEqual(wm.PUBLISHER, addremove.PUBLISHER)
@@ -356,10 +356,10 @@ class SidecarTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
             for edition, digest in DIGESTS.items():
-                name = "CodexAutoResume%s-Setup-v0.6.15.exe" % ("-Advanced" if edition == "advanced" else "")
+                name = "AgentAutoResume%s-Setup-v0.6.15.exe" % ("-Advanced" if edition == "advanced" else "")
                 (folder / (name + ".sha256")).write_text("%s  %s\n" % (digest, name), encoding="utf-8")
                 self.assertEqual(wm.read_sidecar(folder, edition, "0.6.15"), digest)
-            (folder / "CodexAutoResume-Setup-v0.6.15.exe.sha256").write_text("%s  other.exe\n" % DIGESTS["standard"], encoding="utf-8")
+            (folder / "AgentAutoResume-Setup-v0.6.15.exe.sha256").write_text("%s  other.exe\n" % DIGESTS["standard"], encoding="utf-8")
             with self.assertRaises(SystemExit):
                 wm.read_sidecar(folder, "standard", "0.6.15")
             with self.assertRaises(SystemExit):

@@ -73,6 +73,8 @@ def describe(settings) -> list:
         elif name == "observe_only":
             # v0.6.11: a switch of automatic recovery itself, under the kinds it recovers.
             entry["group"] = "recovery"
+        elif name in ("codex_enabled", "antigravity_enabled"):
+            entry["group"] = "agents"
         elif name == "interface_language":
             entry["group"] = "general"
         elif name in ("continuation_language", "continuation_style", "custom_message_mode"):

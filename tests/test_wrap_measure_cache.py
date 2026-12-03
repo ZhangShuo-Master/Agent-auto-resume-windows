@@ -67,7 +67,7 @@ Add-Type -AssemblyName System.Windows.Forms
 $utf8 = New-Object Text.UTF8Encoding $false
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
-$wrapType = $assembly.GetType('CodexAutoResume.WrapLabel', $true)
+$wrapType = $assembly.GetType('AgentAutoResume.WrapLabel', $true)
 $measures = $wrapType.GetField('LabelMeasures', $static)
 $count = $wrapType.GetProperty('RememberedCount', $static)
 $most = $wrapType.GetField('RememberedMost', $static)
@@ -160,7 +160,7 @@ class WrapMeasureCase(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         WrapMeasureCase.folder = folder
         work = Path(folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                         *[str(path) for path in guiscan.sources()]],

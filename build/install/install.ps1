@@ -1,5 +1,5 @@
 <#
-    Installer for codex-auto-resume-windows.
+    Installer for agent-auto-resume-windows.
 
     It deploys a self-contained payload: the application and its own Python runtime.
     There is no system Python requirement, no network requirement and no administrator
@@ -24,8 +24,8 @@ param(
     [switch]$Silent,             # for Install.cmd and Uninstall.cmd, which ask nothing and wait for no key with it
     [switch]$DesktopShortcut,    # make this installation's shortcut on the Desktop; with neither, it is left as it is
     [switch]$NoDesktopShortcut,  # remove it, if it is this installation's
-    [string]$PluginName      = 'codex-auto-resume',
-    [string]$MarketplaceName = 'codex-auto-resume-windows'
+    [string]$PluginName      = 'agent-auto-resume',
+    [string]$MarketplaceName = 'agent-auto-resume-windows'
 )
 
 # Every published bootstrap from v0.5.2 to v0.6.10 passes its -NoStartup in an array splatted
@@ -38,7 +38,7 @@ param(
 # such update outright, for a word whose meaning is not in doubt.
 if ($PluginName -ieq '-SkipStartup') {
     $SkipStartup = [switch]$true
-    $PluginName = 'codex-auto-resume'
+    $PluginName = 'agent-auto-resume'
 }
 
 $ErrorActionPreference = 'Stop'
@@ -62,7 +62,7 @@ function Fail { param([string]$m) Write-Host ('  [x]  ' + $m) -ForegroundColor R
 # package, token or job - but a live ancestor with package identity does, walked parent by parent with a
 # creation-time guard against a reused process id; gui/HostApp.cs makes the same decision for the Dashboard and the
 # setup programs. Inside, this script runs again outside through WMI's Win32_Process.Create - the WMI service
-# creates the process, with this run's environment and parameters and CODEX_AUTO_RESUME_OUTSIDE=1, which stops a
+# creates the process, with this run's environment and parameters and AGENT_AUTO_RESUME_OUTSIDE=1, which stops a
 # second relaunch - passes on what that run prints as it prints it, and ends with its exit code. Where it cannot
 # get out, it carries on and says once what will stay inside the app.
 
@@ -75,7 +75,7 @@ $script:HostAppSource = @'
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
-namespace CodexAutoResumeInstall
+namespace AgentAutoResumeInstall
 {
     public static class HostApp
     {
@@ -153,7 +153,7 @@ function Get-ProcessTable {
     $id = $Self
     for ($step = 0; $step -le 33 -and $parents.ContainsKey($id) -and -not $table.ContainsKey($id); $step++) {
         $package = $null
-        $created = [CodexAutoResumeInstall.HostApp]::Open($id, ($id -eq $Self), [ref]$package)
+        $created = [AgentAutoResumeInstall.HostApp]::Open($id, ($id -eq $Self), [ref]$package)
         $table[$id] = @{ Parent = $parents[$id]; Created = $created; Package = $package }
         if (-not $created) { break }
         $id = $parents[$id]
@@ -164,7 +164,7 @@ function Get-ProcessTable {
 function Get-OutsideSource {
     <#
         What the run outside executes: the same text on every run, whatever it is asked to do - no value is ever part
-        of it (STANDARDS D8). What it is to do comes in its environment as the CODEX_AUTO_RESUME_RELAY_* variables
+        of it (STANDARDS D8). What it is to do comes in its environment as the AGENT_AUTO_RESUME_RELAY_* variables
         Get-OutsideVariables writes, each value UTF-8 in base64, and it takes them out of its environment before
         anything else runs. It then runs the script or program by its full path with the switches and the named
         values, then the arguments as they are, with the chosen variables set, everything it prints appended line by
@@ -175,7 +175,7 @@ function Get-OutsideSource {
         '$relayText = New-Object System.Text.UTF8Encoding $false'
         '$relay = @{}'
         'foreach ($relayName in @([Environment]::GetEnvironmentVariables().Keys | ForEach-Object { [string]$_ })) {'
-        '    if (-not $relayName.StartsWith(''CODEX_AUTO_RESUME_RELAY_'', [StringComparison]::OrdinalIgnoreCase)) { continue }'
+        '    if (-not $relayName.StartsWith(''AGENT_AUTO_RESUME_RELAY_'', [StringComparison]::OrdinalIgnoreCase)) { continue }'
         '    try { $relay[$relayName.Substring(24)] = $relayText.GetString([Convert]::FromBase64String([string][Environment]::GetEnvironmentVariable($relayName))) } catch { }'
         '    [Environment]::SetEnvironmentVariable($relayName, $null)'
         '}'
@@ -198,7 +198,7 @@ function Get-OutsideSource {
 
 function Get-OutsideVariables {
     <#
-        What the run outside is to do, as "NAME=value" lines for its environment block - the CODEX_AUTO_RESUME_RELAY_*
+        What the run outside is to do, as "NAME=value" lines for its environment block - the AGENT_AUTO_RESUME_RELAY_*
         variables Get-OutsideSource reads, each value UTF-8 in base64, so no character of one is read as anything but
         itself: $Script - a script or a program - by its full path with $Switches and $Values, then $Arguments as they
         are, with $Environment's variables set (this process's own reach it anyway), what it prints appended to $Log
@@ -233,7 +233,7 @@ function Get-OutsideVariables {
     $given['VARIABLES'] = $count
     $utf8 = New-Object System.Text.UTF8Encoding $false
     return [string[]]@(foreach ($key in $given.Keys) {
-        'CODEX_AUTO_RESUME_RELAY_' + $key + '=' + [Convert]::ToBase64String($utf8.GetBytes([string]$given[$key]))
+        'AGENT_AUTO_RESUME_RELAY_' + $key + '=' + [Convert]::ToBase64String($utf8.GetBytes([string]$given[$key]))
     })
 }
 
@@ -269,7 +269,7 @@ function Send-OutsideLines {
 function Invoke-Outside {
     <#
         Runs $Source in Windows PowerShell outside every app's private view: created by WMI's Win32_Process.Create,
-        with this run's environment, $Variables (Get-OutsideVariables) and CODEX_AUTO_RESUME_OUTSIDE=1, its console
+        with this run's environment, $Variables (Get-OutsideVariables) and AGENT_AUTO_RESUME_OUTSIDE=1, its console
         hidden (SW_HIDE: WMI refuses CREATE_NO_WINDOW), in this run's folder. Passes on what it writes to $Log as it
         writes it, and returns its exit code once it has ended - or $null where it could not be started.
         $Source goes to it as a file, outside.ps1 beside $Log in this run's own folder (removed with that folder),
@@ -282,14 +282,14 @@ function Invoke-Outside {
     $sourceFile = Join-Path (Split-Path -Parent $Log) 'outside.ps1'
     [System.IO.File]::WriteAllText($sourceFile, $Source, (New-Object System.Text.UTF8Encoding $true))
     $line = '"' + $powershell + '" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + $sourceFile + '"'
-    # This run's own CODEX_AUTO_RESUME_RELAY_* variables, if it has any, are not the run outside's: $Variables are.
+    # This run's own AGENT_AUTO_RESUME_RELAY_* variables, if it has any, are not the run outside's: $Variables are.
     $environment = @(foreach ($variable in [Environment]::GetEnvironmentVariables().GetEnumerator()) {
         $name = [string]$variable.Key
-        if ($name -ne 'CODEX_AUTO_RESUME_OUTSIDE' -and
-            -not $name.StartsWith('CODEX_AUTO_RESUME_RELAY_', [StringComparison]::OrdinalIgnoreCase)) {
+        if ($name -ne 'AGENT_AUTO_RESUME_OUTSIDE' -and
+            -not $name.StartsWith('AGENT_AUTO_RESUME_RELAY_', [StringComparison]::OrdinalIgnoreCase)) {
             $name + '=' + [string]$variable.Value
         }
-    }) + 'CODEX_AUTO_RESUME_OUTSIDE=1' + @(foreach ($entry in $Variables) { [string]$entry })
+    }) + 'AGENT_AUTO_RESUME_OUTSIDE=1' + @(foreach ($entry in $Variables) { [string]$entry })
     $startup = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{
         ShowWindow = [uint16]0; EnvironmentVariables = [string[]]$environment }
     $created = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -ErrorAction Stop -Arguments @{
@@ -317,17 +317,17 @@ function Invoke-Outside {
 function Resolve-OutsideRun {
     <#
         Whether this run goes on here: $null, or the exit code of the run outside that did its work instead. A run
-        CODEX_AUTO_RESUME_OUTSIDE=1 marks is one: it never relaunches, and the mark goes no further than it.
+        AGENT_AUTO_RESUME_OUTSIDE=1 marks is one: it never relaunches, and the mark goes no further than it.
     #>
     param([string]$Script, [string[]]$Switches, [hashtable]$Values, [string[]]$Arguments, [hashtable]$Environment)
-    if ($env:CODEX_AUTO_RESUME_OUTSIDE -eq '1') {
-        $env:CODEX_AUTO_RESUME_OUTSIDE = $null
+    if ($env:AGENT_AUTO_RESUME_OUTSIDE -eq '1') {
+        $env:AGENT_AUTO_RESUME_OUTSIDE = $null
         return $null
     }
     $app = $null
     try { $app = Find-PackagedAncestor -Table (Get-ProcessTable -Self $PID) -Self $PID } catch { $app = $null }
     if (-not $app) { return $null }
-    $folder = Join-Path ([System.IO.Path]::GetTempPath()) ('CodexAutoResume-Outside-' + [guid]::NewGuid().ToString('N').Substring(0, 16))
+    $folder = Join-Path ([System.IO.Path]::GetTempPath()) ('AgentAutoResume-Outside-' + [guid]::NewGuid().ToString('N').Substring(0, 16))
     $code = $null
     try {
         $null = New-Item -ItemType Directory -Path $folder -ErrorAction Stop
@@ -370,9 +370,9 @@ if ($null -ne $outsideCode) { exit $outsideCode }
 # with the rest of this run's environment - and then taken out of it: what this run starts that lives on (the watcher,
 # the Dashboard it opens again) never inherits it. The setup step and the health check get it back for their own call
 # (Invoke-Setup).
-$script:ProgressLines = $env:CODEX_AUTO_RESUME_PROGRESS_LINES -ceq '1'
+$script:ProgressLines = $env:AGENT_AUTO_RESUME_PROGRESS_LINES -ceq '1'
 $script:ProgressSaid = @{}
-$env:CODEX_AUTO_RESUME_PROGRESS_LINES = $null
+$env:AGENT_AUTO_RESUME_PROGRESS_LINES = $null
 
 # One installation at a time. There are three routes in - a double-clicked Install.cmd,
 # an upgrade, and the Codex plugin's bootstrap - and two of them running together would
@@ -383,12 +383,12 @@ $env:CODEX_AUTO_RESUME_PROGRESS_LINES = $null
 # the last of them. A previous run that was killed leaves it abandoned rather than held:
 # WaitOne then throws instead of returning, and an abandoned lock means the holder is
 # gone, so it is taken rather than treated as contention.
-$script:InstallLock = New-Object System.Threading.Mutex($false, 'Local\CodexAutoResume.Install')
+$script:InstallLock = New-Object System.Threading.Mutex($false, 'Local\AgentAutoResume.Install')
 $held = $false
 try { $held = $script:InstallLock.WaitOne(0) }
 catch [System.Threading.AbandonedMutexException] { $held = $true }
 if (-not $held) {
-    Fail 'Another Codex Auto Resume installation is already running.'
+    Fail 'Another Agent Auto Resume installation is already running.'
     Write-Host '       Wait for it to finish, then run this again.'
     exit 1
 }
@@ -397,10 +397,28 @@ if (-not $held) {
 # not where the state should live, and the two have to agree about it: the installer
 # deploying to one home while setup configures another is exactly the split this
 # release removes.
-$InstallHome = $env:CODEX_AUTO_RESUME_PLUGIN_HOME
+$InstallHome = $env:AGENT_AUTO_RESUME_PLUGIN_HOME
 if ([string]::IsNullOrWhiteSpace($InstallHome)) {
-    $InstallHome = Join-Path $env:USERPROFILE '.codex-auto-resume'
+    $InstallHome = Join-Path $env:USERPROFILE '.agent-auto-resume'
 }
+
+# Check product identity before invoking any installed code (including an old uninstaller).
+foreach ($folder in @($InstallHome, (Join-Path $InstallHome 'config'), (Join-Path $InstallHome 'logs'))) {
+    if (Test-Path -LiteralPath (Join-Path $folder '.owned-by-codex-auto-resume')) {
+        throw 'This location belongs to Codex Auto Resume. Choose a separate Agent Auto Resume directory.'
+    }
+}
+foreach ($relative in @('.codex-plugin\plugin.json', 'app\.codex-plugin\plugin.json', 'runtime.json')) {
+    $identityPath = Join-Path $InstallHome $relative
+    if (Test-Path -LiteralPath $identityPath -PathType Leaf) {
+        $identity = Get-Content -LiteralPath $identityPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        $identityName = if ($relative -eq 'runtime.json') { $identity.plugin_name } else { $identity.name }
+        if ($identityName -notin @('agent-auto-resume', 'agent-auto-resume-advanced')) {
+            throw 'The selected directory has a different application identity.'
+        }
+    }
+}
+
 $AppDir      = Join-Path $InstallHome 'app'
 $RunDir      = Join-Path $InstallHome 'runtime'
 $ChosenRuntimes = Join-Path $InstallHome 'runtimes'
@@ -416,7 +434,7 @@ $Python      = Join-Path $RunDir 'python.exe'
 # installation root and nowhere else: `config\` and `logs\` hold the user's settings and
 # recovery history, and an installer has no business writing its own bookkeeping there.
 # The name says whose it is, so whoever finds it knows what they are looking at.
-$Journal     = Join-Path $InstallHome '.codex-auto-resume-install-journal.json'
+$Journal     = Join-Path $InstallHome '.agent-auto-resume-install-journal.json'
 
 function Quote-Argument {
     <#
@@ -607,7 +625,7 @@ function Get-OwnedMcpProcess {
     <#
         Running MCP launchers that belong to an installation we are managing.
 
-        A process name is not ownership. This used to match `Name='codex-auto-resume-mcp.exe'`
+        A process name is not ownership. This used to match `Name='agent-auto-resume-mcp.exe'`
         and force-stop every hit, so a build, a test fixture or a second installation
         running an executable with the same filename was killed by an unrelated install.
 
@@ -620,7 +638,7 @@ function Get-OwnedMcpProcess {
     #>
     param([string[]]$Roots)
     $found = @()
-    $all = @(Get-CimInstance Win32_Process -Filter "Name='codex-auto-resume-mcp.exe'" -ErrorAction SilentlyContinue)
+    $all = @(Get-CimInstance Win32_Process -Filter "Name='agent-auto-resume-mcp.exe'" -ErrorAction SilentlyContinue)
     foreach ($process in $all) {
         $exe = $process.ExecutablePath
         if ([string]::IsNullOrWhiteSpace($exe)) { continue }
@@ -635,13 +653,13 @@ function Get-OwnedDashboardProcess {
     <#
         This installation's Dashboard windows that are open, found as the MCP launchers are: by their
         executable's path inside the installation, never by name alone. The one that started this update
-        (CODEX_AUTO_RESUME_UPDATING_DASHBOARD, its process id) is not among them: it waits for this, and
+        (AGENT_AUTO_RESUME_UPDATING_DASHBOARD, its process id) is not among them: it waits for this, and
         opens the new version itself once it is done.
     #>
     $found = @()
     $starter = 0
-    [void][int]::TryParse([string]$env:CODEX_AUTO_RESUME_UPDATING_DASHBOARD, [ref]$starter)
-    $all = @(Get-CimInstance Win32_Process -Filter "Name='CodexAutoResumeSettings.exe'" -ErrorAction SilentlyContinue)
+    [void][int]::TryParse([string]$env:AGENT_AUTO_RESUME_UPDATING_DASHBOARD, [ref]$starter)
+    $all = @(Get-CimInstance Win32_Process -Filter "Name='AgentAutoResumeSettings.exe'" -ErrorAction SilentlyContinue)
     foreach ($process in $all) {
         $exe = $process.ExecutablePath
         if ([string]::IsNullOrWhiteSpace($exe) -or $process.ProcessId -eq $starter) { continue }
@@ -661,7 +679,7 @@ function Get-UpdateEventName {
     $full = [IO.Path]::GetFullPath($Root).TrimEnd('\').ToLowerInvariant()
     $sha = [Security.Cryptography.SHA256]::Create()
     try { $hash = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($full)) } finally { $sha.Dispose() }
-    return 'Local\CodexAutoResume.CloseForUpdate.' + (-join ($hash[0..7] | ForEach-Object { $_.ToString('x2') }))
+    return 'Local\AgentAutoResume.CloseForUpdate.' + (-join ($hash[0..7] | ForEach-Object { $_.ToString('x2') }))
 }
 
 function Get-OwnedWatcherProcess {
@@ -910,7 +928,7 @@ function Get-UninstallBlocker {
             $blockers += ([string]$process.Name + ' (process ' + $process.ProcessId + ') is running ' + $process.ExecutablePath)
         }
     }
-    foreach ($file in @('CodexAutoResumeSettings.exe', 'codex-auto-resume.ico')) {
+    foreach ($file in @('AgentAutoResumeSettings.exe', 'agent-auto-resume.ico')) {
         $path = Join-Path $OwnedHome $file
         if ((Test-Path -LiteralPath $path -PathType Leaf) -and -not (Test-FileFree $path)) { $blockers += ($path + ' is in use.') }
     }
@@ -1100,7 +1118,7 @@ function Remove-SavedAccounts {
 
 # How much of a step is done, for the setup window's bar: `progress: <step> <done>/<total>`, an English line of its own
 # that the window reads and keeps out of the log it shows (gui/InstallerFlow.cs, InstallerProgress). Only when the
-# window asked for it with CODEX_AUTO_RESUME_PROGRESS_LINES=1 ($script:ProgressLines, read once after the outside
+# window asked for it with AGENT_AUTO_RESUME_PROGRESS_LINES=1 ($script:ProgressLines, read once after the outside
 # gate): Install.cmd's console, the CI logs and every other caller see exactly what they always did. Real counts only,
 # never a guess, and at most one line per whole percent of the step, so the pipe is not flooded.
 function Progress {
@@ -1235,7 +1253,7 @@ function Invoke-Setup {
     # is set for those two calls alone, as the other hints to setup are.
     $counted = $script:ProgressLines -and @($Arguments).Count -gt 0 -and
                (@($Arguments)[0] -ceq 'setup' -or @($Arguments)[0] -ceq 'doctor')
-    if ($counted) { $env:CODEX_AUTO_RESUME_PROGRESS_LINES = '1' }
+    if ($counted) { $env:AGENT_AUTO_RESUME_PROGRESS_LINES = '1' }
     # Setup's exit code decides, never its stderr. Run outside another app, this script's streams are merged
     # (Get-OutsideSource: `*>&1`), and Windows PowerShell then makes each stderr line of a native program a
     # NativeCommandError, which this script's 'Stop' made terminating: setup's `error: ...` line stopped setup half way
@@ -1250,11 +1268,11 @@ function Invoke-Setup {
     # v0.6.26: and its lines kept, for the last word to repeat one (the health check's problem line). The log this
     # relays into is English, whatever the stored or Windows language is (v0.6.26): setup's summary block too.
     $script:SetupLines = New-Object System.Collections.Generic.List[string]
-    $env:CODEX_AUTO_RESUME_SETUP_ENGLISH = '1'
+    $env:AGENT_AUTO_RESUME_SETUP_ENGLISH = '1'
     try { & $Python -X disable-remote-debug $setup @Arguments | ForEach-Object { $script:SetupLines.Add([string]$_); Write-Host ('    ' + $_) } }
     finally {
-        $env:CODEX_AUTO_RESUME_SETUP_ENGLISH = $null
-        if ($counted) { $env:CODEX_AUTO_RESUME_PROGRESS_LINES = $null }
+        $env:AGENT_AUTO_RESUME_SETUP_ENGLISH = $null
+        if ($counted) { $env:AGENT_AUTO_RESUME_PROGRESS_LINES = $null }
     }
     return $LASTEXITCODE
 }
@@ -1324,10 +1342,10 @@ function Install-KeptUninstaller {
 
 function Test-DefaultHome {
     <#
-        True when the installation root $Root is the ordinary one, `.codex-auto-resume` in the profile $Profile.
+        True when the installation root $Root is the ordinary one, `.agent-auto-resume` in the profile $Profile.
 
         The kept uninstaller (Install-KeptUninstaller), and with it the entry in Add or remove programs, is for the
-        ordinary home. Whether CODEX_AUTO_RESUME_PLUGIN_HOME is set does not say which home this is: the Dashboard sets
+        ordinary home. Whether AGENT_AUTO_RESUME_PLUGIN_HOME is set does not say which home this is: the Dashboard sets
         it to its own root for every update it starts (gui/DashboardMaintenance.cs, StartBootstrap), and that root is
         the ordinary home nearly always. Read as "set means moved", every update from the Dashboard kept no uninstaller,
         so no entry was ever written after one, and Repair could not add it (GitHub #43). So the root this run really
@@ -1341,7 +1359,7 @@ function Test-DefaultHome {
     #>
     param([string]$Root, [string]$Profile)
     if ([string]::IsNullOrWhiteSpace($Root) -or [string]::IsNullOrWhiteSpace($Profile)) { return $false }
-    $ordinary = Resolve-Canonical (Join-Path $Profile '.codex-auto-resume')
+    $ordinary = Resolve-Canonical (Join-Path $Profile '.agent-auto-resume')
     $here = Resolve-Canonical $Root
     if (-not $ordinary -or -not $here) { return $false }
     return [string]::Equals($ordinary, $here, [StringComparison]::OrdinalIgnoreCase)
@@ -1349,7 +1367,7 @@ function Test-DefaultHome {
 
 function Protect-RelocatedHome {
     <#
-        An installation root outside the person's profile $Profile (CODEX_AUTO_RESUME_PLUGIN_HOME) given an access list of
+        An installation root outside the person's profile $Profile (AGENT_AUTO_RESUME_PLUGIN_HOME) given an access list of
         its own: the person, SYSTEM and Administrators, full control, inherited by everything under it, and nothing
         inherited from above. A folder made under a drive root takes the root's `Authenticated Users: Modify`, and every
         other account on the PC could then replace the launcher, the program or the runtime that run as the person at
@@ -1407,20 +1425,20 @@ function Remove-OwnUninstallEntry {
         Called once, after every removal has succeeded: until then a failed uninstall stays listed, and the
         entry's own command is what runs it again. The engine writes the entry (src/codex_auto_resume/
         addremove.py) and would remove it too, early, in its own uninstall step; it is told not to
-        (CODEX_AUTO_RESUME_KEEP_ENTRY) so that this is the only place it goes.
+        (AGENT_AUTO_RESUME_KEEP_ENTRY) so that this is the only place it goes.
 
         An entry is this installation's when it is installed at this root and its command runs this root's
         kept uninstaller - the engine's own rule, in the same two conditions (addremove.owned): one of the
         command's arguments after the program it starts is the kept script. Both forms the engine writes are
         that: PowerShell's `-File "<root>\uninstall\install.ps1"`, and since v0.6.16 the installation's own
-        program, `"<root>\CodexAutoResumeSettings.exe" "--uninstall" "<root>\uninstall\install.ps1"`, which
+        program, `"<root>\AgentAutoResumeSettings.exe" "--uninstall" "<root>\uninstall\install.ps1"`, which
         the first version of this read only as the first and so left behind after every uninstall. One of the
         two fixed names, which differ by edition and never exist together; an entry that says anything else is
         left as it is.
     #>
     param([string]$Root)
     $kept = Resolve-Canonical (Join-Path (Join-Path $Root 'uninstall') 'install.ps1')
-    foreach ($name in @('CodexAutoResume', 'CodexAutoResumeAdvanced')) {
+    foreach ($name in @('AgentAutoResume', 'AgentAutoResumeAdvanced')) {
         try {
             $entry = Read-UninstallEntry $name
             if ($null -eq $entry) { continue }
@@ -1446,7 +1464,7 @@ function Remove-OwnUninstallEntry {
 function Remove-HomeLocks {
     <#
         -Purge: the watchers' lock files, the one thing of ours outside the installation (src/codex_auto_resume/win/
-        homelock.py) - $Local\codex-auto-resume\homes\<sha256 of a Codex home's path>.lock and id-<volume>-<file
+        homelock.py) - $Local\agent-auto-resume\homes\<sha256 of a Codex home's path>.lock and id-<volume>-<file
         index>.lock, empty files every installation of this Windows user shares. Only files of those two names go,
         never through a link, and each folder only once it is empty. A lock another installation's watcher holds is
         open and cannot be deleted: it stays, with the folders above it, and the uninstall goes on. Says what became
@@ -1454,7 +1472,7 @@ function Remove-HomeLocks {
     #>
     param([string]$Local)
     if (-not $Local) { return }
-    $top = Join-Path $Local 'codex-auto-resume'
+    $top = Join-Path $Local 'agent-auto-resume'
     $folder = Join-Path $top 'homes'
     $topItem = Get-Item -LiteralPath $top -Force -ErrorAction SilentlyContinue
     if (-not $topItem -or -not $topItem.PSIsContainer) { return }
@@ -1602,7 +1620,7 @@ function Restore-InterruptedCopy {
 }
 
 Write-Host ''
-Write-Host 'Codex Auto Resume'
+Write-Host 'Agent Auto Resume'
 Write-Host ''
 
 if ($env:OS -ne 'Windows_NT') { Fail 'This tool targets Windows only.'; exit 1 }
@@ -1645,11 +1663,11 @@ if ($Uninstall) {
     $verify = & $interpreter -X disable-remote-debug $verifier 'verify-home' 2>$null
     $ErrorActionPreference = 'Stop'
     if ($LASTEXITCODE -ne 0) {
-        Fail 'This directory is not a Codex Auto Resume installation, so nothing was removed.'
+        Fail 'This directory is not a Agent Auto Resume installation, so nothing was removed.'
         Write-Host ('       ' + $InstallHome)
         Write-Host '       Refusing to delete anything here: no installation of ours has ever'
         Write-Host '       claimed this directory. If you meant a different location, set'
-        Write-Host '       CODEX_AUTO_RESUME_PLUGIN_HOME to it and run this again.'
+        Write-Host '       AGENT_AUTO_RESUME_PLUGIN_HOME to it and run this again.'
         exit 1
     }
     $OwnedHome = Resolve-Canonical (@($verify)[-1])
@@ -1661,7 +1679,7 @@ if ($Uninstall) {
     # its files (Get-UninstallBlocker). An uninstall that stops here has changed nothing, and says what holds them.
     $blockers = Get-UninstallBlocker
     if ($blockers.Count -gt 0) {
-        Fail 'Codex Auto Resume is still in use here, so nothing was removed:'
+        Fail 'Agent Auto Resume is still in use here, so nothing was removed:'
         foreach ($line in $blockers) { Write-Host ('       ' + $line) }
         Write-Host '       Close it, and run this uninstaller again.'
         exit 1
@@ -1678,8 +1696,8 @@ if ($Uninstall) {
         # deleting the engine and the interpreter out from under a live watcher and
         # then printing "Removed." over the top of its refusal.
         # The engine is asked to leave the entry in Add or remove programs for the end of this branch.
-        $env:CODEX_AUTO_RESUME_KEEP_ENTRY = '1'
-        try { $code = Invoke-Setup $setupArgs } finally { $env:CODEX_AUTO_RESUME_KEEP_ENTRY = $null }
+        $env:AGENT_AUTO_RESUME_KEEP_ENTRY = '1'
+        try { $code = Invoke-Setup $setupArgs } finally { $env:AGENT_AUTO_RESUME_KEEP_ENTRY = $null }
         if ($code -ne 0) {
             Fail 'The watcher could not be stopped, so nothing was removed.'
             Write-Host '       Close the ChatGPT/Codex app, wait a moment, and run this again.'
@@ -1740,11 +1758,11 @@ if ($Uninstall) {
     # An open settings window locks its executable. Check these files while the
     # runtime still exists, otherwise a sharing violation can leave only that locked
     # window behind and destroy the interpreter the documented retry requires.
-    foreach ($file in @('CodexAutoResumeSettings.exe', 'codex-auto-resume.ico')) {
+    foreach ($file in @('AgentAutoResumeSettings.exe', 'agent-auto-resume.ico')) {
         $path = Join-Path $OwnedHome $file
         if ((Test-Path -LiteralPath $path) -and -not (Remove-OwnedItem $path)) {
             Fail 'A program file is still in use and could not be removed.'
-            Write-Host '       Close Codex Auto Resume and run this uninstaller again.'
+            Write-Host '       Close Agent Auto Resume and run this uninstaller again.'
             Write-Host 'The installed runtime was kept so this uninstall can be retried.'
             exit 1
         }
@@ -1832,9 +1850,9 @@ if ($Uninstall) {
     $kept = Join-Path $OwnedHome 'uninstall'
     $keptItem = Get-Item -LiteralPath $kept -Force -ErrorAction SilentlyContinue
     if ($keptItem -and $keptItem.PSIsContainer -and -not $keptItem.LinkType) { $null = Remove-OwnedItem $kept }
-    foreach ($file in @('CodexAutoResumeSettings.exe', 'codex-auto-resume.ico', 'watcher-launcher.py',
-                        'runtime.json', '.owned-by-codex-auto-resume',
-                        '.codex-auto-resume-install-journal.json')) {
+    foreach ($file in @('AgentAutoResumeSettings.exe', 'agent-auto-resume.ico', 'watcher-launcher.py',
+                        'runtime.json', '.owned-by-agent-auto-resume',
+                        '.agent-auto-resume-install-journal.json')) {
         $path = Join-Path $OwnedHome $file
         if (Test-Path -LiteralPath $path) { $null = Remove-OwnedItem $path }
     }
@@ -1853,7 +1871,7 @@ if ($Uninstall) {
             if (-not (Remove-OwnedItem $dir)) { $kept += $dir }
         }
         # The folder itself goes when nothing is left in it - not recursively, so a file that is somebody's, or a folder
-        # still held, keeps it (v0.6.23 audit, N12: an empty .codex-auto-resume was left after every purge).
+        # still held, keeps it (v0.6.23 audit, N12: an empty .agent-auto-resume was left after every purge).
         $homeItem = Get-Item -LiteralPath $OwnedHome -Force -ErrorAction SilentlyContinue
         if ($homeItem -and $homeItem.PSIsContainer -and -not $homeItem.LinkType -and
             @(Get-ChildItem -LiteralPath $OwnedHome -Force -ErrorAction SilentlyContinue).Count -eq 0) {
@@ -1939,7 +1957,7 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host ('       ' + $InstallHome)
     foreach ($line in @($claim | Select-Object -Skip 2)) { Write-Host ('         ' + $line) }
     Write-Host '       Installing here would move those aside and then delete them. Point'
-    Write-Host '       CODEX_AUTO_RESUME_PLUGIN_HOME at an empty location, or remove them'
+    Write-Host '       AGENT_AUTO_RESUME_PLUGIN_HOME at an empty location, or remove them'
     Write-Host '       yourself first if they really are a broken installation of ours.'
     exit 1
 }
@@ -1975,7 +1993,7 @@ function Open-ClosedDashboard {
     param([switch]$Updated)
     if ($null -eq $script:DashboardsAskedAt -or $script:DashboardsReopened) { return }
     $script:DashboardsReopened = $true
-    $dashboard = Join-Path $InstallHome 'CodexAutoResumeSettings.exe'
+    $dashboard = Join-Path $InstallHome 'AgentAutoResumeSettings.exe'
     # Only the words the window's own ParseArguments takes (gui/WindowReopen.cs): its pages, sections, themes and
     # designs by name, the bounds and the frame as numbers, a generation from 1 to 9 and a place for the keyboard it
     # gives - nothing else, such as the window's --uninstall. The numbers' ranges are the window's to check again.
@@ -2053,7 +2071,7 @@ function Start-StoppedWatcher {
         }
     }
     Warn 'The watcher that was stopped for this update is not running, so nothing is being recovered now.'
-    Write-Host '       Open Start Menu > Codex Auto Resume and use Start watcher, or sign out and back in.'
+    Write-Host '       Open Start Menu > Agent Auto Resume and use Start watcher, or sign out and back in.'
 }
 
 # From here on, the Dashboard windows an update asks to close (below) open again on every way out, through the
@@ -2195,10 +2213,10 @@ try {
     # which is exactly what build/make_release.py puts there. Named rather than enumerated:
     # copying whatever happened to be at the payload root wrote every stray file into the
     # installation home, including names this product reads as proof that the home is ours
-    # (`runtime.json`, `.owned-by-codex-auto-resume`) or as state. An installer authors
+    # (`runtime.json`, `.owned-by-agent-auto-resume`) or as state. An installer authors
     # neither. Checked here, before anything is moved, so a payload missing one of them
     # fails while putting it back is still free.
-    $rootFiles = @('CodexAutoResumeSettings.exe', 'codex-auto-resume.ico')
+    $rootFiles = @('AgentAutoResumeSettings.exe', 'agent-auto-resume.ico')
     foreach ($pair in $pairs) {
         if (-not (Test-Path -LiteralPath (Join-Path $Payload $pair.src))) { Fail ('Payload is incomplete: ' + $pair.src); exit 1 }
     }
@@ -2405,10 +2423,10 @@ try {
 
     # The entry in Add or remove programs is written by the engine's setup below, and only where this has
     # left an uninstaller for it to name. Only for the ordinary home: an installation somewhere the person
-    # chose through CODEX_AUTO_RESUME_PLUGIN_HOME would need the uninstaller told where it is, and gets none.
+    # chose through AGENT_AUTO_RESUME_PLUGIN_HOME would need the uninstaller told where it is, and gets none.
     # The ordinary home named by that variable is still the ordinary home (Test-DefaultHome): every update the
     # Dashboard starts names it so, and kept nothing until v0.6.17 - which this puts back, update by update.
-    if ([string]::IsNullOrWhiteSpace($env:CODEX_AUTO_RESUME_PLUGIN_HOME) -or
+    if ([string]::IsNullOrWhiteSpace($env:AGENT_AUTO_RESUME_PLUGIN_HOME) -or
         (Test-DefaultHome -Root $OwnedHome -Profile $env:USERPROFILE)) {
         $null = Install-KeptUninstaller -Source $PSCommandPath
     }
@@ -2463,25 +2481,25 @@ try {
     $SETUP_UNCONFIRMED = 2
     # 4 means everything was done and the watcher, which was not running before this update, was left stopped
     # (--watcher-was-stopped): a success, whose last word says so rather than "Nothing else to do" (v0.6.23 acceptance
-    # G1). Setup says it only when asked (CODEX_AUTO_RESUME_SETUP_SAYS_LEFT_STOPPED), so a caller that does not ask -
+    # G1). Setup says it only when asked (AGENT_AUTO_RESUME_SETUP_SAYS_LEFT_STOPPED), so a caller that does not ask -
     # an older installer, the bootstrap - still hears 0.
     $SETUP_LEFT_STOPPED = 4
     # 5 means everything was done and the watcher, which was not running before this update because it had ended
     # unexpectedly in this sign-in - a crash, not a stop, a restart, a shutdown or a sign-out - was started again and
     # seen running (plugin_setup.py ended_by_itself, v0.6.24): a success, whose last word says why a watcher that was not running runs now. Said only
-    # when asked (CODEX_AUTO_RESUME_SETUP_SAYS_STARTED_AGAIN), as 4 is.
+    # when asked (AGENT_AUTO_RESUME_SETUP_SAYS_STARTED_AGAIN), as 4 is.
     $SETUP_STARTED_AGAIN = 5
     # This run looks at the watcher again after the health check (watcher-running, below) and says the last word, so a
     # watcher setup could not confirm within its wait is "not confirmed yet" in setup's own line, not a verdict
     # the last word then contradicts (v0.6.17, the live acceptance's second round). Said as a variable for this one
     # call, the way the bootstrap says it to an installed setup that may be older.
-    $env:CODEX_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = '1'
-    $env:CODEX_AUTO_RESUME_SETUP_SAYS_LEFT_STOPPED = '1'
-    $env:CODEX_AUTO_RESUME_SETUP_SAYS_STARTED_AGAIN = '1'
+    $env:AGENT_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = '1'
+    $env:AGENT_AUTO_RESUME_SETUP_SAYS_LEFT_STOPPED = '1'
+    $env:AGENT_AUTO_RESUME_SETUP_SAYS_STARTED_AGAIN = '1'
     try { $code = Invoke-Setup $setupArgs }
     finally {
-        $env:CODEX_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = $null; $env:CODEX_AUTO_RESUME_SETUP_SAYS_LEFT_STOPPED = $null
-        $env:CODEX_AUTO_RESUME_SETUP_SAYS_STARTED_AGAIN = $null
+        $env:AGENT_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = $null; $env:AGENT_AUTO_RESUME_SETUP_SAYS_LEFT_STOPPED = $null
+        $env:AGENT_AUTO_RESUME_SETUP_SAYS_STARTED_AGAIN = $null
     }
     $watcherUnconfirmed = $code -eq $SETUP_UNCONFIRMED
     $watcherLeftStopped = $code -eq $SETUP_LEFT_STOPPED
@@ -2492,7 +2510,7 @@ try {
         # A watcher stopped for this update that the failed setup did not start again is said, not left unsaid.
         if ($watcherWasRunning -and (Invoke-Setup @('watcher-running')) -ne 0) {
             Warn 'The watcher that was stopped for this update is not running, so nothing is being recovered now.'
-            Write-Host '       Open Start Menu > Codex Auto Resume and use Start watcher, or run this again.'
+            Write-Host '       Open Start Menu > Agent Auto Resume and use Start watcher, or run this again.'
         }
         exit 1
     }
@@ -2522,9 +2540,9 @@ try {
     # now, before the last word: a watcher running now is a watcher running.
     # The look's one line is said in English, for this English log, whatever Interface language the PC stores.
     if ($watcherUnconfirmed) {
-        $env:CODEX_AUTO_RESUME_SETUP_ENGLISH = '1'
+        $env:AGENT_AUTO_RESUME_SETUP_ENGLISH = '1'
         try { if ((Invoke-Setup @('watcher-running')) -eq 0) { $watcherUnconfirmed = $false } }
-        finally { $env:CODEX_AUTO_RESUME_SETUP_ENGLISH = $null }
+        finally { $env:AGENT_AUTO_RESUME_SETUP_ENGLISH = $null }
     }
 
     # The Dashboard that closed for this update opens again on the new version, where it was (Open-ClosedDashboard).
@@ -2539,12 +2557,12 @@ try {
         if ($upgrade) { Write-Host $keptLine }
         else { Write-Host 'Installed.' }
         Write-Host 'The watcher could not be confirmed running, so nothing is being watched yet.'
-        Write-Host 'Open Start Menu > Codex Auto Resume and use Start watcher, or run this again.'
+        Write-Host 'Open Start Menu > Agent Auto Resume and use Start watcher, or run this again.'
     } elseif ($previousWatcherStillRunning) {
         Write-Host $keptLine
         Write-Host 'The previous version of the watcher was asked to stop and is still finishing'
         Write-Host 'what it was doing; nothing was ended by force. Once it has stopped, open'
-        Write-Host 'Start Menu > Codex Auto Resume and use Start watcher - or sign out and back in.'
+        Write-Host 'Start Menu > Agent Auto Resume and use Start watcher - or sign out and back in.'
     } elseif ($watcherLeftStopped) {
         # The setup window reads the line after $keptLine for its Finish page (InstallerFlow.LeftStoppedLine).
         Write-Host $keptLine
@@ -2552,7 +2570,7 @@ try {
         Write-Host ('The watcher was not running before this ' + $what + ', so it was left stopped; nothing is being watched yet.')
         # v0.6.24: which - a watcher that ended by itself is started again ($watcherStartedAgain, below).
         Write-Host 'It had been stopped, or had ended with a restart, a shutdown or a sign-out, or had never started.'
-        Write-Host 'Open Start Menu > Codex Auto Resume and use Start watcher, or use Start watcher on the Dashboard.'
+        Write-Host 'Open Start Menu > Agent Auto Resume and use Start watcher, or use Start watcher on the Dashboard.'
     } elseif ($watcherStartedAgain) {
         Write-Host $keptLine
         $what = if ($repair) { 'repair' } else { 'update' }
@@ -2567,7 +2585,7 @@ try {
     }
     Write-Host ''
     Write-Host 'To change anything: open Codex and ask "open auto resume settings",'
-    Write-Host 'or use Start Menu > Codex Auto Resume.'
+    Write-Host 'or use Start Menu > Agent Auto Resume.'
     exit 0
 } finally {
     # Every way out before the setup step - a put-back installation, a stop, an error - starts the stopped watcher again.

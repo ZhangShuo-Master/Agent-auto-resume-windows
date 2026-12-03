@@ -29,7 +29,7 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal static class ShapeProbe
     {
@@ -157,7 +157,7 @@ def _build() -> Path:
         probe.write_text(PROBE, encoding="utf-8")
         exe = work / "ShapeProbe.exe"
         subprocess.run([str(CSC), "/nologo", "/target:exe", "/platform:x64", "/out:" + str(exe),
-                        "/main:CodexAutoResume.ShapeProbe",
+                        "/main:AgentAutoResume.ShapeProbe",
                         "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                         *[str(path) for path in guiscan.sources()], str(probe)],
                        check=True, capture_output=True, timeout=300, creationflags=CREATE_NO_WINDOW)

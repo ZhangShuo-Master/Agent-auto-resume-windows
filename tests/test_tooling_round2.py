@@ -11,7 +11,7 @@
 * MaintainerToolConsoleTests (M2) - every console child the build tools and scripts start gets
   CREATE_NO_WINDOW (edition_audit, legacy_bootstraps, measure_window, the community_* scripts).
 * ProfileTachyonHomeTests (M3) - profile_tachyon refuses the real installation however it is spelled or
-  reached (default home, CODEX_AUTO_RESUME_PLUGIN_HOME, links), a folder holding it or inside it, and a
+  reached (default home, AGENT_AUTO_RESUME_PLUGIN_HOME, links), a folder holding it or inside it, and a
   folder with an installation's state that an earlier run of the tool did not make.
 """
 from __future__ import annotations
@@ -186,7 +186,7 @@ class StampedBuildTests(unittest.TestCase):
             "advanced/gui/window.sources": "advanced/gui/Overlay.cs\n",
             "gui/A.cs": "class A {}", "gui/B.cs": "class B {}", "advanced/gui/Overlay.cs": "class O {}",
             "gui/app.manifest": "<manifest/>", "gui/McpLauncher.cs": "class L {}",
-            "gui/RuntimeChoice.cs": "class R {}", "assets/codex-auto-resume.ico": "icon",
+            "gui/RuntimeChoice.cs": "class R {}", "assets/agent-auto-resume.ico": "icon",
             "build/make_gui.ps1": "script", "build/normalize_pe.py": "normalize",
         }
         for name, text in files.items():
@@ -520,13 +520,13 @@ class ProfileTachyonHomeTests(unittest.TestCase):
         self.addCleanup(self._scratch.cleanup)
         self.base = Path(os.path.realpath(self._scratch.name))
         self.profile = self.base / "profile"
-        self.real = self.profile / ".codex-auto-resume"
+        self.real = self.profile / ".agent-auto-resume"
         self.real.mkdir(parents=True)
         (self.real / "runtime.json").write_text("{}", encoding="utf-8")
         environment = mock.patch.dict(os.environ, {"USERPROFILE": str(self.profile), "HOME": str(self.profile)})
         environment.start()
         self.addCleanup(environment.stop)
-        os.environ.pop("CODEX_AUTO_RESUME_PLUGIN_HOME", None)
+        os.environ.pop("AGENT_AUTO_RESUME_PLUGIN_HOME", None)
         self.tachyon = _load("profile_tachyon_round2", ROOT / "build" / "profile_tachyon.py")
 
     def _link(self, target: Path, name: str):
@@ -558,7 +558,7 @@ class ProfileTachyonHomeTests(unittest.TestCase):
         self._nothing_written()
 
     def test_another_spelling_of_it_is_refused(self):
-        spellings = [self.profile / "sub" / ".." / ".codex-auto-resume",
+        spellings = [self.profile / "sub" / ".." / ".agent-auto-resume",
                      Path(str(self.real).upper()) if os.name == "nt" else self.real]
         for spelling in spellings:
             with self.subTest(str(spelling)):
@@ -573,11 +573,11 @@ class ProfileTachyonHomeTests(unittest.TestCase):
     def test_an_installation_moved_with_the_environment_is_refused_too(self):
         moved = self.base / "moved"
         moved.mkdir()
-        (moved / ".owned-by-codex-auto-resume").write_text("", encoding="utf-8")
-        with mock.patch.dict(os.environ, {"CODEX_AUTO_RESUME_PLUGIN_HOME": str(moved)}):
+        (moved / ".owned-by-agent-auto-resume").write_text("", encoding="utf-8")
+        with mock.patch.dict(os.environ, {"AGENT_AUTO_RESUME_PLUGIN_HOME": str(moved)}):
             self.assertIn("real installation", self._main(moved))
             self.assertIn("real installation", self._main(self._link(moved, "to-moved")))
-        self.assertEqual(sorted(path.name for path in moved.iterdir()), [".owned-by-codex-auto-resume"])
+        self.assertEqual(sorted(path.name for path in moved.iterdir()), [".owned-by-agent-auto-resume"])
 
     def test_the_profile_that_holds_it_and_a_folder_inside_it_are_refused(self):
         self.assertIn("holds the real installation", self._main(self.profile))

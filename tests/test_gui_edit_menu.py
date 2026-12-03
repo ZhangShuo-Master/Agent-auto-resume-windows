@@ -150,9 +150,9 @@ public sealed class EditProbeCatcher : NativeWindow
 '@
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $flags = [Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
-$script:E = $assembly.GetType('CodexAutoResume.EditMenu', $true)
-$A = $assembly.GetType('CodexAutoResume.SoftTextArea', $true)
-$N = $assembly.GetType('CodexAutoResume.SoftNumber', $true)
+$script:E = $assembly.GetType('AgentAutoResume.EditMenu', $true)
+$A = $assembly.GetType('AgentAutoResume.SoftTextArea', $true)
+$N = $assembly.GetType('AgentAutoResume.SoftNumber', $true)
 function Call($name, $arguments) {
   $plain = New-Object 'object[]' (@($arguments).Count)
   for ($i = 0; $i -lt $plain.Length; $i++) {
@@ -283,7 +283,7 @@ class WindowTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll", *[str(path) for path in guiscan.sources()]],

@@ -1,6 +1,6 @@
 // ADVANCED-EDITION-CODE: in the advanced edition's window, never the standard one's.
 //
-// Codex Auto Resume - the Advanced features page checking itself, on demand (advanced/gui/AdvancedPage.cs).
+// Agent Auto Resume - the Advanced features page checking itself, on demand (advanced/gui/AdvancedPage.cs).
 //
 // Two entry points, as the standard window has LayoutAudit (gui/WindowAudit.cs), and run by
 // advanced/tests/test_advanced_page_*.py (their shared harness is advanced/tests/pagecase.py), never by the window a
@@ -27,7 +27,7 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {
@@ -88,7 +88,7 @@ namespace CodexAutoResume
                 if (fallback != null)
                     fallback.SetValue(null, new Font(fallen.FontFamily, fallen.SizeInPoints * factor, fallen.Style, GraphicsUnit.Point));
                 var catalog = Json.Parse(stringsJson) as Dictionary<string, object>;
-                string nowhere = Path.Combine(Path.GetTempPath(), "codex-auto-resume-layout-audit-" + Guid.NewGuid().ToString("N"));
+                string nowhere = Path.Combine(Path.GetTempPath(), "agent-auto-resume-layout-audit-" + Guid.NewGuid().ToString("N"));
                 using (var form = new SettingsForm(new PersistentBridge(nowhere, new Bridge(nowhere)), catalog, windowFont))
                 {
                     form.auditing = true;

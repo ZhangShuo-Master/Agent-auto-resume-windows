@@ -136,7 +136,7 @@ class WordsTests(QueueCase):
     def test_what_is_not_a_persons_own_message_is_refused(self):
         plug = self.on()
         template = continuation.build("usage_limit")
-        for words in ("", "   ", template, "x [codex-auto-resume:0123456789abcdef]", "x" * 2001):
+        for words in ("", "   ", template, "x [agent-auto-resume:0123456789abcdef]", "x" * 2001):
             with self.subTest(words=words[:20]):
                 self.assertEqual(self.add(plug, words=words)["refusal"], Refusal.PROMPT_REFUSED)
         self.assertEqual(self.prompts(plug), [])

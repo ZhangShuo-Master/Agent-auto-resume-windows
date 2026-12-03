@@ -14,7 +14,7 @@ import advancedcase  # noqa: E402,F401
 from test_advanced_measure_v019 import V019Case  # noqa: E402
 from codex_auto_resume_advanced.vocabulary import Measurement  # noqa: E402
 
-LAUNCHER = "C:\\Users\\ExampleUser\\.codex-auto-resume\\app\\hook\\codex-auto-resume-hook.exe"
+LAUNCHER = "C:\\Users\\ExampleUser\\.agent-auto-resume\\app\\hook\\agent-auto-resume-hook.exe"
 LISTED = {"data": [{"cwd": "C:\\work", "hooks": [{"eventName": "stop", "command": LAUNCHER, "source": "plugin"}]}]}
 
 
@@ -28,7 +28,7 @@ class M4BTests(V019Case):
         self.assertEqual({key: observed[key] for key in ("hooks_listed", "declared", "ours_listed")},
                          {"hooks_listed": True, "declared": True, "ours_listed": True})
         text = str(record)
-        self.assertNotIn("codex-auto-resume-hook.exe", text)
+        self.assertNotIn("agent-auto-resume-hook.exe", text)
         self.assertNotIn("ExampleUser", text)
 
     def test_not_declared_it_says_to_turn_the_capability_on_first(self):

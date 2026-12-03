@@ -4,7 +4,7 @@ Run it on a release candidate before tagging, and on the published archive after
 the second is the one that matters, because "the build works" and "what people download
 works" are different sentences and only the second is a promise to anybody.
 
-    python build/smoke_archive.py build\dist\CodexAutoResume-v0.6.0-win-x64.zip 0.6.0
+    python build/smoke_archive.py build\dist\AgentAutoResume-v0.6.0-win-x64.zip 0.6.0
 
 It extracts the archive and drives the engine inside it with the interpreter inside it,
 against a state directory and a Codex home that exist only for this run. `install` runs
@@ -30,7 +30,7 @@ installation it was run beside. Now nothing the archive runs can reach them:
   this machine's own HKEY_CURRENT_USER);
 * the per-user folders - the profile, APPDATA (where the Start Menu entry is written) and
   LOCALAPPDATA - and CODEX_HOME point into the workspace, the bootstrap refuses to run a
-  command when one of them does not, and every CODEX_AUTO_RESUME_* variable of the calling
+  command when one of them does not, and every AGENT_AUTO_RESUME_* variable of the calling
   shell is dropped;
 * and the run checks itself: this machine's own registrations are read, read only, before
   and after - after however the run ended, a timeout or an interruption included - and
@@ -67,23 +67,23 @@ SELF = Path(__file__).resolve()
 # in step). Spelled out rather than imported: this script checks an archive, and must not
 # lean on the code it is checking.
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-RUN_VALUE = "CodexAutoResume"
-AUMID_KEY = r"Software\Classes\AppUserModelId\CodexAutoResume.Watcher"
-AUMID_DISPLAY_NAME = "Codex Auto Resume"
-PROTOCOL_KEY = r"Software\Classes\codex-auto-resume"
+RUN_VALUE = "AgentAutoResume"
+AUMID_KEY = r"Software\Classes\AppUserModelId\AgentAutoResume.Watcher"
+AUMID_DISPLAY_NAME = "Agent Auto Resume"
+PROTOCOL_KEY = r"Software\Classes\agent-auto-resume"
 PROTOCOL_COMMAND_KEY = PROTOCOL_KEY + r"\shell\open\command"
-START_MENU_ENTRY = Path("Microsoft", "Windows", "Start Menu", "Programs", "Codex Auto Resume.lnk")
-DESKTOP_SHORTCUT = "Codex Auto Resume.lnk"
+START_MENU_ENTRY = Path("Microsoft", "Windows", "Start Menu", "Programs", "Agent Auto Resume.lnk")
+DESKTOP_SHORTCUT = "Agent Auto Resume.lnk"
 # Where the product puts a shortcut on the Desktop instead of the person's. Windows' known folder ignores USERPROFILE, so
 # this is the one variable of the product's own the run sets: a Desktop in the workspace, as APPDATA is for the Start Menu.
-DESKTOP_ENV = "CODEX_AUTO_RESUME_DESKTOP"
+DESKTOP_ENV = "AGENT_AUTO_RESUME_DESKTOP"
 
 # The bootstrap's first argument, and the exit code of a refusal: distinct from every code
 # the command line uses, so a refusal is never read as the product failing.
 ISOLATED = "--isolated-command"
 REFUSED = 86
 # Written into the private hive through its own handle, read back through HKEY_CURRENT_USER.
-MARKER = "CodexAutoResumeSmokeIsolation"
+MARKER = "AgentAutoResumeSmokeIsolation"
 # In every real user hive, never in the private one: the second, independent proof.
 EVERY_PROFILE_HAS = "Control Panel"
 # The per-user folders a command may write to. All of them must lie inside the workspace.
@@ -219,12 +219,12 @@ def child_environment(workspace, base) -> dict:
     """The environment every command of the archive runs in.
 
     Every per-user folder the product writes to points into the workspace, and anything
-    the calling shell set for Codex Auto Resume itself - a home, an engine path - is left
+    the calling shell set for Agent Auto Resume itself - a home, an engine path - is left
     behind, so the run is the same on a developer's machine as on a clean runner.
     """
     workspace = Path(workspace)
     kept = {name: value for name, value in base.items()
-            if not name.upper().startswith("CODEX_AUTO_RESUME")}
+            if not name.upper().startswith("AGENT_AUTO_RESUME")}
     # No engine directory exists under this LOCALAPPDATA, so no Codex process is ever
     # started - not the machine's own Codex either, whatever it has installed.
     return dict(kept, USERPROFILE=str(workspace / "profile"), APPDATA=str(workspace / "appdata"),
@@ -422,7 +422,7 @@ def main():
         # icon is what names the notification identity's owner, and the window is what the
         # Start Menu entry opens.
         home.mkdir(parents=True)
-        for name in ("codex-auto-resume.ico", "CodexAutoResumeSettings.exe"):
+        for name in ("agent-auto-resume.ico", "AgentAutoResumeSettings.exe"):
             if (payload / name).is_file():
                 shutil.copyfile(payload / name, home / name)
 
@@ -478,8 +478,8 @@ def main():
         code, out = cli("--quiet", "uninstall")
         check("uninstalling twice is not an error", code == 0, out)
 
-        window = payload / "CodexAutoResumeSettings.exe"
-        launcher = payload / "app" / "mcp" / "codex-auto-resume-mcp.exe"
+        window = payload / "AgentAutoResumeSettings.exe"
+        launcher = payload / "app" / "mcp" / "agent-auto-resume-mcp.exe"
         check("the window is in the payload root", window.is_file())
         check("the MCP launcher is in the payload", launcher.is_file())
 

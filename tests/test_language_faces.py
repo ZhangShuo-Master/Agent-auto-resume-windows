@@ -41,7 +41,7 @@ from test_gui_v0611_access import CSC, POWERSHELL, compile_window, reply, run_pr
 FACES = {"ko": "Malgun Gothic", "ja": "Yu Gothic UI", "zh-CN": "Microsoft YaHei UI", "zh-TW": "Microsoft JhengHei UI",
          # v0.6.23: Thai, whose letters Segoe UI does not have.
          "th": "Leelawadee UI"}
-MISSING = "CodexAutoResume No Such Face"
+MISSING = "AgentAutoResume No Such Face"
 
 
 def letters(locale) -> str:
@@ -108,11 +108,11 @@ Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Windows.Forms
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $flags = [Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
-$T = $assembly.GetType('CodexAutoResume.Typeface', $true)
-$F = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$PB = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
-$BT = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$J = $assembly.GetType('CodexAutoResume.Json', $true)
+$T = $assembly.GetType('AgentAutoResume.Typeface', $true)
+$F = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$PB = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
+$BT = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$J = $assembly.GetType('AgentAutoResume.Json', $true)
 $utf8 = New-Object Text.UTF8Encoding $false
 function Parse($name) { return ,$J.GetMethod('Parse', $flags).Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $env:CAR_WORK $name), $utf8))) }
 $for3 = $T.GetMethod('ForLanguage', $flags)

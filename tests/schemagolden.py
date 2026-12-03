@@ -127,7 +127,7 @@ def upgraded_from_released(folder: Path, tag: str = V3_TAG) -> dict:
 
 
 def downgraded(folder: Path, target: int = 2) -> dict:
-    """What `codex-auto-resume downgrade-state --to <target>` leaves for an older release."""
+    """What `agent-auto-resume downgrade-state --to <target>` leaves for an older release."""
     from codex_auto_resume.store import Store, downgrade_state
     with Store(folder):
         pass

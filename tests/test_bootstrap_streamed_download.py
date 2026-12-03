@@ -34,7 +34,7 @@ BOOTSTRAP = ROOT / "scripts" / "bootstrap.ps1"
 POWERSHELL = (Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
               / "WindowsPowerShell" / "v1.0" / "powershell.exe")
 
-ARCHIVE = "https://github.com/example-owner/example-repo/releases/download/v1.2.3/CodexAutoResume-v1.2.3-win-x64.zip"
+ARCHIVE = "https://github.com/example-owner/example-repo/releases/download/v1.2.3/AgentAutoResume-v1.2.3-win-x64.zip"
 ASSETS = "https://release-assets.githubusercontent.com/github-production-release-asset/1/abc?sig=x"
 OBJECTS = "https://objects.githubusercontent.com/github-production-release-asset-2e65be/1/abc"
 REFUSED = "was redirected to a host this installer does not trust: "

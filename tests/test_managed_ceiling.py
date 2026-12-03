@@ -131,15 +131,15 @@ try {
     $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
     $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
     $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-    $form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-    $parse = $assembly.GetType('CodexAutoResume.Json', $true).GetMethod('Parse', $static)
+    $form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+    $parse = $assembly.GetType('AgentAutoResume.Json', $true).GetMethod('Parse', $static)
     $work = [string]$env:CAR_WORK
     $utf8 = New-Object Text.UTF8Encoding $false
     function Read-Json([string]$name) { return ,$parse.Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $work $name), $utf8))) }
     $english = Read-Json 'strings-en.json'
     $nowhere = [string](Join-Path $work 'nowhere')
-    $bridgeType = $assembly.GetType('CodexAutoResume.Bridge', $true)
-    $persistentType = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
+    $bridgeType = $assembly.GetType('AgentAutoResume.Bridge', $true)
+    $persistentType = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
     $three = @($form.GetConstructors($instance) | Where-Object { $_.GetParameters().Count -eq 3 })[0]
     $build = @($form.GetMethods($instance) | Where-Object { $_.Name -eq 'BuildEditors' -and $_.GetParameters().Count -eq 2 })[0]
     function Get-Texts($control) {
@@ -181,7 +181,7 @@ class WindowTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll",

@@ -98,7 +98,7 @@ class WireEncodingTests(unittest.TestCase):
         script = ("import sys;"
                   "from codex_auto_resume.controlcli import main;"
                   "sys.exit(main(['--home', 'nowhere', 'strings']))")
-        result = run_bridge(script, {"CODEX_AUTO_RESUME_LANG": "ko"})
+        result = run_bridge(script, {"AGENT_AUTO_RESUME_LANG": "ko"})
         payload = json.loads(result.stdout.decode("utf-8"))
         self.assertEqual(payload["language"], "ko")
         from codex_auto_resume import interface

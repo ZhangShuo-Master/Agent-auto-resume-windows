@@ -50,13 +50,13 @@ Add-Type -AssemblyName System.Windows.Forms
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$elevation = $assembly.GetType('CodexAutoResume.Elevation', $true)
-$halo = $assembly.GetType('CodexAutoResume.HaloDot', $true)
-$palette = $assembly.GetType('CodexAutoResume.Palette', $true)
-$brandType = $assembly.GetType('CodexAutoResume.Brand', $true)
-$comboType = $assembly.GetType('CodexAutoResume.SoftCombo', $true)
-$numberType = $assembly.GetType('CodexAutoResume.SoftNumber', $true)
-$cardType = $assembly.GetType('CodexAutoResume.SoftCard', $true)
+$elevation = $assembly.GetType('AgentAutoResume.Elevation', $true)
+$halo = $assembly.GetType('AgentAutoResume.HaloDot', $true)
+$palette = $assembly.GetType('AgentAutoResume.Palette', $true)
+$brandType = $assembly.GetType('AgentAutoResume.Brand', $true)
+$comboType = $assembly.GetType('AgentAutoResume.SoftCombo', $true)
+$numberType = $assembly.GetType('AgentAutoResume.SoftNumber', $true)
+$cardType = $assembly.GetType('AgentAutoResume.SoftCard', $true)
 $profile = $elevation.GetMethod('Profile', $static)
 $render = $elevation.GetMethod('Render', $static)
 $reach = $elevation.GetMethod('Reach', $static, $null, [Type[]]@([string], [double]), $null)
@@ -157,8 +157,8 @@ $out.other.pressed = $palette.GetField('AccentPressed', $static).GetValue($null)
 # The light as the window draws it, at 300% and at moments the probe chooses: the dot's own clock stopped and the
 # moment it entered its state set back. Motion is not reduced whatever this machine says: no product setting, and no
 # answer from Windows (Soft.ReduceMotion is then false). Only the dot is drawn, into a bitmap; nothing is shown.
-$settingsType = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$softType = $assembly.GetType('CodexAutoResume.Soft', $true)
+$settingsType = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$softType = $assembly.GetType('AgentAutoResume.Soft', $true)
 $scaleField = $settingsType.GetField('dpiScale', $static)
 $animatesField = $softType.GetField('WindowsAnimates', $static)
 $reduceField = $softType.GetField('ReduceMotionSetting', $static)
@@ -211,7 +211,7 @@ class MaterialTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll",
@@ -424,7 +424,7 @@ class MaterialTests(unittest.TestCase):
 
 
 def compile_window(work: Path) -> Path:
-    exe = work / "CodexAutoResumeSettings.exe"
+    exe = work / "AgentAutoResumeSettings.exe"
     subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                     "/reference:System.dll", "/reference:System.Drawing.dll",
                     "/reference:System.Windows.Forms.dll",
@@ -454,15 +454,15 @@ public static class Said {
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$barType = $assembly.GetType('CodexAutoResume.SoftBar', $true)
-$pageType = $assembly.GetType('CodexAutoResume.SoftPage', $true)
-$hostType = $assembly.GetType('CodexAutoResume.SoftListHost', $true)
-$listType = $assembly.GetType('CodexAutoResume.SoftList', $true)
-$comboType = $assembly.GetType('CodexAutoResume.SoftCombo', $true)
-$softType = $assembly.GetType('CodexAutoResume.Soft', $true)
-$formType = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$scrollerType = $assembly.GetType('CodexAutoResume.ISoftScroller', $true)
-$tokensType = $assembly.GetType('CodexAutoResume.Tokens', $true)
+$barType = $assembly.GetType('AgentAutoResume.SoftBar', $true)
+$pageType = $assembly.GetType('AgentAutoResume.SoftPage', $true)
+$hostType = $assembly.GetType('AgentAutoResume.SoftListHost', $true)
+$listType = $assembly.GetType('AgentAutoResume.SoftList', $true)
+$comboType = $assembly.GetType('AgentAutoResume.SoftCombo', $true)
+$softType = $assembly.GetType('AgentAutoResume.Soft', $true)
+$formType = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$scrollerType = $assembly.GetType('AgentAutoResume.ISoftScroller', $true)
+$tokensType = $assembly.GetType('AgentAutoResume.Tokens', $true)
 function Get-Member2($target, [string]$name) { return $target.GetType().GetProperty($name, $instance).GetValue($target, $null) }
 function Set-Member2($target, [string]$name, $value) { $target.GetType().GetProperty($name, $instance).SetValue($target, $value, $null) }
 function Invoke-Member2($target, [string]$name, [object[]]$arguments) {
@@ -615,7 +615,7 @@ $out.reveal = @($below, $above, [int](Get-Member2 $reveal 'Offset'))
 # Motion: a glide when motion is allowed and the page is on a window, none when it is reduced - by the product's setting
 # or by Windows' "Animation effects". Both of Windows' inputs are the probe's own answers, not this machine's: the light
 # theme (High Contrast holds everything still) and the animation switch on, then off (as GitHub's runner has it).
-$null = $assembly.GetType('CodexAutoResume.Palette', $true).GetMethod('Adopt', $static).Invoke($null, [object[]]@('light'))
+$null = $assembly.GetType('AgentAutoResume.Palette', $true).GetMethod('Adopt', $static).Invoke($null, [object[]]@('light'))
 $animates = $softType.GetField('WindowsAnimates', $static)
 $animates.SetValue($null, [Said]::Answer($true))
 $reduce.SetValue($null, $false)

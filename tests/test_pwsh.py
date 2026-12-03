@@ -51,7 +51,7 @@ HOSTILE = [
 # Writes the received value to a file, byte for byte, and nothing else. Constant.
 ECHO = """
 $ErrorActionPreference = 'Stop'
-[System.IO.File]::WriteAllText($env:CODEX_AUTO_RESUME_ARG_OUT, $env:CODEX_AUTO_RESUME_ARG_VALUE, [System.Text.UTF8Encoding]::new($false))
+[System.IO.File]::WriteAllText($env:AGENT_AUTO_RESUME_ARG_OUT, $env:AGENT_AUTO_RESUME_ARG_VALUE, [System.Text.UTF8Encoding]::new($false))
 """
 
 
@@ -72,7 +72,7 @@ class RealInterpreterTests(unittest.TestCase):
     def test_the_toast_script_loads_a_hostile_title_as_text(self):
         """The real toast script, as far as parsing the document - no toast is raised."""
         probe = notify._SCRIPT.split("$toast =")[0] + (
-            "\n[System.IO.File]::WriteAllText($env:CODEX_AUTO_RESUME_ARG_OUT, "
+            "\n[System.IO.File]::WriteAllText($env:AGENT_AUTO_RESUME_ARG_OUT, "
             "$doc.GetXml(), [System.Text.UTF8Encoding]::new($false))\n")
         title = HOSTILE[0]
         with tempfile.TemporaryDirectory() as folder:
@@ -190,7 +190,7 @@ class NoValueInScriptTests(unittest.TestCase):
              patch("subprocess.run", return_value=MagicMock(returncode=0)) as run, \
              patch.object(shortcut, "shortcut_path", return_value=Path(tempfile.gettempdir()) / "car-test.lnk"), \
              patch.object(Path, "is_file", return_value=True):
-            shortcut.install("C:\\Users\\O\u2019Brien\\app\\CodexAutoResumeSettings.exe", description="d")
+            shortcut.install("C:\\Users\\O\u2019Brien\\app\\AgentAutoResumeSettings.exe", description="d")
         env = run.call_args.kwargs["env"]
         self.assertIn("O\u2019Brien", env[pwsh.PREFIX + "TARGET"])
         argv = run.call_args.args[0]

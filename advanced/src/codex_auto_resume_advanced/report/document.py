@@ -2,7 +2,7 @@
 """The compatibility report as a file: records.py's body, in the envelope codex-compat-reporter
 writes around it, held to the project's rules before anyone reads it.
 
-The format is the maintainer's own (`codex-auto-resume-compat-evidence/1`), and the keys come in
+The format is the maintainer's own (`agent-auto-resume-compat-evidence/1`), and the keys come in
 the order the reporter writes them (its `build`), so the two programs write the same file of the
 same records but for who wrote it: `recorded_by` and `reporter` name this product, its version as
 the tool's, as build/community_report.py takes a report the product wrote itself. The rule and the
@@ -32,13 +32,13 @@ from codex_auto_resume.ownreport.document import (ISO, MAX_BYTES, PRODUCT_VERSIO
                                                   LEVELS, LOCAL_KEYS, RECORD_KEYS, VERDICTS, check_parts, encode,
                                                   keys as _keys, moment as _time, windows_version)
 
-FORMAT = "codex-auto-resume-compat-evidence/1"
-TOOL = "codex-auto-resume"
+FORMAT = "agent-auto-resume-compat-evidence/1"
+TOOL = "agent-auto-resume"
 EDITION = "advanced"
 # The repository a report is sent to. Its owner adds evidence with the maintainer's tool, into the
 # compatibility data itself, and GitHub cannot fork a repository into the account that owns it.
-REPOSITORY = "songyb111-gachon/codex-auto-resume-windows"
-RECORDED_BY = "Codex Auto Resume %s (advanced edition), on a contributor's Windows machine"
+REPOSITORY = "ZhangShuo-Master/Agent-auto-resume-windows"
+RECORDED_BY = "Agent Auto Resume %s (advanced edition), on a contributor's Windows machine"
 NOTE = ("Content-free: counts, states and times from this machine's own records, with no conversation text, "
         "identifiers or paths, counted only towards the Reported grade beside the version and never towards a "
         "version's tier.")

@@ -1,4 +1,4 @@
-// Codex Auto Resume - standalone Windows settings window.
+// Agent Auto Resume - standalone Windows settings window.
 //
 // This exists so the product stays configurable exactly when the thing it recovers is
 // not: with Codex closed, the plugin unloaded, the MCP server unavailable or the
@@ -54,7 +54,7 @@ using System.Text;
 using System.Windows.Forms;
 using System.Windows.Forms.Automation;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// A panel that paints into a back buffer, so a repaint never shows it erased.
     ///
@@ -1092,7 +1092,7 @@ namespace CodexAutoResume
                 }
                 else asking = System.Threading.Tasks.Task.Factory.StartNew<Dictionary<string, object>>(AskStrings);
             }
-            Text = "Codex Auto Resume";
+            Text = "Agent Auto Resume";
             // v0.6.11: at the text size the window opens at (TextScale, AdoptTextSize); v0.6.18: and at the scale of the
             // monitor it opens on (AtDisplayScale).
             Font = windowFont ?? AtDisplayScale(TextScale.Apply(SystemFonts.MessageBoxFont, textRead, TextSize));
@@ -1120,7 +1120,7 @@ namespace CodexAutoResume
             MinimumSize = new Size(Px(800), Px(420));
             try
             {
-                string icon = Path.Combine(root, "codex-auto-resume.ico");
+                string icon = Path.Combine(root, "agent-auto-resume.ico");
                 if (File.Exists(icon))
                 {
                     Icon = new Icon(icon);
@@ -2329,7 +2329,7 @@ namespace CodexAutoResume
         /// window exists, which is the only time Windows accepts it.
         internal static void TakeOwnTaskbarIdentity()
         {
-            try { SetCurrentProcessExplicitAppUserModelID("CodexAutoResume.Settings"); }
+            try { SetCurrentProcessExplicitAppUserModelID("AgentAutoResume.Settings"); }
             catch (Exception) { }           // an older shell, or a shell that refuses: the button simply stays still
         }
 
@@ -2431,9 +2431,9 @@ namespace CodexAutoResume
                 // theme has been read and no catalog has been loaded, so the window's dialog would
                 // have neither its material nor its language. This says, in English, that there is
                 // nothing here to run, and nothing here can say it any better.
-                MessageBox.Show("Codex Auto Resume is not installed in this location." +
+                MessageBox.Show("Agent Auto Resume is not installed in this location." +
                                 Environment.NewLine + Environment.NewLine + root,
-                                "Codex Auto Resume", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                "Agent Auto Resume", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 1;
             }
             // The theme and the design, decided before the first control is made: the ones a reopening window

@@ -46,7 +46,7 @@ using System.IO;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal static class ChatRoomProbe
     {
@@ -164,7 +164,7 @@ class ChatTabRoomTests(unittest.TestCase):
         probe.write_text(PROBE, encoding="utf-8")
         exe = work / "ChatRoom.exe"
         built = subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
-                                "/main:CodexAutoResume.ChatRoomProbe",
+                                "/main:AgentAutoResume.ChatRoomProbe",
                                 "/win32manifest:" + str(ROOT / "gui" / "app.manifest"),
                                 "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                                 *[str(path) for path in guiscan.sources()], *[str(path) for path in overlay_sources()],

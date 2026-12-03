@@ -28,7 +28,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $flags = [Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
-$F = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$F = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $utf8 = New-Object Text.UTF8Encoding $false
 $out = @{}
 $locale = $F.GetMethod('LocaleArgument', $flags)

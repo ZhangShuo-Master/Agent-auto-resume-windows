@@ -36,7 +36,7 @@ DECIDE = r"""
 $ErrorActionPreference = 'Stop'
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,NonPublic,Public'
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $asks = $form.GetMethod('HandsOverOnStart', $any)
 $page = $form.GetMethod('HandOverPage', $any)
 $out = New-Object System.Collections.ArrayList
@@ -53,7 +53,7 @@ ASK = r"""
 $ErrorActionPreference = 'Stop'
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,NonPublic,Public'
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $call = [object[]]::new(2); $call[0] = [string]$env:CAR_PROGRAM; $call[1] = [string]$env:CAR_PAGE
 [bool]$form.GetMethod('HandOverTo', $any).Invoke($null, $call)
 """
@@ -83,7 +83,7 @@ class StartHandsOverTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        cls.exe = work / "CodexAutoResumeSettings.exe"
+        cls.exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(cls.exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                         *[str(path) for path in guiscan.sources()]],

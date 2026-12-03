@@ -1,8 +1,8 @@
 """Per-user Windows registration: login autostart, and the toast button's URL protocol.
 
 Both are optional, both are HKCU only, and both need no administrator rights. The only
-things ever written are the single ``CodexAutoResume`` value under the current user's Run
-key and the ``codex-auto-resume:`` protocol keys under the user's own class registrations -
+things ever written are the single ``AgentAutoResume`` value under the current user's Run
+key and the ``agent-auto-resume:`` protocol keys under the user's own class registrations -
 and, through read_key/write_key/delete_key at the foot of this module, the one key of
 addremove.py under the user's Uninstall key. Nothing system-wide, no services, no scheduled tasks.
 """
@@ -13,8 +13,8 @@ from pathlib import Path
 import sys
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-VALUE_NAME = "CodexAutoResume"
-PROTOCOL_SCHEME = "codex-auto-resume"
+VALUE_NAME = "AgentAutoResume"
+PROTOCOL_SCHEME = "agent-auto-resume"
 
 
 class StartupError(RuntimeError):
@@ -190,9 +190,9 @@ PROTOCOL_COMMAND_KEY = PROTOCOL_KEY + r"\shell\open\command"
 # something a finished product should show a user. An unpackaged application may claim
 # an AUMID by registering it per-user; measured on Windows 11, delivery works even
 # unregistered, and this registration is what supplies the display name and icon.
-AUMID = "CodexAutoResume.Watcher"
+AUMID = "AgentAutoResume.Watcher"
 AUMID_KEY = r"Software\Classes\AppUserModelId\%s" % AUMID
-AUMID_DISPLAY_NAME = "Codex Auto Resume"
+AUMID_DISPLAY_NAME = "Agent Auto Resume"
 
 
 def aumid_registration() -> dict | None:
@@ -300,7 +300,7 @@ def install_protocol(command: str) -> bool:
         return False
     try:
         with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, PROTOCOL_KEY, 0, winreg.KEY_SET_VALUE) as key:
-            winreg.SetValueEx(key, "", 0, winreg.REG_SZ, "URL:Codex Auto Resume")
+            winreg.SetValueEx(key, "", 0, winreg.REG_SZ, "URL:Agent Auto Resume")
             winreg.SetValueEx(key, "URL Protocol", 0, winreg.REG_SZ, "")
         with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, PROTOCOL_COMMAND_KEY, 0, winreg.KEY_SET_VALUE) as key:
             winreg.SetValueEx(key, "", 0, winreg.REG_SZ, command)

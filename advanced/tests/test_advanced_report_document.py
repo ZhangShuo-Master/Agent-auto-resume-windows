@@ -66,8 +66,8 @@ class AssemblyTests(unittest.TestCase):
                     self.assertEqual(json.dumps(written[field]), json.dumps(value))
                 self.assertEqual(written["recorded_at"], "2026-09-30T12:00:00Z")
                 self.assertEqual(written["recorded_by"],
-                                 "Codex Auto Resume 0.6.14-beta (advanced edition), on a contributor's Windows machine")
-                self.assertEqual(written["reporter"], {"github_login": "ExampleUser", "tool": "codex-auto-resume",
+                                 "Agent Auto Resume 0.6.14-beta (advanced edition), on a contributor's Windows machine")
+                self.assertEqual(written["reporter"], {"github_login": "ExampleUser", "tool": "agent-auto-resume",
                                                        "tool_version": VERSION, "product_version": VERSION,
                                                        "windows": WINDOWS})
 
@@ -82,7 +82,7 @@ class AssemblyTests(unittest.TestCase):
                 self.assertEqual((refused, recomputed), ([], []))
                 self.assertEqual(raw, project.encode(report), "the project's own bytes for it")
                 self.assertEqual(project.filed_copy(report)["recorded_by"],
-                                 project.OURS["recorded_by"] % ("codex-auto-resume", VERSION))
+                                 project.OURS["recorded_by"] % ("agent-auto-resume", VERSION))
 
     def test_the_bytes_are_ascii_two_space_json_with_one_newline(self):
         written = made(body("state4_ledger2"))
@@ -117,7 +117,7 @@ class LoginTests(unittest.TestCase):
                             ("a" * 40, DocumentRefusal.LOGIN_INVALID), ("two words", DocumentRefusal.LOGIN_INVALID),
                             (None, DocumentRefusal.LOGIN_INVALID), ("dou--ble", DocumentRefusal.LOGIN_INVALID),
                             ("nul", DocumentRefusal.LOGIN_RESERVED), ("COM1", DocumentRefusal.LOGIN_RESERVED),
-                            ("songyb111-gachon", DocumentRefusal.LOGIN_OWNER),
+                            ("ZhangShuo-Master", DocumentRefusal.LOGIN_OWNER),
                             ("SongYB111-Gachon", DocumentRefusal.LOGIN_OWNER)):
             with self.subTest(login=login):
                 with self.assertRaises(document.DocumentRefused) as raised:
@@ -152,7 +152,7 @@ class SelfCheckTests(unittest.TestCase):
             lambda r: r.update(extra=1),
             lambda r: r.pop("note"),
             lambda r: r.update(note="Sent by me"),
-            lambda r: r.update(format="codex-auto-resume-compat-evidence/2"),
+            lambda r: r.update(format="agent-auto-resume-compat-evidence/2"),
             lambda r: r.update(codex_version="codex-cli 00.158.0"),
             lambda r: r.update(verdict="GREAT"),
             lambda r: r.update(recorded_at="yesterday"),

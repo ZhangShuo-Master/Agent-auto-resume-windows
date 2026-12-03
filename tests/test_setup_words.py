@@ -167,19 +167,19 @@ class CallersLookAgainTests(unittest.TestCase):
 
     def test_install_ps1_tells_setup_it_will_look_again_and_does(self):
         text = INSTALL.read_text(encoding="utf-8")
-        flag = text.index("$env:CODEX_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = '1'")
+        flag = text.index("$env:AGENT_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = '1'")
         run = text.index("$code = Invoke-Setup $setupArgs", flag)
         self.assertLess(run - flag, 200, "set for that call")
-        self.assertIn("$env:CODEX_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = $null", text[run:run + 200], "and not for any other")
+        self.assertIn("$env:AGENT_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = $null", text[run:run + 200], "and not for any other")
         self.assertIn("Invoke-Setup @('watcher-running')", text[run:], "and the look that follows is the reason for it")
 
     def test_the_bootstraps_check_over_tells_setup_it_will_look_again_and_does(self):
         text = BOOTSTRAP.read_text(encoding="utf-8")
         start = text.index("$arguments = @('-X', 'disable-remote-debug', $setup, 'setup', '--keep-state')")
         branch = text[start:text.index("exit $code", start)]
-        self.assertIn("$lookAgain = @{ CODEX_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = '1' }", branch)
+        self.assertIn("$lookAgain = @{ AGENT_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = '1' }", branch)
         self.assertIn("-Environment $lookAgain", branch, "the run outside gets it too")
-        self.assertIn("$env:CODEX_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = '1'", branch, "and the run here")
+        self.assertIn("$env:AGENT_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = '1'", branch, "and the run here")
         self.assertIn("'watcher-running'", branch)
 
     def test_no_script_passes_setup_an_argument_an_older_setup_lacks(self):
@@ -203,9 +203,9 @@ class CallersLookAgainTests(unittest.TestCase):
 
     def test_the_plugin_s_own_setup_does_not(self):
         """Run from Codex (the skill) nothing looks again: nothing there says the variable."""
-        for path in (ROOT / "skills" / "codex-auto-resume" / "SKILL.md", ROOT / "docs" / "PLUGIN.md"):
+        for path in (ROOT / "skills" / "agent-auto-resume" / "SKILL.md", ROOT / "docs" / "PLUGIN.md"):
             if path.is_file():
-                self.assertNotIn("CODEX_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN", path.read_text(encoding="utf-8"), path.name)
+                self.assertNotIn("AGENT_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN", path.read_text(encoding="utf-8"), path.name)
 
 
 class OlderInstalledSetupTests(unittest.TestCase):
@@ -255,7 +255,7 @@ class OlderInstalledSetupTests(unittest.TestCase):
         text = BOOTSTRAP.read_text(encoding="utf-8")
         function = block(text, "function Get-OutsideSource {", "function Send-OutsideLines {")
         script = (function + "$with = Get-OutsideVariables -Script 'C:\\python.exe' -Arguments @('x') -Log 'l' -CodeFile 'c' "
-                  "-Environment @{ CODEX_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = '1' }\n"
+                  "-Environment @{ AGENT_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = '1' }\n"
                   "$without = Get-OutsideVariables -Script 'C:\\python.exe' -Arguments @('x') -Log 'l' -CodeFile 'c'\n"
                   "Write-Host ('WITH ' + ($with -join '|'))\n"
                   "Write-Host ('WITHOUT ' + ($without -join '|'))\n"
@@ -265,11 +265,11 @@ class OlderInstalledSetupTests(unittest.TestCase):
         def given(prefix):
             line = next(line for line in said.splitlines() if line.startswith(prefix))[len(prefix):]
             pairs = (entry.partition("=") for entry in line.split("|"))
-            return {name[len("CODEX_AUTO_RESUME_RELAY_"):]: base64.b64decode(value).decode("utf-8")
+            return {name[len("AGENT_AUTO_RESUME_RELAY_"):]: base64.b64decode(value).decode("utf-8")
                     for name, _, value in pairs}
         with_given, without_given = given("WITH "), given("WITHOUT ")
         self.assertEqual((with_given["VARIABLES"], with_given["VARIABLE_NAME_0"], with_given["VARIABLE_0"]),
-                         ("1", "CODEX_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN", "1"))
+                         ("1", "AGENT_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN", "1"))
         self.assertEqual(without_given["VARIABLES"], "0")
         self.assertNotIn("VARIABLE_NAME_0", without_given)
         source = next(line for line in said.splitlines() if line.startswith("SOURCE "))
@@ -318,10 +318,10 @@ class EnglishLookTests(ScratchSetup):
     def test_the_installer_and_the_bootstrap_ask_for_english_and_nothing_else_does(self):
         for path in (INSTALL, BOOTSTRAP):
             text = path.read_text(encoding="utf-8")
-            self.assertIn("$env:CODEX_AUTO_RESUME_SETUP_ENGLISH = '1'", text, path.name)
-            self.assertIn("$env:CODEX_AUTO_RESUME_SETUP_ENGLISH = $null", text, "and only for that call: " + path.name)
+            self.assertIn("$env:AGENT_AUTO_RESUME_SETUP_ENGLISH = '1'", text, path.name)
+            self.assertIn("$env:AGENT_AUTO_RESUME_SETUP_ENGLISH = $null", text, "and only for that call: " + path.name)
         for window in sorted((ROOT / "gui").glob("*.cs")):
-            self.assertNotIn("CODEX_AUTO_RESUME_SETUP_ENGLISH", window.read_text(encoding="utf-8"), window.name)
+            self.assertNotIn("AGENT_AUTO_RESUME_SETUP_ENGLISH", window.read_text(encoding="utf-8"), window.name)
 
 
 def run_powershell(script: str) -> str:
@@ -344,7 +344,7 @@ def tree(root: Path, version) -> Path:
     manifest = root / ".codex-plugin" / "plugin.json"
     manifest.parent.mkdir(parents=True, exist_ok=True)
     if version is not None:
-        manifest.write_text(json.dumps({"name": "codex-auto-resume", "version": version}), encoding="utf-8")
+        manifest.write_text(json.dumps({"name": "agent-auto-resume", "version": version}), encoding="utf-8")
     return root
 
 

@@ -79,7 +79,7 @@ class Scratch(unittest.TestCase):
 class N9InterruptedAdvancedUpdate(Scratch):
     """An update cut off while its files were copied left a half-copied app\\src, which read as the standard edition."""
 
-    JOURNAL = ".codex-auto-resume-install-journal.json"
+    JOURNAL = ".agent-auto-resume-install-journal.json"
 
     def interrupted(self, copied, home=None):
         """An advanced installation moved aside whole (app.old-1), and its new app\\ half copied: no advanced package."""
@@ -151,7 +151,7 @@ class N9InterruptedAdvancedUpdate(Scratch):
         editions_run.tree(payload / "app", "advanced", "payload")
         (payload / "runtime").mkdir(parents=True)
         (payload / "runtime" / "python.exe").write_bytes(b"the payload runtime")
-        for name in ("CodexAutoResumeSettings.exe", "codex-auto-resume.ico"):
+        for name in ("AgentAutoResumeSettings.exe", "agent-auto-resume.ico"):
             (payload / name).write_bytes(b"x")
         region = editions_run.REGION.replace(
             "$claimedAside = @()",
@@ -183,9 +183,9 @@ class N1CodexJsonIsUtf8(Scratch):
             "    return [pscustomobject]@{ ExitCode = 0 } }\n"
             "$root = Get-MarketplaceRoot -Exe 'codex.exe' -Name 'm'\n"
             "@{ root = $root } | ConvertTo-Json -Compress\n",
-            CAR_ROOT="C:\\Users\\\uae40\ubbfc\uc218\\.codex-auto-resume\\app")
+            CAR_ROOT="C:\\Users\\\uae40\ubbfc\uc218\\.agent-auto-resume\\app")
         self.assertEqual(code, 0, output[-1500:])
-        self.assertEqual(last_json(output)["root"], "C:\\Users\\\uae40\ubbfc\uc218\\.codex-auto-resume\\app")
+        self.assertEqual(last_json(output)["root"], "C:\\Users\\\uae40\ubbfc\uc218\\.agent-auto-resume\\app")
 
     def test_the_reads_name_the_file_and_its_encoding_and_the_cleanup_takes_it_literally(self):
         body = block(INSTALL_PS1, "function Invoke-Codex", "function Get-CodexCli")
@@ -255,7 +255,7 @@ class N3PurgeSaysWhatItKept(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
         self.home = self.folder / "home"
-        for relative in ("app/scripts/plugin_setup.py", "runtime/python.exe", ".owned-by-codex-auto-resume",
+        for relative in ("app/scripts/plugin_setup.py", "runtime/python.exe", ".owned-by-agent-auto-resume",
                          "config/settings.json", "logs/auto-resume.log", "accounts/one.dat"):
             path = self.home / relative
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -468,12 +468,12 @@ class N8PrereleaseOfferNeedsItsArchive(Scratch):
             "function Read-ReleasesPage { param($Release, [string]$Uri, [int]$TimeoutSec)\n"
             "    return ,@(\n"
             "        (Entry 'v1.6.0-beta.2' @('Other.txt')),\n"
-            "        (Entry 'v1.5.0-beta.3' @('CodexAutoResume-v1.5.0-beta.3-win-x64.zip', 'CodexAutoResume-v1.5.0-beta.3-win-x64.zip.sha256')),\n"
-            "        (Entry 'v1.5.0-beta.2' @('CodexAutoResume-v1.5.0-beta.2-win-x64.zip')),\n"
-            "        (Entry 'v1.4.1-beta.2' @('CodexAutoResume-Advanced-v1.4.1-beta.2-win-x64.zip')) ) }\n"
+            "        (Entry 'v1.5.0-beta.3' @('AgentAutoResume-v1.5.0-beta.3-win-x64.zip', 'AgentAutoResume-v1.5.0-beta.3-win-x64.zip.sha256')),\n"
+            "        (Entry 'v1.5.0-beta.2' @('AgentAutoResume-v1.5.0-beta.2-win-x64.zip')),\n"
+            "        (Entry 'v1.4.1-beta.2' @('AgentAutoResume-Advanced-v1.4.1-beta.2-win-x64.zip')) ) }\n"
             "$Release = [pscustomobject]@{ owner = 'o'; repo = 'r'; releases = 'https://api.github.com/repos/o/r/releases'\n"
-            "    archive = 'CodexAutoResume-v{version}-win-x64.zip'; sha256 = [pscustomobject]@{}\n"
-            "    advanced = [pscustomobject]@{ archive = 'CodexAutoResume-Advanced-v{version}-win-x64.zip'\n"
+            "    archive = 'AgentAutoResume-v{version}-win-x64.zip'; sha256 = [pscustomobject]@{}\n"
+            "    advanced = [pscustomobject]@{ archive = 'AgentAutoResume-Advanced-v{version}-win-x64.zip'\n"
             "                                  sha256 = [pscustomobject]@{ '1.4.1-beta.2' = ('a' * 64) } } }\n"
             "$best = Get-NewerPrerelease -Release $Release -Installed '1.4.0' -Stable '1.4.0' -TimeoutSec 5%s\n"
             "$all = Get-PublishedPrereleases -Release $Release -TimeoutSec 5%s\n"
@@ -588,7 +588,7 @@ class N12WhatAnUninstallLeaves(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
         self.home = self.folder / "home"
-        files = ["app/scripts/plugin_setup.py", "runtime/python.exe", ".owned-by-codex-auto-resume",
+        files = ["app/scripts/plugin_setup.py", "runtime/python.exe", ".owned-by-agent-auto-resume",
                  "config/settings.json", "logs/auto-resume.log"]
         if accounts:
             files.append("accounts/one.dat")

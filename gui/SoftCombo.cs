@@ -1,4 +1,4 @@
-// Codex Auto Resume - the drop-down, and the list it opens.
+// Agent Auto Resume - the drop-down, and the list it opens.
 //
 // Its own file because it is two halves of one control and the largest of them: the field,
 // and the list that opens under it as a window of its own.
@@ -13,7 +13,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// A drop-down that is a well, as the panel's select is. Its closed face is drawn here
     /// entirely - the ground behind its corners, the inset well, the chosen item, the chevron -

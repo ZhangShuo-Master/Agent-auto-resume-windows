@@ -1,15 +1,15 @@
-# Codex Auto Resume — the full guide
+# Agent Auto Resume — the full guide
 
-Everything about Codex Auto Resume in one place. The [README](../README.md) is the short version.
+Everything about Agent Auto Resume in one place. The [README](../README.md) is the short version.
 
 **Automatically resume the exact same Codex task on Windows after a usage limit resets.**
 
-<sub>🇰🇷 <a href="https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/ko/docs/GUIDE.md">한국어 안내서</a> · The app speaks twenty-two languages: English · 한국어 · 日本語 · 简体中文 · 繁體中文 · Español · Deutsch · Français · Português (Brasil) · Русский · Italiano · Türkçe · Polski · Українська · Tiếng Việt · Bahasa Indonesia · العربية · עברית · فارسی · Čeština · Magyar · ไทย</sub>
+<sub>🇰🇷 <a href="https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/ko/docs/GUIDE.md">한국어 안내서</a> · The app speaks twenty-two languages: English · 한국어 · 日本語 · 简体中文 · 繁體中文 · Español · Deutsch · Français · Português (Brasil) · Русский · Italiano · Türkçe · Polski · Українська · Tiếng Việt · Bahasa Indonesia · العربية · עברית · فارسی · Čeština · Magyar · ไทย</sub>
 
 Codex stops mid-task and tells you to try again at 6:34 AM. You are asleep at 6:34 AM, and in
 the morning the task is exactly where it stopped.
 
-Codex Auto Resume waits until the reset time Codex reports for your usage window (a 5-hour or a
+Agent Auto Resume waits until the reset time Codex reports for your usage window (a 5-hour or a
 weekly one, for example), checks that continuing is genuinely safe, and then
 continues **that exact conversation** — so you come back to finished work instead of a stopped
 task. It also recovers temporary rate limits, network failures, timeouts, server errors and
@@ -53,12 +53,12 @@ them, re-surveyed on 2026-09-12, saying what each does better than this one.
 
 ### With the setup program (recommended)
 
-Download `CodexAutoResume-Setup-vX.Y.Z.exe` from the
-[latest release](https://github.com/songyb111-gachon/codex-auto-resume-windows/releases/latest) (every release
+Download `AgentAutoResume-Setup-vX.Y.Z.exe` from the
+[latest release](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/releases/latest) (every release
 carries one from v0.6.11 on) and double-click it. That is the whole install: there is nothing to
 unzip.
 
-<img src="images/install-motion.png" alt="The setup window installing Codex Auto Resume, drawn by the window's own code: the Welcome page, Next, the choices before it installs, Install, the steps of the installation one after another as the bar fills, and the finished page with the watcher running and Open the Dashboard ticked" width="450">
+<img src="images/install-motion.png" alt="The setup window installing Agent Auto Resume, drawn by the window's own code: the Welcome page, Next, the choices before it installs, Install, the steps of the installation one after another as the bar fills, and the finished page with the watcher running and Open the Dashboard ticked" width="450">
 
 The setup program is the release archive of [From the release archive](#from-the-release-archive)
 in one file. It carries that archive byte for byte, with the archive's SHA-256 beside it. When you
@@ -85,11 +85,11 @@ is beside it. Started from a command line, it passes switches such as `-SkipStar
 `Install.cmd`, and refuses anything but switches and plain words.
 
 From v0.6.16, `-Silent` installs without a question and without waiting for a key:
-`CodexAutoResume-Setup-vX.Y.Z.exe -Silent`, which is how `winget` runs it. Nothing else changes: it prints what
+`AgentAutoResume-Setup-vX.Y.Z.exe -Silent`, which is how `winget` runs it. Nothing else changes: it prints what
 it prints and ends with the exit code it ends with otherwise (0 done, 1 stopped, 14 when the other edition is
 installed, in which case nothing is changed, since nobody can be asked). It is a Windows program rather than a
 console one, so that no console window opens when it is double-clicked, and PowerShell does not wait for a Windows
-program it only starts: there, in the folder it is in, run `cmd /c .\CodexAutoResume-Setup-vX.Y.Z.exe -Silent`,
+program it only starts: there, in the folder it is in, run `cmd /c .\AgentAutoResume-Setup-vX.Y.Z.exe -Silent`,
 which waits, shows its lines and leaves its exit code in `$LASTEXITCODE`. `winget`, a `.cmd` script and `cmd /c` wait for it as they are. The
 same switch works on the archive's `Install.cmd` and `Uninstall.cmd`, and the setup program does not wait for Enter
 when it stops.
@@ -101,19 +101,19 @@ where this installation's shortcut is already there, it reads *Keep the shortcut
 it removes the shortcut when you press Finish. Where none is there, it reads *Add a shortcut to the desktop*, and
 ticking it makes the shortcut when you press Finish. Left as it was, nothing changes. A failed installation, and an uninstall (which removes this
 installation's shortcut as it always did), have no box. `-Silent` makes none: add `-DesktopShortcut` to make one, or
-`-NoDesktopShortcut` to remove it (`CodexAutoResume-Setup-vX.Y.Z.exe -Silent -DesktopShortcut`); with neither, as
-`winget` runs it, the Desktop is left as it is. Only a shortcut named `Codex Auto Resume.lnk` whose target is inside
+`-NoDesktopShortcut` to remove it (`AgentAutoResume-Setup-vX.Y.Z.exe -Silent -DesktopShortcut`); with neither, as
+`winget` runs it, the Desktop is left as it is. Only a shortcut named `Agent Auto Resume.lnk` whose target is inside
 this installation counts as ours: any other, even one you made with that name, is never changed or removed. One that
 cannot be made stops nothing: the Finish page says so in one line, and the log says more, and the window stays open until
 you press Finish again.
 
-From v0.6.16 an installation also appears in Windows' Settings > Apps and in `winget list`, as *Codex Auto Resume*
-(*Codex Auto Resume Advanced* for the advanced edition), for your Windows user only. Its Uninstall button runs the
-uninstaller the installer keeps in `%USERPROFILE%\.codex-auto-resume\uninstall\`, the same one as `Uninstall.cmd`, in
+From v0.6.16 an installation also appears in Windows' Settings > Apps and in `winget list`, as *Agent Auto Resume*
+(*Agent Auto Resume Advanced* for the advanced edition), for your Windows user only. Its Uninstall button runs the
+uninstaller the installer keeps in `%USERPROFILE%\.agent-auto-resume\uninstall\`, the same one as `Uninstall.cmd`, in
 the same installer window: it asks whether to delete the settings and the recovery history too, and shows the
 removal as it goes. `winget uninstall` runs the same uninstaller with `-Silent`, with no window.
 A change of edition replaces the entry with the other edition's, and an update rewrites it. An installation placed
-elsewhere with `CODEX_AUTO_RESUME_PLUGIN_HOME` gets neither the kept uninstaller nor an entry.
+elsewhere with `AGENT_AUTO_RESUME_PLUGIN_HOME` gets neither the kept uninstaller nor an entry.
 
 It is not code-signed (see the end of [From the release archive](#from-the-release-archive)), so
 SmartScreen may show *Windows protected your PC* when you start it. Choose **More info**, then
@@ -122,16 +122,16 @@ does not say whether this is the file this project published. The `.sha256` publ
 its attestation do. In PowerShell, in the folder you downloaded it to:
 
 ```powershell
-(Get-FileHash .\CodexAutoResume-Setup-vX.Y.Z.exe -Algorithm SHA256).Hash
-gh attestation verify .\CodexAutoResume-Setup-vX.Y.Z.exe `
-    --repo songyb111-gachon/codex-auto-resume-windows `
-    --signer-workflow songyb111-gachon/codex-auto-resume-windows/.github/workflows/release.yml `
+(Get-FileHash .\AgentAutoResume-Setup-vX.Y.Z.exe -Algorithm SHA256).Hash
+gh attestation verify .\AgentAutoResume-Setup-vX.Y.Z.exe `
+    --repo ZhangShuo-Master/Agent-auto-resume-windows `
+    --signer-workflow ZhangShuo-Master/Agent-auto-resume-windows/.github/workflows/release.yml `
     --source-ref refs/tags/vX.Y.Z
 ```
 
 The first value must match the `.sha256` file. `scripts/release.json` pins archives, not setup
 programs; the archive a setup program carries is the pinned one, and
-[`docs/VERIFY.md`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/VERIFY.md)
+[`docs/VERIFY.md`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/VERIFY.md)
 shows how to check that as well. The digest the program checks by itself catches a damaged
 download, not a replaced one: whoever could change the archive inside could change the digest
 beside it. Where Smart App Control is turned on, it may block the setup program outright, with no
@@ -143,14 +143,14 @@ you to turn it off.
 Add the plugin, then ask Codex to **set up auto resume**.
 
 ```
-codex plugin marketplace add songyb111-gachon/codex-auto-resume-windows
-codex plugin add codex-auto-resume@codex-auto-resume-windows
+codex plugin marketplace add ZhangShuo-Master/Agent-auto-resume-windows
+codex plugin add agent-auto-resume@agent-auto-resume-windows
 ```
 
 Codex will run the plugin's setup script, which downloads the matching release from this
 repository's releases over HTTPS and checks its SHA-256 against the digest recorded for that
 version in the plugin's
-[`scripts/release.json`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/scripts/release.json).
+[`scripts/release.json`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/scripts/release.json).
 That digest is committed to this repository after the release is published; it does not come
 from the release itself. A version with no digest in the plugin's copy of `release.json` is
 checked against the `.sha256` published with the release instead, and the script says so. That
@@ -158,7 +158,7 @@ covers a version newer than the last recorded digest, and always the installed p
 version, because a release cannot contain its own digest and after installation the plugin runs
 from the installed copy. It then checks the contents really are this product at this version,
 and only then installs, for your Windows user only: files in the installation folder (by
-default `%USERPROFILE%\.codex-auto-resume`), a Start Menu entry (when notifications are on, as
+default `%USERPROFILE%\.agent-auto-resume`), a Start Menu entry (when notifications are on, as
 they are by default), a shortcut on your Desktop only if you asked for one, per-user registry values, and
 this plugin's marketplace and plugin registration in Codex, pointed at that installation. The
 plugin's instructions have Codex tell you before it does any of that.
@@ -174,25 +174,25 @@ source, but no interpreter to run that source, and its manifest declares no MCP 
 `.mcp.json` the release adds points at an executable that only the release contains); the running
 watcher, the settings window, the panel's own server and the Windows runtime all come from
 that release. That is why there is a download, and why it is worth reading
-[`docs/PLUGIN.md`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/PLUGIN.md)
+[`docs/PLUGIN.md`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/PLUGIN.md)
 if you would rather know exactly what the script will and will not do before running it.
 
 ### From the release archive
 
 If you would rather download the release yourself instead of having the plugin's setup script do it:
 
-1. Download `CodexAutoResume-vX.Y.Z-win-x64.zip` from the
-   [latest release](https://github.com/songyb111-gachon/codex-auto-resume-windows/releases/latest).
+1. Download `AgentAutoResume-vX.Y.Z-win-x64.zip` from the
+   [latest release](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/releases/latest).
 2. **Verify it before you extract it.** `Install.cmd` does not verify the archive it came in (no
    hash, no signature), so this step is the check. In PowerShell, in the folder you downloaded it to:
 
    ```powershell
-   (Get-FileHash .\CodexAutoResume-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
+   (Get-FileHash .\AgentAutoResume-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
    ```
 
    The value must match the `.sha256` file published beside the archive, and the digest
    recorded for that version in
-   [`scripts/release.json`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/scripts/release.json)
+   [`scripts/release.json`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/scripts/release.json)
    on the `main` branch (`Get-FileHash` prints capital letters; the case does not matter). The
    `.sha256` comes from the same place as the archive, so it shows the download is intact; the
    `release.json` entry is a commit in this repository, not a release asset, so it is a separate
@@ -203,14 +203,14 @@ If you would rather download the release yourself instead of having the plugin's
    built the archive (archives from v0.5.4 on carry an attestation):
 
    ```powershell
-   gh attestation verify .\CodexAutoResume-vX.Y.Z-win-x64.zip `
-       --repo songyb111-gachon/codex-auto-resume-windows `
-       --signer-workflow songyb111-gachon/codex-auto-resume-windows/.github/workflows/release.yml `
+   gh attestation verify .\AgentAutoResume-vX.Y.Z-win-x64.zip `
+       --repo ZhangShuo-Master/Agent-auto-resume-windows `
+       --signer-workflow ZhangShuo-Master/Agent-auto-resume-windows/.github/workflows/release.yml `
        --source-ref refs/tags/vX.Y.Z
    ```
 
    If anything does not match, delete the file and do not run it.
-   [`docs/VERIFY.md`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/VERIFY.md)
+   [`docs/VERIFY.md`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/VERIFY.md)
    explains each check and what it does and does not prove. Archives
    v0.5.0 through v0.5.7 were built by the earlier single-job release workflow, which referred
    to its GitHub Actions by floating tags and produced executables that cannot be rebuilt byte
@@ -234,8 +234,8 @@ DLLs; its two Visual C++ runtime DLLs are signed by Microsoft), and the watcher 
 `pythonw.exe`. On the setup program's route SmartScreen asks about the setup program alone: what
 it unpacks carries no downloaded-file mark, so the `Install.cmd` inside is not asked about again.
 On every route, Smart App Control, where it is turned on, may block the two
-unsigned executables: the settings window `CodexAutoResumeSettings.exe` and
-`codex-auto-resume-mcp.exe`, which Codex starts for the plugin's tools and panel. On this manual
+unsigned executables: the settings window `AgentAutoResumeSettings.exe` and
+`agent-auto-resume-mcp.exe`, which Codex starts for the plugin's tools and panel. On this manual
 route it may also block `Install.cmd` and `Uninstall.cmd`, and SmartScreen may warn of an
 unknown publisher, because Explorer keeps the downloaded-file mark. Such a warning or block means the file is unsigned and has no
 reputation with Microsoft yet (or is a script type downloaded from the internet); it does not
@@ -243,7 +243,7 @@ tell you whether the file is the one this project published. Step 2 does.
 
 ### Either way
 
-Every route ends at the same installation, by default in `%USERPROFILE%\.codex-auto-resume`: one
+Every route ends at the same installation, by default in `%USERPROFILE%\.agent-auto-resume`: one
 watcher, one database, one settings file, one sign-in entry. Running any of them again is the
 upgrade and the repair path, and keeps anything already waiting to resume. An upgrade asks the
 running watcher to stop and waits up to a minute so the new version takes over; it never kills
@@ -280,7 +280,7 @@ where GitHub refused because the requests it allows a network (60 an hour, which
 for everyone on it) have run out, it says so and when the limit resets, and **Install another version...** says the
 same. The command line prints `releases: rate-limited <reset>` or `releases: unread`.
 
-Afterwards, change anything from **Start Menu → Codex Auto Resume**, or by asking Codex to
+Afterwards, change anything from **Start Menu → Agent Auto Resume**, or by asking Codex to
 *open auto resume settings*.
 
 **Not in Settings > Apps, or not starting at sign-in?** The Codex app and Claude desktop give every program they start
@@ -292,7 +292,7 @@ the update script's own repair steps and the Dashboard notice it and run again o
 Dashboard that cannot get out refuses Repair, installing an update, **Install another version...** and a change to
 **Run at Windows sign-in**, and says why. That answer rests on what the window was started from, so it can be wrong - a
 tab of Windows Terminal, which is packaged too, can raise it; open the Dashboard from the Start menu and do it there. If it happened anyway, open the Dashboard from the Start menu - or, where the Start
-menu has no entry, `CodexAutoResumeSettings.exe` in `%USERPROFILE%\.codex-auto-resume` from File Explorer - and choose
+menu has no entry, `AgentAutoResumeSettings.exe` in `%USERPROFILE%\.agent-auto-resume` from File Explorer - and choose
 **Repair installation** on its Diagnostics page.
 
 ### Installing another version
@@ -359,7 +359,7 @@ state folder.
 ## What it looks like
 
 When a task is interrupted, a card in the product's own design appears beside the notification
-area, as **Codex Auto Resume**: which task stopped, why, and exactly which conversation it is.
+area, as **Agent Auto Resume**: which task stopped, why, and exactly which conversation it is.
 Doing nothing resumes. **Don't resume** only ever cancels, and **Open Dashboard** only opens the
 Dashboard's Pending page. Where a card must not be shown — the session is locked or remote, an
 app is full screen, Do not disturb or Focus is on, a screen reader is running, or the card or the
@@ -369,7 +369,7 @@ notification center, so the history is the same either way. Below is the card as
 draws it, in the light and the dark theme, rendered off-screen from sample data;
 [The notification](#the-notification) says what each line is.
 
-<img src="images/notification-card.png" alt="The notification card in the light theme: Codex Auto Resume with a cyan status light and a Usage limit chip, the task example-project, the line Codex usage limit reached. This task will resume at 08:42., the conversation's exact identifier, and the buttons Don't resume and Open Dashboard" width="388">
+<img src="images/notification-card.png" alt="The notification card in the light theme: Agent Auto Resume with a cyan status light and a Usage limit chip, the task example-project, the line Codex usage limit reached. This task will resume at 08:42., the conversation's exact identifier, and the buttons Don't resume and Open Dashboard" width="388">
 
 Inside Codex, ask to *open auto resume settings* and the panel shows what is waiting and lets
 you change most of it, in sections for General, Automatic recovery, Notifications, Continuation message
@@ -381,7 +381,7 @@ A Custom message is shown there but not edited; that happens only in the Dashboa
 panel's own page, rendered from the exact resource the plugin serves to Codex, rather than a
 photograph of the Codex window around it:
 
-<img src="images/settings-panel.png" alt="The Codex Auto Resume panel: a status card saying two recoveries are waiting, the two waiting conversations each with an Auto-resume switch, the interface language, the recovered failure categories, Limits and Notifications folded away, the continuation language and message style, and a Preview of the Standard message for a usage limit" width="680">
+<img src="images/settings-panel.png" alt="The Agent Auto Resume panel: a status card saying two recoveries are waiting, the two waiting conversations each with an Auto-resume switch, the interface language, the recovered failure categories, Limits and Notifications folded away, the continuation language and message style, and a Preview of the Standard message for a usage limit" width="680">
 
 The Start Menu opens the Dashboard, a standalone window that works with Codex closed: what the
 watcher is doing, what is waiting and when it is next looked at, what finished and how, the
@@ -429,7 +429,7 @@ The window pictures on this page are captured from a scratch installation holdin
 records, in the light theme. They show what the windows look like; they do not show a real
 recovery, and they are not evidence that one was observed in Codex.
 
-<img src="images/dashboard-overview.png" alt="The Codex Auto Resume Dashboard overview: automatic recovery on, the watcher running and the Codex engine compatible, two recoveries waiting with the next check in a minute and a half, the last seven days' interruptions, continuations sent, recoveries and success rate, and the four most recently finished recoveries" width="680">
+<img src="images/dashboard-overview.png" alt="The Agent Auto Resume Dashboard overview: automatic recovery on, the watcher running and the Codex engine compatible, two recoveries waiting with the next check in a minute and a half, the last seven days' interruptions, continuations sent, recoveries and success rate, and the four most recently finished recoveries" width="680">
 
 Each waiting recovery shows why it is waiting and when it is next checked, and **Why it is
 waiting** lists the watcher's safety checks for the selected task as the watcher last recorded
@@ -615,7 +615,7 @@ After the app restarts, a target thread is `notLoaded`. There is **no verified, 
 unloaded thread programmatically**. When this was measured, a message queued for an unloaded thread
 stayed in the queue and was not delivered as a conversation turn during the 90 seconds the thread
 stayed unloaded; see
-[`docs/evidence/unloaded-thread-delivery.json`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/evidence/unloaded-thread-delivery.json).
+[`docs/evidence/unloaded-thread-delivery.json`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/evidence/unloaded-thread-delivery.json).
 Codex may still deliver such a message later, when the thread next loads. So this tool queues only
 for a thread it has just confirmed is loaded, and asks Codex to withdraw its own queued message if the
 thread is reported unloaded before the message arrives. If Codex does not confirm the withdrawal, the
@@ -932,11 +932,11 @@ Codex approval behavior has not been observed for this release.
 The plugin is a thin front end over the same validated control layer the command line and the Start
 Menu window use: its tools call that layer directly, and the skill falls back to the commands below
 when the tools are not available. It adds no second engine and no background service. It keeps its
-state in `%USERPROFILE%\.codex-auto-resume\`, outside the plugin directory, so updating or removing
+state in `%USERPROFILE%\.agent-auto-resume\`, outside the plugin directory, so updating or removing
 the plugin never loses a pending resume. The watcher keeps running when the Codex app is closed, and
 starts again at Windows sign-in.
 
-See [docs/PLUGIN.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/PLUGIN.md) for the layout, exactly what the setup script will and will
+See [docs/PLUGIN.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/PLUGIN.md) for the layout, exactly what the setup script will and will
 not do, the update and removal lifecycle, and why the usage-limit notice does **not** get a checkbox.
 
 ### The panel beside the chat
@@ -956,7 +956,7 @@ as in the conversation itself.
   keyboard on the control it was on. It runs no timer.
 
 Measurements MP1 to MP3, that the Codex app shows the panel there as it should, passed on
-`codex-cli 0.162` and `codex-cli 0.163` ([docs/LIVE_ACCEPTANCE.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/LIVE_ACCEPTANCE.md)).
+`codex-cli 0.162` and `codex-cli 0.163` ([docs/LIVE_ACCEPTANCE.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/LIVE_ACCEPTANCE.md)).
 
 > There is one installation, and both routes converge on it. If you also run a source checkout,
 > keep only one: separate state means two watchers, and two watchers could resume the same task
@@ -969,11 +969,11 @@ product — it is the engine on its own, with no settings window, no panel and n
 and it needs **Python 3.13 or newer** on your PATH (CI runs it on 3.13, 3.14 and 3.15).
 
 ```bash
-git clone https://github.com/songyb111-gachon/codex-auto-resume-windows.git
+git clone https://github.com/ZhangShuo-Master/Agent-auto-resume-windows.git
 ```
 
 ```bash
-cd codex-auto-resume-windows
+cd agent-auto-resume-windows
 ```
 
 There is nothing to build. Verify your environment first:
@@ -1121,7 +1121,7 @@ with the same two buttons. Neither button can ever make anything be sent.
 
 This is the only point where a control can be offered at the time it matters. By the time a usage
 limit appears in the Codex app, that turn has already failed, so nothing can be added to the app's
-own usage-limit notice; the watcher, however, is running. See [docs/PLUGIN.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/PLUGIN.md) for
+own usage-limit notice; the watcher, however, is running. See [docs/PLUGIN.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/PLUGIN.md) for
 why the notice itself cannot get a checkbox.
 
 A related choice is offered in two more places, each bound to the exact interruption and
@@ -1134,7 +1134,7 @@ change whether the watcher may, and the watcher still checks everything before i
 
 Details worth knowing:
 
-- The buttons need a handler, so `install` registers a per-user `codex-auto-resume:` URL protocol
+- The buttons need a handler, so `install` registers a per-user `agent-auto-resume:` URL protocol
   under `HKCU\Software\Classes`. `uninstall` removes it again, and only when it points at this
   installation.
 - That protocol accepts exactly two actions: cancelling one resume, and opening one page of the
@@ -1146,7 +1146,7 @@ Details worth knowing:
   and `first_user_message` hold the raw first prompt on this schema and are never read.
 - Notifications are in the interface language.
 - It is best effort. If it cannot be shown, the resume still happens exactly as it would have.
-- They are attributed to **Codex Auto Resume**, with this project's own icon, not to PowerShell
+- They are attributed to **Agent Auto Resume**, with this project's own icon, not to PowerShell
   or Python. That takes two
   registrations, not one: an AppUserModelID under `HKCU\Software\Classes\AppUserModelId` supplies
   the name and icon, and a Start Menu shortcut carrying the same id is what makes Windows draw
@@ -1194,7 +1194,7 @@ any notification. Without it they make no sound.
 
 Everything configurable lives in one place and is reachable three ways:
 
-- **Start Menu → Codex Auto Resume** — the Dashboard's Settings page. It works with Codex
+- **Start Menu → Agent Auto Resume** — the Dashboard's Settings page. It works with Codex
   closed, the plugin disabled, no network, no sign-in and no system Python, because
   configuration matters most exactly when the thing it configures is unavailable.
 - **Inside Codex** — ask to open auto resume settings and a panel appears in the conversation.
@@ -1518,7 +1518,7 @@ messages as they were raised, is not read here.
 pending tasks and the logs: **only your account can open it** - with Windows itself and the
 computer's administrators, as every user folder has - or **other accounts on this PC can open it**,
 with a sentence saying what that means, or **not checked** when Windows could not be asked. It reads
-the folder's access list and changes nothing. Where the installer puts it, `.codex-auto-resume` in your
+the folder's access list and changes nothing. Where the installer puts it, `.agent-auto-resume` in your
 user folder, it is your account's alone, and the sentence says to install it there. A folder elsewhere
 may not be, even one inside your user folder: where Codex's own Windows sandbox is set up, for one, its
 sandbox accounts can open folders under `AppData`, and they are other accounts on this PC.
@@ -1550,7 +1550,7 @@ appear as aliases valid only in that answer. Export diagnostics... includes the 
 
 ### Settings an administrator manages
 
-From v0.6.11 an administrator can set seven values under `Software\Policies\CodexAutoResume` - in
+From v0.6.11 an administrator can set seven values under `Software\Policies\AgentAutoResume` - in
 `HKEY_LOCAL_MACHINE` for everyone who uses the PC, or in `HKEY_CURRENT_USER` for one person. This
 product reads them and never writes them, and each can only hold recovery back. A PC nobody manages
 has none, and then nothing is different.
@@ -1632,7 +1632,7 @@ keeps its own order. Thai is set in Leelawadee UI, the face Windows sets it in. 
 lists, after *System* (or *Same as the interface*); about ten show and the rest scroll, and typing
 a letter goes to the next language that begins with it. A language you choose wins over Windows
 and is kept across restarts, repairs and updates. The
-`CODEX_AUTO_RESUME_LANG` environment variable replaces what Windows reports, so it decides the
+`AGENT_AUTO_RESUME_LANG` environment variable replaces what Windows reports, so it decides the
 language only while the setting is *System*. A new language shows at once: the Dashboard reopens
 itself in it, the panel redraws in it, and the popup, the menu and notifications use it from the
 next time they appear.
@@ -1739,7 +1739,7 @@ Remove it from Windows **Settings > Apps**, run the setup program again and choo
 `Uninstall.cmd` from a release archive, or ask Codex to uninstall auto resume.
 `Uninstall.cmd` keeps your settings and pending recoveries by default (it deletes its main and
 error logs; `logs\launcher.log` and `logs\codex-start.log` stay), so reinstalling picks them up; `Uninstall.cmd -Purge` deletes those too, or you can delete the installation folder
-(by default `%USERPROFILE%\.codex-auto-resume\`) yourself. Asking Codex stops the watcher,
+(by default `%USERPROFILE%\.agent-auto-resume\`) yourself. Asking Codex stops the watcher,
 removes its Windows registrations and the plugin, and keeps your settings and pending
 recoveries unless you ask it to delete them too; it leaves the installation folder, which still
 holds the program files, for you to delete. `Uninstall.cmd` also removes this product's
@@ -1774,7 +1774,7 @@ Uninstall is deliberately conservative:
   entry at its fixed location is removed without an ownership check. A shortcut on the Desktop goes whichever answer
   you give about keeping your data, but only while its target is inside this installation.
 - It deletes only inside directories it can prove it owns. The source command requires this
-  tool's provenance marker (`.owned-by-codex-auto-resume`) in each directory it deletes from;
+  tool's provenance marker (`.owned-by-agent-auto-resume`) in each directory it deletes from;
   `Uninstall.cmd` requires the marker at the installation root or in `config/`, or a
   `runtime.json` that names that very directory. A directory that merely contains folders called
   `app`, `runtime`, `config` or `logs` is refused and reported, and nothing in it is deleted.
@@ -1801,12 +1801,12 @@ existing file. What it asks Codex to do, through official interfaces: queue one 
 message for one exact thread (`codex queue`), and withdraw that same queued message if it has
 to (the App Server's `thread/queue/delete`). Installing asks the `codex` CLI to register this
 plugin and its local marketplace, and a marketplace already registered under this product's
-name (`codex-auto-resume-windows`) is repointed at this installation. Installing also asks
+name (`agent-auto-resume-windows`) is repointed at this installation. Installing also asks
 Codex to refresh marketplaces. The v0.5.7 installer refreshes every Git marketplace you have
-configured. Refreshing only `codex-auto-resume-windows` is new in v0.6.0. `Uninstall.cmd` asks
+configured. Refreshing only `agent-auto-resume-windows` is new in v0.6.0. `Uninstall.cmd` asks
 the `codex` CLI to unregister the plugin and its marketplace, only while they still point here. From v0.6.16
 installing also writes the entry in Add or remove programs - one per-user key under
-`HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall`, `CodexAutoResume`, to which the other edition's adds its
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall`, `AgentAutoResume`, to which the other edition's adds its
 word - and keeps a copy of the installer's own uninstall in the installation (`uninstall\install.ps1`) for the
 entry to name; uninstalling removes the entry, only while it names this installation.
 
@@ -1907,7 +1907,7 @@ to wherever your other Git marketplaces are hosted:
   all: its counts come with the release, and your own report reaches GitHub only as a pull request
   you open with the separate reporter.
 - **Marketplace hosts, while an installer runs.** v0.6.0 names only
-  `codex-auto-resume-windows`; if an earlier Git registration survives the local repoint,
+  `agent-auto-resume-windows`; if an earlier Git registration survives the local repoint,
   Codex fetches it from wherever it points. Installers through v0.5.7 instead ask Codex to
   refresh every configured Git marketplace, whose hosts may be neither OpenAI nor GitHub.
   See [From the release archive](#from-the-release-archive).
@@ -1920,7 +1920,7 @@ the reset time, keeping only the rate-limit numbers; and to confirm its own mess
 has SQLite search that conversation's user and queued messages for its own marker. That content
 is handled in memory and discarded; none of it is stored, and the main log does not record it.
 
-Its own records live in the installation folder (by default `%USERPROFILE%\.codex-auto-resume\`).
+Its own records live in the installation folder (by default `%USERPROFILE%\.agent-auto-resume\`).
 Elsewhere it leaves a Start Menu shortcut, a Desktop shortcut if you asked for one, a sign-in entry, the Windows registrations its
 notifications need, and this plugin and its marketplace registered in Codex; `Uninstall.cmd`
 removes those that belong to this installation. Separately, Windows' notification history keeps
@@ -1987,7 +1987,7 @@ shipped code makes itself is the plugin's setup script fetching the matching rel
 GitHub, which it checks before installing; the v0.5.7 installer also asks Codex to refresh your
 configured Git marketplaces (see [From the release archive](#from-the-release-archive)).
 Release archives from v0.5.4 on also carry a GitHub build provenance attestation, and
-[docs/VERIFY.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/VERIFY.md)
+[docs/VERIFY.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/VERIFY.md)
 shows how to check a download yourself. Archives v0.5.0 through v0.5.7
 were built by the earlier single-job release workflow, with GitHub Actions referred to by
 floating tags and executables that cannot be rebuilt byte for byte; the split into build and
@@ -2006,16 +2006,16 @@ issue; diagnosing a problem does not need them.
 
 | | |
 | --- | --- |
-| [docs/EDITIONS.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/EDITIONS.md) | The standard and the advanced edition: what each is, what each advanced capability does and risks, and how to choose and switch. |
-| [docs/STANDARDS.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/STANDARDS.md) | Every rule the product keeps, by id, with how each is held and the tests that hold it. |
-| [docs/PLUGIN.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/PLUGIN.md) | The Codex plugin layer: what the setup script may fetch and what it checks, the update and removal lifecycle, and why the usage-limit notice cannot get a checkbox. |
-| [docs/VERIFY.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/VERIFY.md) | How to check that a downloaded archive is the one this project published, how to rebuild a release, and what those checks do and do not prove. |
-| [docs/FEATURE_MATRIX.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/FEATURE_MATRIX.md) | Every capability this product claims, beside the evidence it has actually earned - what is tested through the real store and engine, what is only implemented, and what nobody has watched work. |
-| [docs/LIVE_ACCEPTANCE.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/LIVE_ACCEPTANCE.md) | The acceptance a person runs on a real Windows machine against a real Codex before a release: each step, what a pass looks like, and what to write down. |
-| [docs/COMPARISON.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/COMPARISON.md) | Other projects in this space, and every feature adopted, adapted, rejected or deferred — with the reason. |
-| [docs/BRAND.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/BRAND.md) | The palette, the mark, and why each is what it is. |
-| [docs/DEVELOPMENT.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/DEVELOPMENT.md) | How it was built, including the measurements behind the loaded/notLoaded limitation. |
-| [docs/ROADMAP.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/ROADMAP.md) | Where the project is heading, release by release: a planned direction, not a promise. |
+| [docs/EDITIONS.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/EDITIONS.md) | The standard and the advanced edition: what each is, what each advanced capability does and risks, and how to choose and switch. |
+| [docs/STANDARDS.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/STANDARDS.md) | Every rule the product keeps, by id, with how each is held and the tests that hold it. |
+| [docs/PLUGIN.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/PLUGIN.md) | The Codex plugin layer: what the setup script may fetch and what it checks, the update and removal lifecycle, and why the usage-limit notice cannot get a checkbox. |
+| [docs/VERIFY.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/VERIFY.md) | How to check that a downloaded archive is the one this project published, how to rebuild a release, and what those checks do and do not prove. |
+| [docs/FEATURE_MATRIX.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/FEATURE_MATRIX.md) | Every capability this product claims, beside the evidence it has actually earned - what is tested through the real store and engine, what is only implemented, and what nobody has watched work. |
+| [docs/LIVE_ACCEPTANCE.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/LIVE_ACCEPTANCE.md) | The acceptance a person runs on a real Windows machine against a real Codex before a release: each step, what a pass looks like, and what to write down. |
+| [docs/COMPARISON.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/COMPARISON.md) | Other projects in this space, and every feature adopted, adapted, rejected or deferred — with the reason. |
+| [docs/BRAND.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/BRAND.md) | The palette, the mark, and why each is what it is. |
+| [docs/DEVELOPMENT.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/DEVELOPMENT.md) | How it was built, including the measurements behind the loaded/notLoaded limitation. |
+| [docs/ROADMAP.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/ROADMAP.md) | Where the project is heading, release by release: a planned direction, not a promise. |
 | [CHANGELOG.md](CHANGELOG.md) | What each release changed. |
 | [PRIVACY.md](PRIVACY.md) | What is read, what is stored, and what is sent anywhere. |
 | [SECURITY.md](SECURITY.md) | The threat model and how to report a vulnerability. |
@@ -2025,7 +2025,7 @@ issue; diagnosing a problem does not need them.
 
 ## Development and credits
 
-Built by **songyb111-gachon** with the assistance of two AI development tools:
+Built by **ZhangShuo-Master** with the assistance of two AI development tools:
 
 - **OpenAI Codex** — initial Windows/Codex architecture and protocol investigation, the exact-thread
   queue proof of concept, loaded/notLoaded verification, usage-limit and reset research, and the initial
@@ -2035,7 +2035,7 @@ Built by **songyb111-gachon** with the assistance of two AI development tools:
 
 OpenAI Codex and Anthropic Claude Code are AI development tools, not human contributors or GitHub
 accounts. See [CONTRIBUTORS.md](CONTRIBUTORS.md) for the full breakdown and
-[docs/DEVELOPMENT.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/DEVELOPMENT.md) for the development history, including the measurements behind
+[docs/DEVELOPMENT.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/DEVELOPMENT.md) for the development history, including the measurements behind
 the loaded/notLoaded limitation.
 
 ## License

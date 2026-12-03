@@ -122,9 +122,9 @@ Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $flags = [Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
-$F = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$BT = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$PB = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
+$F = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$BT = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$PB = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
 $work = [string]$env:CAR_WORK
 $home_ = [string]$env:CAR_HOME
 $pids = [string]$env:CAR_FAKE_PIDS
@@ -263,7 +263,7 @@ foreach ($case in @(@(0, 0, 2560, 1400, 1022, 720), @(2560, 300, 1366, 728, 1022
     $p = $center.Invoke($null, [object[]]@([Drawing.Rectangle]::new($case[0], $case[1], $case[2], $case[3]), [Drawing.Size]::new($case[4], $case[5])))
     $out.centred += ,@($p.X, $p.Y)
 }
-$requestType = $assembly.GetType('CodexAutoResume.OpenRequest', $true)
+$requestType = $assembly.GetType('AgentAutoResume.OpenRequest', $true)
 $request = [Activator]::CreateInstance($requestType, $true)
 $place = $F.GetMethod('OpeningPlace', $flags)
 $p = $place.Invoke($null, [object[]]@($request, [Drawing.Point]::new(3000, 400)))

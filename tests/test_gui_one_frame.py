@@ -62,16 +62,16 @@ $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,Instance,NonPublic,Public'
 $work = [string]$env:CAR_WORK
 $utf8 = New-Object Text.UTF8Encoding $false
-$parse = $assembly.GetType('CodexAutoResume.Json', $true).GetMethod('Parse', $any)
-$type = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$parse = $assembly.GetType('AgentAutoResume.Json', $true).GetMethod('Parse', $any)
+$type = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 function Read-Json([string]$name) { return $parse.Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $work $name), $utf8))) }
 function Invoke-Window([string]$name, [object[]]$arguments) {
     $method = @($type.GetMethods($any) | Where-Object { $_.Name -eq $name -and $_.GetParameters().Count -eq $arguments.Count })[0]
     return $method.Invoke($script:window, $arguments)
 }
 $nowhere = [string](Join-Path $work 'nowhere')
-$once = $assembly.GetType('CodexAutoResume.Bridge', $true).GetConstructors($any)[0].Invoke([object[]]@($nowhere))
-$two = @($assembly.GetType('CodexAutoResume.PersistentBridge', $true).GetConstructors($any) | Where-Object { $_.GetParameters().Count -eq 2 })[0]
+$once = $assembly.GetType('AgentAutoResume.Bridge', $true).GetConstructors($any)[0].Invoke([object[]]@($nowhere))
+$two = @($assembly.GetType('AgentAutoResume.PersistentBridge', $true).GetConstructors($any) | Where-Object { $_.GetParameters().Count -eq 2 })[0]
 $bridge = $two.Invoke([object[]]@($nowhere, $once))
 $three = @($type.GetConstructors($any) | Where-Object { $_.GetParameters().Count -eq 3 })[0]
 $script:frame = New-Object OneFrameForm
@@ -92,8 +92,8 @@ function Pump($times) { for ($k = 0; $k -lt $times; $k++) { [Windows.Forms.Appli
 """
 
 HISTORY = COMMON + r"""
-$hostType = $assembly.GetType('CodexAutoResume.SoftListHost', $true)
-$listType = $assembly.GetType('CodexAutoResume.SoftList', $true)
+$hostType = $assembly.GetType('AgentAutoResume.SoftListHost', $true)
+$listType = $assembly.GetType('AgentAutoResume.SoftList', $true)
 # History on the screen before any read, its list empty under "Loading...", as the window reopened showed it.
 $null = Invoke-Window 'ShowPage' @('history')
 $script:window.Visible = $true

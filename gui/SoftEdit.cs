@@ -1,4 +1,4 @@
-// Codex Auto Resume - a text box's right-click menu, in the window's own material (v0.6.24).
+// Agent Auto Resume - a text box's right-click menu, in the window's own material (v0.6.24).
 //
 // Until v0.6.24 a right-click in a text box opened Windows' own edit menu: a square grey Win32 menu over a window whose
 // every other menu is a card (SoftMenu, gui/SoftMenu.cs). The owner asked for ours (2026-11-13), keeping Windows' words.
@@ -23,7 +23,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// A text box's right-click menu: our SoftMenu with Windows' six edit commands and Windows' words for them.
     internal static class EditMenu

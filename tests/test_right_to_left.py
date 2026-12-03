@@ -312,7 +312,7 @@ class PanelDirectionTests(unittest.TestCase):
         data = snapshot()
         data["system_language"] = locale
         return run_page(body, data=data, locale=locale,
-                        prelude="window.__CODEX_AUTO_RESUME_RTL__ = %s;" % json.dumps(RTL))
+                        prelude="window.__AGENT_AUTO_RESUME_RTL__ = %s;" % json.dumps(RTL))
 
     def test_the_root_says_rtl_in_arabic_and_hebrew_and_nothing_in_any_other_language(self):
         probe = ("process.stdout.write(JSON.stringify({dir: document.documentElement.getAttribute('dir'),"
@@ -331,7 +331,7 @@ class PanelDirectionTests(unittest.TestCase):
 
     def test_the_page_is_told_which_languages_are_written_right_to_left(self):
         page = mcpui.settings_page()
-        self.assertIn("window.__CODEX_AUTO_RESUME_RTL__=%s;" % json.dumps(RTL), page)
+        self.assertIn("window.__AGENT_AUTO_RESUME_RTL__=%s;" % json.dumps(RTL), page)
 
 
 class PanelStyleTests(unittest.TestCase):

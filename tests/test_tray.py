@@ -29,7 +29,7 @@ class WordingTests(unittest.TestCase):
 
     def test_paused_says_paused_and_nothing_else(self):
         text = tray.tooltip({"enabled": False, "waiting": 3, "next_at": 2000}, interface.STRINGS["en"], 1000)
-        self.assertEqual(text, "Codex Auto Resume\nPaused")
+        self.assertEqual(text, "Agent Auto Resume\nPaused")
 
     def test_waiting_work_shows_the_next_check(self):
         text = tray.tooltip({"enabled": True, "waiting": 2, "running": 1, "next_at": 1754},
@@ -185,15 +185,15 @@ class PowerMenuTests(unittest.TestCase):
 @unittest.skipUnless(sys.platform == "win32", "Windows notification area")
 class LiveIconTests(unittest.TestCase):
     def test_the_icon_starts_updates_and_goes_away_cleanly(self):
-        icon = tray.Tray(icon_path=ROOT / "assets" / "codex-auto-resume.ico",
+        icon = tray.Tray(icon_path=ROOT / "assets" / "agent-auto-resume.ico",
                          strings=interface.STRINGS["en"])
         self.assertTrue(icon.start())
         try:
             icon.update({"enabled": False})
             deadline = time.monotonic() + 3
-            while icon._last_tip != "Codex Auto Resume\nPaused" and time.monotonic() < deadline:
+            while icon._last_tip != "Agent Auto Resume\nPaused" and time.monotonic() < deadline:
                 time.sleep(0.1)
-            self.assertEqual(icon._last_tip, "Codex Auto Resume\nPaused")
+            self.assertEqual(icon._last_tip, "Agent Auto Resume\nPaused")
         finally:
             icon.stop()
         self.assertFalse(icon._thread.is_alive(), "the icon's thread ends with the watcher")

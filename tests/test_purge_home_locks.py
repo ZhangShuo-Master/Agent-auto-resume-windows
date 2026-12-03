@@ -1,8 +1,8 @@
 """Uninstall -Purge takes the watchers' lock files in %LOCALAPPDATA% too, except one another installation holds.
 
 A watcher holds an exclusive lock on one Codex home for its whole life (src/codex_auto_resume/win/homelock.py): an
-empty file %LOCALAPPDATA%\\codex-auto-resume\\homes\\<sha256 of the home's path>.lock, and id-<volume>-<file
-index>.lock beside it. Nothing removed them: after "Uninstall, delete settings too" a codex-auto-resume folder stayed
+empty file %LOCALAPPDATA%\\agent-auto-resume\\homes\\<sha256 of the home's path>.lock, and id-<volume>-<file
+index>.lock beside it. Nothing removed them: after "Uninstall, delete settings too" a agent-auto-resume folder stayed
 in AppData\\Local (the 2026-11-12 standards audit, S5 - F3). The purge now deletes those files and the two folders
 once empty; a lock another installation's watcher holds open cannot be deleted, so it stays, with its folders, and
 the uninstall goes on, saying so in one line. A plain uninstall keeps them, as it keeps the settings.
@@ -62,7 +62,7 @@ class RemoveHomeLocksTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.work = Path(temp.name)
         self.local = self.work / "local"
-        self.top = self.local / "codex-auto-resume"
+        self.top = self.local / "agent-auto-resume"
         self.homes = self.top / "homes"
         self.homes.mkdir(parents=True)
         for name in (FREE, IDENTITY):
@@ -140,7 +140,7 @@ class PurgeBranchTests(UninstallFixture):
     """The uninstall's tail, lifted whole, over a scratch LOCALAPPDATA."""
 
     def locks(self) -> Path:
-        homes = self.folder / "local" / "codex-auto-resume" / "homes"
+        homes = self.folder / "local" / "agent-auto-resume" / "homes"
         homes.mkdir(parents=True)
         (homes / FREE).write_bytes(b"")
         (homes / IDENTITY).write_bytes(b"")

@@ -18,11 +18,11 @@ from ..domain.vocabulary import (BundledState, CacheOrigin, CacheState, CompatCh
 
 
 # ------------------------------------------------------------------------------ formats
-FORMAT_PREFIX = "codex-auto-resume-compat/"
+FORMAT_PREFIX = "agent-auto-resume-compat/"
 FORMAT_MAJOR = "1"
 FORMAT = FORMAT_PREFIX + FORMAT_MAJOR
-CACHE_FORMAT = "codex-auto-resume-compat-cache/1"
-REPORT_FORMAT = "codex-auto-resume-compat-report/1"
+CACHE_FORMAT = "agent-auto-resume-compat-cache/1"
+REPORT_FORMAT = "agent-auto-resume-compat-report/1"
 
 # The settings file's cap, and for the same reason: a byte cap is checked before anything
 # is parsed, so a hostile or broken file costs a stat and nothing else.

@@ -95,7 +95,7 @@ Add-Type -AssemblyName System.Windows.Forms
 try {
   $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
   $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
-  $form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+  $form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
   $audit = $form.GetMethod('LayoutAuditAt', $static)
   $cards = $form.GetField('AuditedCards', $static)
   $utf8 = New-Object Text.UTF8Encoding $false

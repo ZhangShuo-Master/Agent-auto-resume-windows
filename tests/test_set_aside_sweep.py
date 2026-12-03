@@ -48,7 +48,7 @@ class SweepTests(unittest.TestCase):
     def test_set_aside_copies_are_removed_and_the_rest_is_left(self):
         old_runtime = self.plant_tree("runtime.old-" + STAMP)
         old_app = self.plant_tree("app.old-" + STAMP)
-        old_exe = self.home / ("CodexAutoResumeSettings.exe.old-" + STAMP)
+        old_exe = self.home / ("AgentAutoResumeSettings.exe.old-" + STAMP)
         old_exe.write_bytes(b"MZ")
         keep = [self.plant_tree("runtime"), self.home / "notes.old-x", self.home / ("runtime.old-" + STAMP + "x")]
         keep[1].write_text("not a stamp", encoding="utf-8")

@@ -11,7 +11,7 @@ is outside this package and ships in no archive: what a release carries of the m
 bootstrap's address for the file names no package (tests/test_edition_build.py: it spells the package only where it reads
 an edition).
 
-    {"format": "codex-auto-resume-compat-advanced/1", "sequence": 1,
+    {"format": "agent-auto-resume-compat-advanced/1", "sequence": 1,
      "published_at": "2026-10-30T00:00:00Z", "expires_at": "2027-01-28T00:00:00Z", "min_product": "0.6.20",
      "engines": [{"version": "codex-cli 0.165.0-alpha.1.2",
                   "measurements": {"mopen": {"verdict": "pass", "recorded_at": "2026-10-29T12:06Z",
@@ -52,7 +52,7 @@ from codex_auto_resume.compat.model import DocumentError, decode, parse_version
 from .measured import MEASURED
 from .vocabulary import Measurement, Verdict
 
-FORMAT = "codex-auto-resume-compat-advanced/1"
+FORMAT = "agent-auto-resume-compat-advanced/1"
 # Where the published file is kept in the repository, relative to its root (the admin program writes it there).
 REPOSITORY_PATH = "advanced/compat/codex_compat_advanced.json"
 BUNDLED = None

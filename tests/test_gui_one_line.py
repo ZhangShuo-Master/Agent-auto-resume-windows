@@ -31,8 +31,8 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Windows.Forms
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$F = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$A = $assembly.GetType('CodexAutoResume.SoftTextArea', $true)
+$F = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$A = $assembly.GetType('AgentAutoResume.SoftTextArea', $true)
 $flags = [Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
 $out = @{}
 $line = $F.GetMethod('HomeLine', $flags)
@@ -95,7 +95,7 @@ class WindowTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll", *[str(path) for path in guiscan.sources()]],

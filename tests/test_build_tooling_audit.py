@@ -124,7 +124,7 @@ class TagOnMainTests(unittest.TestCase):
 
 
 class ForkGuardTests(unittest.TestCase):
-    GUARD = "github.repository == 'songyb111-gachon/codex-auto-resume-windows'"
+    GUARD = "github.repository == 'ZhangShuo-Master/Agent-auto-resume-windows'"
 
     def _condition(self, workflow: str, name: str) -> str:
         found = re.search(r"^    if: (>-\n(?:      .*\n)+|.*\n)", _job(workflow, name), re.M)
@@ -218,7 +218,7 @@ class LauncherCacheRaceTests(unittest.TestCase):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
         self.scratch = Path(scratch.name)
-        versions = self.scratch / "codex" / "plugins" / "cache" / "codex-auto-resume-windows" / "codex-auto-resume"
+        versions = self.scratch / "codex" / "plugins" / "cache" / "agent-auto-resume-windows" / "agent-auto-resume"
         self.old, self.new = versions / "1.0.0", versions / "1.0.1"
         for copy, stamp in ((self.old, 1_000_000_000), (self.new, 1_000_000_100)):
             for name in ("src/auto_resume.py", "src/codex_auto_resume/cli.py"):
@@ -232,7 +232,7 @@ class LauncherCacheRaceTests(unittest.TestCase):
         patcher = mock.patch.dict(os.environ, {"CODEX_HOME": str(self.scratch / "codex")})
         patcher.start()
         self.addCleanup(patcher.stop)
-        self.config = {"mode": "plugin", "plugin_name": "codex-auto-resume", "home": str(self.scratch / "home"),
+        self.config = {"mode": "plugin", "plugin_name": "agent-auto-resume", "home": str(self.scratch / "home"),
                        "plugin_root": str(self.recorded)}
 
     def _removing(self, *gone: Path):
@@ -271,7 +271,7 @@ class WindowBuildInputTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as scratch:
             root = Path(scratch) / "root"
             shutil.copytree(ROOT / "gui", root / "gui")
-            for name in (".codex-plugin/plugin.json", "assets/codex-auto-resume.ico", "build/make_gui.ps1",
+            for name in (".codex-plugin/plugin.json", "assets/agent-auto-resume.ico", "build/make_gui.ps1",
                          "build/normalize_pe.py"):
                 (root / name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / name, root / name)
@@ -291,9 +291,9 @@ class WindowBuildInputTests(unittest.TestCase):
         self.assertEqual(run.built, [])
 
     def test_no_icon_no_executables(self):
-        run = self._build_without("assets/codex-auto-resume.ico")
+        run = self._build_without("assets/agent-auto-resume.ico")
         self.assertNotEqual(run.returncode, 0)
-        self.assertIn("codex-auto-resume.ico is missing", run.stderr + run.stdout)
+        self.assertIn("agent-auto-resume.ico is missing", run.stderr + run.stdout)
         self.assertEqual(run.built, [])
 
 

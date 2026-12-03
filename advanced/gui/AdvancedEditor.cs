@@ -1,6 +1,6 @@
 // ADVANCED-EDITION-CODE: in the advanced edition's window, never the standard one's.
 //
-// Codex Auto Resume - the prompt queue's editor (v0.6.19, issue #50): the one place a message is scheduled or changed.
+// Agent Auto Resume - the prompt queue's editor (v0.6.19, issue #50): the one place a message is scheduled or changed.
 //
 // A child dialog in the Dashboard's design - the window's dialogs' frame (gui/DashboardActions.cs Dialog), one card of the
 // Settings page's rows on the canvas - for a new message or, filled, for one still waiting: the conversation (fixed for an
@@ -38,7 +38,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {
@@ -113,7 +113,7 @@ namespace CodexAutoResume
             return Word(key, fallback, "n", ImagesMost).Replace("{mb}", Mirror.Embed(Megabytes(ImageBytesMost)));
         }
         private const int ThumbSide = 64;
-        private const string PastedPrefix = "codex-auto-resume-paste-";
+        private const string PastedPrefix = "agent-auto-resume-paste-";
 
         /// The editor for a new message (`row` null) or for `row`, a prompt still waiting: shown, answered, and - where it
         /// saved - the page and the list read again, the saved row to be chosen there.

@@ -82,6 +82,11 @@ ADDED: dict = {
     "notice_click": ("page", "not v0.6.10's: a click on a notice opens its Dashboard page, the owner's deliberate "
                              "change of 2026-10-15/16, offered nowhere in v0.6.16"),
     "notices_stay": ([], "none: no kind of notice stays until clicked, so each goes away by itself as in v0.6.10"),
+    "codex_enabled": (True, "on: OpenAI Codex is monitored by default, exactly as v0.6.10 behaved"),
+    "antigravity_enabled": (True, "auto-discovers Antigravity homes when present; isolated when Codex homes are overridden"),
+    "antigravity_auto_discover": (True, "auto-discovers standard .gemini Antigravity homes unless disabled or isolated"),
+    "antigravity_homes": ([], "none: no extra custom Antigravity folders are watched by default"),
+    "agy_exe": (None, "auto-discovered official agy.exe path unless explicitly overridden"),
 }
 
 

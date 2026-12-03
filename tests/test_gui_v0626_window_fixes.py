@@ -69,7 +69,7 @@ public static class CarFixesUser {
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-function T([string]$name) { return $assembly.GetType('CodexAutoResume.' + $name, $true) }
+function T([string]$name) { return $assembly.GetType('AgentAutoResume.' + $name, $true) }
 function Bare([object[]]$items) { $bare = New-Object 'object[]' $items.Length; for ($i = 0; $i -lt $items.Length; $i++) { $one = $items[$i]; if ($one -is [Management.Automation.PSObject]) { $one = $one.PSObject.BaseObject }; $bare[$i] = $one }; return ,$bare }
 function S([string]$type, [string]$name, [object[]]$arguments) {
     $m = @((T $type).GetMethods($static) | Where-Object { $_.Name -eq $name -and $_.GetParameters().Count -eq $arguments.Count })[0]
@@ -255,7 +255,7 @@ public static class CarKeptUser {
 '@
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $script:static = [Reflection.BindingFlags]'Static,NonPublic,Public'
-function T([string]$name) { return $assembly.GetType('CodexAutoResume.' + $name, $true) }
+function T([string]$name) { return $assembly.GetType('AgentAutoResume.' + $name, $true) }
 $null = (T 'Palette').GetMethod('Adopt', $script:static, $null, [Type[]]@([string]), $null).Invoke($null, [object[]]@('light'))
 (T 'SettingsForm').GetField('dpiScale', $script:static).SetValue($null, [double]1.0)
 $script:owner = New-Object System.Windows.Forms.Form
@@ -329,7 +329,7 @@ public static class CarVeilUser {
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-function T([string]$name) { return $assembly.GetType('CodexAutoResume.' + $name, $true) }
+function T([string]$name) { return $assembly.GetType('AgentAutoResume.' + $name, $true) }
 function P($target, [string]$name) { return $target.GetType().GetProperty($name, $instance).GetValue($target, $null) }
 function Pump([int]$ms) { $until = [DateTime]::Now.AddMilliseconds($ms); while ([DateTime]::Now -lt $until) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 3 } }
 $null = (T 'Palette').GetMethod('Adopt', $static, $null, [Type[]]@([string]), $null).Invoke($null, [object[]]@('light'))

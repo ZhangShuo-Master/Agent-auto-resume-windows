@@ -2,7 +2,7 @@
 
 install.ps1 runs both with `2>$null` under `$ErrorActionPreference = 'Stop'`. In Windows PowerShell 5.1 a native
 program's stderr line still becomes a NativeCommandError there, and 'Stop' made it terminating: a traceback from
-either replaced the installer's own refusal ("not a Codex Auto Resume installation", "holds files no installation of
+either replaced the installer's own refusal ("not a Agent Auto Resume installation", "holds files no installation of
 ours has claimed") with a raw PowerShell error (the v0.6.18 installer audit, M1). Both calls run with 'Continue' now,
 and the exit code alone decides.
 
@@ -70,7 +70,7 @@ class NativeStderrTests(unittest.TestCase):
     def test_verify_home_failing_with_stderr_gives_the_installers_refusal(self):
         done = self.run_lifted(block("    $verifier = Join-Path $Payload", "    $OwnedHome = Resolve-Canonical"))
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
-        self.assertIn("is not a Codex Auto Resume installation", done.stdout, done.stderr)
+        self.assertIn("is not a Agent Auto Resume installation", done.stdout, done.stderr)
         self.assertNotIn("NativeCommandError", done.stderr)
 
     def test_a_stderr_line_with_success_still_goes_on(self):

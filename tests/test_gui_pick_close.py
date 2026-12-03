@@ -56,12 +56,12 @@ public static class CarPickCloseRunner {
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);
 }
 '@
-$flowType = $asm.GetType('CodexAutoResume.InstallerFlow', $true)
-$script:windowType = $asm.GetType('CodexAutoResume.InstallerWindow', $true)
-$wordsType = $asm.GetType('CodexAutoResume.InstallerWords', $true)
+$flowType = $asm.GetType('AgentAutoResume.InstallerFlow', $true)
+$script:windowType = $asm.GetType('AgentAutoResume.InstallerWindow', $true)
+$wordsType = $asm.GetType('AgentAutoResume.InstallerWords', $true)
 if ($null -eq $script:windowType.GetField('closingAsked', $script:any)) { Stop-Probe 'InstallerWindow has no closingAsked' }
 $flow = [Activator]::CreateInstance($flowType, $script:any, $null,
-                                    [object[]]@('update', 'C:\Users\ExampleUser\.codex-auto-resume', 'standard', 'standard', '0.6.17'), $null)
+                                    [object[]]@('update', 'C:\Users\ExampleUser\.agent-auto-resume', 'standard', 'standard', '0.6.17'), $null)
 $flowType.GetField('Another', $script:any).SetValue($flow, $true)
 $words = [Activator]::CreateInstance($wordsType, $script:any, $null, [object[]]@($null, 'en'), $null)
 $runner = [Delegate]::CreateDelegate($script:windowType.GetNestedType('Runner', $script:any), [CarPickCloseRunner].GetMethod('Run'))
@@ -174,7 +174,7 @@ class WindowTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
-        exe = Path(cls.folder.name) / "CodexAutoResumeSettings.exe"
+        exe = Path(cls.folder.name) / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll",

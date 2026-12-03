@@ -64,7 +64,7 @@ PLANS = motion_plan.PLANS
 MANIFEST = ROOT / "assets" / "install-motion.json"
 # The picture-build shim, compiled with the setup program's own sources only here.
 SHIM = "build/motion/InstallerRender.cs"
-ENTRY = "CodexAutoResume.InstallerRender"
+ENTRY = "AgentAutoResume.InstallerRender"
 # What the picture is made from, beside the setup program's sources, the catalogs and the still: these files.
 CODE = ("build/make_install_motion.py", SHIM, "build/motion_plan.py", "build/motion_compose.py", "build/motion_apng.py",
         "build/motion_fidelity.py")
@@ -73,7 +73,7 @@ CODE = ("build/make_install_motion.py", SHIM, "build/motion_plan.py", "build/mot
 # framed by its own language's (`window.still`), so both languages are held before their pictures are made.
 FIDELITY = (("en", "assets/screenshot-setup.png"), ("ko", "assets/screenshot-setup-ko.png"))
 # The installation every frame shows: the fixtures' user (nothing personal in a picture).
-HOME = "C:\\Users\\ExampleUser\\.codex-auto-resume"
+HOME = "C:\\Users\\ExampleUser\\.agent-auto-resume"
 
 # A first installation's pages, in the window's order (InstallerFlow.Pages), and what a frame may set.
 PAGES = ("welcome", "options", "progress", "finish")
@@ -326,7 +326,7 @@ def render(exe: Path, job_data: dict, folder: Path) -> dict:
     path = folder / "job.json"
     path.write_text(json.dumps(job_data, ensure_ascii=False), encoding="utf-8")
     environment = dict(os.environ, CODEX_HOME=str(folder / "no-codex"), LOCALAPPDATA=str(folder / "no-local"))
-    for name in ("CODEX_AUTO_RESUME_PLUGIN_HOME", "CODEX_AR_STILL_READY", "CODEX_AR_STILL_LIGHT", "CODEX_AR_STILL_NOW",
+    for name in ("AGENT_AUTO_RESUME_PLUGIN_HOME", "CODEX_AR_STILL_READY", "CODEX_AR_STILL_LIGHT", "CODEX_AR_STILL_NOW",
                  "CODEX_AR_STILL_CLOCK", "CODEX_AR_RENDER_PLAN"):
         environment.pop(name, None)
     done = subprocess.run([str(exe), str(path)], env=environment, timeout=RENDER_LIMIT, creationflags=NO_WINDOW,

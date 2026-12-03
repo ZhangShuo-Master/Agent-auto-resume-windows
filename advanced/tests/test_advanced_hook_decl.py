@@ -30,12 +30,12 @@ from codex_auto_resume_advanced.vocabulary import Actor, OffReason  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CAPABILITY = "stop_hook_continuation"
-CACHE = ("plugins", "cache", "codex-auto-resume-windows", "codex-auto-resume")
+CACHE = ("plugins", "cache", "agent-auto-resume-windows", "agent-auto-resume")
 
 
 def plugin(folder, advanced=True):
     (folder / ".codex-plugin").mkdir(parents=True)
-    (folder / ".codex-plugin" / "plugin.json").write_text('{"name": "codex-auto-resume"}\n', encoding="utf-8")
+    (folder / ".codex-plugin" / "plugin.json").write_text('{"name": "agent-auto-resume"}\n', encoding="utf-8")
     (folder / "src" / ("codex_auto_resume_advanced" if advanced else "codex_auto_resume")).mkdir(parents=True)
     return folder
 
@@ -113,7 +113,7 @@ class DeclarationTests(Scratch):
                                     roots=("installation",), file=("hooks.json",))
         self.assertEqual(hookplugin.follow(self.paths, self.codex_home, True, other), 1)
         written = json.loads(self.installation.joinpath("hooks.json").read_text(encoding="utf-8"))
-        self.assertEqual(hookformat.commands_in(written, other), ["./hook/codex-auto-resume-hook.exe"])
+        self.assertEqual(hookformat.commands_in(written, other), ["./hook/agent-auto-resume-hook.exe"])
         manifest = json.loads(self.installation.joinpath(".codex-plugin", "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["hooks"], "./hooks.json")
         self.assertEqual(snapshot(self.codex_home), self.before)

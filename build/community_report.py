@@ -9,7 +9,7 @@ file from main rather than keeping a copy, so the index, the README and the coun
 one implementation whoever files. It is not shipped: build/ never enters a release
 (build/make_release.py), so nothing here runs on anyone's machine, and it has no network code.
 
-The format is `codex-auto-resume-compat-evidence/1`, the maintainer's own evidence format, as
+The format is `agent-auto-resume-compat-evidence/1`, the maintainer's own evidence format, as
 codex-compat-reporter writes it - and, from v0.6.14, as the product writes it itself in the
 advanced edition's Dashboard, from the same records by the same rules. A report is refused whole
 for anything outside it: a missing or unknown key, a word outside the product's own vocabularies,
@@ -33,7 +33,7 @@ the engine (`codex_version`), and the product's, the reporter's and Windows' own
 written this file: a Codex version in the grammar the product itself names engines by; a product
 version that is one of this repository's releases, v0.6.0 or later, published before the report
 was written; a plain release number for the reporter, or, for a report the product wrote itself
-(`reporter.tool` codex-auto-resume), its own version again, v0.6.14 or later, the first that
+(`reporter.tool` agent-auto-resume), its own version again, v0.6.14 or later, the first that
 writes one; Windows 10 or later. It names the setup, not the binary. The format carries no
 digest of codex.exe, and the product's own digest is of the path, which holds the Windows user
 name and never leaves the machine. A SHA-256 of codex.exe's bytes - the same on every machine with
@@ -65,8 +65,8 @@ from codex_auto_resume.compat import reported as product_reported  # noqa: E402
 from codex_auto_resume.ownreport import evidence as product_evidence  # noqa: E402
 from codex_auto_resume.domain import vocabulary as words  # noqa: E402
 
-FORMAT = "codex-auto-resume-compat-evidence/1"
-INDEX_FORMAT = "codex-auto-resume-compat-community/1"
+FORMAT = "agent-auto-resume-compat-evidence/1"
+INDEX_FORMAT = "agent-auto-resume-compat-community/1"
 COMMUNITY = "docs/evidence/community"
 MAX_BYTES, MAX_RECORDS = 1_000_000, 500
 MAX_COUNT = 10 ** 6
@@ -122,7 +122,7 @@ TOOL = "codex-compat-reporter"                  # the separate program, any rele
 TOOL_VERSION = re.compile(r"(\d{1,4})\.(\d{1,4})\.(\d{1,4})")
 # The product itself, writing a report in the advanced edition's Dashboard (its report/ package):
 # its tool_version is its own product_version, and v0.6.14 is the first release that writes one.
-PRODUCT_TOOL = "codex-auto-resume"
+PRODUCT_TOOL = "agent-auto-resume"
 FIRST_PRODUCT_TOOL = (0, 6, 14)
 TOOLS = (TOOL, PRODUCT_TOOL)                     # the writers a report may name, and no others
 PRODUCT = re.compile(r"(\d{1,4})\.(\d{1,4})\.(\d{1,4})(?:-(?:alpha|beta)(?:\.(?:[2-9]|[1-9][0-9]{1,2}))?)?")
@@ -590,7 +590,7 @@ def build_readme(index) -> str:
     versions = (index or {}).get("versions", {})
     lines = ["# Reported: what other people's machines say", "",
              "Written by [codex-compat-reporter](%s), the tool anyone can run on their own Windows"
-             " machine, or by the compatibility report in the Dashboard of Codex Auto Resume's advanced"
+             " machine, or by the compatibility report in the Dashboard of Agent Auto Resume's advanced"
              " edition, which writes the same file from the same records. Each file holds counts, states"
              " and times from that machine - no conversation text, no identifiers, no paths."
              % REPORTER_URL, "",

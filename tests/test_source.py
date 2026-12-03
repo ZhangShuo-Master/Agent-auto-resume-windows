@@ -29,7 +29,7 @@ QID = "44444444-4444-7444-8444-444444444444"
 
 
 def marker(digit="a"):
-    return "[codex-auto-resume:" + digit * 64 + "]"
+    return "[agent-auto-resume:" + digit * 64 + "]"
 
 
 MARKER = marker("a")
@@ -847,7 +847,7 @@ class LocalSourceTests(unittest.TestCase):
     def test_invalid_identity_and_timestamp(self):
         self.assertIsNone(self.source.latest("--last"))
         for bad_thread, bad_marker in ((TID, "anything"), (TID, MARKER + "x"), ("--last", MARKER),
-                                       (TID, "[codex-auto-resume:" + "A" * 64 + "]")):
+                                       (TID, "[agent-auto-resume:" + "A" * 64 + "]")):
             with self.subTest(thread=bad_thread, marker=bad_marker):
                 for call in (lambda: self.source.marker_rows(bad_thread, bad_marker),
                              lambda: self.source.queued_rows(bad_thread, bad_marker),

@@ -119,7 +119,7 @@ class WindowSourceTests(unittest.TestCase):
 PROBE = r"""
 $ErrorActionPreference = 'Stop'
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $method = $form.GetMethod('UsageLeft', [Reflection.BindingFlags]'Static,NonPublic,Public')
 $out = @{}
 foreach ($used in @(USED)) { $out["$used"] = [int]$method.Invoke($null, [object[]]@([double]$used)) }

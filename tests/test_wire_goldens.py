@@ -92,9 +92,9 @@ class GoldenTests(unittest.TestCase):
             temp.mkdir()
             profile.mkdir()
             elsewhere = {"TEMP": str(temp), "TMP": str(temp), "USERPROFILE": str(profile),
-                         "CODEX_AUTO_RESUME_LANG": "fr", "TZ": "EST5EDT",
-                         "CODEX_AUTO_RESUME_HOME": str(Path(scratch) / "another-home"),
-                         "CODEX_AUTO_RESUME_CODEX_EXE": str(Path(scratch) / "codex.exe"),
+                         "AGENT_AUTO_RESUME_LANG": "fr", "TZ": "EST5EDT",
+                         "AGENT_AUTO_RESUME_HOME": str(Path(scratch) / "another-home"),
+                         "AGENT_AUTO_RESUME_CODEX_EXE": str(Path(scratch) / "codex.exe"),
                          "CODEX_HOME": str(Path(scratch) / "another-codex"),
                          "LOCALAPPDATA": str(Path(scratch) / "another-localappdata")}
             with patch.dict(os.environ, elsewhere), patch.object(tempfile, "tempdir", str(temp)), \

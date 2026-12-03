@@ -1,4 +1,4 @@
-// Starts the Codex Auto Resume MCP server using the runtime that shipped with it.
+// Starts the Agent Auto Resume MCP server using the runtime that shipped with it.
 //
 // This exists because of one Codex rule: a plugin's stdio `command` must be a bare
 // executable name or a path contained inside the plugin. An absolute path to our
@@ -25,28 +25,28 @@ using System.IO;
 using System.Text;
 using System.Threading;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal static class McpLauncher
     {
         // Both overrides, in the order the rest of the product resolves them.
         //
-        // CODEX_AUTO_RESUME_PLUGIN_HOME is the one that moves the *installation*: the
-        // installer deploys there and setup configures there. CODEX_AUTO_RESUME_HOME
+        // AGENT_AUTO_RESUME_PLUGIN_HOME is the one that moves the *installation*: the
+        // installer deploys there and setup configures there. AGENT_AUTO_RESUME_HOME
         // moves the core CLI's state directory and is the older, narrower knob. This
         // launcher honoured only the second, so setting the first moved the runtime and
         // left the MCP server looking for it in the profile - the panel would then be
         // the one surface that could not find an installation everything else agreed on.
         private static string InstallHome()
         {
-            string configured = Environment.GetEnvironmentVariable("CODEX_AUTO_RESUME_PLUGIN_HOME");
+            string configured = Environment.GetEnvironmentVariable("AGENT_AUTO_RESUME_PLUGIN_HOME");
             if (string.IsNullOrEmpty(configured))
-                configured = Environment.GetEnvironmentVariable("CODEX_AUTO_RESUME_HOME");
+                configured = Environment.GetEnvironmentVariable("AGENT_AUTO_RESUME_HOME");
             if (!string.IsNullOrEmpty(configured)) return configured;
             string profile = Environment.GetEnvironmentVariable("USERPROFILE");
             if (string.IsNullOrEmpty(profile))
                 profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            return Path.Combine(profile, ".codex-auto-resume");
+            return Path.Combine(profile, ".agent-auto-resume");
         }
 
         internal static int Main(string[] argv)
@@ -58,7 +58,7 @@ namespace CodexAutoResume
             if (!File.Exists(python) || !Directory.Exists(source))
             {
                 Console.Error.WriteLine(
-                    "Codex Auto Resume is not installed at " + home + "; " +
+                    "Agent Auto Resume is not installed at " + home + "; " +
                     "run its installer, then reload the plugin.");
                 return 1;
             }
@@ -107,7 +107,7 @@ namespace CodexAutoResume
             }
             catch (Exception error)
             {
-                Console.Error.WriteLine("Could not start the Codex Auto Resume MCP server: " + error.Message);
+                Console.Error.WriteLine("Could not start the Agent Auto Resume MCP server: " + error.Message);
                 return 1;
             }
         }

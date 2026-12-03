@@ -3,7 +3,7 @@
 Open Codex on a notice is an advanced capability that departs from A28 (a notification's buttons cancel, stop the
 power action, or open one Dashboard page - nothing else). The watcher carries its decision on the cancel button's URI
 (`&c=1`, notify.cancel_asks_open_codex) for the notice a toast's Cancel raises, since that process loads no plug - and
-`activate` honoured the flag with no edition or capability check, so a `codex-auto-resume:` cancel URI with `&c=1` made
+`activate` honoured the flag with no edition or capability check, so a `agent-auto-resume:` cancel URI with `&c=1` made
 a standard installation offer the advanced edition's button. Now the flag is honoured only where the edition offers
 the button now: never in the standard edition, and in the advanced only while its plug's icon surface says so.
 """

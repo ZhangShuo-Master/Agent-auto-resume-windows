@@ -53,7 +53,7 @@ HARNESS = r"""
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using CodexAutoResume;
+using AgentAutoResume;
 
 namespace HostAppProbe
 {
@@ -332,7 +332,7 @@ class PythonWalkTests(unittest.TestCase):
 # ----------------------------------------------------------------------- install.ps1
 GATE = block(INSTALL, "$script:HostAppSource = @'", "$outsideSwitches = @(")
 
-# What a run outside is given (Get-OutsideVariables' CODEX_AUTO_RESUME_RELAY_* lines) written back as the call it
+# What a run outside is given (Get-OutsideVariables' AGENT_AUTO_RESUME_RELAY_* lines) written back as the call it
 # makes, its chosen variables first: the stand-in launchers below print it, so a test reads what would run outside.
 SHOW_CALL = r"""
 function global:Show-OutsideCall {
@@ -408,7 +408,7 @@ class InstallerGateTests(unittest.TestCase):
     """install.ps1's own functions, lifted out of it, with its process table and its launcher stubbed."""
 
     def run_gate(self, script: str, **environment) -> subprocess.CompletedProcess:
-        saved = {name: os.environ.get(name) for name in ("CAR_PACKAGE", "CAR_LAUNCH", "CODEX_AUTO_RESUME_OUTSIDE")}
+        saved = {name: os.environ.get(name) for name in ("CAR_PACKAGE", "CAR_LAUNCH", "AGENT_AUTO_RESUME_OUTSIDE")}
         try:
             for name in saved:
                 os.environ.pop(name, None)
@@ -424,10 +424,10 @@ class InstallerGateTests(unittest.TestCase):
         return done
 
     RESOLVE = ("$code = Resolve-OutsideRun -Script 'C:\\x\\install.ps1' -Switches @('Silent', 'SkipStartup') "
-               "-Values @{ PluginName = 'codex-auto-resume'; MarketplaceName = 'it''s' }\n"
+               "-Values @{ PluginName = 'agent-auto-resume'; MarketplaceName = 'it''s' }\n"
                "'CODE ' + $(if ($null -eq $code) { 'none' } else { $code })\n"
                "'LAUNCHED ' + $script:launched\n"
-               "'MARK ' + [string]$env:CODEX_AUTO_RESUME_OUTSIDE + '.'\n")
+               "'MARK ' + [string]$env:AGENT_AUTO_RESUME_OUTSIDE + '.'\n")
 
     def lines(self, done, prefix):
         return [line[len(prefix):] for line in done.stdout.splitlines() if line.startswith(prefix)]
@@ -447,7 +447,7 @@ class InstallerGateTests(unittest.TestCase):
         self.assertEqual(self.lines(done, "CODE "), ["7"])
         self.assertEqual(self.lines(done, "LAUNCHED "), ["1"])
         source = self.lines(done, "SOURCE ")[0]
-        self.assertIn("& 'C:\\x\\install.ps1' -Silent -SkipStartup -MarketplaceName 'it''s' -PluginName 'codex-auto-resume'",
+        self.assertIn("& 'C:\\x\\install.ps1' -Silent -SkipStartup -MarketplaceName 'it''s' -PluginName 'agent-auto-resume'",
                       source)
         self.assertIn("*>&1", source)
         self.assertIn("exit $relayCode", source)
@@ -459,7 +459,7 @@ class InstallerGateTests(unittest.TestCase):
         self.assertEqual(self.lines(done, "LAUNCHED "), ["0"])
 
     def test_the_mark_stops_a_second_relaunch_and_goes_no_further(self):
-        done = self.run_gate(self.RESOLVE, CAR_PACKAGE=CODEX, CODEX_AUTO_RESUME_OUTSIDE="1")
+        done = self.run_gate(self.RESOLVE, CAR_PACKAGE=CODEX, AGENT_AUTO_RESUME_OUTSIDE="1")
         self.assertEqual(self.lines(done, "CODE "), ["none"])
         self.assertEqual(self.lines(done, "LAUNCHED "), ["0"], "a run outside never relaunches")
         self.assertEqual(self.lines(done, "MARK "), ["."], "its children ask for themselves")
@@ -488,15 +488,15 @@ class InstallerGateTests(unittest.TestCase):
 
     def test_the_gate_runs_before_anything_else_the_script_does(self):
         gate = INSTALL.index("$outsideCode = Resolve-OutsideRun -Script $PSCommandPath")
-        self.assertLess(gate, INSTALL.index("New-Object System.Threading.Mutex($false, 'Local\\CodexAutoResume.Install')"))
-        self.assertLess(gate, INSTALL.index("Write-Host 'Codex Auto Resume'"))
+        self.assertLess(gate, INSTALL.index("New-Object System.Threading.Mutex($false, 'Local\\AgentAutoResume.Install')"))
+        self.assertLess(gate, INSTALL.index("Write-Host 'Agent Auto Resume'"))
         self.assertIn("if ($null -ne $outsideCode) { exit $outsideCode }", INSTALL)
         for switch in ("SkipStartup", "Uninstall", "Purge", "AllowEditionChange", "Silent"):
             self.assertRegex(INSTALL, r"param\(\s[\s\S]*\[switch\]\$%s\b" % switch)
             self.assertIn("'%s'" % switch, INSTALL[INSTALL.index("$outsideSwitches = @("):gate])
         launch = guiscan._block(INSTALL, INSTALL.index("function Invoke-Outside"))
         self.assertIn("ShowWindow = [uint16]0", launch, "no console window shows")
-        self.assertIn("'CODEX_AUTO_RESUME_OUTSIDE=1'", launch)
+        self.assertIn("'AGENT_AUTO_RESUME_OUTSIDE=1'", launch)
         self.assertIn("[Environment]::GetEnvironmentVariables()", launch, "the run outside gets this run's environment")
 
 
@@ -544,7 +544,7 @@ $code = Invoke-Outside -Source (Get-OutsideSource) -Variables $variables -Log $l
 STAND_IN = """param([switch]$Silent)
 Write-Host ('first line, silent ' + $Silent)
 Write-Host 'Korean: 한국어'
-Write-Host ('relay variables left ' + @(Get-ChildItem Env: | Where-Object { $_.Name -like 'CODEX_AUTO_RESUME_RELAY_*' }).Count)
+Write-Host ('relay variables left ' + @(Get-ChildItem Env: | Where-Object { $_.Name -like 'AGENT_AUTO_RESUME_RELAY_*' }).Count)
 [IO.File]::AppendAllText($env:CAR_LOG, 'last line without an end', (New-Object System.Text.UTF8Encoding $false))
 exit 7
 """
@@ -593,11 +593,11 @@ class RelayTests(unittest.TestCase):
     def test_the_run_outside_gets_this_run_s_environment_and_the_mark_with_no_window(self):
         environment = self.lines("ENV ")[0].split("|")
         self.assertIn("CAR_PROBE_VAR=present", environment)
-        self.assertIn("CODEX_AUTO_RESUME_OUTSIDE=1", environment)
-        self.assertEqual([entry for entry in environment if entry.startswith("CODEX_AUTO_RESUME_OUTSIDE=")],
-                         ["CODEX_AUTO_RESUME_OUTSIDE=1"])
+        self.assertIn("AGENT_AUTO_RESUME_OUTSIDE=1", environment)
+        self.assertEqual([entry for entry in environment if entry.startswith("AGENT_AUTO_RESUME_OUTSIDE=")],
+                         ["AGENT_AUTO_RESUME_OUTSIDE=1"])
         self.assertEqual(self.lines("SHOW "), ["0"])
-        self.assertIn("CODEX_AUTO_RESUME_RELAY_SWITCHES=MQ==", environment, "what it is to do travels in the block")
+        self.assertIn("AGENT_AUTO_RESUME_RELAY_SWITCHES=MQ==", environment, "what it is to do travels in the block")
 
 
 # ----------------------------------------------------------------------- bootstrap.ps1's repair branch
@@ -617,7 +617,7 @@ static class FakePython
     static int Main(string[] args)
     {
         System.Console.WriteLine("FAKE-PYTHON args=" + string.Join(" ", args) + " marker=" +
-                                 System.Environment.GetEnvironmentVariable("CODEX_AUTO_RESUME_OUTSIDE"));
+                                 System.Environment.GetEnvironmentVariable("AGENT_AUTO_RESUME_OUTSIDE"));
         string ran = System.Environment.GetEnvironmentVariable("CAR_RAN");
         if (!string.IsNullOrEmpty(ran)) System.IO.File.AppendAllText(ran, string.Join(" ", args) + "\n");
         // 5 unless a case says otherwise: CAR_PROBE_CODE for `watcher-running`, CAR_SETUP_CODE for anything else.
@@ -681,7 +681,7 @@ class BootstrapRepairTests(unittest.TestCase):
         (cls.home / "runtime").mkdir(parents=True)
         (cls.home / "app" / ".codex-plugin").mkdir(parents=True)
         (cls.home / "app" / ".codex-plugin" / "plugin.json").write_text(
-            json.dumps({"name": "codex-auto-resume", "version": "9.9.9"}), encoding="utf-8")
+            json.dumps({"name": "agent-auto-resume", "version": "9.9.9"}), encoding="utf-8")
         (cls.home / "app" / "scripts").mkdir()
         (cls.home / "app" / "src" / "codex_auto_resume").mkdir(parents=True)
         source = cls.work / "fake.cs"
@@ -701,11 +701,11 @@ class BootstrapRepairTests(unittest.TestCase):
     def run_it(self, **environment):
         if not self.built:
             self.fail("the stand-in python did not build")
-        values = dict(os.environ, CODEX_AUTO_RESUME_PLUGIN_HOME=str(self.home), TEMP=str(self.temp),
+        values = dict(os.environ, AGENT_AUTO_RESUME_PLUGIN_HOME=str(self.home), TEMP=str(self.temp),
                       TMP=str(self.temp), CAR_SCRIPT=str(self.script), CAR_ARGUMENTS="{}",
                       CAR_REQUESTS=str(self.work / "requests.txt"), CAR_INSTALLED=str(self.work / "installed.json"),
                       CAR_LATEST="")
-        for name in ("CAR_PACKAGE", "CAR_LAUNCH", "CODEX_AUTO_RESUME_OUTSIDE", "CAR_SETUP_CODE", "CAR_PROBE_CODE",
+        for name in ("CAR_PACKAGE", "CAR_LAUNCH", "AGENT_AUTO_RESUME_OUTSIDE", "CAR_SETUP_CODE", "CAR_PROBE_CODE",
                      "CAR_OUTSIDE_CODE"):
             values.pop(name, None)
         values.update(environment)
@@ -751,7 +751,7 @@ class BootstrapRepairTests(unittest.TestCase):
         self.assertNotIn("watcher-running", output)
 
     def test_the_mark_and_a_run_outside_any_app_run_it_here(self):
-        for environment in ({"CAR_PACKAGE": CODEX, "CODEX_AUTO_RESUME_OUTSIDE": "1"}, {}):
+        for environment in ({"CAR_PACKAGE": CODEX, "AGENT_AUTO_RESUME_OUTSIDE": "1"}, {}):
             with self.subTest(environment):
                 code, output = self.run_it(**environment)
                 self.assertEqual(code, 5, output[-2000:])
@@ -798,7 +798,7 @@ else { Start-CurrentWatcher -Home_ $env:CAR_HOME }
             ran.unlink()
         values = dict(os.environ, CAR_SCRIPT=str(ROOT / "scripts" / "bootstrap.ps1"), CAR_FUNCTIONS=",".join(self.LIFTED),
                       CAR_CASES="[]", CAR_HOME=str(self.home), CAR_WHICH=which, CAR_RAN=str(ran))
-        for name in ("CAR_PACKAGE", "CAR_LAUNCH", "CODEX_AUTO_RESUME_OUTSIDE"):
+        for name in ("CAR_PACKAGE", "CAR_LAUNCH", "AGENT_AUTO_RESUME_OUTSIDE"):
             values.pop(name, None)
         values.update(environment)
         done = subprocess.run([str(POWERSHELL), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
@@ -821,7 +821,7 @@ else { Start-CurrentWatcher -Home_ $env:CAR_HOME }
         answer, here = self.call(which, CAR_PACKAGE=CODEX, CAR_LAUNCH="fail")
         self.assertEqual(len(answer["warned"]), 1, answer)
         self.assertEqual(len(here), 1, "a relaunch that fails runs it here")
-        for environment in ({"CAR_PACKAGE": CODEX, "CODEX_AUTO_RESUME_OUTSIDE": "1"}, {}):
+        for environment in ({"CAR_PACKAGE": CODEX, "AGENT_AUTO_RESUME_OUTSIDE": "1"}, {}):
             with self.subTest(environment):
                 answer, here = self.call(which, **environment)
                 self.assertEqual(answer["sources"], [])
@@ -882,7 +882,7 @@ class WiringTests(unittest.TestCase):
         self.assertIn("HostApp.Arguments(arguments)", started[asked:])
         self.assertIn("!relaunched", started[asked:started.index("return Windowed(arguments);")])
         self.assertIn("HostApp.StuckInside = inside;", started)
-        self.assertIn("arguments[0] != CodexAutoResume.HostApp.Outside", setup_method("Hook"),
+        self.assertIn("arguments[0] != AgentAutoResume.HostApp.Outside", setup_method("Hook"),
                       "the mark is no test's hook")
 
     def test_a_window_that_stayed_inside_passes_the_mark_to_its_reopening(self):

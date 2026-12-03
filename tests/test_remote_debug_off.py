@@ -298,10 +298,10 @@ class RuntimeTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("car_plugin_setup_probe", ROOT / "scripts" / "plugin_setup.py")
         plugin_setup = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(plugin_setup)
-        command = plugin_setup.notification_command(self.home).replace('"%1"', '"codex-auto-resume:probe"')
+        command = plugin_setup.notification_command(self.home).replace('"%1"', '"agent-auto-resume:probe"')
         self.start(command)
         seen = self.seen()
-        self.assertEqual((seen["remote"], seen["argv"][-2:]), (False, ["activate", "codex-auto-resume:probe"]))
+        self.assertEqual((seen["remote"], seen["argv"][-2:]), (False, ["activate", "agent-auto-resume:probe"]))
         self.assertFalse(self.relaunched(), "the option was on the command line; nothing had to start again")
 
     def test_start_watcher_starts_it_off_with_no_second_start(self):

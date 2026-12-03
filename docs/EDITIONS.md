@@ -1,6 +1,6 @@
 # The two editions
 
-From v0.6.11 Codex Auto Resume is built and released as two editions, from one repository, with one
+From v0.6.11 Agent Auto Resume is built and released as two editions, from one repository, with one
 version, at the same time: the **standard** edition and the **advanced** edition. This page says
 what each is, what each of the advanced edition's capabilities does and what it risks, how to choose
 and switch between them, and what comes next. The rules both editions are held to are listed by id
@@ -137,7 +137,7 @@ check box when turning one on, or on that capability's card. One already on with
 until you choose it. The policy reads a kept-on capability down
 as any other, by the capability's own id: no policy value reaches Keep it on alone (K8).
 
-**Your administrator's policy.** Three values under `Software\Policies\CodexAutoResume`, in
+**Your administrator's policy.** Three values under `Software\Policies\AgentAutoResume`, in
 `HKEY_LOCAL_MACHINE` or `HKEY_CURRENT_USER`, read and never written: `ForbidAdvanced` (nothing may be
 on or watched), `AllowedCapabilities` (only the ids listed may be) and `ForceShadow` (watched, never
 on). Both places count, together they are the stricter, and a value that cannot be read counts as
@@ -290,7 +290,7 @@ wait for their receipts together where MQP passed, and one at a time elsewhere. 
 serves the routes that go without words, it serves the sends that carry words.
 
 **When it helps.** When you would rather the continuation read as plain words in the conversation,
-without `[codex-auto-resume:…]` at the end.
+without `[agent-auto-resume:…]` at the end.
 
 **What it risks.** It rests on one app-server request, measured on one version of Codex; another
 version may refuse it or stop keeping the id. When arrival cannot be proven - the app server

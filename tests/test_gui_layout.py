@@ -942,7 +942,7 @@ class WindowCompositionTests(unittest.TestCase):
         read = self.method(self.window, "internal static Dictionary<string, object> Read(")
         self.assertIn("(string)stored != key) return null;", read)
         key = self.method(self.window, "internal static string Key(")
-        for part in ('"|window "', 'PreferencePart', '"|windows "', '"locales"', '"CODEX_AUTO_RESUME_LANG"'):
+        for part in ('"|window "', 'PreferencePart', '"|windows "', '"locales"', '"AGENT_AUTO_RESUME_LANG"'):
             with self.subTest(part):
                 self.assertIn(part, key)
         # v0.6.9: the settings file's own digest is not in the key. The only thing in that file these
@@ -978,7 +978,7 @@ Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $audit = $form.GetMethod('LayoutAudit', $static)
 if (-not $audit) { throw 'SettingsForm has no LayoutAudit' }
 $work = [string]$env:CAR_WORK
@@ -1100,8 +1100,8 @@ $cramped = [IO.File]::ReadAllText((Join-Path $work 'strings-cramped.json'), $utf
 $out.cramped = [string]$audit.Invoke($null, [object[]]@($schema, $current, $cramped, $snapshot, [double]1.0))
 
 # The strings cache, in an installation laid out as the real one is.
-$cache = $assembly.GetType('CodexAutoResume.StringsCache', $true)
-$json = $assembly.GetType('CodexAutoResume.Json', $true)
+$cache = $assembly.GetType('AgentAutoResume.StringsCache', $true)
+$json = $assembly.GetType('AgentAutoResume.Json', $true)
 $keyOf = $cache.GetMethod('Key', $static)
 $read = $cache.GetMethod('Read', $static)
 $write = $cache.GetMethod('Write', $static)
@@ -1185,9 +1185,9 @@ $time = [IO.File]::GetLastWriteTimeUtc($catalogFile)
 [IO.File]::SetLastWriteTimeUtc($catalogFile, $time)
 $out.cache.catalogEditKeptLengthAndTime = ((New-Object IO.FileInfo $catalogFile).Length -eq $length) -and ([IO.File]::GetLastWriteTimeUtc($catalogFile) -eq $time)
 $out.cache.catalogChangeKey = ($now -ne (Get-CacheKey))
-$env:CODEX_AUTO_RESUME_LANG = 'de'
+$env:AGENT_AUTO_RESUME_LANG = 'de'
 $languageKey = Get-CacheKey
-$env:CODEX_AUTO_RESUME_LANG = $null
+$env:AGENT_AUTO_RESUME_LANG = $null
 $out.cache.languageChangeKey = ($languageKey -ne (Get-CacheKey))
 $now = Get-CacheKey
 Write-Cache $now $reply
@@ -1207,8 +1207,8 @@ function Invoke-Window($target, [string]$name, [object[]]$arguments) {
 }
 $english = $parse.Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $work 'strings-en.json'), $utf8)))
 $nowhere = [string](Join-Path $work 'nowhere')
-$bridgeType = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$persistentType = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
+$bridgeType = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$persistentType = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
 $three = @($form.GetConstructors($instance) | Where-Object { $_.GetParameters().Count -eq 3 })[0]
 function New-Window([bool]$auditing) {
     $once = $bridgeType.GetConstructors($instance)[0].Invoke([object[]]@($nowhere))
@@ -1323,7 +1323,7 @@ foreach ($locale in (ConvertFrom-Json $env:CAR_LOCALES)) {
 Add-Type -Namespace LayoutProbe -Name Native -MemberDefinition @'
 [DllImport("user32.dll")] public static extern System.IntPtr GetWindow(System.IntPtr window, uint command);
 '@
-$groundType = $assembly.GetType('CodexAutoResume.Ground', $true)
+$groundType = $assembly.GetType('AgentAutoResume.Ground', $true)
 $bandOf = $groundType.GetMethod('Band', $static)
 function Get-Under($container, [int]$x, [int]$y, $band, $skip, $list) {
     foreach ($child in $container.Controls) {
@@ -1553,7 +1553,7 @@ class LayoutProbeCase(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll",

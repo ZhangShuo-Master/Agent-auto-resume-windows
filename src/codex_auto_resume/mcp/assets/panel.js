@@ -12,7 +12,7 @@ function bridge() {
 
 function initialData() {
   var host = bridge() || window.openai || {};
-  return parsedOutput(host.toolOutput || host.output || window.__CODEX_AUTO_RESUME__);
+  return parsedOutput(host.toolOutput || host.output || window.__AGENT_AUTO_RESUME__);
 }
 
 // A tool result as the host hands it: an object, or the same as JSON text. Null for anything else.
@@ -89,16 +89,16 @@ var OWN_CALLS = {made: 0, out: 0};
 // Every word on this panel comes from Python, in the language Python resolved. The panel
 // does not consult the browser's language: the notifications, the setup output, the
 // standalone window and this page all have to agree, and only one of them can decide.
-var S = window.__CODEX_AUTO_RESUME_STRINGS__ || {};
+var S = window.__AGENT_AUTO_RESUME_STRINGS__ || {};
 // The locale those words are in, and every language's words for this page. Python still
 // decides: a language chosen here is spoken the moment the watcher confirms it was saved, by
 // the rule Python resolves it with, from the words Python shipped - not a page that tells
 // somebody the panel will change language the next time it is opened.
-var LOCALE = window.__CODEX_AUTO_RESUME_LOCALE__ || '';
-var CATALOGS = window.__CODEX_AUTO_RESUME_CATALOGS__ || {};
+var LOCALE = window.__AGENT_AUTO_RESUME_LOCALE__ || '';
+var CATALOGS = window.__AGENT_AUTO_RESUME_CATALOGS__ || {};
 // The languages written right to left (l10n.RIGHT_TO_LEFT, v0.6.11): the page mirrors in one of them
 // (applyLanguage) and isolates a value set into one of its sentences (fill).
-var RIGHT_TO_LEFT = window.__CODEX_AUTO_RESUME_RTL__ || [];
+var RIGHT_TO_LEFT = window.__AGENT_AUTO_RESUME_RTL__ || [];
 // What the save card says once a save has redrawn the page in another language.
 var SAVED = '';
 
@@ -1403,7 +1403,7 @@ function lightClass(light, mini) {
 // the word (retell).
 function showFacts(facts, status, state, rows) {
   facts.textContent = '';
-  var aside = typeof window === 'undefined' ? null : window.__CODEX_AUTO_RESUME_ASIDE__;
+  var aside = typeof window === 'undefined' ? null : window.__AGENT_AUTO_RESUME_ASIDE__;
   var saying = !!aside && Date.now() >= aside[0] && Date.now() < aside[1];
   if (facts.classList && !!facts.saying !== saying && (saying || facts.saying)) {
     // The line changes by a fade and a small rise, both ways (the stylesheet's; none with motion reduced).
@@ -1462,8 +1462,8 @@ function usageLine(reading, now) {
 }
 
 // The special days and the seventh press: only the page's own canvas; nothing here reaches the control layer.
-var DAY = window.__CODEX_AUTO_RESUME_DAY__ || null;
-var DAY_TABLE = window.__CODEX_AUTO_RESUME_SWEEP__ || null;
+var DAY = window.__AGENT_AUTO_RESUME_DAY__ || null;
+var DAY_TABLE = window.__AGENT_AUTO_RESUME_SWEEP__ || null;
 var PRESS_COUNT = 0;
 var PRESS_LAST = null;
 
@@ -1680,7 +1680,7 @@ function versionPressed() {
   var still = pageHoldsStill(), from = now + (still ? 0 : DAY_TABLE.sweep.aside_after_ms);
   if (!still) playSweep();
   // The page's one clock says when the line changes and changes back (watchClock).
-  window.__CODEX_AUTO_RESUME_ASIDE__ = [from, from + DAY_TABLE.sweep.aside_ms];
+  window.__AGENT_AUTO_RESUME_ASIDE__ = [from, from + DAY_TABLE.sweep.aside_ms];
   retell();
 }
 
@@ -1728,7 +1728,7 @@ function renderHero(status, now) {
   // standard edition is named nowhere beside the version (the owner, 2026-10-05), so its heading is the version alone.
   // v0.6.24 (the owner, 2026-11-19, "버전 표시에 v 빼고 버전 숫자만 넣자"): the number alone, as the window's pill shows it.
   var named = status.edition && status.edition !== 'standard';
-  var eyebrow = hero.appendChild(element('div', 'eyebrow', 'Codex Auto Resume · ' + (status.version || '?')
+  var eyebrow = hero.appendChild(element('div', 'eyebrow', 'Agent Auto Resume · ' + (status.version || '?')
     + (named ? ' ' : '')));
   if (named) eyebrow.appendChild(element('span', 'edition', t('edition.' + status.edition, status.edition)));
   eyebrow.onclick = function () { versionPressed(); };
@@ -1766,10 +1766,10 @@ function renderHero(status, now) {
 // menu's start is the one that lasts now. A status that does not say names neither.
 function offHow(status) {
   if (status.startup_enabled === false) {
-    return t('panel.off_no_sign_in', 'Nothing starts it on its own: Run at Windows sign-in is off. From the Start menu, open Codex Auto Resume and start it there, or turn on Run at Windows sign-in in the Dashboard so it starts with Windows.');
+    return t('panel.off_no_sign_in', 'Nothing starts it on its own: Run at Windows sign-in is off. From the Start menu, open Agent Auto Resume and start it there, or turn on Run at Windows sign-in in the Dashboard so it starts with Windows.');
   }
   if (status.startup_enabled === true) {
-    return t('panel.off_sign_in', 'Run at Windows sign-in is on, but it is not running now. To start it so it keeps running after Codex closes, open Codex Auto Resume from the Start menu and start it there.');
+    return t('panel.off_sign_in', 'Run at Windows sign-in is on, but it is not running now. To start it so it keeps running after Codex closes, open Agent Auto Resume from the Start menu and start it there.');
   }
   return '';
 }
@@ -2630,7 +2630,7 @@ function watchClock() {
   if (CLOCK !== null) clearTimeout(CLOCK);
   CLOCK = null;
   var wait = DATA ? untilChange(DATA.pending, Date.now() / 1000, READ_AT) : null;
-  var aside = typeof window === 'undefined' ? null : window.__CODEX_AUTO_RESUME_ASIDE__;
+  var aside = typeof window === 'undefined' ? null : window.__AGENT_AUTO_RESUME_ASIDE__;
   var now = Date.now(), turn = !aside ? null : now < aside[0] ? aside[0] : now < aside[1] ? aside[1] : null;
   if (turn !== null) wait = wait === null ? turn - now : Math.min(wait, turn - now);
   if (wait !== null) CLOCK = setTimeout(retell, wait);
@@ -2817,9 +2817,9 @@ function render() {
         // false, a watcher already running and one that exited need no sentence.
         var ends = payload.ends_with_codex;
         var lasting = ends === true
-          ? t('panel.start_ends_with_codex', 'Codex ends what its plugins start, so this watcher stops when Codex closes, if not sooner. Once Codex has closed, open Codex Auto Resume from the Start menu and start it there, or turn on Run at Windows sign-in in the Dashboard so it starts with Windows.')
+          ? t('panel.start_ends_with_codex', 'Codex ends what its plugins start, so this watcher stops when Codex closes, if not sooner. Once Codex has closed, open Agent Auto Resume from the Start menu and start it there, or turn on Run at Windows sign-in in the Dashboard so it starts with Windows.')
           : ends === null
-            ? t('panel.start_may_end_with_codex', 'Windows would not say whether Codex ends what its plugins start, so this watcher may stop when Codex closes. If it does, open Codex Auto Resume from the Start menu and start it there, or turn on Run at Windows sign-in in the Dashboard so it starts with Windows.')
+            ? t('panel.start_may_end_with_codex', 'Windows would not say whether Codex ends what its plugins start, so this watcher may stop when Codex closes. If it does, open Agent Auto Resume from the Start menu and start it there, or turn on Run at Windows sign-in in the Dashboard so it starts with Windows.')
             : '';
         if (state === 'running' || state === 'already-running') {
           status.watcher_running = true;

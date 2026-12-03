@@ -1,6 +1,6 @@
 // ADVANCED-EDITION-CODE: in the advanced edition's window, never the standard one's.
 //
-// Codex Auto Resume - the usage and token analytics on the Advanced features page (v0.6.20).
+// Agent Auto Resume - the usage and token analytics on the Advanced features page (v0.6.20).
 //
 // While usage_analytics is on or watched, its column has two cards under its limits. Pace: for each window the usage
 // meter reads (the five-hour and the weekly), how much is left of it, the share used over the last hour and - with
@@ -23,7 +23,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {

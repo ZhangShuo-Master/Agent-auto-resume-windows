@@ -65,8 +65,8 @@ MOMENTS = (0.0, 300.0, 600.0, 1200.0, 1800.0, DARKEST, 5000.0, WIDEST)
 PROBE = r"""
 $ErrorActionPreference = 'Stop'
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$halo = $assembly.GetType('CodexAutoResume.HaloDot', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$halo = $assembly.GetType('AgentAutoResume.HaloDot', $true)
 $flags = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $activity = $form.GetMethod('Activity', $flags)
 $opacity = $halo.GetMethod('HaloOpacity', $flags)
@@ -134,7 +134,7 @@ class AliveStateTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll",

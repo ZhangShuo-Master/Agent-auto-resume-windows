@@ -73,7 +73,7 @@ $InstallHome = $env:CAR_HOME
 $AppDir = Join-Path $InstallHome 'app'
 $RunDir = Join-Path $InstallHome 'runtime'
 $Payload = $env:CAR_PAYLOAD
-$Journal = Join-Path $InstallHome '.codex-auto-resume-install-journal.json'
+$Journal = Join-Path $InstallHome '.agent-auto-resume-install-journal.json'
 $OwnedHome = Resolve-Canonical $InstallHome
 $claimedAside = @()
 $AllowEditionChange = ($env:CAR_ALLOW -eq '1')
@@ -124,7 +124,7 @@ class EditionChangeTests(unittest.TestCase):
         tree(self.payload / "app", payload, "payload")
         (self.payload / "runtime").mkdir(parents=True)
         (self.payload / "runtime" / "python.exe").write_bytes(b"the payload runtime")
-        for name in ("CodexAutoResumeSettings.exe", "codex-auto-resume.ico"):
+        for name in ("AgentAutoResumeSettings.exe", "agent-auto-resume.ico"):
             (self.payload / name).write_bytes(b"x")
 
     def run_region(self, allow=False):

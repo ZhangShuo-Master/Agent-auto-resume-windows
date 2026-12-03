@@ -1,4 +1,4 @@
-// Codex Auto Resume - whether this program runs inside another app's private view of Windows, the way out of it, and
+// Agent Auto Resume - whether this program runs inside another app's private view of Windows, the way out of it, and
 // a window brought to the front when a person asked for it (v0.6.17).
 //
 // A process descended from an MSIX app - the Codex app (OpenAI.Codex), Claude desktop - writes HKCU and %APPDATA% into
@@ -24,7 +24,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// This process's id, asked of Windows once: what it hands out holds a handle, one more each time it is asked.
     internal static class OwnProcess

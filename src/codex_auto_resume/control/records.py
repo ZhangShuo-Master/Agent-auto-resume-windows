@@ -138,12 +138,20 @@ class RecordsMixin:
         listed = []
         for row in rows:
             identity = {}
-            home = others.get(row.get("home_key") or "")
+            home_key = row.get("home_key") or ""
+            home = others.get(home_key)
             reader = source
             if home is not None and source is not None:
                 reader = readers.get(home[1])
                 if reader is None:
                     reader = readers[home[1]] = _reader(source, home[1])
+            elif home_key:
+                injected = source.extra_home(home_key) if source is not None and hasattr(source, "extra_home") else None
+                if injected is not None:
+                    home = (injected[0], None)
+                    reader = injected[1]
+                else:
+                    reader = None
             if reader is not None:
                 try:
                     identity = reader.identity(row["thread_id"]) or {}

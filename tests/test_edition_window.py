@@ -42,8 +42,8 @@ import normalize_pe  # noqa: E402
 CSC = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Microsoft.NET" / "Framework64" / "v4.0.30319" / "csc.exe"
 POWERSHELL = (Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
               / "WindowsPowerShell" / "v1.0" / "powershell.exe")
-WINDOW = "CodexAutoResumeSettings.exe"
-LAUNCHER = "codex-auto-resume-mcp.exe"
+WINDOW = "AgentAutoResumeSettings.exe"
+LAUNCHER = "agent-auto-resume-mcp.exe"
 # The points core declares, one per line and with no body, and each call a statement of its own. A point
 # a static method reaches - the command line's reading and writing - is a static one.
 DECLARATION = re.compile(r"^\s*(?:static\s+)?partial void (\w+)\(([^)]*)\)\s*;\s*$")
@@ -63,7 +63,7 @@ partial class Form {
 }
 """
 PROBE = """// ADVANCED-EDITION-CODE: a probe this test compiles into an advanced window, never a real source.
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {
@@ -191,7 +191,7 @@ class PointTests(unittest.TestCase):
 def copy_window(target: Path) -> Path:
     """What build/make_gui.ps1 reads to build the window, copied as it is."""
     shutil.copytree(ROOT / "gui", target / "gui")
-    for name in (".codex-plugin/plugin.json", "assets/codex-auto-resume.ico", "build/make_gui.ps1",
+    for name in (".codex-plugin/plugin.json", "assets/agent-auto-resume.ico", "build/make_gui.ps1",
                  "build/normalize_pe.py", "build/gui_stamp.py", "advanced/gui/window.sources"):
         (target / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target / name)
@@ -333,8 +333,8 @@ class WindowTests(unittest.TestCase):
         manifest = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
         tail = "|%s|%s" % (manifest["version"], manifest["interface"]["displayName"])
         self.assertEqual([line.strip() for line in read.stdout.splitlines() if line.strip()],
-                         ["Codex Auto Resume settings (Standard edition)" + tail,
-                          "Codex Auto Resume settings (Advanced edition)" + tail])
+                         ["Agent Auto Resume settings (Standard edition)" + tail,
+                          "Agent Auto Resume settings (Advanced edition)" + tail])
 
 
 if __name__ == "__main__":

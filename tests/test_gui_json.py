@@ -25,7 +25,7 @@ POWERSHELL = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "W
 PROBE = r"""
 $ErrorActionPreference = 'Stop'
 $asm = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$json = $asm.GetType('CodexAutoResume.Json', $true)
+$json = $asm.GetType('AgentAutoResume.Json', $true)
 $parse = $json.GetMethod('Parse', [Reflection.BindingFlags]'Static,NonPublic,Public')
 # Parsed on a thread with a 1 MB stack - the window's UI thread size. PowerShell's own
 # pipeline thread is far larger, and an unbounded parser survived 20,000 levels there
@@ -60,7 +60,7 @@ class ParserRobustnessTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
-        exe = Path(cls.folder.name) / "CodexAutoResumeSettings.exe"
+        exe = Path(cls.folder.name) / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll",

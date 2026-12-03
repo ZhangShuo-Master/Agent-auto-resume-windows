@@ -1852,7 +1852,7 @@ class WindowsTests(unittest.TestCase):
         self.assertEqual(tray.icon_state(snapshot, attention=tray.popup_attention(window)), "attention")
 
     def test_the_icon_starts_with_the_popup_wired_and_stops_cleanly(self):
-        icon = tray.Tray(icon_path=ROOT / "assets" / "codex-auto-resume.ico", strings=EN,
+        icon = tray.Tray(icon_path=ROOT / "assets" / "agent-auto-resume.ico", strings=EN,
                          control=FakeControl(self.ROWS))
         self.assertTrue(icon.start())
         try:

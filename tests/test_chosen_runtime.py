@@ -120,7 +120,7 @@ class CSharpReaderTests(unittest.TestCase):
         cls.addClassCleanup(cls.made.cleanup)
         folder = Path(cls.made.name)
         probe = folder / "Probe.cs"
-        probe.write_text('namespace CodexAutoResume { internal static class Probe { static int Main(string[] a) { '
+        probe.write_text('namespace AgentAutoResume { internal static class Probe { static int Main(string[] a) { '
                          'System.Console.Write(a.Length > 1 ? RuntimeChoice.BundledPython(a[0]) : RuntimeChoice.Python(a[0])); '
                          'return 0; } } }', encoding="utf-8")
         cls.exe = folder / "probe.exe"

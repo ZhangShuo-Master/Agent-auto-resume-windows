@@ -216,6 +216,25 @@ class OneSenderTests(unittest.TestCase):
                          [("codex_auto_resume/engine/routes.py", "RoutesMixin._resume_unloaded")])
         self.assertEqual(ast.unparse(resumed[0][2].func.value), "route")
 
+    def test_antigravity_mutation_rpcs_are_confined_to_transport_and_loopback(self):
+        """Antigravity continuation and queue deletion RPCs appear only in the guarded adapter."""
+        root = Path(__file__).resolve().parents[1]
+        for rpc in ("SendUserCascadeMessage", "DeleteQueuedUserInputStep"):
+            named = sorted(str(path.relative_to(root)).replace("\\", "/")
+                           for path in (root / "src").rglob("*.py")
+                           if rpc in path.read_text(encoding="utf-8"))
+            self.assertEqual(named, ["src/codex_auto_resume/antigravity/loopback.py"], rpc)
+        for const in ("RPC_SEND_USER_MESSAGE", "RPC_DELETE_QUEUED_STEP"):
+            refs = sorted(str(path.relative_to(root)).replace("\\", "/")
+                          for path in (root / "src").rglob("*.py")
+                          if const in path.read_text(encoding="utf-8"))
+            self.assertEqual(
+                refs,
+                ["src/codex_auto_resume/antigravity/loopback.py",
+                 "src/codex_auto_resume/antigravity/transport.py"],
+                const,
+            )
+
     def test_nothing_injects_items_into_a_conversation(self):
         """v0.6.15-beta: Codex's thread/inject_items writes items into a conversation - a subagent's among them - and
         neither edition ever calls it: a parent hears of its subagents in its own continuation (the advanced
@@ -314,6 +333,7 @@ class ProcessTests(unittest.TestCase):
         "codex_auto_resume/codex_link.py": "since v0.6.16 hands a Codex conversation link to explorer.exe "
                                            "(open_in_codex; in notify.py until v0.6.18)",
         "codex_auto_resume/shortcut.py": "catches SubprocessError from pwsh.run",
+        "codex_auto_resume/antigravity/usage.py": "the Antigravity adapter: `agy usage --json`",
     }
 
     def test_subprocess_is_imported_only_by_the_adapters_listed(self):

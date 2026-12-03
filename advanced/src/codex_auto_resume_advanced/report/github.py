@@ -397,7 +397,7 @@ def title(report, login) -> str:
 
 
 def body(product_version) -> str:
-    return ("Written by Codex Auto Resume %s (advanced edition) from my own machine's records. Counts, states and "
+    return ("Written by Agent Auto Resume %s (advanced edition) from my own machine's records. Counts, states and "
             "times only. It counts towards the Reported grade beside the version and nothing else." % product_version)
 
 

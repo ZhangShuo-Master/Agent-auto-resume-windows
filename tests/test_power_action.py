@@ -138,7 +138,7 @@ class DocumentTests(unittest.TestCase):
                       document(last={"action": "sleep", "result": "done", "at": 10 ** 400}),
                       document(shown=dict(shown, phase="grace", grace_until=10 ** 400)),
                       document(last={"action": "sleep", "result": "done"}),
-                      dict(document(), format="codex-auto-resume/power-action/2"),
+                      dict(document(), format="agent-auto-resume/power-action/2"),
                       dict(document(), extra=None),
                       {k: v for k, v in document().items() if k != "last"},
                       [], "text", None, 3):

@@ -52,9 +52,9 @@ a shallow clone has none, which is why CI checks out the full history).
 and `tests/test_gui_json.py` need the in-box C# compiler.
 
 What a green run does and does not establish is set out capability by capability in
-[`docs/FEATURE_MATRIX.md`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/FEATURE_MATRIX.md), and the checks
+[`docs/FEATURE_MATRIX.md`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/FEATURE_MATRIX.md), and the checks
 no suite can make - a real install, a real interruption, a real send - are the procedure in
-[`docs/LIVE_ACCEPTANCE.md`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/LIVE_ACCEPTANCE.md).
+[`docs/LIVE_ACCEPTANCE.md`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/LIVE_ACCEPTANCE.md).
 
 ### In parts
 
@@ -177,15 +177,15 @@ cannot be reproduced.
 powershell -ExecutionPolicy Bypass -File build/make_gui.ps1
 python build/make_release.py
 python build/make_release.py --edition advanced
-python build/smoke_archive.py build/dist/CodexAutoResume-v<version>-win-x64.zip <version>
+python build/smoke_archive.py build/dist/AgentAutoResume-v<version>-win-x64.zip <version>
 ```
 
-The first builds `CodexAutoResumeSettings.exe` and `codex-auto-resume-mcp.exe`, makes them
+The first builds `AgentAutoResumeSettings.exe` and `agent-auto-resume-mcp.exe`, makes them
 reproducible (below), and prints the compiler it used and each executable's SHA-256; it
 needs `python` on `PATH` for that step. The second downloads the pinned embeddable Python
 (checksum-verified), assembles the payload, and writes the ZIP and its SHA-256 into
-`build/dist/`; with it comes each edition's setup program, `CodexAutoResume-Setup-v<version>.exe` and
-`CodexAutoResume-Advanced-Setup-v<version>.exe`, with their `.sha256` files.
+`build/dist/`; with it comes each edition's setup program, `AgentAutoResume-Setup-v<version>.exe` and
+`AgentAutoResume-Advanced-Setup-v<version>.exe`, with their `.sha256` files.
 
 What an archive takes from `assets/` and `scripts/` is named file by file in `build/make_release.py`
 (`SHIPPED_ASSETS`, `SHIPPED_SCRIPTS`), so a new picture or script stays out of the release until it
@@ -229,7 +229,7 @@ pre-release carries says whether a person can notice what it brings:
   notice: a new feature, or a change they can see or feel. Once a version has had a beta, every
   later pre-release of it is a `-beta.N`; it never goes back to an alpha.
 - **No suffix** - the release - once every stage is done and live acceptance
-  ([`docs/LIVE_ACCEPTANCE.md`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/LIVE_ACCEPTANCE.md))
+  ([`docs/LIVE_ACCEPTANCE.md`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/LIVE_ACCEPTANCE.md))
   has passed in both editions.
 
 The plain word is its stage's first pre-release, so the second is `.2`: there is no `.0` or `.1`,
@@ -299,19 +299,19 @@ For a tag whose source contains `build/normalize_pe.py`, start from a fresh clon
 Python line that tag's release workflow used - 3.14 from v0.6.19-beta.3 on, 3.13 before it:
 
 ```powershell
-git clone --branch v<version> --depth 1 https://github.com/songyb111-gachon/codex-auto-resume-windows.git
-cd codex-auto-resume-windows
+git clone --branch v<version> --depth 1 https://github.com/ZhangShuo-Master/Agent-auto-resume-windows.git
+cd agent-auto-resume-windows
 powershell -ExecutionPolicy Bypass -File build/make_gui.ps1
 python build/make_release.py
-Get-Content .\build\dist\CodexAutoResume-v<version>-win-x64.zip.sha256
+Get-Content .\build\dist\AgentAutoResume-v<version>-win-x64.zip.sha256
 ```
 
 Compare the digest with the published `.sha256` and with the version's entry in
-[`scripts/release.json` on `main`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/scripts/release.json).
+[`scripts/release.json` on `main`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/scripts/release.json).
 If they differ, compare the `compiler` line and the two executable digests `make_gui.ps1`
 printed with the same lines in the release run's log, while GitHub still retains that log,
 and compare the files inside the two archives;
-[`docs/VERIFY.md`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/VERIFY.md)
+[`docs/VERIFY.md`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/VERIFY.md)
 has a snippet that does that without extracting either. If every file matches and the
 archive digest still differs, look at the Python and zlib that wrote the archive. A tag
 whose source has no `build/normalize_pe.py` predates all of this - that is every release
@@ -332,7 +332,7 @@ tagging and none to find afterwards: publishing adds the key.
 
 So, once the release is up:
 
-1. Download the published `CodexAutoResume-v<version>-win-x64.zip`.
+1. Download the published `AgentAutoResume-v<version>-win-x64.zip`.
 2. `Get-FileHash <zip> -Algorithm SHA256` — and check it against the published `.sha256`.
 3. Put that digest in `scripts/release.json` under the version - under `sha256` for the standard archive, and
    under the `advanced` table's `sha256` for the advanced one - and commit.
@@ -373,7 +373,7 @@ are not GitHub "immutable releases" - a repository setting; GitHub reports each 
 not immutable - so someone with write access could still replace an asset by hand. What
 would show it is the digest pinned on `main`, and the build provenance attestation checked
 against the release workflow and the tag, which is why
-[`docs/VERIFY.md`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/VERIFY.md)
+[`docs/VERIFY.md`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/VERIFY.md)
 tells users to check both.
 
 The manual dispatch still exists. From v0.6.0 it is a dry run: point it at any ref and it
@@ -397,7 +397,7 @@ the attestation records which event started the run.
 ### Changing anything visual
 
 Colours, the icon and the generated files that carry them are covered in
-[`docs/BRAND.md`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/BRAND.md).
+[`docs/BRAND.md`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/BRAND.md).
 The short version: the palette lives in `src/codex_auto_resume/brand/`, `gui/Brand.cs`
 and `assets/brand/icon.svg` are generated from it, and `tests/test_brand.py` regenerates
 both and compares. Do not write a colour literal into the window or the panel stylesheet.
@@ -578,7 +578,7 @@ while, and the foreground window's caption comes out active - and a picture whos
 all the same is taken again, and after five tries not kept.
 
 It needs Windows, Microsoft Edge (it is what renders the panel), and
-`build/CodexAutoResumeSettings.exe` already built — run
+`build/AgentAutoResumeSettings.exe` already built — run
 `powershell -ExecutionPolicy Bypass -File build/make_gui.ps1` first. The first run also
 downloads the pinned embeddable Python into `build/cache/`.
 

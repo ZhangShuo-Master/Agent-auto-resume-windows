@@ -47,7 +47,7 @@ WHEEL_LINES = 3
 # The longest a render job may take, in seconds.
 RENDER_LIMIT = 30 * 60
 # The product's icon, as assets/ and an installation's folder name it.
-ICON_NAME = "codex-auto-resume.ico"
+ICON_NAME = "agent-auto-resume.ico"
 
 
 def _said(raw: bytes) -> str:
@@ -62,11 +62,11 @@ def _said(raw: bytes) -> str:
 def compile_window(folder: Path) -> Path:
     """The window built from the working tree into `folder`, with its manifest (DPI awareness) and its icon as the
     release has them - the icon embedded, and beside the exe, where the window loads it from (SettingsForm reads
-    BaseDirectory\\codex-auto-resume.ico): without the file a dialog's title bar in a picture shows Windows' default
+    BaseDirectory\\agent-auto-resume.ico): without the file a dialog's title bar in a picture shows Windows' default
     form icon where the product's own stands."""
     import make_screenshots
     Path(folder).mkdir(parents=True, exist_ok=True)
-    exe = Path(folder) / "CodexAutoResumeSettings.exe"
+    exe = Path(folder) / "AgentAutoResumeSettings.exe"
     icon = ROOT / "assets" / ICON_NAME
     arguments = [str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/optimize+", "/out:" + str(exe),
                  "/win32manifest:" + str(ROOT / "gui" / "app.manifest"), "/win32icon:" + str(icon),
@@ -221,7 +221,7 @@ def render(exe: Path, job_data: dict, folder: Path) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / "job.json"
     path.write_text(json.dumps(job_data, ensure_ascii=False), encoding="utf-8")
-    environment = dict(os.environ, CODEX_AR_RENDER_PLAN=str(path), CODEX_AR_STILL_READY="Local\\CodexAutoResume.Render",
+    environment = dict(os.environ, CODEX_AR_RENDER_PLAN=str(path), CODEX_AR_STILL_READY="Local\\AgentAutoResume.Render",
                        CODEX_AR_STILL_NOW=repr(shots.ENVELOPE_NOW), CODEX_AR_STILL_CLOCK=repr(shots.WINDOW_CLOCK),
                        CODEX_AR_STILL_LIGHT="0", CODEX_HOME=str(folder / "no-codex"),
                        LOCALAPPDATA=str(folder / "no-local"))

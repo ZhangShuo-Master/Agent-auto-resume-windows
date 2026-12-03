@@ -9,3 +9,11 @@ from __future__ import annotations
 
 class AdapterError(RuntimeError):
     """Contains only a static reason code; never raw CLI/protocol output."""
+
+
+class SourceError(RuntimeError):
+    """Safe diagnostic: never include database contents or underlying errors."""
+
+
+class HistoryNotYet(SourceError):
+    """No history database yet in a fresh home that holds no conversations."""

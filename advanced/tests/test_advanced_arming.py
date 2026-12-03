@@ -305,7 +305,7 @@ class PolicyTests(ArmingCase):
         self.assertEqual(found, policy.Policy(forbid=True))
         self.assertTrue(opened)
         self.assertEqual({(key, access) for _root, key, access in opened},
-                         {(r"Software\Policies\CodexAutoResume", 0x20019)})
+                         {(r"Software\Policies\AgentAutoResume", 0x20019)})
 
     def test_the_package_writes_the_registry_nowhere(self):
         package = ac.ROOT / "advanced" / "src" / "codex_auto_resume_advanced"

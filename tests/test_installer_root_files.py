@@ -38,16 +38,16 @@ class RootFileCopyTests(unittest.TestCase):
         self.folder = Path(self.temp.name)
         self.home = self.folder / "home"
         self.home.mkdir()
-        (self.home / "CodexAutoResumeSettings.exe").write_text("previous window", encoding="utf-8")
+        (self.home / "AgentAutoResumeSettings.exe").write_text("previous window", encoding="utf-8")
         payload = self.folder / "payload"
         payload.mkdir()
-        for name in ("CodexAutoResumeSettings.exe", "codex-auto-resume.ico"):
+        for name in ("AgentAutoResumeSettings.exe", "agent-auto-resume.ico"):
             (payload / name).write_text("new " + name, encoding="utf-8")
 
     def test_a_second_failure_is_said_and_the_run_goes_on(self):
         source = ("Set-StrictMode -Version 2.0\n$ErrorActionPreference = 'Stop'\n" + VOICE + FAILING_COPY +
                   "$script:Failed = $false\n$InstallHome = %s\n$Payload = %s\n"
-                  "$rootFiles = @('CodexAutoResumeSettings.exe', 'codex-auto-resume.ico')\n"
+                  "$rootFiles = @('AgentAutoResumeSettings.exe', 'agent-auto-resume.ico')\n"
                   % (ps_literal(self.home), ps_literal(self.folder / "payload")) + root_copy() +
                   "Write-Host ('went on, failed ' + $script:Failed)\nexit 0\n")
         path = self.folder / "probe.ps1"
@@ -57,7 +57,7 @@ class RootFileCopyTests(unittest.TestCase):
                               capture_output=True, encoding="locale", errors="replace", timeout=120, creationflags=NO_WINDOW)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("went on, failed True", done.stdout)
-        self.assertIn("CodexAutoResumeSettings.exe", done.stdout)
+        self.assertIn("AgentAutoResumeSettings.exe", done.stdout)
         self.assertIn("could not be replaced", done.stdout)
 
 

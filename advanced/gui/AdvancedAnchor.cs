@@ -1,6 +1,6 @@
 // ADVANCED-EDITION-CODE: in the advanced edition's window, never the standard one's.
 //
-// Codex Auto Resume - Start the 5-hour window early on the Advanced features page (v0.6.20, window_anchor).
+// Agent Auto Resume - Start the 5-hour window early on the Advanced features page (v0.6.20, window_anchor).
 //
 // Its card says the reset its last start fixed - "Next reset fixed at 12:20." - under where it stands, while it stands
 // on and that reset is still ahead (the status's advanced.window_anchor, engine/anchor.view). Its choices are the
@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {

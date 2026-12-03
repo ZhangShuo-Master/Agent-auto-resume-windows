@@ -102,7 +102,7 @@ COUNTS = "src/codex_auto_resume/data/reported.json"
 INDEX = reader.COMMUNITY + "/index.json"
 README = reader.COMMUNITY + "/README.md"
 WITHDRAWN = reader.COMMUNITY + "/withdrawn.json"
-WITHDRAWN_FORMAT = "codex-auto-resume-compat-withdrawn/1"
+WITHDRAWN_FORMAT = "agent-auto-resume-compat-withdrawn/1"
 
 # The tests that read the files a filing writes: they run on the tree that would become main before
 # anything is written. tests/test_community_file.py holds that every test module naming those files
@@ -134,7 +134,7 @@ KOREAN_CREDITED = r"^(README[.]ko[.]md|docs/CONTRIBUTORS[.]ko[.]md)$"
 CONTRIBUTORS, THANKS, KO_BRANCH = "docs/CONTRIBUTORS.md", "README.md", "scripts/ko_branch.json"
 CONTRIBUTORS_KO, THANKS_KO = "docs/CONTRIBUTORS.ko.md", "README.ko.md"
 CREDIT_LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})")
-NEVER_CREDITED = ("songyb111-gachon",)          # the owner: his own evidence goes in through the admin, uncredited
+NEVER_CREDITED = ("zhangshuo-master",)          # the owner: his own evidence goes in through the admin, uncredited
 CREDIT_SECTION = {False: "## People who reported, suggested and tested", True: "## 문제를 알리고, 제안하고, 시험해 주신 분들"}
 CREDIT_LINE = {False: "- [@{login}](https://github.com/{login}) reported compatibility on Codex {version}.",
                True: "- [@{login}](https://github.com/{login}) 님은 Codex {version}에서 호환성을 보고해 주셨습니다."}

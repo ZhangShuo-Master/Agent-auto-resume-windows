@@ -47,7 +47,7 @@ using System.IO;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal static class PillRoomProbe
     {
@@ -239,7 +239,7 @@ class PillRoomTests(unittest.TestCase):
         probe.write_text(PROBE, encoding="utf-8")
         exe = work / "PillRoom.exe"
         built = subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
-                                "/main:CodexAutoResume.PillRoomProbe",
+                                "/main:AgentAutoResume.PillRoomProbe",
                                 "/win32manifest:" + str(ROOT / "gui" / "app.manifest"),
                                 "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                                 *[str(path) for path in guiscan.sources()], str(probe)],

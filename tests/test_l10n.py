@@ -277,8 +277,8 @@ class OwnValueWordsTests(unittest.TestCase):
 class OneNameTests(unittest.TestCase):
     """The window has one name, the Dashboard (v0.6.10).
 
-    It had four: the Dashboard, the Windows Dashboard, the Codex Auto Resume window and the Codex
-    Auto Resume settings window; the icon's menu said Open Codex Auto Resume beside a popup and a
+    It had four: the Dashboard, the Windows Dashboard, the Agent Auto Resume window and the Codex
+    Auto Resume settings window; the icon's menu said Open Agent Auto Resume beside a popup and a
     card that said Open Dashboard. And help written from inside the window - "Used by this window"
     - was shown in the panel in Codex too, where it is not that window. Only the window's title
     bar and its Start Menu entry keep the product's name.
@@ -326,7 +326,7 @@ class OneNameTests(unittest.TestCase):
     def test_no_other_name_is_left_in_the_words_or_the_panel(self):
         english = l10n._read(l10n.DEFAULT)
         panel = (ROOT / "src" / "codex_auto_resume" / "mcp" / "assets" / "panel.js").read_text(encoding="utf-8")
-        for name in ("settings window", "Codex Auto Resume window", "Windows Dashboard", "Open Codex Auto Resume"):
+        for name in ("settings window", "Agent Auto Resume window", "Windows Dashboard", "Open Agent Auto Resume"):
             with self.subTest(name):
                 self.assertEqual([key for key, value in english.items() if name in value], [])
                 self.assertNotIn(name, panel)

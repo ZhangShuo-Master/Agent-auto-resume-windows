@@ -48,7 +48,7 @@ EXIT_SCHEMA_NEWER = 4
 # code but the one above it is returned as it is, and nothing is started again: a watcher the guard
 # stopped stays stopped until a person starts it. The standard edition has no supervisor (F8).
 EXIT_MEMORY_GUARD = 5
-RELAUNCH_MARK = "CODEX_AUTO_RESUME_RELAUNCHED"
+RELAUNCH_MARK = "AGENT_AUTO_RESUME_RELAUNCHED"
 # v0.6.23 final (R10 of the second round's limits audit): a launcher started to follow a stop another process is about to
 # ask - the Python choice's restart of the watcher (the advanced edition's, which keeps its own copy of this name). It
 # is started before that stop, so a window closed mid-restart cannot leave the watcher stopped and none started: it waits
@@ -56,11 +56,11 @@ RELAUNCH_MARK = "CODEX_AUTO_RESUME_RELAUNCHED"
 # still running then is left alone, and this launcher ends. Three times control.WATCHER_STOP_TIMEOUT, the 10 s the asking
 # process waits for the stop, since this one may be up before the stop is even asked. Read once and taken out of this
 # process's environment, so nothing it starts inherits it.
-AFTER_STOP_MARK = "CODEX_AUTO_RESUME_AFTER_STOP"
+AFTER_STOP_MARK = "AGENT_AUTO_RESUME_AFTER_STOP"
 AFTER_STOP_WAIT = 30.0
 AFTER_STOP_POLL = 0.25
 # The marketplace names this product is published under. See resolve_plugin_root.
-OUR_MARKETPLACES = frozenset({"codex-auto-resume-windows"})
+OUR_MARKETPLACES = frozenset({"agent-auto-resume-windows"})
 EXIT_ERROR = 1
 # P13's two questions (v0.6.19): before the watcher runs, and once it ended.
 PHASE_START, PHASE_ENDED = "start", "ended"
@@ -242,7 +242,7 @@ def main(argv=None) -> int:
         return EXIT_ERROR
     root = resolve_plugin_root(config)
     if root is None:
-        _complain(home, "no installed codex-auto-resume engine found; not starting")
+        _complain(home, "no installed agent-auto-resume engine found; not starting")
         return EXIT_ERROR
     sys.path.insert(0, str(root / "src"))
     if os.environ.pop(AFTER_STOP_MARK, None) and not _after_stop(here, home):

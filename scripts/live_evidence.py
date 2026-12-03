@@ -60,7 +60,7 @@ DOCUMENT = "docs/LIVE_ACCEPTANCE.md"
 sys.path.insert(0, str(ROOT / "src"))
 from codex_auto_resume import config, failures, machine      # noqa: E402
 
-FORMAT = "codex-auto-resume-live-acceptance/1"
+FORMAT = "agent-auto-resume-live-acceptance/1"
 # The advanced edition's measurement harness writes its records here too, in this same envelope
 # but with its own format tag and its own step ids (the M-list, decided per Codex version, not
 # the release-acceptance steps below). Those files are the harness's, not this procedure's: this
@@ -68,7 +68,7 @@ FORMAT = "codex-auto-resume-live-acceptance/1"
 # holds them to the one rule every committed file here keeps - nothing in them that identifies a
 # person, a path or a conversation. The advanced package writes the same tag; the standard
 # edition never writes one, and tests/test_live_evidence.py keeps the two spellings identical.
-MEASUREMENT_FORMAT = "codex-auto-resume-measurement/1"
+MEASUREMENT_FORMAT = "agent-auto-resume-measurement/1"
 EXIT_OK = 0
 EXIT_REFUSED = 1
 # Nothing was wrong, and nothing is accepted either. The two have to be told apart: a

@@ -132,14 +132,14 @@ jobs:
           # Pre-releases are not allowed: every lane is a released Python. When a next Python reaches its release
           # candidate and python_support.json names it, that edit allows them with its lane.
 
-      - name: Install PyYAML for the workflow-shape test
+      - name: Install test dependencies for workflow checks and artwork regeneration
         # tests/test_workflow_privilege.py YamlShapeTests parses every workflow with PyYAML and skips
         # without it. Only this test job gets it: no file of the product imports yaml (the product
         # stays standard library), so nothing here is a dependency of what is shipped.
         # An exact version. A lane marked experimental (a pre-release Python may have no wheel for it yet)
         # carries on without the package rather than failing the job's first step; no lane is now.
         continue-on-error: ${{ matrix.experimental }}
-        run: python -m pip install PyYAML==6.0.3
+        run: python -m pip install PyYAML==6.0.3 Pillow
 
       - name: Say which interpreter this actually is
         # The lane is named for a line, not a build. When a failure turns out to be the

@@ -90,7 +90,7 @@ class FreshStateTests(Case):
             "a notice at no time": ("INSERT INTO notices VALUES (?,?,?,?,?)",
                                     (KEY, THREAD, "terminal_policy", "later", None)),
             "a marker of neither length": ("UPDATE interruptions SET marker=?",
-                                           ("[codex-auto-resume:%s]" % KEY[:20],)),
+                                           ("[agent-auto-resume:%s]" % KEY[:20],)),
         }
         for name, (statement, parameters) in bad.items():
             with self.subTest(name):
@@ -214,7 +214,7 @@ class EngineTests(EngineCase):
         record = self.h.record()
         self.assertEqual(record["marker"], ids.short_marker(record["interruption_id"]))
         self.assertTrue(self.prompt().endswith("\n\n" + ids.short_marker(record["interruption_id"])))
-        self.assertEqual(self.prompt().count("[codex-auto-resume:"), 1)
+        self.assertEqual(self.prompt().count("[agent-auto-resume:"), 1)
         self.follow()
         self.assertIsNotNone(self.h.record()["recovery_turn_id"], "our turn is found by its marker")
 

@@ -1,6 +1,6 @@
 r"""What an administrator has set: the standard edition's policy keys (v0.6.11).
 
-Seven values under `Software\Policies\CodexAutoResume`, in HKEY_LOCAL_MACHINE for everyone who uses
+Seven values under `Software\Policies\AgentAutoResume`, in HKEY_LOCAL_MACHINE for everyone who uses
 the PC or in HKEY_CURRENT_USER for one person. This product reads them and never writes them
 (win/policykeys.py reads them; startup.py is still the only module that writes the registry), and
 each one can only hold recovery back:
@@ -44,7 +44,7 @@ import re
 
 from . import quiet, settings
 
-KEY = r"Software\Policies\CodexAutoResume"
+KEY = r"Software\Policies\AgentAutoResume"
 
 DISABLE_AUTO_RESUME = "DisableAutoResume"
 FORCE_OBSERVE_ONLY = "ForceObserveOnly"

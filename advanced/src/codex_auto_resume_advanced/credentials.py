@@ -7,7 +7,7 @@ touches advanced.sqlite, a settings file, a log or the journal, and it is never 
 Codex's own credentials either (standard B11) - only from an entry this edition wrote, under a
 name of its own:
 
-    CodexAutoResume/advanced/<capability id>/<name>
+    AgentAutoResume/advanced/<capability id>/<name>
 
 `Secrets` checks the capability and the name and builds that target; a backend does the
 storing. The default backend is Windows' (CredReadW, CredWriteW and CredDeleteW, generic
@@ -19,7 +19,7 @@ from __future__ import annotations
 import ctypes
 import re
 
-TARGET_PREFIX = "CodexAutoResume/advanced/"
+TARGET_PREFIX = "AgentAutoResume/advanced/"
 NAME_SHAPE = re.compile(r"[a-z][a-z0-9_]{0,31}")
 MAX_SECRET_BYTES = 2560          # CRED_MAX_CREDENTIAL_BLOB_SIZE: 5 * 512 bytes
 
@@ -118,7 +118,7 @@ class WindowsCredentials:
         credential = _CREDENTIAL(Type=CRED_TYPE_GENERIC, TargetName=self._ours(target),
                                  CredentialBlobSize=len(data),
                                  CredentialBlob=ctypes.cast(blob, ctypes.POINTER(ctypes.c_ubyte)),
-                                 Persist=CRED_PERSIST_LOCAL_MACHINE, UserName="codex-auto-resume")
+                                 Persist=CRED_PERSIST_LOCAL_MACHINE, UserName="agent-auto-resume")
         if not self._advapi32().CredWriteW(ctypes.byref(credential), 0):
             raise SecretError("the secret could not be written")
 

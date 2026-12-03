@@ -27,13 +27,13 @@ from download_standin import BRIDGE
 
 ROOT = Path(__file__).resolve().parents[1]
 BOOTSTRAP = ROOT / "scripts" / "bootstrap.ps1"
-# Every whole run here carries CODEX_AUTO_RESUME_OUTSIDE=1: a run inside the Codex app or Claude would otherwise take the
+# Every whole run here carries AGENT_AUTO_RESUME_OUTSIDE=1: a run inside the Codex app or Claude would otherwise take the
 # repair branch outside through WMI (scripts/bootstrap.ps1, the outside gate; v0.6.17), out of the test's reach.
 POWERSHELL = (Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
               / "WindowsPowerShell" / "v1.0" / "powershell.exe")
 
-OWNER = "songyb111-gachon"
-REPO = "codex-auto-resume-windows"
+OWNER = "ZhangShuo-Master"
+REPO = "agent-auto-resume-windows"
 TAG = "https://github.com/%s/%s/releases/tag/" % (OWNER, REPO)
 
 # Each case is a final URL - where the request ended up after redirects - and what the
@@ -374,7 +374,7 @@ class EndToEndTests(unittest.TestCase):
             # default reader raises inside its thread and hands back no output at all -
             # which reads as a product bug and is not one.
             text=True, encoding="utf-8", errors="replace",
-            env=dict(os.environ, CODEX_AUTO_RESUME_PLUGIN_HOME=str(self.home), CODEX_AUTO_RESUME_OUTSIDE="1"))
+            env=dict(os.environ, AGENT_AUTO_RESUME_PLUGIN_HOME=str(self.home), AGENT_AUTO_RESUME_OUTSIDE="1"))
 
     def test_a_machine_that_cannot_ask_is_told_so(self):
         result = self.run_it("-CheckOnly")
@@ -455,7 +455,7 @@ class NeverGoesBackwardsTests(unittest.TestCase):
         (home / "runtime" / "python.exe").write_bytes(b"not a real interpreter")
         (home / "app" / ".codex-plugin").mkdir(parents=True, exist_ok=True)
         (home / "app" / ".codex-plugin" / "plugin.json").write_text(
-            json.dumps({"name": "codex-auto-resume", "version": version}), encoding="utf-8")
+            json.dumps({"name": "agent-auto-resume", "version": version}), encoding="utf-8")
         (home / "app" / "scripts").mkdir(parents=True, exist_ok=True)
         return home
 
@@ -465,7 +465,7 @@ class NeverGoesBackwardsTests(unittest.TestCase):
              "-File", str(self.script), *arguments],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300,
             text=True, encoding="utf-8", errors="replace",
-            env=dict(os.environ, CODEX_AUTO_RESUME_PLUGIN_HOME=str(home), CODEX_AUTO_RESUME_OUTSIDE="1"))
+            env=dict(os.environ, AGENT_AUTO_RESUME_PLUGIN_HOME=str(home), AGENT_AUTO_RESUME_OUTSIDE="1"))
 
     def test_a_newer_installation_is_not_replaced_by_an_older_plugin(self):
         self.plugin_at("0.5.7")
@@ -573,14 +573,14 @@ class UnknownInstalledVersionTests(unittest.TestCase):
         (home / "runtime" / "python.exe").write_bytes(b"not a real interpreter")
         (home / "app" / ".codex-plugin").mkdir(parents=True)
         (home / "app" / ".codex-plugin" / "plugin.json").write_text(
-            json.dumps({"name": "codex-auto-resume", "version": version}), encoding="utf-8")
+            json.dumps({"name": "agent-auto-resume", "version": version}), encoding="utf-8")
         (home / "app" / "scripts").mkdir()
         (home / "app" / "src" / "codex_auto_resume").mkdir(parents=True)
         return home
 
     def run_it(self, home, *switches):
         self.requests.unlink(missing_ok=True)
-        environment = dict(os.environ, CODEX_AUTO_RESUME_PLUGIN_HOME=str(home), CODEX_AUTO_RESUME_OUTSIDE="1",
+        environment = dict(os.environ, AGENT_AUTO_RESUME_PLUGIN_HOME=str(home), AGENT_AUTO_RESUME_OUTSIDE="1",
                            TEMP=str(self.temp), TMP=str(self.temp), CAR_SCRIPT=str(self.script),
                            CAR_SWITCHES=json.dumps(list(switches)), CAR_REQUESTS=str(self.requests),
                            CAR_LATEST=TAG + "v1.2.5")
@@ -606,7 +606,7 @@ class UnknownInstalledVersionTests(unittest.TestCase):
                 self.assertIn("cannot read", output)
                 self.assertIn("Add -Force to install v%s over it" % self.PLUGIN, output)
                 self.assertEqual(sorted(str(path) for path in home.rglob("*")), before)
-                self.assertEqual(list(self.temp.glob("codex-auto-resume-*")), [])
+                self.assertEqual(list(self.temp.glob("agent-auto-resume-*")), [])
 
     def test_force_still_replaces_it(self):
         """Going back is allowed; it has to be asked for - and so does replacing what it cannot read."""
@@ -673,12 +673,12 @@ class InstalledCopyCanAskTests(unittest.TestCase):
         """`make_release` writes them and the bootstrap refuses anything else there, so the
         two lists have to agree or every install rejects every release."""
         builder = (ROOT / "build" / "make_release.py").read_text(encoding="utf-8")
-        self.assertIn('stage / "payload" / "codex-auto-resume.ico"', builder)
+        self.assertIn('stage / "payload" / "agent-auto-resume.ico"', builder)
         self.assertIn('shutil.copyfile(source, stage / "payload" / GUI_EXE)', builder)
         # Not conditional: a build without the icon would produce a release nothing installs.
-        self.assertIn("missing assets/codex-auto-resume.ico", builder)
+        self.assertIn("missing assets/agent-auto-resume.ico", builder)
         bootstrap = BOOTSTRAP.read_text(encoding="utf-8")
-        self.assertIn("$rootFiles = @('CodexAutoResumeSettings.exe', 'codex-auto-resume.ico')",
+        self.assertIn("$rootFiles = @('AgentAutoResumeSettings.exe', 'agent-auto-resume.ico')",
                       bootstrap)
 
 
@@ -746,7 +746,7 @@ class DigestTests(unittest.TestCase):
     def test_it_is_lower_case_hex_because_the_pin_is_compared_as_text(self):
         with tempfile.TemporaryDirectory() as folder:
             sample = Path(folder) / "archive.zip"
-            sample.write_bytes(b"codex-auto-resume")
+            sample.write_bytes(b"agent-auto-resume")
             digest = self.digest_through_powershell(sample)
             self.assertRegex(digest, r"^[0-9a-f]{64}$")
 

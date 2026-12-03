@@ -785,7 +785,7 @@ class EngineScenarioTests(EngineCase):
         dumps = (repr(self.h.logs), repr(self.h.notifications))
         for dump in dumps:
             self.assertNotIn(body[:24], dump)
-            self.assertNotIn("codex-auto-resume:", dump)
+            self.assertNotIn("agent-auto-resume:", dump)
 
 
 class CorrelationTests(EngineCase):

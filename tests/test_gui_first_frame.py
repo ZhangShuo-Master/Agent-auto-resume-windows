@@ -86,7 +86,7 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal static class FirstFrameProbe
     {
@@ -396,7 +396,7 @@ class Sitting:
         exe = work / "FirstFrame.exe"
         sources = [*guiscan.sources(), *(advanced_sources() if edition == "advanced" else [])]
         built = subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/optimize+", "/out:" + str(exe),
-                                "/main:CodexAutoResume.FirstFrameProbe", "/win32manifest:" + str(ROOT / "gui" / "app.manifest"),
+                                "/main:AgentAutoResume.FirstFrameProbe", "/win32manifest:" + str(ROOT / "gui" / "app.manifest"),
                                 "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                                 *[str(path) for path in sources], str(probe)],
                                capture_output=True, timeout=600, creationflags=NO_WINDOW)

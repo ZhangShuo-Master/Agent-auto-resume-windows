@@ -225,7 +225,7 @@ $AllowedHosts = @('github.com', 'objects.githubusercontent.com', 'release-assets
 # about this machine in it. It is the bundled registry file, as it stands on main, where
 # every change is a reviewed commit the tests validated before it could be served. Its host
 # is allowed for this fetch alone - the archive's list above does not grow.
-$CompatibilityUrl = 'https://raw.githubusercontent.com/songyb111-gachon/codex-auto-resume-windows/main/src/codex_auto_resume/data/codex_compat.json'
+$CompatibilityUrl = 'https://raw.githubusercontent.com/ZhangShuo-Master/Agent-auto-resume-windows/main/src/codex_auto_resume/data/codex_compat.json'
 $CompatibilityHosts = @('raw.githubusercontent.com')
 # The validator's own cap. A larger download is refused before Python is started.
 $CompatibilityMaxBytes = 262144
@@ -234,7 +234,7 @@ $CompatibilityMaxBytes = 262144
 # older releases run - never changes for it. Asked for at the same two moments as the standard data, by the same rules,
 # and only for an installation Get-Edition finds the advanced edition (Update-AdvancedCompatibilityData); a standard one
 # never builds a second request.
-$AdvancedCompatibilityUrl = 'https://raw.githubusercontent.com/songyb111-gachon/codex-auto-resume-windows/main/advanced/compat/codex_compat_advanced.json'
+$AdvancedCompatibilityUrl = 'https://raw.githubusercontent.com/ZhangShuo-Master/Agent-auto-resume-windows/main/advanced/compat/codex_compat_advanced.json'
 
 # The refresh that rides on an update check shares that check's time. The settings window
 # waits 120 s for -CheckOnly (gui/DashboardMaintenance.cs, CheckMilliseconds) and calls anything slower
@@ -318,7 +318,7 @@ $EditionsSince = '0.6.11-alpha'
 $DeleteAccountsSince = '0.6.22-beta'
 $PolicySince = '0.6.11-beta'
 $PolicyKeys = @('HKEY_LOCAL_MACHINE', 'HKEY_CURRENT_USER')
-$PolicyPath = 'Software\Policies\CodexAutoResume'
+$PolicyPath = 'Software\Policies\AgentAutoResume'
 $PolicyValues = @('DisableAutoResume', 'ForceObserveOnly', 'DisableUpdateCheck', 'DisableStatusFile',
                   'MaxRecoveryAttempts', 'QuietHours')
 # The state's schema from each version on, newest first; the first row is this version's own. A
@@ -385,7 +385,7 @@ function Warn { param([string]$m) Write-Host ('  [!]  ' + $m) -ForegroundColor Y
 # A process descended from an MSIX app - the Codex app, Claude desktop - writes HKCU and %APPDATA% into that app's
 # private view, which Windows itself never reads. The repair branch below runs the installation's setup itself,
 # never through install.ps1, so it asks what install.ps1 asks before it does: run by an agent inside one of those
-# apps, the setup runs again outside through WMI instead, with this run's environment and CODEX_AUTO_RESUME_OUTSIDE=1,
+# apps, the setup runs again outside through WMI instead, with this run's environment and AGENT_AUTO_RESUME_OUTSIDE=1,
 # what it prints passed on as it prints it, and its exit code this run's (Resolve-OutsideRun). Where it cannot get
 # out, it carries on and says once what may stay inside the app.
 # >>> the outside gate: the same text as build/install/install.ps1's, which tests/test_host_app.py holds equal.
@@ -395,7 +395,7 @@ $script:HostAppSource = @'
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
-namespace CodexAutoResumeInstall
+namespace AgentAutoResumeInstall
 {
     public static class HostApp
     {
@@ -473,7 +473,7 @@ function Get-ProcessTable {
     $id = $Self
     for ($step = 0; $step -le 33 -and $parents.ContainsKey($id) -and -not $table.ContainsKey($id); $step++) {
         $package = $null
-        $created = [CodexAutoResumeInstall.HostApp]::Open($id, ($id -eq $Self), [ref]$package)
+        $created = [AgentAutoResumeInstall.HostApp]::Open($id, ($id -eq $Self), [ref]$package)
         $table[$id] = @{ Parent = $parents[$id]; Created = $created; Package = $package }
         if (-not $created) { break }
         $id = $parents[$id]
@@ -484,7 +484,7 @@ function Get-ProcessTable {
 function Get-OutsideSource {
     <#
         What the run outside executes: the same text on every run, whatever it is asked to do - no value is ever part
-        of it (STANDARDS D8). What it is to do comes in its environment as the CODEX_AUTO_RESUME_RELAY_* variables
+        of it (STANDARDS D8). What it is to do comes in its environment as the AGENT_AUTO_RESUME_RELAY_* variables
         Get-OutsideVariables writes, each value UTF-8 in base64, and it takes them out of its environment before
         anything else runs. It then runs the script or program by its full path with the switches and the named
         values, then the arguments as they are, with the chosen variables set, everything it prints appended line by
@@ -495,7 +495,7 @@ function Get-OutsideSource {
         '$relayText = New-Object System.Text.UTF8Encoding $false'
         '$relay = @{}'
         'foreach ($relayName in @([Environment]::GetEnvironmentVariables().Keys | ForEach-Object { [string]$_ })) {'
-        '    if (-not $relayName.StartsWith(''CODEX_AUTO_RESUME_RELAY_'', [StringComparison]::OrdinalIgnoreCase)) { continue }'
+        '    if (-not $relayName.StartsWith(''AGENT_AUTO_RESUME_RELAY_'', [StringComparison]::OrdinalIgnoreCase)) { continue }'
         '    try { $relay[$relayName.Substring(24)] = $relayText.GetString([Convert]::FromBase64String([string][Environment]::GetEnvironmentVariable($relayName))) } catch { }'
         '    [Environment]::SetEnvironmentVariable($relayName, $null)'
         '}'
@@ -518,7 +518,7 @@ function Get-OutsideSource {
 
 function Get-OutsideVariables {
     <#
-        What the run outside is to do, as "NAME=value" lines for its environment block - the CODEX_AUTO_RESUME_RELAY_*
+        What the run outside is to do, as "NAME=value" lines for its environment block - the AGENT_AUTO_RESUME_RELAY_*
         variables Get-OutsideSource reads, each value UTF-8 in base64, so no character of one is read as anything but
         itself: $Script - a script or a program - by its full path with $Switches and $Values, then $Arguments as they
         are, with $Environment's variables set (this process's own reach it anyway), what it prints appended to $Log
@@ -553,7 +553,7 @@ function Get-OutsideVariables {
     $given['VARIABLES'] = $count
     $utf8 = New-Object System.Text.UTF8Encoding $false
     return [string[]]@(foreach ($key in $given.Keys) {
-        'CODEX_AUTO_RESUME_RELAY_' + $key + '=' + [Convert]::ToBase64String($utf8.GetBytes([string]$given[$key]))
+        'AGENT_AUTO_RESUME_RELAY_' + $key + '=' + [Convert]::ToBase64String($utf8.GetBytes([string]$given[$key]))
     })
 }
 
@@ -589,7 +589,7 @@ function Send-OutsideLines {
 function Invoke-Outside {
     <#
         Runs $Source in Windows PowerShell outside every app's private view: created by WMI's Win32_Process.Create,
-        with this run's environment, $Variables (Get-OutsideVariables) and CODEX_AUTO_RESUME_OUTSIDE=1, its console
+        with this run's environment, $Variables (Get-OutsideVariables) and AGENT_AUTO_RESUME_OUTSIDE=1, its console
         hidden (SW_HIDE: WMI refuses CREATE_NO_WINDOW), in this run's folder. Passes on what it writes to $Log as it
         writes it, and returns its exit code once it has ended - or $null where it could not be started.
         $Source goes to it as a file, outside.ps1 beside $Log in this run's own folder (removed with that folder),
@@ -602,14 +602,14 @@ function Invoke-Outside {
     $sourceFile = Join-Path (Split-Path -Parent $Log) 'outside.ps1'
     [System.IO.File]::WriteAllText($sourceFile, $Source, (New-Object System.Text.UTF8Encoding $true))
     $line = '"' + $powershell + '" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + $sourceFile + '"'
-    # This run's own CODEX_AUTO_RESUME_RELAY_* variables, if it has any, are not the run outside's: $Variables are.
+    # This run's own AGENT_AUTO_RESUME_RELAY_* variables, if it has any, are not the run outside's: $Variables are.
     $environment = @(foreach ($variable in [Environment]::GetEnvironmentVariables().GetEnumerator()) {
         $name = [string]$variable.Key
-        if ($name -ne 'CODEX_AUTO_RESUME_OUTSIDE' -and
-            -not $name.StartsWith('CODEX_AUTO_RESUME_RELAY_', [StringComparison]::OrdinalIgnoreCase)) {
+        if ($name -ne 'AGENT_AUTO_RESUME_OUTSIDE' -and
+            -not $name.StartsWith('AGENT_AUTO_RESUME_RELAY_', [StringComparison]::OrdinalIgnoreCase)) {
             $name + '=' + [string]$variable.Value
         }
-    }) + 'CODEX_AUTO_RESUME_OUTSIDE=1' + @(foreach ($entry in $Variables) { [string]$entry })
+    }) + 'AGENT_AUTO_RESUME_OUTSIDE=1' + @(foreach ($entry in $Variables) { [string]$entry })
     $startup = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{
         ShowWindow = [uint16]0; EnvironmentVariables = [string[]]$environment }
     $created = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -ErrorAction Stop -Arguments @{
@@ -637,17 +637,17 @@ function Invoke-Outside {
 function Resolve-OutsideRun {
     <#
         Whether this run goes on here: $null, or the exit code of the run outside that did its work instead. A run
-        CODEX_AUTO_RESUME_OUTSIDE=1 marks is one: it never relaunches, and the mark goes no further than it.
+        AGENT_AUTO_RESUME_OUTSIDE=1 marks is one: it never relaunches, and the mark goes no further than it.
     #>
     param([string]$Script, [string[]]$Switches, [hashtable]$Values, [string[]]$Arguments, [hashtable]$Environment)
-    if ($env:CODEX_AUTO_RESUME_OUTSIDE -eq '1') {
-        $env:CODEX_AUTO_RESUME_OUTSIDE = $null
+    if ($env:AGENT_AUTO_RESUME_OUTSIDE -eq '1') {
+        $env:AGENT_AUTO_RESUME_OUTSIDE = $null
         return $null
     }
     $app = $null
     try { $app = Find-PackagedAncestor -Table (Get-ProcessTable -Self $PID) -Self $PID } catch { $app = $null }
     if (-not $app) { return $null }
-    $folder = Join-Path ([System.IO.Path]::GetTempPath()) ('CodexAutoResume-Outside-' + [guid]::NewGuid().ToString('N').Substring(0, 16))
+    $folder = Join-Path ([System.IO.Path]::GetTempPath()) ('AgentAutoResume-Outside-' + [guid]::NewGuid().ToString('N').Substring(0, 16))
     $code = $null
     try {
         $null = New-Item -ItemType Directory -Path $folder -ErrorAction Stop
@@ -677,13 +677,13 @@ function Release-PickLockForRunOutside {
     <#
         The install lock a pick holds, let go of just before the installer runs - where that installer will relaunch
         itself outside another app's private view (v0.6.23 audit, N6). The relaunched copy is another process, and its
-        WaitOne(0) on a mutex this process owns fails: "Another Codex Auto Resume installation is already running", so a
+        WaitOne(0) on a mutex this process owns fails: "Another Agent Auto Resume installation is already running", so a
         pick from inside the Codex app or Claude desktop could never succeed. Where the installer runs here, on this
         thread, it takes the lock again as its owner, and the lock is kept to the end as before. Returns whether the lock
         is still held.
     #>
     param($Lock, [bool]$Held)
-    if (-not $Held -or $env:CODEX_AUTO_RESUME_OUTSIDE -eq '1') { return $Held }
+    if (-not $Held -or $env:AGENT_AUTO_RESUME_OUTSIDE -eq '1') { return $Held }
     $app = $null
     try { $app = Find-PackagedAncestor -Table (Get-ProcessTable -Self $PID) -Self $PID } catch { $app = $null }
     if (-not $app) { return $Held }
@@ -1878,7 +1878,7 @@ function Update-CompatibilityData {
     }
     Step 'Asking raw.githubusercontent.com for the Codex compatibility data. Nothing is uploaded,'
     Step 'and nothing is kept unless this installation''s validator accepts it.'
-    $folder = Join-Path ([IO.Path]::GetTempPath()) ('codex-auto-resume-compat-' + [Guid]::NewGuid().ToString('N'))
+    $folder = Join-Path ([IO.Path]::GetTempPath()) ('agent-auto-resume-compat-' + [Guid]::NewGuid().ToString('N'))
     try {
         try {
             [Net.ServicePointManager]::SecurityProtocol =
@@ -1940,7 +1940,7 @@ function Update-AdvancedCompatibilityData {
     }
     Step 'Asking raw.githubusercontent.com for the advanced edition''s measurement data. Nothing is uploaded,'
     Step 'and nothing is kept unless the advanced edition finds it valid and newer than what it has.'
-    $folder = Join-Path ([IO.Path]::GetTempPath()) ('codex-auto-resume-compat-' + [Guid]::NewGuid().ToString('N'))
+    $folder = Join-Path ([IO.Path]::GetTempPath()) ('agent-auto-resume-compat-' + [Guid]::NewGuid().ToString('N'))
     try {
         try {
             [Net.ServicePointManager]::SecurityProtocol =
@@ -1980,11 +1980,11 @@ function Test-Archive {
     # checks before publishing, so "it built" and "it downloaded" mean the same thing.
     $required = @('payload/runtime/python.exe',
                   'payload/app/src/codex_auto_resume/mcpserver.py',
-                  'payload/app/mcp/codex-auto-resume-mcp.exe',
+                  'payload/app/mcp/agent-auto-resume-mcp.exe',
                   'payload/app/.mcp.json',
                   'payload/app/.codex-plugin/plugin.json',
                   'payload/app/scripts/plugin_setup.py',
-                  'payload/CodexAutoResumeSettings.exe',
+                  'payload/AgentAutoResumeSettings.exe',
                   'install/install.ps1',
                   'Install.cmd')
     Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -1999,7 +1999,7 @@ function Test-Archive {
         # that should not be there is a sign this is not the build it claims to be - and
         # it used to be worse than a sign, because the root was copied by wildcard and
         # any name at all landed in the home, ownership markers and state included.
-        $rootFiles = @('CodexAutoResumeSettings.exe', 'codex-auto-resume.ico')
+        $rootFiles = @('AgentAutoResumeSettings.exe', 'agent-auto-resume.ico')
         $atRoot = @($names | Where-Object { $_ -match '^payload/[^/]+$' })
         foreach ($name in $rootFiles) {
             if ($atRoot -notcontains ('payload/' + $name)) {
@@ -2025,7 +2025,7 @@ function Test-Archive {
         if ($null -eq $entry) { throw 'The archive names its manifest with unexpected casing.' }
         $reader = New-Object IO.StreamReader($entry.Open())
         try { $manifest = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
-        if ($manifest.name -ne 'codex-auto-resume') {
+        if ($manifest.name -ne 'agent-auto-resume') {
             throw ('The archive contains a different product: ' + $manifest.name)
         }
         if ($manifest.version -ne $Version) {
@@ -2042,7 +2042,7 @@ function Test-Archive {
         # its case, which is the one Python imports (Get-Edition). An archive named for one
         # edition and holding the other is refused here, before anything of it is unpacked.
         $package = 'payload/app/src/codex_auto_resume_advanced/'
-        $skill = 'payload/app/skills/codex-auto-resume-advanced/'
+        $skill = 'payload/app/skills/agent-auto-resume-advanced/'
         $written = @($names | ForEach-Object { @($_ -split '[\\/]' | ForEach-Object { $_.TrimEnd('.', ' ') } | Where-Object { $_ -ne '' }) -join '/' })
         if ($Edition -eq 'advanced') {
             if ($written -cnotcontains ($package + '__init__.py')) {
@@ -2196,7 +2196,7 @@ function Read-SetupHandover {
             if ($null -eq $property -or $property.Value -isnot [string]) { throw ('The archive''s setup handover has no ' + $key + '.') }
             $field[$key] = $property.Value
         }
-        if ($field.format -cne 'codex-auto-resume/setup-handover/1') { throw ('The archive asks for a setup handover this copy does not know: ' + $field.format) }
+        if ($field.format -cne 'agent-auto-resume/setup-handover/1') { throw ('The archive asks for a setup handover this copy does not know: ' + $field.format) }
         if ($field.version -cne $Version) { throw ('The archive''s setup handover is for v' + $field.version + ', not v' + $Version + '.') }
         if ($field.edition -cne $Edition) { throw ('The archive''s setup handover is for the ' + $field.edition + ' edition, not the ' + $Edition + ' one.') }
         # Relative, '/'-separated segments of plain characters that neither begin nor end with a dot: no '..', no drive,
@@ -2407,26 +2407,44 @@ function Restore-AfterFailedPick {
 
 # ---------------------------------------------------------------------------- run
 
-# The setup window's progress lines (CODEX_AUTO_RESUME_PROGRESS_LINES=1, gui/InstallerFlow.cs InstallerProgress): this
+# The setup window's progress lines (AGENT_AUTO_RESUME_PROGRESS_LINES=1, gui/InstallerFlow.cs InstallerProgress): this
 # script counts one thing itself, the archive's bytes as they arrive (Get-Remote -Count, Save-StreamedDownload:
 # `progress: download <bytes>/<total>`, where the response says its length), and passes the request on to the installer
 # it runs and to nothing else it starts (the installed setup, a watcher started again). The download used to be one
 # step: Invoke-WebRequest -PassThru under Windows PowerShell 5.1 holds the whole body and writes the -OutFile file only
 # once it has all of it (measured 2026-10-21, a 4 MB body sent over 4 s, polled every 250 ms: the file was absent
 # throughout and whole at the end), so there was nothing to count; the streamed download writes as it reads.
-$progressLines = $env:CODEX_AUTO_RESUME_PROGRESS_LINES -ceq '1'
-$env:CODEX_AUTO_RESUME_PROGRESS_LINES = $null
+$progressLines = $env:AGENT_AUTO_RESUME_PROGRESS_LINES -ceq '1'
+$env:AGENT_AUTO_RESUME_PROGRESS_LINES = $null
 
 Write-Host ''
-Write-Host 'Codex Auto Resume - setting up'
+Write-Host 'Agent Auto Resume - setting up'
 Write-Host ''
 
 # Not $version: PowerShell's names ignore case, and that one would overwrite -Version.
 $pluginVersion = Get-PluginVersion
 $release = Read-Json (Join-Path $PSScriptRoot 'release.json')
-$installHome = $env:CODEX_AUTO_RESUME_PLUGIN_HOME
+$installHome = $env:AGENT_AUTO_RESUME_PLUGIN_HOME
 if ([string]::IsNullOrWhiteSpace($installHome)) {
-    $installHome = Join-Path $env:USERPROFILE '.codex-auto-resume'
+    $installHome = Join-Path $env:USERPROFILE '.agent-auto-resume'
+}
+
+
+# Check product identity before invoking any installed code (including an old uninstaller).
+foreach ($folder in @($InstallHome, (Join-Path $InstallHome 'config'), (Join-Path $InstallHome 'logs'))) {
+    if (Test-Path -LiteralPath (Join-Path $folder '.owned-by-codex-auto-resume')) {
+        throw 'This location belongs to Codex Auto Resume. Choose a separate Agent Auto Resume directory.'
+    }
+}
+foreach ($relative in @('.codex-plugin\plugin.json', 'app\.codex-plugin\plugin.json', 'runtime.json')) {
+    $identityPath = Join-Path $InstallHome $relative
+    if (Test-Path -LiteralPath $identityPath -PathType Leaf) {
+        $identity = Get-Content -LiteralPath $identityPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        $identityName = if ($relative -eq 'runtime.json') { $identity.plugin_name } else { $identity.name }
+        if ($identityName -notin @('agent-auto-resume', 'agent-auto-resume-advanced')) {
+            throw 'The selected directory has a different application identity.'
+        }
+    }
 }
 
 $installed = Get-InstalledVersion -Home_ $installHome
@@ -2833,12 +2851,12 @@ if ($null -ne $standing -and $standing -ge 0 -and -not $Force) {
     # one case the lock exists for. Windows releases it when this process ends, moments
     # from now; an abandoned lock means the previous holder died, so it is taken rather
     # than treated as contention.
-    $lock = New-Object System.Threading.Mutex($false, 'Local\CodexAutoResume.Install')
+    $lock = New-Object System.Threading.Mutex($false, 'Local\AgentAutoResume.Install')
     $held = $false
     try { $held = $lock.WaitOne(0) }
     catch [System.Threading.AbandonedMutexException] { $held = $true }
     if (-not $held) {
-        Fail 'Another Codex Auto Resume installation is already running.'
+        Fail 'Another Agent Auto Resume installation is already running.'
         Step 'Wait for it to finish, then try again.'
         exit 1
     }
@@ -2855,14 +2873,14 @@ if ($null -ne $standing -and $standing -ge 0 -and -not $Force) {
     # not confirm within its wait is "not confirmed yet" in setup's own line (v0.6.17). Said as a variable for this
     # one call, never an argument: the setup that runs is the INSTALLED one, which may be older than this script and
     # rejects an argument it does not know - so it would not run at all - while it ignores a variable it does not read.
-    $lookAgain = @{ CODEX_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = '1' }
+    $lookAgain = @{ AGENT_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = '1' }
     # Inside another app's private view, the setup runs outside it instead, with this lock still held here, and its
     # code is this run's (the outside gate above).
     $outsideCode = Resolve-OutsideRun -Script $python -Arguments $arguments -Environment $lookAgain
     if ($null -ne $outsideCode) { $code = $outsideCode }
     else {
-        $env:CODEX_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = '1'
-        try { & $python @arguments } finally { $env:CODEX_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = $null }
+        $env:AGENT_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = '1'
+        try { & $python @arguments } finally { $env:AGENT_AUTO_RESUME_SETUP_WILL_LOOK_AGAIN = $null }
         $code = $LASTEXITCODE
         if ($null -eq $code) { $code = 0 }
     }
@@ -2871,8 +2889,8 @@ if ($null -ne $standing -and $standing -ge 0 -and -not $Force) {
     # run's code says so: the watcher is looked at once more, here (a look writes nothing, so it need not go outside).
     if ($code -eq 2) {
         # In English, for this English log. An installed setup that predates watcher-running fails with 2: still unconfirmed.
-        $env:CODEX_AUTO_RESUME_SETUP_ENGLISH = '1'
-        try { & $python -X disable-remote-debug $setup 'watcher-running' } finally { $env:CODEX_AUTO_RESUME_SETUP_ENGLISH = $null }
+        $env:AGENT_AUTO_RESUME_SETUP_ENGLISH = '1'
+        try { & $python -X disable-remote-debug $setup 'watcher-running' } finally { $env:AGENT_AUTO_RESUME_SETUP_ENGLISH = $null }
         if ($LASTEXITCODE -eq 0) { $code = 0 }
     }
     exit $code
@@ -2884,7 +2902,7 @@ if ($null -ne $standing -and $standing -ge 0 -and -not $Force) {
 # the moment it would actually collide rather than at the moment it starts. The repair
 # branch above is the exception: it skips install.ps1, so it takes the lock itself.
 $started = $false
-$work = Join-Path ([IO.Path]::GetTempPath()) ('codex-auto-resume-' + [Guid]::NewGuid().ToString('N'))
+$work = Join-Path ([IO.Path]::GetTempPath()) ('agent-auto-resume-' + [Guid]::NewGuid().ToString('N'))
 try {
     [Net.ServicePointManager]::SecurityProtocol =
         [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13
@@ -2938,7 +2956,7 @@ try {
     $handover = Read-SetupHandover -Zip $zip -Version $target -Edition $targetEdition
     if ($null -eq $handover -or $handover.Python) {
         Test-Archive -Zip $zip -Version $target -Edition $targetEdition
-        Ok ('Archive contents verified as Codex Auto Resume v' + $target)
+        Ok ('Archive contents verified as Agent Auto Resume v' + $target)
     }
     if ($handover) { Ok ('The archive asks to be installed by its own setup program, ' + $handover.Setup) }
 
@@ -2975,7 +2993,7 @@ try {
             Warn '-DeleteSavedAccounts only goes with a pick that changes to the standard edition in a version that has it, so the saved Codex accounts were kept.'
         }
         Step ('Handing over to the setup program of v' + $target + '. Its own window installs it.')
-        $env:CODEX_AUTO_RESUME_PLUGIN_HOME = $installHome
+        $env:AGENT_AUTO_RESUME_PLUGIN_HOME = $installHome
         # Never elevated: RunAsInvoker, for this start alone, is the shell's word for "the caller's own rights" - no UAC
         # prompt for a manifest that asks for an administrator or for a name that looks like an installer, which would
         # otherwise run elevated from this user's TEMP folder. A program that does need more fails by itself.
@@ -3000,12 +3018,12 @@ try {
         # The install lock, from before the state is converted until this process ends: the
         # installer below runs on this thread and takes it again, which a Mutex allows its owner. A
         # repair or another install cannot come between the conversion and the installer.
-        $pickLock = New-Object System.Threading.Mutex($false, 'Local\CodexAutoResume.Install')
+        $pickLock = New-Object System.Threading.Mutex($false, 'Local\AgentAutoResume.Install')
         $pickHeld = $false
         try { $pickHeld = $pickLock.WaitOne(0) }
         catch [System.Threading.AbandonedMutexException] { $pickHeld = $true }
         if (-not $pickHeld) {
-            Fail 'Another Codex Auto Resume installation is already running.'
+            Fail 'Another Agent Auto Resume installation is already running.'
             Write-Host 'pick: refused busy'
             Step 'Nothing was installed, and nothing was changed.'
             exit $ExitPickRefused
@@ -3078,7 +3096,7 @@ try {
     # non-zero code, so a pick below puts back what it changed in either case (v0.6.23 audit, N2); it used to cross
     # this line into the catch at the end, which only reports, and left the watcher off and the state converted.
     try {
-        if ($progressLines) { $env:CODEX_AUTO_RESUME_PROGRESS_LINES = '1' }
+        if ($progressLines) { $env:AGENT_AUTO_RESUME_PROGRESS_LINES = '1' }
         & $installer @arguments
         $code = $LASTEXITCODE
         if ($null -eq $code) { $code = 0 }

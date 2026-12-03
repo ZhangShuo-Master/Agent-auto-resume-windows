@@ -480,7 +480,7 @@ class NextOpenTests(unittest.TestCase):
         tray.Tray(strings=EN)._adopt_settings()
 
     def test_the_icon_s_tooltip_is_rewritten_in_the_new_language(self):
-        self.icon._last_tip = "Codex Auto Resume"
+        self.icon._last_tip = "Agent Auto Resume"
         self.control.store(interface_language="fr")
         self.icon._adopt_settings()
         self.assertIsNone(self.icon._last_tip)

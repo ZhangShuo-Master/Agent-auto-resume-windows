@@ -45,7 +45,7 @@ Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
 $audit = $form.GetMethod('CodexChangedAudit', $static)
 $statesAudit = $form.GetMethod('OverviewStatesAudit', $static)
 $looked = $form.GetField('AuditedCodexChanged', $static)

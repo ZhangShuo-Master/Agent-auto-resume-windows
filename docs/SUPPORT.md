@@ -1,11 +1,11 @@
 # Support
 
 Something not working? Open an
-[issue](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues).
+[issue](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/issues).
 
 Not sure it is a bug — how something works, whether a failure should be recoverable, whether
 your setup is supported? Start a
-[discussion](https://github.com/songyb111-gachon/codex-auto-resume-windows/discussions)
+[discussion](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/discussions)
 instead. Either is fine, and neither is the wrong door; nothing gets closed for being asked in
 the other one.
 
@@ -19,7 +19,7 @@ Run the built-in check and paste its output. None of the checks below asks Codex
 anything, and none prints conversation content. The terminal commands do print local paths, which
 contain your Windows user name; redact it if you would rather not publish it.
 
-**Start Menu → Codex Auto Resume** opens the window: Overview, Pending, History, Statistics,
+**Start Menu → Agent Auto Resume** opens the window: Overview, Pending, History, Statistics,
 Diagnostics and Settings. Overview shows the watcher state and what is pending; Diagnostics shows the version.
 **Diagnostics → Export diagnostics...** writes one JSON file to a location you choose: the versions,
 your settings, every record's state, reason and the checks it is waiting on, the content-free
@@ -55,12 +55,12 @@ Whichever of these apply:
 | **A failure was recovered that should not have been** | The failure category shown in `pending` or the log line, and what you expected instead |
 | **A recoverable failure was missed** | What Codex showed you, and the log lines around that time |
 | **A task stayed at `waiting_for_loaded_thread`** | Whether the conversation was open in the app — see the note below |
-| **Notifications not appearing** | Whether Windows shows them for other apps, and whether **Codex Auto Resume** appears under Settings → Notifications |
+| **Notifications not appearing** | Whether Windows shows them for other apps, and whether **Agent Auto Resume** appears under Settings → Notifications |
 | **Window problems** | What you clicked, what happened, and your display scaling (100%, 125%, 150%…) |
-| **The settings panel in Codex** | Whether `codex mcp get codex-auto-resume` reports it enabled |
+| **The settings panel in Codex** | Whether `codex mcp get agent-auto-resume` reports it enabled |
 | **Plugin not discovered** | The output of `codex plugin list` |
 
-Log files are in `%USERPROFILE%\.codex-auto-resume\logs\` by default. They record state names, reason
+Log files are in `%USERPROFILE%\.agent-auto-resume\logs\` by default. They record state names, reason
 codes and conversation UUIDs, not conversation content. They also contain local paths with your
 Windows user name, and `errors.log` holds full tracebacks — so read before pasting, and redact
 anything you would rather not publish.
@@ -107,7 +107,7 @@ that runs at sign-in is the bundled `pythonw.exe`, which keeps the Python Softwa
 signature, as do `python.exe` and the interpreter's DLLs and extension modules (its two Visual
 C++ runtime DLLs are signed by Microsoft). Before you allow anything, check the archive
 as described in
-[Verifying a release](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/VERIFY.md).
+[Verifying a release](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/VERIFY.md).
 
 **The watcher will not start, or its state reads `unknown`.** If the log says
 `named_object_squatted`, another program running with fewer rights than you created the

@@ -58,7 +58,7 @@ import make_brand                                    # noqa: E402
 import guiscan
 
 GUI = ROOT / "gui"
-ICO = ROOT / "assets" / "codex-auto-resume.ico"
+ICO = ROOT / "assets" / "agent-auto-resume.ico"
 CSC = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Microsoft.NET" / "Framework64" / "v4.0.30319" / "csc.exe"
 POWERSHELL = (Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
               / "WindowsPowerShell" / "v1.0" / "powershell.exe")
@@ -342,14 +342,14 @@ public static class Icons {
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$rule = $assembly.GetType('CodexAutoResume.Brand+Mark', $true)
-$markType = $assembly.GetType('CodexAutoResume.TaskbarMark', $true)
-$framesType = $assembly.GetType('CodexAutoResume.MarkFrames', $true)
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$soft = $assembly.GetType('CodexAutoResume.Soft', $true)
-$themeType = $assembly.GetType('CodexAutoResume.Theme', $true)
-$palette = $assembly.GetType('CodexAutoResume.Palette', $true)
-$parse = $assembly.GetType('CodexAutoResume.Json', $true).GetMethod('Parse', $static)
+$rule = $assembly.GetType('AgentAutoResume.Brand+Mark', $true)
+$markType = $assembly.GetType('AgentAutoResume.TaskbarMark', $true)
+$framesType = $assembly.GetType('AgentAutoResume.MarkFrames', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$soft = $assembly.GetType('AgentAutoResume.Soft', $true)
+$themeType = $assembly.GetType('AgentAutoResume.Theme', $true)
+$palette = $assembly.GetType('AgentAutoResume.Palette', $true)
+$parse = $assembly.GetType('AgentAutoResume.Json', $true).GetMethod('Parse', $static)
 $work = [string]$env:CAR_WORK
 $utf8 = New-Object Text.UTF8Encoding $false
 $invariant = [Globalization.CultureInfo]::InvariantCulture
@@ -669,8 +669,8 @@ $out.closing = $closing
 
 # The window itself: what it reads tells the mark, and a window LayoutAudit builds makes none of its own.
 $nowhere = [string](Join-Path $work 'nowhere')
-$bridgeType = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$persistentType = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
+$bridgeType = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$persistentType = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
 $three = @($form.GetConstructors($instance) | Where-Object { $_.GetParameters().Count -eq 3 })[0]
 $once = $bridgeType.GetConstructors($instance)[0].Invoke([object[]]@($nowhere))
 $bridge = $persistentType.GetConstructors($instance)[0].Invoke([object[]]@($nowhere, $once))
@@ -683,7 +683,7 @@ $markType.GetField('Clock', $instance).SetValue($told, [ProbeClock]::Func())
 [ProbeClock]::Now = 700000
 $form.GetField('taskbar', $instance).SetValue($settings, $told)
 $dot = $form.GetField('stateDot', $instance).GetValue($settings)
-$dotState = $assembly.GetType('CodexAutoResume.HaloDot', $true).GetProperty('State', $instance)
+$dotState = $assembly.GetType('AgentAutoResume.HaloDot', $true).GetProperty('State', $instance)
 $method = @($form.GetMethods($instance) | Where-Object { $_.Name -eq 'ApplySnapshot' -and $_.GetParameters().Count -eq 1 })[0]
 $headline = $form.GetField('headline', $instance).GetValue($settings)
 $detail = $form.GetField('detail', $instance).GetValue($settings)
@@ -709,7 +709,7 @@ class TaskbarMarkTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                         *[str(path) for path in guiscan.sources()]],
@@ -1181,7 +1181,7 @@ class TaskbarMarkTests(unittest.TestCase):
         settings = guiscan.settings()
         dashboard = guiscan.dashboard()
         controls = guiscan.controls()
-        block = settings[settings.index('string icon = Path.Combine(root, "codex-auto-resume.ico");'):]
+        block = settings[settings.index('string icon = Path.Combine(root, "agent-auto-resume.ico");'):]
         block = block[:block.index("catch (Exception)")]
         self.assertIn("Icon = new Icon(icon);", block)
         self.assertIn("if (catalog == null) taskbar = new TaskbarMark(this);", block)
@@ -1238,10 +1238,10 @@ class TaskbarMarkTests(unittest.TestCase):
 
         settings = guiscan.settings()
         self.assertIn("SetCurrentProcessExplicitAppUserModelID", settings)
-        self.assertIn('SetCurrentProcessExplicitAppUserModelID("CodexAutoResume.Settings")', settings)
+        self.assertIn('SetCurrentProcessExplicitAppUserModelID("AgentAutoResume.Settings")', settings)
         # The window's identity is its own: sharing the watcher's would resolve to the installer's shortcut again.
         self.assertNotIn('SetCurrentProcessExplicitAppUserModelID("%s")' % startup.AUMID, settings)
-        self.assertEqual(startup.AUMID, "CodexAutoResume.Watcher")
+        self.assertEqual(startup.AUMID, "AgentAutoResume.Watcher")
         main = settings[settings.index("internal static int Main(string[] argv)"):]
         main = main[:main.index("Application.Run(")]
         self.assertIn("TakeOwnTaskbarIdentity();", main)

@@ -89,7 +89,7 @@ class ImportTests(Scratch):
             (registry_document(BASE + 7, requires_signature=True), "signature_required"),
             (registry_document(BASE + 7, published="2031-01-01T00:00:00Z", expires="2032-01-01T00:00:00Z"),
              "from_the_future"),
-            ({"format": "codex-auto-resume-compat/2"}, "unknown_format"),
+            ({"format": "agent-auto-resume-compat/2"}, "unknown_format"),
         ]
         for value, reason in cases:
             with self.subTest(reason=reason):
@@ -106,7 +106,7 @@ class ImportTests(Scratch):
         self.assertEqual(compatio.import_document(self.paths, self.root / "missing.json")["reason"],
                          "unreadable")
         broken = self.root / "broken.json"
-        broken.write_bytes(b'{"format": "codex-auto-resume-compat/1", "format": "again"}')
+        broken.write_bytes(b'{"format": "agent-auto-resume-compat/1", "format": "again"}')
         self.assertEqual(compatio.import_document(self.paths, broken)["reason"], "duplicate_key")
         self.assertFalse(self.paths.compat_cache_file.exists())
 
@@ -125,7 +125,7 @@ class ImportTests(Scratch):
         self.paths.compat_cache_file.write_text(json.dumps(envelope), encoding="utf-8")
         self.assertEqual(compatio.read_cache(self.paths.compat_cache_file, now=self.now)["state"], "rejected")
         self.assertTrue(self.paths.compat_cache_file.exists(), "never deleted: a person can look at it")
-        for garbage in (b"", b"{", b"[]", b'{"format": "codex-auto-resume-compat-cache/1"}'):
+        for garbage in (b"", b"{", b"[]", b'{"format": "agent-auto-resume-compat-cache/1"}'):
             self.paths.compat_cache_file.write_bytes(garbage)
             self.assertEqual(compatio.read_cache(self.paths.compat_cache_file, now=self.now)["state"],
                              "rejected", garbage)
@@ -567,7 +567,7 @@ class RefreshTests(unittest.TestCase):
         self.assertTrue(argv[0].lower().endswith(r"system32\windowspowershell\v1.0\powershell.exe"))
         self.assertEqual(argv[argv.index("-File") + 1], str(self.script))
         self.assertEqual(argv[-1], "-Compatibility")
-        self.assertEqual(kwargs["env"]["CODEX_AUTO_RESUME_PLUGIN_HOME"], str(self.home))
+        self.assertEqual(kwargs["env"]["AGENT_AUTO_RESUME_PLUGIN_HOME"], str(self.home))
         self.assertIs(kwargs["shell"], False)
 
     def test_a_slow_or_missing_bootstrap(self):

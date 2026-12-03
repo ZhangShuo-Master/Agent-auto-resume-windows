@@ -1,6 +1,6 @@
 """A `[` or `]` in the installation's home or in an archive's path is a character, never a wildcard.
 
-install.ps1 and the bootstrap tested and moved paths built from CODEX_AUTO_RESUME_PLUGIN_HOME or -ArchivePath with
+install.ps1 and the bootstrap tested and moved paths built from AGENT_AUTO_RESUME_PLUGIN_HOME or -ArchivePath with
 `-Path` or a bare Test-Path, which read `[1]` as a character class. Over an installation in `...\\inst[1]`, `$upgrade`
 came out false and the move-aside failed, so the copy stopped half way; the bootstrap read no installed version there
 (the v0.6.18 installer audit, M4). Windows user names cannot hold brackets, so only a chosen home or file path met it.
@@ -39,13 +39,13 @@ class BracketHomeTests(unittest.TestCase):
         self.folder = Path(self.temp.name)
         self.home = self.folder / "inst[1]"
         for relative, text in (("app/x.txt", "previous"), ("runtime/python.exe", "previous runtime"),
-                               ("CodexAutoResumeSettings.exe", "previous window")):
+                               ("AgentAutoResumeSettings.exe", "previous window")):
             path = self.home / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
         self.payload = self.folder / "pay[2]" / "payload"
         for relative, text in (("app/x.txt", "new"), ("runtime/python.exe", "new runtime"),
-                               ("CodexAutoResumeSettings.exe", "new window"), ("codex-auto-resume.ico", "icon")):
+                               ("AgentAutoResumeSettings.exe", "new window"), ("agent-auto-resume.ico", "icon")):
             path = self.payload / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
@@ -55,12 +55,12 @@ class BracketHomeTests(unittest.TestCase):
                   block("function Write-CopyJournal", "function Restore-InterruptedCopy") + "\n" +
                   "$script:ProgressLines = $false\n$InstallHome = %s\n$OwnedHome = $InstallHome\n$Payload = %s\n"
                   "$AppDir = Join-Path $InstallHome 'app'\n$RunDir = Join-Path $InstallHome 'runtime'\n"
-                  "$Journal = Join-Path $InstallHome '.codex-auto-resume-install-journal.json'\n"
+                  "$Journal = Join-Path $InstallHome '.agent-auto-resume-install-journal.json'\n"
                   "$Python = Join-Path $RunDir 'python.exe'\n"
                   % (ps_literal(self.home), ps_literal(self.payload)) +
                   block("    $upgrade = Test-Path", "\n") + "\nWrite-Host ('upgrade ' + $upgrade)\n"
                   "$pairs = @(@{ src = 'app'; dst = $AppDir }, @{ src = 'runtime'; dst = $RunDir })\n"
-                  "$rootFiles = @('CodexAutoResumeSettings.exe', 'codex-auto-resume.ico')\n" +
+                  "$rootFiles = @('AgentAutoResumeSettings.exe', 'agent-auto-resume.ico')\n" +
                   block("    $stamp = Get-Date -Format 'yyyyMMddHHmmss'", "    $runtimeVersion = ") +
                   "Write-Host 'copied'\nexit 0\n")
         done = run(self.folder, source)
@@ -69,7 +69,7 @@ class BracketHomeTests(unittest.TestCase):
         self.assertIn("copied", done.stdout)
         self.assertEqual((self.home / "app" / "x.txt").read_text(encoding="utf-8"), "new")
         self.assertEqual((self.home / "runtime" / "python.exe").read_text(encoding="utf-8"), "new runtime")
-        self.assertEqual((self.home / "CodexAutoResumeSettings.exe").read_text(encoding="utf-8"), "new window")
+        self.assertEqual((self.home / "AgentAutoResumeSettings.exe").read_text(encoding="utf-8"), "new window")
         self.assertEqual([p.name for p in self.home.iterdir() if ".old-" in p.name], [])
 
     def test_the_bootstrap_reads_the_version_installed_in_a_home_with_brackets(self):

@@ -1,6 +1,6 @@
 // ADVANCED-EDITION-CODE: in the advanced edition's window, never the standard one's.
 //
-// Codex Auto Resume - the saved accounts of the automatic account switch, on the Advanced features page (v0.6.22).
+// Agent Auto Resume - the saved accounts of the automatic account switch, on the Advanced features page (v0.6.22).
 //
 // v0.6.22 after the security review (finding 3): a saved sign-in can be deleted in every state. While account_auto_switch
 // is on or watched, its column has the whole card; off with accounts still kept, the card lists them with Delete and
@@ -56,7 +56,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {

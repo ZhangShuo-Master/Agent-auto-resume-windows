@@ -17,7 +17,7 @@ from . import folderid
 from .kernel import _kernel
 
 
-INSTALL_LOCK = "Local\\CodexAutoResume.Install"
+INSTALL_LOCK = "Local\\AgentAutoResume.Install"
 
 
 ERROR_FILE_NOT_FOUND = 2
@@ -72,6 +72,7 @@ class HomeLock:
 
     def __init__(self, codex_home, base=None, *, require_identity=False):
         self.home = Path(codex_home)
+        # Both products coordinate on the same Codex home. Keep the upstream lock namespace.
         root = Path(base) if base else Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "codex-auto-resume" / "homes"
         self.root = root
         # The name homes.key gives a home too, worked out here: the platform asks nothing of the policy above it.

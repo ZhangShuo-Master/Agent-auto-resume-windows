@@ -32,7 +32,7 @@ LAUNCHER_SOURCES = ("gui/McpLauncher.cs", "gui/RuntimeChoice.cs")
 # Fixed inputs of every executable: the manifest and icon compiled into the window (the icon into
 # the launcher too), and the two scripts that decide the bytes.
 BUILD_SCRIPTS = ("build/make_gui.ps1", "build/normalize_pe.py")
-ICON = "assets/codex-auto-resume.ico"
+ICON = "assets/agent-auto-resume.ico"
 MANIFEST = "gui/app.manifest"
 
 

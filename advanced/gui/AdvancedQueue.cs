@@ -1,6 +1,6 @@
 // ADVANCED-EDITION-CODE: in the advanced edition's window, never the standard one's.
 //
-// Codex Auto Resume - the prompt queue on the Advanced features page, and on Pending's Scheduled group (v0.6.15-beta).
+// Agent Auto Resume - the prompt queue on the Advanced features page, and on Pending's Scheduled group (v0.6.15-beta).
 //
 // While prompt_queue is on or watched, its column has a card under its limits that says messages are scheduled on Pending >
 // Scheduled, with Go to Scheduled (v0.6.19, issue #50: one place for one result). There (AdvancedSchedule.cs) each message
@@ -18,7 +18,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {

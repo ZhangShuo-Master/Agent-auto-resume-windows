@@ -27,8 +27,8 @@ public static class W {
 '@
     $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
     $flags = [Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
-    $art = $assembly.GetType('CodexAutoResume.DayArt', $true)
-    $brand = $assembly.GetType('CodexAutoResume.Brand', $true)
+    $art = $assembly.GetType('AgentAutoResume.DayArt', $true)
+    $brand = $assembly.GetType('AgentAutoResume.Brand', $true)
     $look = $brand.GetMethod('DayLook', $flags)
     function Special([datetime]$day) {
         $call = [object[]]@([int]$day.Year, [int]$day.Month, [int]$day.Day, $null, $null, $null)
@@ -50,7 +50,7 @@ public static class W {
     $form.Icon = [Drawing.Icon]::ExtractAssociatedIcon($env:CAR_EXE)
     [void]$form.Handle
     [void][W]::ShowWindow($form.Handle, 4)
-    $type = $assembly.GetType('CodexAutoResume.TaskbarMark', $true)
+    $type = $assembly.GetType('AgentAutoResume.TaskbarMark', $true)
     $mark = $type.GetConstructors($flags)[0].Invoke([object[]]@($form.PSObject.BaseObject))
     $follow = $type.GetMethod('Follow', $flags); $sync = $type.GetMethod('Sync', $flags)
     [void]$follow.Invoke($mark, [object[]]@('watching'))

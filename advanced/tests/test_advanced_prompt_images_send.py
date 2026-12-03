@@ -91,7 +91,7 @@ class AnswerTests(ImagesCase):
     def test_a_recovery_of_cores_and_a_message_with_no_pictures_are_never_its_channels(self):
         plug = self.on()
         code = plug.runtime._code_of(plug.runtime.registry.get(self.cap))
-        recovery = {"interruption_id": "ab" * 32, "thread_id": T1, "marker": "[codex-auto-resume:0123456789abcdef]"}
+        recovery = {"interruption_id": "ab" * 32, "thread_id": T1, "marker": "[agent-auto-resume:0123456789abcdef]"}
         self.assertIs(code.sender(recovery, object()), DEFER)
         self.assertIs(code.delivery(recovery), DEFER)
         backend = object()

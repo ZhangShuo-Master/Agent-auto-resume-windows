@@ -57,7 +57,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal static class CornerProbe
     {
@@ -213,7 +213,7 @@ def _build() -> Path:
         probe.write_text(PROBE, encoding="utf-8")
         exe = work / "CornerProbe.exe"
         done = subprocess.run([str(CSC), "/nologo", "/target:exe", "/platform:x64", "/optimize+", "/out:" + str(exe),
-                               "/main:CodexAutoResume.CornerProbe",
+                               "/main:AgentAutoResume.CornerProbe",
                                "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                                *[str(path) for path in guiscan.sources()], str(probe)],
                               capture_output=True, timeout=300, creationflags=CREATE_NO_WINDOW)
@@ -436,7 +436,7 @@ class StillTests(unittest.TestCase):
         self.assertIn('renderStill.TryGetValue("corner", out value) && value as string == "squircle"',
                       guiscan.member_body("SettingsForm", "StillSquircle"))
         still = guiscan.member_body("SettingsForm", "CornerStill")
-        self.assertIn("new WindowShape.Edge(width, height, Palette.RadiusCard, global::CodexAutoResume.Shape.Smoothing,", still)
+        self.assertIn("new WindowShape.Edge(width, height, Palette.RadiusCard, global::AgentAutoResume.Shape.Smoothing,", still)
         self.assertIn("WindowShape.CutStill(pixels, edge, Palette.Line);", still)
         script = (ROOT / "build" / "capture_window.ps1").read_text(encoding="utf-8")
         for step in ("GetWindowRgn($handle, $own) -gt 1", "[System.Drawing.Region]::FromHrgn($own)",

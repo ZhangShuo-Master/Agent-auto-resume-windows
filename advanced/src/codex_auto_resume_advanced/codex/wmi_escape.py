@@ -62,7 +62,7 @@ _SETTLE_SECONDS = 3.0
 # passed, because WMI returns 21 when it is. A non-zero ReturnValue is turned into a non-zero exit
 # so the harness sees the create failed without reading any output.
 _WMI_SCRIPT = r"""
-$cmd = $env:CODEX_AUTO_RESUME_ARG_HEARTBEAT_CMD
+$cmd = $env:AGENT_AUTO_RESUME_ARG_HEARTBEAT_CMD
 $startup = New-CimInstance -Namespace root/cimv2 -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }
 $r = Invoke-CimMethod -Namespace root/cimv2 -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmd; ProcessStartupInformation = $startup }
 if ($null -eq $r -or $r.ReturnValue -ne 0) { exit 3 }

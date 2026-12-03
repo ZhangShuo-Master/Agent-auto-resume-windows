@@ -164,7 +164,7 @@ def run_refresh(home, *, script=None, timeout=REFRESH_TIMEOUT_SECONDS, runner=No
     answer = {"answer": "failed", "sequence": None, "reason": None}
     if not script.is_file() or not powershell.is_file():
         return dict(answer, answer="incomplete")
-    environment = dict(os.environ, CODEX_AUTO_RESUME_PLUGIN_HOME=str(Path(home)))
+    environment = dict(os.environ, AGENT_AUTO_RESUME_PLUGIN_HOME=str(Path(home)))
     try:
         done = runner([str(powershell), "-NoProfile", "-NonInteractive", "-ExecutionPolicy",
                        "Bypass", "-File", str(script), "-Compatibility"],

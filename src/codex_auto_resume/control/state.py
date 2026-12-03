@@ -11,7 +11,7 @@ from ..store import StateFromNewerVersion, StoreError, UpgradePending
 from .errors import ControlError
 
 
-NEWER_STATE = ("The recovery state was written by a newer version of Codex Auto Resume. "
+NEWER_STATE = ("The recovery state was written by a newer version of Agent Auto Resume. "
                "Update this installation; do not delete the state.")
 
 # The version this process runs, as its files said when it first loaded this layer. A long-lived

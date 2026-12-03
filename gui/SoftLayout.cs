@@ -1,4 +1,4 @@
-// Codex Auto Resume - what holds what: stacks, rows, pages, scrolling, cards and pins.
+// Agent Auto Resume - what holds what: stacks, rows, pages, scrolling, cards and pins.
 //
 // The containers the window is arranged with. Each is still the standard control underneath,
 // so keyboard, focus and screen readers behave as they always did; only the painting is ours.
@@ -13,7 +13,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// A table that is a ground (see Ground): double-buffered and opaque.
     internal sealed class SoftStack : TableLayoutPanel, ISoftGround

@@ -1,6 +1,6 @@
 """The capability URIs a notice's buttons carry, and the one reader of each.
 
-Windows hands a toast's button back to this product as a `codex-auto-resume:` URI, in a process that starts for it. A URI
+Windows hands a toast's button back to this product as a `agent-auto-resume:` URI, in a process that starts for it. A URI
 can only name what it may do: cancel one interruption, open one page from a closed list, stop one batch's power action.
 Each reader refuses anything else, so a page that merely knows the scheme can at worst open a window.
 """
@@ -9,7 +9,7 @@ from __future__ import annotations
 from . import machine
 from .domain import ids
 
-SCHEME = "codex-auto-resume"
+SCHEME = "agent-auto-resume"
 
 
 def cancel_uri(interruption_id: str) -> str:
@@ -32,7 +32,7 @@ def parse_cancel_uri(uri: str) -> str | None:
         return None
     if parts.scheme.lower() != SCHEME:
         return None
-    # Windows may hand the URI over as "codex-auto-resume:cancel?..." (opaque path).
+    # Windows may hand the URI over as "agent-auto-resume:cancel?..." (opaque path).
     action = (parts.path or parts.netloc or "").strip("/").lower()
     if action != "cancel":
         return None

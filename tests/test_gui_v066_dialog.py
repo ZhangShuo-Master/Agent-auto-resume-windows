@@ -34,13 +34,13 @@ _BUILT = {}
 def built_exe():
     """The window these sources make, compiled once into a folder of its own and removed when the module ends.
 
-    This used to load build/CodexAutoResumeSettings.exe, which is not tracked: a checkout keeps whichever one
+    This used to load build/AgentAutoResumeSettings.exe, which is not tracked: a checkout keeps whichever one
     was built last, so the tests skipped wherever nobody had run build/make_gui.ps1 (every CI lane), and read an
     old window where somebody had. Every other window test compiles gui/window.sources itself with the in-box
     compiler, and so does this one - the same list, into a temporary folder, nothing in build/."""
     if "exe" not in _BUILT:
         folder = tempfile.TemporaryDirectory()
-        exe = Path(folder.name) / "CodexAutoResumeSettings.exe"
+        exe = Path(folder.name) / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll",
@@ -61,7 +61,7 @@ QUESTION = 'Stop recovering "Refactor the payment retries"? A continuation alrea
 NOTICE = "Diagnostics saved."
 # What a refusal can carry under its translated sentence: whatever the local service raised.
 LONG = "That could not be done." + "\r\n\r\n" + "\r\n".join(
-    "  at CodexAutoResume.Bridge.Call(String command, String argument) line %d" % line
+    "  at AgentAutoResume.Bridge.Call(String command, String argument) line %d" % line
     for line in range(1, 61))
 
 LOOK = r"""
@@ -102,12 +102,12 @@ $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 Add-Type -Namespace DialogPlace -Name Native -MemberDefinition '[DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(System.IntPtr h, int a, int[] r, int s);'
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$formType = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$bridgeType = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$persistentType = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
-$assembly.GetType('CodexAutoResume.Tokens', $true).GetMethod('Adopt', $static).Invoke($null, [object[]]@($false))
+$formType = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$bridgeType = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$persistentType = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
+$assembly.GetType('AgentAutoResume.Tokens', $true).GetMethod('Adopt', $static).Invoke($null, [object[]]@($false))
 $utf8 = New-Object Text.UTF8Encoding $false
-$parse = $assembly.GetType('CodexAutoResume.Json', $true).GetMethod('Parse', $static)
+$parse = $assembly.GetType('AgentAutoResume.Json', $true).GetMethod('Parse', $static)
 $catalog = $parse.Invoke($null, [object[]]@([string][IO.File]::ReadAllText($env:CAR_STRINGS, $utf8)))
 $nowhere = [string](Join-Path $env:CAR_WORK 'nowhere')
 $once = $bridgeType.GetConstructors($instance)[0].Invoke([object[]]@($nowhere))
@@ -311,7 +311,7 @@ class DialogTests(unittest.TestCase):
     def test_it_is_a_dialog_of_this_window_rather_than_a_second_window(self):
         for name in ("taken", "notice"):
             with self.subTest(name):
-                self.assertEqual(self.answer[name]["title"], "Codex Auto Resume")
+                self.assertEqual(self.answer[name]["title"], "Agent Auto Resume")
                 self.assertFalse(self.answer[name]["box"], "it is not a second button on the taskbar")
                 self.assertTrue(self.answer[name]["owned"], "it belongs to the window that asked")
                 self.assertTrue(self.answer[name]["modal"], "and nothing else in the window can be touched")
@@ -370,12 +370,12 @@ Add-Type -AssemblyName System.Drawing
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$formType = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$bridgeType = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$persistentType = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
-$assembly.GetType('CodexAutoResume.Tokens', $true).GetMethod('Adopt', $static).Invoke($null, [object[]]@($false))
+$formType = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$bridgeType = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$persistentType = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
+$assembly.GetType('AgentAutoResume.Tokens', $true).GetMethod('Adopt', $static).Invoke($null, [object[]]@($false))
 $utf8 = New-Object Text.UTF8Encoding $false
-$parse = $assembly.GetType('CodexAutoResume.Json', $true).GetMethod('Parse', $static)
+$parse = $assembly.GetType('AgentAutoResume.Json', $true).GetMethod('Parse', $static)
 $cases = $parse.Invoke($null, [object[]]@([string][IO.File]::ReadAllText($env:CAR_CASES, $utf8)))
 $nowhere = [string](Join-Path $env:CAR_WORK 'nowhere')
 $once = $bridgeType.GetConstructors($instance)[0].Invoke([object[]]@($nowhere))

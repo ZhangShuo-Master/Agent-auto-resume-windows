@@ -1,6 +1,6 @@
 // ADVANCED-EDITION-CODE: in the advanced edition's window, never the standard one's.
 //
-// Codex Auto Resume - the Advanced features page in the render mode (gui/WindowRender.cs), for the pictures of the
+// Agent Auto Resume - the Advanced features page in the render mode (gui/WindowRender.cs), for the pictures of the
 // advanced edition (build/advanced_shots.py).
 //
 // The render mode puts the window in each frame's state as far as the standard window goes - a page, a section, a
@@ -25,7 +25,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {

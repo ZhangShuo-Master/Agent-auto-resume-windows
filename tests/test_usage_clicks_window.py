@@ -69,11 +69,11 @@ public static class Recorder
 }
 '@
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
-$F = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$PB = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
-$BT = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$J = $assembly.GetType('CodexAutoResume.Json', $true)
-$Soft = $assembly.GetType('CodexAutoResume.Soft', $true)
+$F = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$PB = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
+$BT = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$J = $assembly.GetType('AgentAutoResume.Json', $true)
+$Soft = $assembly.GetType('AgentAutoResume.Soft', $true)
 $flags = [Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
 $utf8 = New-Object Text.UTF8Encoding $false
 function Parse($name) { return ,$J.GetMethod('Parse', $flags).Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $env:CAR_WORK $name), $utf8))) }
@@ -248,7 +248,7 @@ class CheckOneTests(unittest.TestCase):
         # The click's scene: a fresh one, untouched by a Retry now.
         cls.scene = Scene(work / "click")
         cls.rescan_scene = Scene(work / "rescan", ((T1, TURN_A), (T2, TURN_B)))
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll", *[str(path) for path in guiscan.sources()]],

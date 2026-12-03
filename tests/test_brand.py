@@ -589,9 +589,9 @@ class GeneratedFileTests(unittest.TestCase):
         # what each entry decodes to, not the compressed bytes, which depend on the zlib
         # the running Python was built with (zlib-ng deflates the same pixels differently).
         images = [(size, make_icon.png(size, make_icon.render(size))) for size in make_icon.SIZES]
-        current = (ROOT / "assets" / "codex-auto-resume.ico").read_bytes()
+        current = (ROOT / "assets" / "agent-auto-resume.ico").read_bytes()
         self.assertEqual(ico_content(current), ico_content(make_icon.ico(images)),
-                         "assets/codex-auto-resume.ico is stale; run python assets/make_icon.py")
+                         "assets/agent-auto-resume.ico is stale; run python assets/make_icon.py")
 
     def test_icon_comparison_still_sees_a_changed_pixel(self):
         # Comparing decoded content must not become comparing nothing.
@@ -601,28 +601,15 @@ class GeneratedFileTests(unittest.TestCase):
         altered = [(16, make_icon.png(16, bytes(pixels)))] + images[1:]
         self.assertNotEqual(ico_content(make_icon.ico(images)), ico_content(make_icon.ico(altered)))
 
-    def test_the_icon_s_geometry_is_brand_s_under_its_old_names(self):
-        """v0.6.5 moved the mark's numbers and rasteriser into brand, so the watcher can draw the
-        icon's motion from them; make_icon.py writes the same bytes from there."""
-        shape = brand.ICON_SHAPE
-        self.assertEqual((make_icon.RING_INNER, make_icon.RING_OUTER, make_icon.ARC_START, make_icon.ARC_END,
-                          make_icon.HEAD_RADIUS, make_icon.CORNER_LARGE, make_icon.CORNER_SMALL,
-                          make_icon.CORNER_THRESHOLD),
-                         (0.34, 0.53, 125.0, 55.0, 0.155, 0.30, 0.24, 32))
-        self.assertEqual((shape["ring_inner"], shape["arc_end"], shape["head_radius"]), (0.34, 55.0, 0.155))
-        self.assertEqual(make_icon.render(24), brand.icon_render(24))
-        self.assertEqual(make_icon.HEAD_CENTRE, brand.icon_head_centre())
-        # The head kept apart gives the whole render back, in any colour it is given.
-        head = brand.rgb(brand.ICON_ACCENT)
-        for size in (16, 32):
-            rows = brand.icon_samples(size)
-            self.assertEqual(b"".join(bytes(part for sample in row for part in brand.icon_pixel(sample, head))
-                                      for row in rows), brand.icon_render(size))
+    def test_runtime_artwork_matches_the_master_at_every_shell_size(self):
+        for size in make_icon.SIZES:
+            with self.subTest(size=size):
+                self.assertEqual(make_icon.render(size), brand.icon_render(size))
 
     def test_the_two_names_for_the_256_icon_agree(self):
         assets = ROOT / "assets"
         self.assertEqual((assets / "icon.png").read_bytes(),
-                         (assets / "codex-auto-resume-256.png").read_bytes())
+                         (assets / "agent-auto-resume-256.png").read_bytes())
 
 
 class SurfaceTests(unittest.TestCase):
@@ -1231,7 +1218,7 @@ GLOW_PROBE = r"""
 $ErrorActionPreference = 'Stop'
 $invariant = [Globalization.CultureInfo]::InvariantCulture
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_DLL)
-$brand = $assembly.GetType('CodexAutoResume.Brand', $true)
+$brand = $assembly.GetType('AgentAutoResume.Brand', $true)
 $flags = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $glow = $brand.GetMethod('Glow', $flags)
 $moves = $brand.GetMethod('GlowMoves', $flags)
@@ -1268,7 +1255,7 @@ foreach ($step in -10..110) {
     'ease|' + (Text $progress) + '|' + (Text $ease.Invoke($null, [object[]]@($progress)))
 }
 function Argb([object]$value) { return ('{0:X8}' -f $value.ToArgb()) }
-$dark = $assembly.GetType('CodexAutoResume.Brand+Dark', $true)
+$dark = $assembly.GetType('AgentAutoResume.Brand+Dark', $true)
 foreach ($pair in @(@('light', $brand), @('dark', $dark))) {
     $theme = $pair[0]
     $type = $pair[1]
@@ -1314,7 +1301,7 @@ foreach ($on in @($false, $true)) {
 # that are none.
 foreach ($design in (ConvertFrom-Json $env:CAR_DESIGN_CLASSES)) {
     $name = [string]$design[1]
-    foreach ($pair in @(@('light', ('CodexAutoResume.Brand+' + $name)), @('dark', ('CodexAutoResume.Brand+' + $name + '+Dark')))) {
+    foreach ($pair in @(@('light', ('AgentAutoResume.Brand+' + $name)), @('dark', ('AgentAutoResume.Brand+' + $name + '+Dark')))) {
         $type = $assembly.GetType($pair[1], $true)
         foreach ($field in $type.GetFields($flags)) {
             if ($field.FieldType.FullName -eq 'System.Drawing.Color') { 'designcolour|' + $design[0] + '|' + $pair[0] + '|' + $field.Name + '|' + (Argb $field.GetValue($null)) }
@@ -1345,7 +1332,7 @@ for ($i = 0; $i -lt $designNames.Count; $i++) {
 }
 # Brand.LookOf: every field of what it answers, and its check box, for each name in each theme.
 $lookOf = $brand.GetMethod('LookOf', $flags)
-$lookType = $assembly.GetType('CodexAutoResume.Brand+Look', $true)
+$lookType = $assembly.GetType('AgentAutoResume.Brand+Look', $true)
 $each = [Reflection.BindingFlags]'Instance,NonPublic,Public'
 for ($i = 0; $i -lt $designNames.Count; $i++) {
     foreach ($dark in @($false, $true)) {

@@ -137,7 +137,25 @@
             "group": "appearance"
           },
           {
+            "name": "codex_enabled",
+            "default": true,
+            "type": "boolean",
+            "group": "agents"
+          },
+          {
             "name": "codex_exe",
+            "default": null,
+            "type": "string",
+            "group": "advanced"
+          },
+          {
+            "name": "antigravity_enabled",
+            "default": true,
+            "type": "boolean",
+            "group": "agents"
+          },
+          {
+            "name": "agy_exe",
             "default": null,
             "type": "string",
             "group": "advanced"
@@ -1158,7 +1176,25 @@
             "group": "appearance"
           },
           {
+            "name": "codex_enabled",
+            "default": true,
+            "type": "boolean",
+            "group": "agents"
+          },
+          {
             "name": "codex_exe",
+            "default": null,
+            "type": "string",
+            "group": "advanced"
+          },
+          {
+            "name": "antigravity_enabled",
+            "default": true,
+            "type": "boolean",
+            "group": "agents"
+          },
+          {
+            "name": "agy_exe",
             "default": null,
             "type": "string",
             "group": "advanced"

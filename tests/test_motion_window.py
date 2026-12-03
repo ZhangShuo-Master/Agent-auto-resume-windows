@@ -167,7 +167,7 @@ class CompileTests(unittest.TestCase):
             root = Path(name)
             folder = root / "fresh" / "checkout" / "out"
             exe = self.compile_with(root, folder, writes=True)
-            self.assertEqual(exe, folder / "CodexAutoResumeSettings.exe")
+            self.assertEqual(exe, folder / "AgentAutoResumeSettings.exe")
             self.assertTrue(exe.is_file())
 
 

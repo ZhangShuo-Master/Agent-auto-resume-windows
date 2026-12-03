@@ -1,7 +1,7 @@
 # ADVANCED-EDITION-CODE: in the advanced edition's archive, never the standard one's.
 """What an administrator's policy allows, read from the registry and never written.
 
-Three values under Software\\Policies\\CodexAutoResume, in the machine's hive and the user's:
+Three values under Software\\Policies\\AgentAutoResume, in the machine's hive and the user's:
 
     ForbidAdvanced       DWORD 1: no capability may be on or watched; every one reads as off
     ForceShadow          DWORD 1: a capability may be watched, never on; one that is on is watched
@@ -28,7 +28,7 @@ from dataclasses import dataclass
 import os
 import re
 
-KEY = r"Software\Policies\CodexAutoResume"
+KEY = r"Software\Policies\AgentAutoResume"
 FORBID, FORCE_SHADOW, ALLOWED = "ForbidAdvanced", "ForceShadow", "AllowedCapabilities"
 VALUES = (FORBID, FORCE_SHADOW, ALLOWED)
 HIVES = ("HKLM", "HKCU")

@@ -5,7 +5,7 @@ Everything the product draws is the product's: the window's client area from its
 card from its own paint (motion_card), the tray icon from `ui.tray.IconFrames` at `icon_frame`. What Windows draws
 around a window - its caption, its frame, the corners it rounds - is taken from one captured still per theme
 (`assets/screenshot-dashboard.png`): its caption rows and its transparency, laid round every frame's client area; the
-caption reads "Codex Auto Resume" in every language, so one still serves both pictures. A captured still carries no
+caption reads "Agent Auto Resume" in every language, so one still serves both pictures. A captured still carries no
 shadow (PrintWindow draws the window, not what the compositor puts round it), so the window's shadow is drawn here:
 a soft one under the window's rectangle, worked out once.
 

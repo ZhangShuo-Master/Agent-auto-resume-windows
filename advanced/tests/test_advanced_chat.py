@@ -145,7 +145,7 @@ class RecoveryTests(ChatCase):
         """Fails with chat's own-record check reverted: every recovery would go through the chat's channel."""
         plug = self.armed()
         code = plug.runtime._code_of(plug.runtime.registry.get(self.cap))
-        recovery = {"interruption_id": "ab" * 32, "thread_id": T1, "marker": "[codex-auto-resume:0123456789abcdef]"}
+        recovery = {"interruption_id": "ab" * 32, "thread_id": T1, "marker": "[agent-auto-resume:0123456789abcdef]"}
         self.assertIs(code.sender(recovery, object()), DEFER)
         self.assertIs(code.delivery(recovery), DEFER)
         backend = object()
@@ -200,7 +200,7 @@ class ReaderTests(unittest.TestCase):
     def test_the_last_turns_messages_and_replies_with_counts_and_no_marker(self):
         with tempfile.TemporaryDirectory() as folder:
             home = CodexHome(Path(folder))
-            turn = home.add_turn(T1, None, "completed", user_text="Run it again [codex-auto-resume:0123456789abcdef]")
+            turn = home.add_turn(T1, None, "completed", user_text="Run it again [agent-auto-resume:0123456789abcdef]")
             home.add_item(T1, turn, "commandExecution")
             running = home.add_turn(T1, None, "inProgress", user_text="And now?", progress=False)
             shown = Conversation(home.root).view(T1)

@@ -103,7 +103,7 @@
     "note"
   ],
   "envelope": {
-    "format": "codex-auto-resume-compat-evidence/1",
+    "format": "agent-auto-resume-compat-evidence/1",
     "attribution": {
       "rule": "a record counts for this version only when the product's engine reports before and after it - or the version installed now - name this version and no other",
       "window": null,

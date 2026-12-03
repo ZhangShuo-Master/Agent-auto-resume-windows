@@ -63,7 +63,7 @@ class SourceTests(unittest.TestCase):
         self.assertIn("if (Heard != null) info.EnvironmentVariables[InstallerProgress.Variable] = \"1\";", started)
         self.assertIn("else info.EnvironmentVariables.Remove(InstallerProgress.Variable);", started)
         self.assertEqual(guiscan.read("gui/InstallerFlow.cs").count('internal const string Variable = '
-                                                                    '"CODEX_AUTO_RESUME_PROGRESS_LINES";'), 1)
+                                                                    '"AGENT_AUTO_RESUME_PROGRESS_LINES";'), 1)
 
     def test_pick_line_still_gets_the_whole_printed_text(self):
         pick = body("InstallPick")
@@ -138,7 +138,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 $asm = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $any = [Reflection.BindingFlags]'Static,Instance,NonPublic,Public'
-$form = $asm.GetType('CodexAutoResume.SettingsForm', $true)
+$form = $asm.GetType('AgentAutoResume.SettingsForm', $true)
 $code = $form.GetMethod('PickCode', $any)
 $codes = @{}
 foreach ($case in @(@('done', 'installed', 0), @('done', 'refused', 15), @('done', 'unavailable', 12),
@@ -146,19 +146,19 @@ foreach ($case in @(@('done', 'installed', 0), @('done', 'refused', 15), @('done
                     @('incomplete', 'incomplete', -1), @('failed', 'failed', -1))) {
     $codes[$case[0] + '/' + $case[1] + '/' + $case[2]] = $code.Invoke($null, [object[]]@($case[0], $case[1], [int]$case[2]))
 }
-$flowType = $asm.GetType('CodexAutoResume.InstallerFlow', $true)
+$flowType = $asm.GetType('AgentAutoResume.InstallerFlow', $true)
 $flow = [Activator]::CreateInstance($flowType, $any, $null,
-                                    [object[]]@('update', 'C:\Users\ExampleUser\.codex-auto-resume', 'advanced', 'standard', '0.6.11-beta.2'), $null)
+                                    [object[]]@('update', 'C:\Users\ExampleUser\.agent-auto-resume', 'advanced', 'standard', '0.6.11-beta.2'), $null)
 $flowType.GetField('Another', $any).SetValue($flow, $true)
 $pages = @($flowType.GetMethod('Pages', $any).Invoke($flow, @()))
 $update = [Activator]::CreateInstance($flowType, $any, $null,
-                                      [object[]]@('update', 'C:\Users\ExampleUser\.codex-auto-resume', 'standard', 'standard', '0.6.19'), $null)
+                                      [object[]]@('update', 'C:\Users\ExampleUser\.agent-auto-resume', 'standard', 'standard', '0.6.19'), $null)
 $updatePages = @($flowType.GetMethod('Pages', $any).Invoke($update, @()))
-$wordsType = $asm.GetType('CodexAutoResume.InstallerWords', $true)
-$jsonType = $asm.GetType('CodexAutoResume.Json', $true)
+$wordsType = $asm.GetType('AgentAutoResume.InstallerWords', $true)
+$jsonType = $asm.GetType('AgentAutoResume.Json', $true)
 $catalog = $jsonType.GetMethod('Parse', $any).Invoke($null, [object[]]@([IO.File]::ReadAllText($env:CAR_CATALOG)))
 $words = [Activator]::CreateInstance($wordsType, $any, $null, [object[]]@($catalog, 'en'), $null)
-$windowType = $asm.GetType('CodexAutoResume.InstallerWindow', $true)
+$windowType = $asm.GetType('AgentAutoResume.InstallerWindow', $true)
 function Texts($control) {
     $found = @()
     foreach ($child in $control.Controls) { if ($child.Text) { $found += [string]$child.Text }; $found += Texts $child }
@@ -185,7 +185,7 @@ class CompiledTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
-        exe = Path(cls.folder.name) / "CodexAutoResumeSettings.exe"
+        exe = Path(cls.folder.name) / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll",

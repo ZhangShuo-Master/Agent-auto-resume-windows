@@ -1,6 +1,6 @@
 """The icon's card's first row reads as one line, measured by its ink (v0.6.24 final).
 
-The owner, 2026-11-18, of the hover card's header - the status light, "Codex Auto Resume" and the edition's pill
+The owner, 2026-11-18, of the hover card's header - the status light, "Agent Auto Resume" and the edition's pill
 "고급판": "여기도 정렬이 안 맞아보여" (this does not look aligned either). The three were centred by their boxes: the light
 on the row's box, the name and the pill's words each in a line box of their own font, so to the eye the light sat on the
 line box's middle, below the letters' own middle, and the pill's words on a baseline of their own. And the light's box
@@ -14,7 +14,7 @@ card's own renderer (tipcard.draw_offscreen: no window, nothing on the screen) -
 - the light's ink centre is within 1 px of the x-height band's middle, the band read off the same card drawn with a name
   of x's alone (the layout places the row by the fonts' metrics, never by the name's letters, so both cards' rows are
   where they are);
-- the pill's words end on the name's baseline: the lowest ink rows of the two are the same (neither "Codex Auto Resume"
+- the pill's words end on the name's baseline: the lowest ink rows of the two are the same (neither "Agent Auto Resume"
   nor "Advanced" has a letter below the baseline);
 - the gap from the light's ink to the name's ink and from the name's ink to the pill are within 1 px.
 

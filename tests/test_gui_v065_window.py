@@ -85,10 +85,10 @@ public static class Said {
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$soft = $assembly.GetType('CodexAutoResume.Soft', $true)
-$palette = $assembly.GetType('CodexAutoResume.Palette', $true)
-$json = $assembly.GetType('CodexAutoResume.Json', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$soft = $assembly.GetType('AgentAutoResume.Soft', $true)
+$palette = $assembly.GetType('AgentAutoResume.Palette', $true)
+$json = $assembly.GetType('AgentAutoResume.Json', $true)
 $parse = $json.GetMethod('Parse', $static)
 $work = [string]$env:CAR_WORK
 $utf8 = New-Object Text.UTF8Encoding $false
@@ -104,8 +104,8 @@ $out = @{}
 $systemScale = [double]$form.GetField('SystemScale', $static).GetValue($null)
 $out.scale = $systemScale
 $nowhere = [string](Join-Path $work 'nowhere')
-$bridgeType = $assembly.GetType('CodexAutoResume.Bridge', $true)
-$persistentType = $assembly.GetType('CodexAutoResume.PersistentBridge', $true)
+$bridgeType = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$persistentType = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
 $three = @($form.GetConstructors($instance) | Where-Object { $_.GetParameters().Count -eq 3 })[0]
 function New-Window($catalog, $font) {
     $once = $bridgeType.GetConstructors($instance)[0].Invoke([object[]]@($nowhere))
@@ -301,7 +301,7 @@ class WindowReviewTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll",
                         "/reference:System.Windows.Forms.dll",

@@ -1,4 +1,4 @@
-// Codex Auto Resume - the Dashboard window's own outer corner: the card's corner, tried (v0.6.24, stage 1 surface E).
+// Agent Auto Resume - the Dashboard window's own outer corner: the card's corner, tried (v0.6.24, stage 1 surface E).
 //
 // Windows rounds a window's corners itself (DWMWCP_ROUND, about 8 px) and offers no radius of our choosing; a window it
 // does not round - one with a region, or with a window of its own for its shadow - it does not round at all. So the
@@ -37,7 +37,7 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     /// The window's own corner with no window: the decision and the pictures, pure, so the tests ask them a table
     /// (tests/test_gui_window_corner.py).

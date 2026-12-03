@@ -91,7 +91,7 @@ try {
     # was taken, and the difference looked like a change to the source.
     $env:CODEX_AR_STILL_LIGHT = '0'
     # The event the window sets once it may be photographed (Soft.StillReady), named for this capture alone.
-    $readyName = 'Local\CodexAutoResume.Still.' + [guid]::NewGuid().ToString('N')
+    $readyName = 'Local\AgentAutoResume.Still.' + [guid]::NewGuid().ToString('N')
     $ready = New-Object System.Threading.EventWaitHandle($false, [System.Threading.EventResetMode]::ManualReset, $readyName)
     $env:CODEX_AR_STILL_READY = $readyName
     try {
@@ -126,7 +126,7 @@ try {
     [void][CaptureNative.Win]::SendMessage($handle, 0x0000, [IntPtr]::Zero, [IntPtr]::Zero)
 
     # One capture at a time from here until its window is closed (see the top of this file).
-    $turn = New-Object System.Threading.Mutex($false, 'Local\CodexAutoResume.Capture')
+    $turn = New-Object System.Threading.Mutex($false, 'Local\AgentAutoResume.Capture')
     try { $held = $turn.WaitOne() } catch [System.Threading.AbandonedMutexException] { $held = $true }
 
     # Paint everything now, synchronously, before looking. A child that had been invalidated

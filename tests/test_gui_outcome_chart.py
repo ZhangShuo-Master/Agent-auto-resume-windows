@@ -38,10 +38,10 @@ Add-Type -AssemblyName System.Windows.Forms
 $assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
 $static = [Reflection.BindingFlags]'Static,NonPublic,Public'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic,Public'
-$form = $assembly.GetType('CodexAutoResume.SettingsForm', $true)
-$palette = $assembly.GetType('CodexAutoResume.Palette', $true)
-$chartType = $assembly.GetType('CodexAutoResume.OutcomeChart', $true)
-$barType = $assembly.GetType('CodexAutoResume.OutcomeChart+Bar', $true)
+$form = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$palette = $assembly.GetType('AgentAutoResume.Palette', $true)
+$chartType = $assembly.GetType('AgentAutoResume.OutcomeChart', $true)
+$barType = $assembly.GetType('AgentAutoResume.OutcomeChart+Bar', $true)
 $form.GetField('dpiScale', $static).SetValue($null, [double]1.0)
 function Colour([string]$name) { return $palette.GetField($name, $static).GetValue($null) }
 $out = @{}
@@ -88,7 +88,7 @@ class OutcomeChartLookTests(unittest.TestCase):
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         work = Path(cls.folder.name)
-        exe = work / "CodexAutoResumeSettings.exe"
+        exe = work / "AgentAutoResumeSettings.exe"
         subprocess.run([str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/out:" + str(exe),
                         "/reference:System.dll", "/reference:System.Drawing.dll", "/reference:System.Windows.Forms.dll",
                         *[str(path) for path in guiscan.sources()]],

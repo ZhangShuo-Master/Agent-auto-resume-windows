@@ -1,4 +1,4 @@
-// Codex Auto Resume - reopening: what the window is told to come back as.
+// Agent Auto Resume - reopening: what the window is told to come back as.
 //
 // A window speaks one language and draws one theme in one design. Its words are resolved and its
 // colours decided as it opens, into hundreds of controls, and changing any of them in place would
@@ -42,7 +42,7 @@ using System.Text;
 using System.Windows.Forms;
 using System.Windows.Forms.Automation;
 
-namespace CodexAutoResume
+namespace AgentAutoResume
 {
     internal sealed partial class SettingsForm
     {
@@ -1318,7 +1318,7 @@ namespace CodexAutoResume
             using (var sha = System.Security.Cryptography.SHA256.Create())
             {
                 byte[] hash = sha.ComputeHash(new UTF8Encoding(false).GetBytes(full));
-                var hex = new StringBuilder("Local\\CodexAutoResume.CloseForUpdate.");
+                var hex = new StringBuilder("Local\\AgentAutoResume.CloseForUpdate.");
                 for (int i = 0; i < 8; i++) hex.Append(hash[i].ToString("x2", CultureInfo.InvariantCulture));
                 return hex.ToString();
             }

@@ -9,8 +9,8 @@ files it installs from, with that file's own name and its own `.sha256`:
 
 | Edition | Archive | Setup program |
 | --- | --- | --- |
-| Standard | `CodexAutoResume-vX.Y.Z-win-x64.zip` | `CodexAutoResume-Setup-vX.Y.Z.exe` |
-| Advanced | `CodexAutoResume-Advanced-vX.Y.Z-win-x64.zip` | `CodexAutoResume-Advanced-Setup-vX.Y.Z.exe` |
+| Standard | `AgentAutoResume-vX.Y.Z-win-x64.zip` | `AgentAutoResume-Setup-vX.Y.Z.exe` |
+| Advanced | `AgentAutoResume-Advanced-vX.Y.Z-win-x64.zip` | `AgentAutoResume-Advanced-Setup-vX.Y.Z.exe` |
 
 The commands below use the standard names; for the advanced edition, put its names in their place.
 One attestation names all four, so `gh attestation verify` finds it for whichever file you give it,
@@ -38,19 +38,19 @@ The digest is the check.
 
 ## Before you run a downloaded setup program
 
-`CodexAutoResume-Setup-vX.Y.Z.exe` is the release archive in one file: it carries
-`CodexAutoResume-vX.Y.Z-win-x64.zip` byte for byte, unpacks it into a new folder of its own in
+`AgentAutoResume-Setup-vX.Y.Z.exe` is the release archive in one file: it carries
+`AgentAutoResume-vX.Y.Z-win-x64.zip` byte for byte, unpacks it into a new folder of its own in
 your temporary folder, runs that archive's `Install.cmd` there and removes the folder. So checking
 the setup program is checking what it carries. From the
-[releases page](https://github.com/songyb111-gachon/codex-auto-resume-windows/releases), download
+[releases page](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/releases), download
 it and the `.sha256` file published beside it. Do not run it yet. In PowerShell, in the folder you
 saved them to:
 
 1. **Compare it with the `.sha256` published beside it.**
 
    ```powershell
-   $hash = (Get-FileHash .\CodexAutoResume-Setup-vX.Y.Z.exe -Algorithm SHA256).Hash
-   $hash -eq ((Get-Content .\CodexAutoResume-Setup-vX.Y.Z.exe.sha256 -Raw) -split '\s+')[0]
+   $hash = (Get-FileHash .\AgentAutoResume-Setup-vX.Y.Z.exe -Algorithm SHA256).Hash
+   $hash -eq ((Get-Content .\AgentAutoResume-Setup-vX.Y.Z.exe.sha256 -Raw) -split '\s+')[0]
    ```
 
 2. **If you have the GitHub CLI, check the build provenance**, as step 4 of the archive's list
@@ -58,14 +58,14 @@ saved them to:
    too - both editions' archives and both editions' setup programs.
 
    ```powershell
-   gh attestation verify .\CodexAutoResume-Setup-vX.Y.Z.exe `
-       --repo songyb111-gachon/codex-auto-resume-windows `
-       --signer-workflow songyb111-gachon/codex-auto-resume-windows/.github/workflows/release.yml `
+   gh attestation verify .\AgentAutoResume-Setup-vX.Y.Z.exe `
+       --repo ZhangShuo-Master/Agent-auto-resume-windows `
+       --signer-workflow ZhangShuo-Master/Agent-auto-resume-windows/.github/workflows/release.yml `
        --source-ref refs/tags/vX.Y.Z
    ```
 
    For the advanced edition's setup program, the same command with
-   `.\CodexAutoResume-Advanced-Setup-vX.Y.Z.exe`.
+   `.\AgentAutoResume-Advanced-Setup-vX.Y.Z.exe`.
 
 Then double-click it. It is not code-signed, so SmartScreen may show *Windows protected your PC*:
 choose **More info**, then **Run anyway** (see [Code signing](#code-signing)).
@@ -87,14 +87,14 @@ none; its archive is checked as below.
 
 ## Before you extract a downloaded archive
 
-From the [releases page](https://github.com/songyb111-gachon/codex-auto-resume-windows/releases),
-download `CodexAutoResume-vX.Y.Z-win-x64.zip` and the `.sha256` file published beside it.
+From the [releases page](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/releases),
+download `AgentAutoResume-vX.Y.Z-win-x64.zip` and the `.sha256` file published beside it.
 Do not extract anything yet. In PowerShell, in the folder you saved them to:
 
 1. **Hash the archive.**
 
    ```powershell
-   (Get-FileHash .\CodexAutoResume-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
+   (Get-FileHash .\AgentAutoResume-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
    ```
 
    `Get-FileHash` prints the digest in upper case; the published values are lower case.
@@ -104,15 +104,15 @@ Do not extract anything yet. In PowerShell, in the folder you saved them to:
 2. **Compare it with the `.sha256` published beside the archive.**
 
    ```powershell
-   $hash = (Get-FileHash .\CodexAutoResume-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
-   $hash -eq ((Get-Content .\CodexAutoResume-vX.Y.Z-win-x64.zip.sha256 -Raw) -split '\s+')[0]
+   $hash = (Get-FileHash .\AgentAutoResume-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
+   $hash -eq ((Get-Content .\AgentAutoResume-vX.Y.Z-win-x64.zip.sha256 -Raw) -split '\s+')[0]
    ```
 
    The release page also shows a SHA-256 digest beside each asset, computed by GitHub from
    the file it stores. It should be the same value.
 
 3. **Compare it with the digest pinned for that version on `main`.** Open
-   [`scripts/release.json` on the main branch](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/scripts/release.json)
+   [`scripts/release.json` on the main branch](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/scripts/release.json)
    and find the version, without its leading `v`, in the `sha256` table - for the advanced
    edition's archive, in the `sha256` table inside `advanced`, which begins at v0.6.11. A version
    is pinned in both tables in the same commit. Then:
@@ -130,9 +130,9 @@ Do not extract anything yet. In PowerShell, in the folder you saved them to:
 4. **If you have the [GitHub CLI](https://cli.github.com/), check the build provenance.**
 
    ```powershell
-   gh attestation verify .\CodexAutoResume-vX.Y.Z-win-x64.zip `
-       --repo songyb111-gachon/codex-auto-resume-windows `
-       --signer-workflow songyb111-gachon/codex-auto-resume-windows/.github/workflows/release.yml `
+   gh attestation verify .\AgentAutoResume-vX.Y.Z-win-x64.zip `
+       --repo ZhangShuo-Master/Agent-auto-resume-windows `
+       --signer-workflow ZhangShuo-Master/Agent-auto-resume-windows/.github/workflows/release.yml `
        --source-ref refs/tags/vX.Y.Z
    ```
 
@@ -157,16 +157,16 @@ Do not extract anything yet. In PowerShell, in the folder you saved them to:
    ```powershell
    py -3 -m venv .\sigstore-venv
    .\sigstore-venv\Scripts\python.exe -m pip install sigstore
-   $digest = (Get-FileHash .\CodexAutoResume-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash.ToLower()
-   $url = "https://api.github.com/repos/songyb111-gachon/codex-auto-resume-windows/attestations/sha256:$digest"
+   $digest = (Get-FileHash .\AgentAutoResume-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash.ToLower()
+   $url = "https://api.github.com/repos/ZhangShuo-Master/Agent-auto-resume-windows/attestations/sha256:$digest"
    (Invoke-WebRequest $url -UseBasicParsing).Content |
        ConvertFrom-Json | ForEach-Object { $_.attestations[0].bundle } |
        ConvertTo-Json -Depth 40 | Set-Content bundle.sigstore.json -Encoding utf8
    .\sigstore-venv\Scripts\python.exe -m sigstore verify identity `
        --bundle bundle.sigstore.json `
-       --cert-identity "https://github.com/songyb111-gachon/codex-auto-resume-windows/.github/workflows/release.yml@refs/tags/vX.Y.Z" `
+       --cert-identity "https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/.github/workflows/release.yml@refs/tags/vX.Y.Z" `
        --cert-oidc-issuer "https://token.actions.githubusercontent.com" `
-       .\CodexAutoResume-vX.Y.Z-win-x64.zip
+       .\AgentAutoResume-vX.Y.Z-win-x64.zip
    ```
 
    This is the same question `gh attestation verify` asks, by a different road: the
@@ -352,12 +352,12 @@ of its bytes, and an existing working tree may have been checked out under diffe
 settings (see [below](#how-the-build-is-made-reproducible)).
 
 ```powershell
-git clone --branch vX.Y.Z --depth 1 https://github.com/songyb111-gachon/codex-auto-resume-windows.git
-cd codex-auto-resume-windows
+git clone --branch vX.Y.Z --depth 1 https://github.com/ZhangShuo-Master/Agent-auto-resume-windows.git
+cd agent-auto-resume-windows
 git rev-parse HEAD
 powershell -ExecutionPolicy Bypass -File build/make_gui.ps1
 python build/make_release.py
-Get-Content .\build\dist\CodexAutoResume-vX.Y.Z-win-x64.zip.sha256
+Get-Content .\build\dist\AgentAutoResume-vX.Y.Z-win-x64.zip.sha256
 ```
 
 `git rev-parse HEAD` prints the commit you built; it should be the commit the attestation
@@ -370,7 +370,7 @@ compare as above:
 ```powershell
 powershell -ExecutionPolicy Bypass -File build/make_gui.ps1 -Edition advanced
 python build/make_release.py --edition advanced
-Get-Content .\build\dist\CodexAutoResume-Advanced-vX.Y.Z-win-x64.zip.sha256
+Get-Content .\build\dist\AgentAutoResume-Advanced-vX.Y.Z-win-x64.zip.sha256
 python build/edition_audit.py
 ```
 
@@ -381,7 +381,7 @@ and that every standard entry is in the advanced archive unchanged. It rebuilds 
 edition to do so, so it needs what a release build needs.
 
 For a release that publishes setup programs, `build/make_release.py` also writes
-`CodexAutoResume-Setup-vX.Y.Z.exe` beside the archive, compiled around it, with its own `.sha256`;
+`AgentAutoResume-Setup-vX.Y.Z.exe` beside the archive, compiled around it, with its own `.sha256`;
 that should match the published one too. To check a published setup program against a published
 archive instead, put both, with the setup program's `.sha256`, in `build\dist` and run
 `python build/make_setup.py --check`: it reads the archive out of the setup program and compares it
@@ -472,9 +472,9 @@ tampering:
           }
       } finally { $archive.Dispose() }
   }
-  $published = "$HOME\Downloads\CodexAutoResume-vX.Y.Z-win-x64.zip"   # where you saved it
+  $published = "$HOME\Downloads\AgentAutoResume-vX.Y.Z-win-x64.zip"   # where you saved it
   Compare-Object (Get-ZipDigests $published) `
-                 (Get-ZipDigests .\build\dist\CodexAutoResume-vX.Y.Z-win-x64.zip) -Property Name, SHA256
+                 (Get-ZipDigests .\build\dist\AgentAutoResume-vX.Y.Z-win-x64.zip) -Property Name, SHA256
   ```
 
   For a tag built reproducibly, the Python, PowerShell and batch files in the archive are
@@ -492,9 +492,9 @@ Python Software Foundation's, and Microsoft's on the two Visual C++ runtime DLLs
 - **The process that starts at sign-in is the signed interpreter.** For an installation from
   the release archive with sign-in start on, Windows starts its bundled `pythonw.exe`. The
   Python code it runs is this project's own and is not signed.
-- **What is not signed:** the settings window `CodexAutoResumeSettings.exe`, the MCP launcher
-  `codex-auto-resume-mcp.exe` that Codex starts for the plugin's tools and panel, the setup
-  programs `CodexAutoResume-Setup-vX.Y.Z.exe` and `CodexAutoResume-Advanced-Setup-vX.Y.Z.exe`,
+- **What is not signed:** the settings window `AgentAutoResumeSettings.exe`, the MCP launcher
+  `agent-auto-resume-mcp.exe` that Codex starts for the plugin's tools and panel, the setup
+  programs `AgentAutoResume-Setup-vX.Y.Z.exe` and `AgentAutoResume-Advanced-Setup-vX.Y.Z.exe`,
   `Install.cmd` and `Uninstall.cmd`, and the
   project's scripts. A `.cmd` file cannot carry an
   Authenticode signature at all.
@@ -527,12 +527,12 @@ If either one blocks you, please open an issue naming the file and the message.
 ## What is not verified
 
 - **Two other releases carry v0.6.6's archive name.**
-  [`v0.6.6-alpha`](https://github.com/songyb111-gachon/codex-auto-resume-windows/releases/tag/v0.6.6-alpha)
+  [`v0.6.6-alpha`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/releases/tag/v0.6.6-alpha)
   is the candidate v0.6.6 was first cut from, published and then set aside, and
-  [`v0.6.6-beta`](https://github.com/songyb111-gachon/codex-auto-resume-windows/releases/tag/v0.6.6-beta)
+  [`v0.6.6-beta`](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/releases/tag/v0.6.6-beta)
   is the build first announced as v0.6.6, before the panel had a theme of its own. Both were kept
   rather than deleted, and renaming a tag did not rename the file already attached to it, so each
-  archive is also called `CodexAutoResume-v0.6.6-win-x64.zip`. Same name, different bytes,
+  archive is also called `AgentAutoResume-v0.6.6-win-x64.zip`. Same name, different bytes,
   different digests. Step 3 compares against the digest pinned for `0.6.6` in
   `scripts/release.json`, which is the release published at the tag `v0.6.6` and neither of those -
   so a download taken from either pre-release's page fails the comparison, which is the comparison

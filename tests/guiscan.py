@@ -32,7 +32,7 @@ MANIFEST = GUI / "window.sources"
 
 # Built by the same script from its own single source, and not part of the window: the MCP launcher, and (v0.6.19)
 # the advanced edition's Stop hook launcher, its twin, built only into that edition (build/make_gui.ps1 -Edition advanced).
-SEPARATE = ("gui/McpLauncher.cs", "gui/HookLauncher.cs")
+SEPARATE = ("gui/McpLauncher.cs", "gui/HookLauncher.cs", "gui/ProductIdentity.cs")
 
 # The groups `gui/window.sources` divides the compile list into, and what each one means:
 #

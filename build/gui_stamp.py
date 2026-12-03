@@ -28,7 +28,7 @@ from pathlib import Path
 import sys
 
 STAMP_SUFFIX = ".stamp"
-LAUNCHER_SOURCES = ("gui/McpLauncher.cs", "gui/RuntimeChoice.cs")
+LAUNCHER_SOURCES = ("gui/McpLauncher.cs", "gui/RuntimeChoice.cs", "gui/ProductIdentity.cs")
 # Fixed inputs of every executable: the manifest and icon compiled into the window (the icon into
 # the launcher too), and the two scripts that decide the bytes.
 BUILD_SCRIPTS = ("build/make_gui.ps1", "build/normalize_pe.py")

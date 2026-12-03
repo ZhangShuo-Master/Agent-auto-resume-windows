@@ -1,6 +1,6 @@
 # Upstream Project Summary: `codex-auto-resume-windows`
 
-- **Repository**: `https://github.com/songyb111-gachon/codex-auto-resume-windows`
+- **Repository**: `songyb111-gachon/codex-auto-resume-windows`
 - **Inspected Version / Commit**: `v0.6.26` (`b919fb759`, `2026-11-28`)
 - **Platform**: Windows (`Python 3.13+` standard library backend + `.NET Framework 4` C# 5 WinForms GUI/launcher)
 

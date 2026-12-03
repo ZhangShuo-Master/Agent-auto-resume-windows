@@ -186,7 +186,7 @@ class StampedBuildTests(unittest.TestCase):
             "advanced/gui/window.sources": "advanced/gui/Overlay.cs\n",
             "gui/A.cs": "class A {}", "gui/B.cs": "class B {}", "advanced/gui/Overlay.cs": "class O {}",
             "gui/app.manifest": "<manifest/>", "gui/McpLauncher.cs": "class L {}",
-            "gui/RuntimeChoice.cs": "class R {}", "assets/agent-auto-resume.ico": "icon",
+            "gui/ProductIdentity.cs": "class I {}", "gui/RuntimeChoice.cs": "class R {}", "assets/agent-auto-resume.ico": "icon",
             "build/make_gui.ps1": "script", "build/normalize_pe.py": "normalize",
         }
         for name, text in files.items():

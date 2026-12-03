@@ -224,11 +224,15 @@ class LauncherCacheRaceTests(unittest.TestCase):
             for name in ("src/auto_resume.py", "src/codex_auto_resume/cli.py"):
                 (copy / name).parent.mkdir(parents=True, exist_ok=True)
                 (copy / name).write_text("", encoding="utf-8")
+            (copy / ".codex-plugin").mkdir()
+            (copy / ".codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}')
             os.utime(copy, (stamp, stamp))
         self.recorded = self.scratch / "recorded"
         for name in ("src/auto_resume.py", "src/codex_auto_resume/cli.py"):
             (self.recorded / name).parent.mkdir(parents=True, exist_ok=True)
             (self.recorded / name).write_text("", encoding="utf-8")
+        (self.recorded / ".codex-plugin").mkdir()
+        (self.recorded / ".codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}')
         patcher = mock.patch.dict(os.environ, {"CODEX_HOME": str(self.scratch / "codex")})
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -237,12 +241,14 @@ class LauncherCacheRaceTests(unittest.TestCase):
 
     def _removing(self, *gone: Path):
         """_usable as it is, and once the listing has seen every copy, the named ones removed."""
-        usable, seen = self.launcher._usable, []
+        usable, waiting = self.launcher._usable, {self.old, self.new}
 
         def listing(root):
             result = usable(root)
-            seen.append(root)
-            if len(seen) == 2 + 1:  # home/app, then the two cached copies
+            if root not in waiting:
+                return result
+            waiting.remove(root)
+            if not waiting:
                 for copy in gone:
                     shutil.rmtree(copy)
             return result

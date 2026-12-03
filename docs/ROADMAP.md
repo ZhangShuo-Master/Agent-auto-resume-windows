@@ -621,7 +621,7 @@ for both editions, and the final added an urgent fix.
   passed its checks. It offers pre-releases as it offers releases, older and newer, since the owner
   amended I12 for it on 2026-10-03.
 - **A power action once a usage limit's recoveries are done**
-  ([discussion #22](https://github.com/songyb111-gachon/codex-auto-resume-windows/discussions/22)):
+  (discussion #22 (upstream discussions 22)):
   sleep, hibernate or shut down the PC once every recovery waiting for a usage limit to reset has
   ended - never while a recovery of a temporary error waits or runs, or while a turn runs or input is
   queued in those conversations. A person arms it, for the next batch or always, and a grace period
@@ -750,7 +750,7 @@ the web's steps without it. The project's check takes a report the product wrote
 
 ## v0.6.15 — Conversations ChatGPT hands over, and the ones Codex labels not at all, are recovered ✅
 
-A fix alone, on v0.6.14 ([#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27),
+A fix alone, on v0.6.14 (upstream #27,
 2026-10-13). Detection took up only conversations Codex labels `user`: a conversation ChatGPT hands
 over to the Codex app (`chatgpt_handoff`) and the many Codex labels not at all were left alone without
 a word and never recovered. The owner had it published as this final so that every v0.6.14 is
@@ -806,10 +806,10 @@ deleted when the recovery ends without a send. Adding them starts, speeds and sk
 own message when a limit resets* stays as it is.
 
 Also in v0.6.16-beta.3: in both editions, a conversation whose turns Codex records under another id is followed
-there ([#30](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/30)); in the advanced edition,
+there (upstream #30); in the advanced edition,
 the first of the usage capabilities - a usage meter, a wrap-up near a limit that asks each running turn to
 finish its step, and a pause that holds our continuations until the reset
-([#29](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/29)). The
+(upstream #29). The
 [changelog](CHANGELOG.md) has the rest.
 
 ### v0.6.16-beta.4 ✅ — A route of its own, and other kinds of session
@@ -867,7 +867,7 @@ Also in the final, and what the owner asked for as the beta line went on:
   README too, which is short now and shows the Dashboard in motion,
 - **Rescan and reconcile** on the Pending page, in both editions, reported by
   [@weng-wen-jun](https://github.com/weng-wen-jun) in
-  [#39](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/39): it reads every waiting
+  upstream #39: it reads every waiting
   recovery again and retires a wait only on positive proof that newer work in that conversation superseded
   it; it sends nothing, writes nothing to Codex's files and resets no budget,
 - **switches on the Advanced features page** for every on/off choice, with Wrap up near a limit and Stop
@@ -888,7 +888,7 @@ Also in the final, and what the owner asked for as the beta line went on:
 
 A final on v0.6.16, with no pre-release of its own. It began on the owner's decision of 2026-10-19 as a quick hotfix, and
 the owner then put all ten findings of the capability-pair audit
-([#42](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/42) to [#47](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/47)) into it. What this roadmap planned as v0.6.17 -
+(upstream #42 to upstream #47) into it. What this roadmap planned as v0.6.17 -
 stage 5 and the chat inside the Dashboard, begun with a pre-release - was v0.6.18 from here, and is v0.6.19 since
 2026-10-21 (v0.6.20 for what v0.6.19 left, since 2026-10-26), and every release after it moved one on.
 
@@ -900,26 +900,26 @@ In both editions:
   the Dashboard refuses Repair, updates and Install another version and says why.
 - **An update made inside the Dashboard keeps the uninstaller again**, so the install gets its Settings > Apps and
   winget entry back, and the update to v0.6.17 itself repairs an install that lost it
-  ([#43](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/43)).
+  (upstream #43).
 - **Check for updates and Install another version say when pre-releases could not be checked**, and name a
   GitHub rate limit with its reset time, reported by [@Kdevaulo](https://github.com/Kdevaulo) in
-  [#41](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/41).
+  upstream #41.
 
 In the advanced edition:
 
 - the queue for a conversation you open and the continuation with no marker apply to the same message, and a
   continuation for a conversation another Codex session holds goes to that session
-  ([#42](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/42)),
+  (upstream #42),
 - a reset credit spent for the window the usage pause holds lifts the pause
-  ([#44](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/44)), and the hourly number counts sends, not features
-  ([#45](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/45)),
+  (upstream #44), and the hourly number counts sends, not features
+  (upstream #45),
 - Continue with no words never takes or loses the message you wrote for this time
-  ([#46](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/46)),
+  (upstream #46),
 - the other pairs that kept each other from working - the goal continuation beside other sessions and beside the
   queue for open, usage-limited conversations only for the queue for open, Continue with no words beside the
   continuation with no marker, several conversations at once beside it, and a person's Send now beside an early
   look - each settled, with the journal naming the capability one stood aside for
-  ([#47](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/47)),
+  (upstream #47),
 - groundwork moved here from the pre-release that was to begin the last stage: the options table checks names in
   code only, and the stored state says the oldest version that reads it safely.
 
@@ -997,14 +997,14 @@ format of the whole stage (state version 8, readable from 7), the chat inside th
 an unexpected stop and the wake for a reset; and, in both editions, the compatibility report from this PC. It is
 published as a pre-release while the rest is built.
 
-It also carries the rework of Pending that [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50) asked for: in the advanced edition, a Scheduled tab beside
+It also carries the rework of Pending that upstream #50 asked for: in the advanced edition, a Scheduled tab beside
 Recoveries with an editor, Delete completed and, for each message, whether it waits for a running turn; opening a
 waiting conversation in Codex, built and hidden until measurement MOPEN passes; and, in both editions, a double-click
 on a Pending row that opens its menu.
 
 ### v0.6.19-beta.2 ✅ — Retry now checks usage (a pre-release)
 
-The follow-up to [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50). In both editions, a
+The follow-up to upstream #50. In both editions, a
 person's *Retry now* on a recovery that waits for a usage reset has the watcher read Codex's usage once, and the recovery
 goes on, through every check, only if Codex says the limit lifted; the row says when it checked, what it read and
 whether the recovery was continued, and the owner amended standard A12 for it on 2026-10-24 (the real reset is the newest
@@ -1041,7 +1041,7 @@ daemon of the same Codex home, with the product's privacy overrides kept, where 
 queue with the overrides there, so every recovery stayed unconfirmed - measured on this PC on 2026-10-26 with codex-cli
 0.164.0, and a queue answer with no receipt is logged in fixed words and never sent again (both sent by
 [@Kdevaulo](https://github.com/Kdevaulo),
-[#53](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/53)); and a scroll bar's groove is a step
+upstream #53); and a scroll bar's groove is a step
 deeper than wherever it stands, the pictures drawing the soft bar beside a list. In the advanced edition: M2b, a goal on
 a conversation the app holds continued by a queued turn, measured again on codex-cli 0.164.0-alpha.11.1.
 
@@ -1088,15 +1088,15 @@ Codex, and one that fails narrows the route, or becomes a warning the person con
 ### v0.6.20-beta ✅ — Two small things the issues asked for (a pre-release)
 
 The owner asked on 2026-10-28 for a quick pre-release with two small parts, ahead of the rest:
-[#54](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/54), in both editions - a conversation an agent made is taken up as the person's own when the failed
+upstream #54, in both editions - a conversation an agent made is taken up as the person's own when the failed
 turn was started from the input box (Codex records it as `turn_attribution.turn_trigger` = `composer`, measured on
 codex-cli 0.164), and only then; and, in the advanced edition, *Find a conversation...* beside the conversation pickers,
-the searchable list of a person's own conversations that [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50) asked for. #50's image attachments, steer send mode and
+the searchable list of a person's own conversations that upstream #50 asked for. #50's image attachments, steer send mode and
 follow-through view stay with the rest of v0.6.20.
 
 ### v0.6.20-beta.2 ✅ — The tray reuses the open window, status lights for work in progress, lists on cards (a pre-release)
 
-[#55](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/55)'s window reuse from the notification area (both editions); the status light's first slices of the owner's
+upstream #55's window reuse from the notification area (both editions); the status light's first slices of the owner's
 audit of 2026-10-26 (an action in progress, a chat message on its way); every dialog's list on History's card; the design help line
 naming the neumorphic design; and, in the advanced edition, a click on a notice opening Codex in place of the Open Codex button.
 
@@ -1164,7 +1164,7 @@ Codex's own retry settings and the continuation inside the turn stay hidden; and
 
 ## v0.6.21 — Recoveries when the Codex app runs its engine from its own package ✅
 
-A hotfix final for [#58](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/58), in both editions, and nothing else. On a PC where the Codex app runs its engine
+A hotfix final for upstream #58, in both editions, and nothing else. On a PC where the Codex app runs its engine
 from its own package instead of `%LOCALAPPDATA%\OpenAI\Codex\bin`, every recovery waited, saying the app was not running, with all
 compatibility checks passing; an engine now counts as official in that folder or when it carries OpenAI's valid signature, which
 Windows checks on this PC with no network (see the changelog). On 2026-11-04 the owner chose to release it as v0.6.21 and to move what
@@ -1175,7 +1175,7 @@ and the final Python audit v0.6.23, the Rust core v0.6.24 and its audit v0.6.25.
 
 ## v0.6.22 — The loopback API and remote control ✅
 
-On 2026-11-04 the owner chose a hotfix final for [#58](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/58) as v0.6.21, and this version, which had been planned as v0.6.21,
+On 2026-11-04 the owner chose a hotfix final for upstream #58 as v0.6.21, and this version, which had been planned as v0.6.21,
 became v0.6.22, every later release one on again. The next paragraph keeps the numbers of 2026-10-31 and 2026-11-02, as they were then.
 
 On 2026-10-31 the owner moved two things into a version of their own, and the final Python audit, as it was, to v0.6.22 with every later
@@ -1187,7 +1187,7 @@ every capability here is the advanced edition's alone, off until a person turns 
 
 The first pre-release of v0.6.22, under the plan the owner confirmed on 2026-11-05 (the plan for v0.6.22 to v0.6.25, in stages). In both
 editions: when the app is open and its server cannot be matched, a recovery says so plainly and the compatibility check covers it
-([#58](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/58)'s follow-up); the setup window's Desktop shortcut box, off by default, which Repair and updates keep and uninstall removes; a
+(upstream #58's follow-up); the setup window's Desktop shortcut box, off by default, which Repair and updates keep and uninstall removes; a
 change to the standard edition keeps the saved sign-ins unused and offers a box, off by default, to delete them; the core audit's
 fixes and the installer audit's thirteen; the Dashboard's bridge answering while a one-shot fallback runs. In the advanced edition:
 the automatic account switch, offered now that its two measurements passed, with a statement that quotes OpenAI's Terms of Use and a
@@ -1203,7 +1203,7 @@ Finish page, where a tick makes the shortcut and clearing it removes ours. In th
 the loopback API and its web view on 127.0.0.1, with the actions to pause and cancel and the choice to answer on the local network; remote
 control over Telegram, with the continue-and-lift-a-pause choice; a read-only view of other PCs through a folder the person syncs, which
 may be a network share; and a goal continuation that answers a usage-limit reset the watcher verified no longer counting toward its
-ceiling for one conversation ([#59](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/59)). Everything planned for
+ceiling for one conversation (upstream #59). Everything planned for
 v0.6.22 is now in a pre-release, and the final follows.
 
 ### v0.6.22 ✅ — The final: what came after the second pre-release
@@ -1316,7 +1316,7 @@ and the popup's menu for a waiting task offers what the Dashboard's Pending menu
 and *Remove words for this time*, the writing ones opening the Dashboard on its Pending page with that task's own dialog. On 2026-11-11 the owner decided to release v0.6.23 at that point and to do the second
 round of audits in the next version, so the numbers after it moved on: the Rust core is v0.6.25 and its audit v0.6.26. On 2026-11-12 the owner decided that v0.6.23 carries the whole
 second round of audits, over the finished code of both editions, and that v0.6.24 is a third round that checks everything again; the numbers after it stand. On 2026-11-18 the owner made the third round a release of its own, v0.6.25, and moved the
-Rust core on to v0.6.26 and its audit to v0.6.27, so the numbers in the sentences above are those of their dates. On 2026-11-21 the owner made v0.6.25 a hotfix final for [#67](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/67) and moved the third round on to v0.6.26 and the Rust core to v0.6.27: v0.6.26 is the last Python release, and the Rust core is v0.6.27.
+Rust core on to v0.6.26 and its audit to v0.6.27, so the numbers in the sentences above are those of their dates. On 2026-11-21 the owner made v0.6.25 a hotfix final for upstream #67 and moved the third round on to v0.6.26 and the Rust core to v0.6.27: v0.6.26 is the last Python release, and the Rust core is v0.6.27.
 
 
 ---
@@ -1358,7 +1358,7 @@ On 2026-11-18 the owner moved two items from this release to the next one, v0.6.
 
 ## v0.6.25 — Recoveries on Codex 26.1117 ✅
 
-A hotfix final for [#67](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/67), in both editions, and nothing else. Codex desktop 26.1117 starts the app's `codex.exe app-server` under one of the app's own helper processes instead of directly under the app, so the watcher paired the app's other `codex.exe` and every recovery waited, saying the conversation was open in another Codex session; a `codex.exe` now counts as the app's when every process between it and the app is one of the app package's own (see the changelog). On 2026-11-21 the owner chose to release it as v0.6.25 and to move what had been planned as v0.6.25 one on, every later release with it: the third round of audits and the review of what moves from the advanced edition to the standard one are v0.6.26, the Rust core v0.6.27 and its audit v0.6.28.
+A hotfix final for upstream #67, in both editions, and nothing else. Codex desktop 26.1117 starts the app's `codex.exe app-server` under one of the app's own helper processes instead of directly under the app, so the watcher paired the app's other `codex.exe` and every recovery waited, saying the conversation was open in another Codex session; a `codex.exe` now counts as the app's when every process between it and the app is one of the app package's own (see the changelog). On 2026-11-21 the owner chose to release it as v0.6.25 and to move what had been planned as v0.6.25 one on, every later release with it: the third round of audits and the review of what moves from the advanced edition to the standard one are v0.6.26, the Rust core v0.6.27 and its audit v0.6.28.
 
 ---
 

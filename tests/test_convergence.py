@@ -67,6 +67,8 @@ def make_home(tmp: Path, runtime: bool = True, app: bool = True) -> Path:
         package.mkdir(parents=True, exist_ok=True)
         (package / "cli.py").write_text("", encoding="utf-8")
         (home / "app" / "src" / "auto_resume.py").write_text("", encoding="utf-8")
+        (home / "app" / ".codex-plugin").mkdir(exist_ok=True)
+        (home / "app" / ".codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}')
     home.mkdir(parents=True, exist_ok=True)
     return home
 
@@ -187,6 +189,8 @@ class EngineResolutionTests(unittest.TestCase):
         (version / "src" / "codex_auto_resume").mkdir(parents=True)
         (version / "src" / "codex_auto_resume" / "cli.py").write_text("", encoding="utf-8")
         (version / "src" / "auto_resume.py").write_text("", encoding="utf-8")
+        (version / ".codex-plugin").mkdir(exist_ok=True)
+        (version / ".codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}')
         return version
 
     def setUp(self):
@@ -194,6 +198,22 @@ class EngineResolutionTests(unittest.TestCase):
 
     def tearDown(self):
         watcher_launcher.codex_home = self._codex_home
+
+    def test_wrong_product_refused_for_home_cache_and_recorded_checkout(self):
+        with tempfile.TemporaryDirectory() as name:
+            tmp = Path(name)
+            home = make_home(tmp)
+            cache = self.cache(tmp)
+            watcher_launcher.codex_home = lambda: tmp / ".codex"
+            record = {"home": str(home), "mode": "plugin", "plugin_name": "agent-auto-resume",
+                      "plugin_root": str(cache)}
+            for bad in ('{"name":"codex-auto-resume"}', '{"interface":{"name":"agent-auto-resume"}}', '{', '[]'):
+                (home / "app/.codex-plugin/plugin.json").write_text(bad)
+                self.assertIsNone(watcher_launcher.resolve_plugin_root(record))
+                (cache / ".codex-plugin/plugin.json").write_text(bad)
+                absent = dict(record, home=str(tmp / "absent"))
+                self.assertIsNone(watcher_launcher.resolve_plugin_root(absent))
+                self.assertIsNone(watcher_launcher.resolve_plugin_root(dict(absent, mode="local")))
 
     def test_the_installed_application_beats_a_newer_plugin_cache_copy(self):
         with tempfile.TemporaryDirectory() as name:

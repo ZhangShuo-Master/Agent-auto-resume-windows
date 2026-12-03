@@ -6,7 +6,7 @@
 
 **Kind:** Bug fixes · Feature changes · Design changes · Performance · Languages · Under the hood
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.25...v0.6.26)
+Upstream comparison `v0.6.25...v0.6.26`
 
 **From v0.6.25, an ordinary update.** It is the latest release, for both editions, so v0.6.25's *Check for updates* offers it in the edition
 you have, an installation of v0.6.26-beta or v0.6.26-beta.2 is offered it the same way, and the plugin in Codex installs it too. It follows
@@ -47,7 +47,7 @@ continuation's words with its doubt, so v0.6.25 starts nothing beside the messag
 - **The self-check's unknown error code shows how many failures of that code came in the last day**, not how many of any unknown code.
 - **An update of Codex no longer pairs the wrong server.** The app's server is taken by its role: a reused parent id, a helper of
   another name, a lone wrong candidate, or a terminal whose ended shell's id a helper was given no longer pairs (this continues the fix
-  of [#67](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/67), reported by
+  of upstream #67, reported by
   [@a115599663322](https://github.com/a115599663322)). An app main renamed `Codex.exe` is still the app's main, while the package's own
   engine below it still is not. An app that stays "starting" for ten minutes now reads as a layout this version has not been tested on.
   The watcher keeps the layout and its last good pairing across an update, and a usage meter that read nothing says why - the app
@@ -65,12 +65,12 @@ continuation's words with its doubt, so v0.6.25 starts nothing beside the messag
   from the Store, `%LOCALAPPDATA%\OpenAI\Codex\bin` does not exist, and setup stopped with "The ChatGPT/Codex desktop app was not
   found.". It now asks Windows for the one healthy Store registration of the official Codex package and takes the engine inside it only
   after the offline OpenAI signature check the watcher makes; the engine folder is still preferred where it exists (contributed by
-  [@Kdevaulo](https://github.com/Kdevaulo), [#69](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/69)).
+  [@Kdevaulo](https://github.com/Kdevaulo), upstream #69).
 - **A Codex home that has no history database yet is said to be not created yet, not broken.** Codex makes that database with the
   first conversation it saves, never at start, so a fresh installation has none. The health check said "local history : FAIL", the
   watcher logged that detection could not read every tick and lit the attention light, and Diagnostics said the home could not be
   read. Now each says the history is not created yet, while the home's state holds no conversation; one that holds a conversation and
-  has no history is still a failure (found on [#69](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/69)).
+  has no history is still a failure (found on upstream #69).
 - **The compatibility answer for the engine in the Codex app's own package holds while the app is closed.** The watcher keeps driving
   that engine after the app closes, but every reader - Diagnostics, the command line, the Codex panel and the edition's own reads -
   bound the watcher's report only to an engine in Codex's engine folder or one the app ran at that moment, so with the app closed every
@@ -230,7 +230,7 @@ continuation's words with its doubt, so v0.6.25 starts nothing beside the messag
 
 **Kind:** Bug fixes · Feature changes · Performance · Languages · Under the hood
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.26-beta...v0.6.26-beta.2)
+Upstream comparison `v0.6.26-beta...v0.6.26-beta.2`
 
 **A pre-release: the second of v0.6.26.** It is a GitHub pre-release, so `releases/latest` stays v0.6.25. An installation is offered it
 by *Check for updates* where pre-releases are offered - the check asks first and says it is tested less - and *Install another
@@ -317,7 +317,7 @@ continuation's words with its doubt, so v0.6.25 and v0.6.26-beta start nothing b
 
 **Kind:** Bug fixes · Feature changes · Design changes · Under the hood
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.25...v0.6.26-beta)
+Upstream comparison `v0.6.25...v0.6.26-beta`
 
 **A pre-release: the first of v0.6.26.** It is a GitHub pre-release, so `releases/latest` stays v0.6.25. An installation is offered it by
 *Check for updates* where pre-releases are offered - the check asks first and says it is tested less - and *Install another version...*
@@ -345,7 +345,7 @@ the last Codex layout it looked at - and `selfcheck.json` - its judgement of its
   its check, where before every record waited in silence.
 - **An update of Codex no longer pairs the wrong server.** The app's server is taken by its role: a reused parent id, a helper of
   another name, a lone wrong candidate, or a terminal whose ended shell's id a helper was given no longer pairs (this continues the fix
-  of [#67](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/67), reported by
+  of upstream #67, reported by
   [@a115599663322](https://github.com/a115599663322)). An app main renamed `Codex.exe` is still the app's main, while the package's own
   engine below it still is not. An app that stays "starting" for ten minutes now reads as a layout this version has not been tested on.
   The watcher keeps the layout and its last good pairing across an update, and a usage meter that read nothing says why - the app
@@ -450,7 +450,7 @@ the last Codex layout it looked at - and `selfcheck.json` - its judgement of its
 
 **Kind:** Bug fixes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.24...v0.6.25)
+Upstream comparison `v0.6.24...v0.6.25`
 
 **From v0.6.24, an ordinary update.** It is the latest release, for both editions, so v0.6.24's *Check for updates* offers it in
 the edition you have, and the plugin in Codex installs it too. It carries one fix and nothing else; what v0.6.24 left planned
@@ -460,7 +460,7 @@ own file are as v0.6.24 left them - so going back to v0.6.24 needs no care.
 ### Both editions
 
 - **Recoveries when the Codex app runs its server under its own helper process** (reported by
-  [@a115599663322](https://github.com/a115599663322), with the cause and a patch, [#67](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/67)).
+  [@a115599663322](https://github.com/a115599663322), with the cause and a patch, upstream #67).
   Codex desktop 26.1117 starts the app's `codex.exe app-server` under one of the app's own helper processes (a ChatGPT.exe of the
   same package) instead of directly under the app. The watcher looked for the app's server only among the app's direct children.
   It paired the app's other `codex.exe` (`exec-server`) instead, and took the real server, which holds the conversation, for
@@ -475,7 +475,7 @@ own file are as v0.6.24 left them - so going back to v0.6.24 needs no care.
 
 **Kind:** New design · Design changes · Feature changes · Performance · Bug fixes · Under the hood
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.23...v0.6.24)
+Upstream comparison `v0.6.23...v0.6.24`
 
 **From v0.6.23, an ordinary update.** It is the latest release, for both editions, so v0.6.23's *Check for updates* offers it in
 the edition you have, an installation of v0.6.24-beta or v0.6.24-beta.2 is offered it the same way, and the plugin in Codex
@@ -671,7 +671,7 @@ file where an update put it.
 - **No flicker where History and Settings first fill.** History's list showed a horizontal scroll bar for one frame the first time it
   filled, and Settings showed *Restore defaults* and *Save* greyed for one frame; both are gone.
 - **No encoded PowerShell command lines any more** (reported by [@cervinho](https://github.com/cervinho),
-  [#65](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/65)). Antivirus behaviour shields (Avast's
+  upstream #65). Antivirus behaviour shields (Avast's
   `IDP.HELU.PSE96`) blocked `powershell.exe` when the app raised a Windows notification or checked its Start menu shortcut,
   and when the setup program ran itself again outside another app's view, because each handed PowerShell its fixed script
   encoded on the command line. The notifications and the shortcut now pass the same fixed script as plain text, and the
@@ -696,7 +696,7 @@ file where an update put it.
   signed by OpenAI, is unsigned or unreadable, or fails the engine checks is still reported and the health check still ends with a
   problem for it, and an engine you named yourself is never second-guessed.
 - **A Desktop conversation forked from a `codex exec` run is recovered (new since beta.2)** (reported by
-  [@7Magicbunny](https://github.com/7Magicbunny), [#66](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/66)). A conversation a person forks from a `codex exec` run into the
+  [@7Magicbunny](https://github.com/7Magicbunny), upstream #66). A conversation a person forks from a `codex exec` run into the
   Codex app, and keeps working in there, is the app's: its record says so, but its first line keeps the exec run's
   origin, so the watcher said it was "not a desktop conversation of a person's own" and left its usage limits alone. Such a
   fork is now taken up in both editions, only where its first line names the run it was forked from; a standalone
@@ -759,7 +759,7 @@ file where an update put it.
 
 **Kind:** Design changes · Bug fixes · Feature changes
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.24-beta...v0.6.24-beta.2)
+Upstream comparison `v0.6.24-beta...v0.6.24-beta.2`
 
 **A pre-release: the second of v0.6.24.** It is a GitHub pre-release, so `releases/latest` stays v0.6.23. An installation is offered it
 by *Check for updates* where pre-releases are offered - the check asks first and says it is tested less - and *Install another
@@ -847,7 +847,7 @@ the previous version's `.old-` file where an update put it.
 
 **Kind:** New design · Design changes · Performance · Bug fixes · Feature changes
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.23...v0.6.24-beta)
+Upstream comparison `v0.6.23...v0.6.24-beta`
 
 **A pre-release: the first of v0.6.24.** It is a GitHub pre-release, so `releases/latest` stays v0.6.23. An installation is offered it
 by *Check for updates* where pre-releases are offered - the check asks first and says it is tested less - and *Install another
@@ -901,7 +901,7 @@ always had them, and leaves the previous version's `.old-` file where an update 
 - **No flicker where History and Settings first fill.** History's list showed a horizontal scroll bar for one frame the first time it
   filled, and Settings showed *Restore defaults* and *Save* greyed for one frame; both are gone.
 - **No encoded PowerShell command lines any more** (reported by [@cervinho](https://github.com/cervinho),
-  [#65](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/65)). Antivirus behaviour shields (Avast's
+  upstream #65). Antivirus behaviour shields (Avast's
   `IDP.HELU.PSE96`) blocked `powershell.exe` when the app raised a Windows notification or checked its Start menu shortcut,
   and when the setup program ran itself again outside another app's view, because each handed PowerShell its fixed script
   encoded on the command line. The notifications and the shortcut now pass the same fixed script as plain text, and the
@@ -924,7 +924,7 @@ always had them, and leaves the previous version's `.old-` file where an update 
 
 **Kind:** Performance · Design changes · Languages · New features · Feature changes · Bug fixes · Under the hood
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.22...v0.6.23)
+Upstream comparison `v0.6.22...v0.6.23`
 
 **From v0.6.22, an ordinary update.** It is the latest release, for both editions, so v0.6.22's *Check for updates* offers it in
 the edition you have, an installation of v0.6.23-beta or v0.6.23-beta.2 is offered it the same way, and the plugin in Codex
@@ -959,7 +959,7 @@ uses, or English where that version does not ship it - and *Same as the interfac
 ### Both editions
 
 - **Four more interface languages, twenty-two in all.** Persian (فارسی), from a pull request
-  ([@Amin-Tgz](https://github.com/Amin-Tgz), [#63](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/63)); Czech
+  ([@Amin-Tgz](https://github.com/Amin-Tgz), upstream #63); Czech
   (Čeština), Hungarian (Magyar) and Thai (ไทย). Persian is written right to left on every surface, as Arabic and Hebrew are, drawn in
   Segoe UI with its numbers in 0-9; Thai is drawn in Leelawadee UI, the face Windows sets Thai in. A Windows set to one of the four picks
   it on its own. The advanced edition's own words are in all four as well.
@@ -1022,7 +1022,7 @@ uses, or English where that version does not ship it - and *Same as the interfac
   5 a Codex version in any 7 days - keep their numbers.
 - **The compatibility data is sequence 13**, with seven more Codex builds up to codex-cli 0.167.0-alpha.3.2 (22 in all), published
   2026-11-09 and valid until 2027-02-07
-  ([#61](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/61)). Four of the builds are verified in ten capabilities;
+  (upstream #61). Four of the builds are verified in ten capabilities;
   codex-cli 0.163.0-alpha.11.1 and 0.166.0-alpha.6 are checked in two, and 0.167.0-alpha.3.2 in twelve, none verified.
 - **The code is ready for Python 3.15, and nothing you see changes on 3.14.** Every text call names its encoding, so it means the same on
   3.13, 3.14 and 3.15 - 3.15 reads UTF-8 where this kind of PC read cp949 - and a test finds a new call that does not; no Python file
@@ -1233,7 +1233,7 @@ uses, or English where that version does not ship it - and *Same as the interfac
 
 **Kind:** Languages · Performance · Feature changes
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.23-beta...v0.6.23-beta.2)
+Upstream comparison `v0.6.23-beta...v0.6.23-beta.2`
 
 **A pre-release: the second of v0.6.23.** It is a GitHub pre-release, so `releases/latest` stays v0.6.22. An installation is offered it
 by *Check for updates* where pre-releases are offered - the check asks first and says it is tested less - and *Install another
@@ -1249,7 +1249,7 @@ message.
 ### Both editions
 
 - **Four more interface languages, twenty-two in all.** Persian (فارسی), from a pull request
-  ([@Amin-Tgz](https://github.com/Amin-Tgz), [#63](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/63)); Czech
+  ([@Amin-Tgz](https://github.com/Amin-Tgz), upstream #63); Czech
   (Čeština), Hungarian (Magyar) and Thai (ไทย). Persian is written right to left on every surface, as Arabic and Hebrew are, drawn in
   Segoe UI with its numbers in 0-9; Thai is drawn in Leelawadee UI, the face Windows sets Thai in. A Windows set to one of the four picks
   it on its own. The advanced edition's own words are in all four as well.
@@ -1268,7 +1268,7 @@ message.
 
 **Kind:** Performance · Design changes · Feature changes · New features · Under the hood
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.22...v0.6.23-beta)
+Upstream comparison `v0.6.22...v0.6.23-beta`
 
 **A pre-release: the first of v0.6.23.** It is a GitHub pre-release, so `releases/latest` stays v0.6.22. An installation is offered it
 by *Check for updates* where pre-releases are offered - the check asks first and says it is tested less - and *Install another
@@ -1337,7 +1337,7 @@ earlier version leaves it be.
   5 a Codex version in any 7 days - keep their numbers.
 - **The compatibility data is sequence 13**, with seven more Codex builds up to codex-cli 0.167.0-alpha.3.2 (22 in all), published
   2026-11-09 and valid until 2027-02-07
-  ([#61](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/61)). Four of the builds are verified in ten capabilities;
+  (upstream #61). Four of the builds are verified in ten capabilities;
   codex-cli 0.163.0-alpha.11.1 and 0.166.0-alpha.6 are checked in two, and 0.167.0-alpha.3.2 in twelve, none verified.
 - **The code is ready for Python 3.15, and nothing you see changes on 3.14.** Every text call names its encoding, so it means the same on
   3.13, 3.14 and 3.15 - 3.15 reads UTF-8 where this kind of PC read cp949 - and a test finds a new call that does not; no Python file
@@ -1402,7 +1402,7 @@ earlier version leaves it be.
 
 **Kind:** New features · Bug fixes · Feature changes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.21...v0.6.22)
+Upstream comparison `v0.6.21...v0.6.22`
 
 **From v0.6.21, an ordinary update.** It is the latest release, for both editions, so v0.6.21's *Check for updates* offers it in
 the edition you have, an installation of v0.6.22-beta or v0.6.22-beta.2 is offered it the same way, and the plugin in Codex
@@ -1430,7 +1430,7 @@ A capability turned on with *Keep it on* is stored as a kept-on one, which versi
 ### Both editions
 
 - **A recovery says when the app is open and none of its servers could be matched** (reported by
-  [@Chen017](https://github.com/Chen017), [#58](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/58), the
+  [@Chen017](https://github.com/Chen017), upstream #58, the
   follow-up to v0.6.21's fix). Where pairing found no server, every recovery waited and the Dashboard said *The Codex app is not
   running* beside the open app. The watcher now keeps what each look found - matched, unmatched or closed - without a second process
   list or a new process, and says plainly that the app runs and no server could be matched, on every surface and in all 18
@@ -1465,7 +1465,7 @@ A capability turned on with *Keep it on* is stored as a kept-on one, which versi
   yet cached, left the engine not official until the watcher restarted. Those answers are now kept for a minute; OpenAI's signature,
   another signer, an unsigned file and a broken signature stay kept with the file, as v0.6.21 promised.
 - **The composer rule reads long rollouts.** A conversation an agent made and you took over
-  ([#54](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/54)) was read as the agent's again once its tool
+  (upstream #54) was read as the agent's again once its tool
   output passed 32 MiB. The file is now read from its last 32 MiB on, so it is still recovered.
 - **A send whose process list cannot be read waits a look.** The send took an unreadable list as no daemon, went without its remote
   route and, beside a running daemon, ended as *may have been sent*. It now waits and sends on the next look with the route the list
@@ -1652,7 +1652,7 @@ A capability turned on with *Keep it on* is stored as a kept-on one, which versi
 - Small fixes (new since beta.2): the chat card's *Turn it on first* shows in every language, and the examples the advanced page
   offers are offered only for the capabilities that page shows.
 - **A goal continuation at a reset the watcher verified no longer counts toward its ceiling for one conversation** (reported by
-  [@Kdevaulo](https://github.com/Kdevaulo), [#59](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/59)).
+  [@Kdevaulo](https://github.com/Kdevaulo), upstream #59).
   *Goal continuation* answers a goal paused by a usage limit; where the limit's recorded reset has passed and usage shows room before
   the send, the watcher has verified the reset, and that continuation is claimed against a day of its own - up to 24 in one
   conversation in 24 hours - with the watcher's own 15 minutes between sends, instead of counting toward the ceiling for one
@@ -1693,7 +1693,7 @@ A capability turned on with *Keep it on* is stored as a kept-on one, which versi
   to such an account brings that screen up in the app; whether a recovery goes on while it shows has not been measured.
 - **The advanced edition's compatibility data covers codex-cli 0.167.0-alpha.3.2** (new since beta.2). The data an installation
   fetches from the repository's main branch when asked now holds 46 results on five Codex versions, 36 of them for
-  0.167.0-alpha.3.2 (26 passed, 10 failed) ([#60](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/60)).
+  0.167.0-alpha.3.2 (26 passed, 10 failed) (upstream #60).
 
 ## v0.6.22-beta.2 — The Desktop shortcut box on the Finish page, and the advanced edition's loopback API with a web view, remote control from Telegram, a view of your other PCs and goal continuations that answer a verified reset
 
@@ -1701,7 +1701,7 @@ A capability turned on with *Keep it on* is stored as a kept-on one, which versi
 
 **Kind:** New features · Feature changes
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.22-beta...v0.6.22-beta.2)
+Upstream comparison `v0.6.22-beta...v0.6.22-beta.2`
 
 **A pre-release: the second of v0.6.22.** It is a GitHub pre-release, so `releases/latest` stays v0.6.21. An installation is offered it
 by *Check for updates* where pre-releases are offered - the check asks first and says it is tested less - and *Install another
@@ -1784,7 +1784,7 @@ conversation again in an earlier version, as every continuation did, and a watch
   file stays in the folder, so the other PCs show it greyed instead of it vanishing. Its statement says that whoever can read the
   folder, your sync service or the share's readers among them, sees this PC's name, its counts and its usage.
 - **A goal continuation at a reset the watcher verified no longer counts toward its ceiling for one conversation** (reported by
-  [@Kdevaulo](https://github.com/Kdevaulo), [#59](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/59)).
+  [@Kdevaulo](https://github.com/Kdevaulo), upstream #59).
   *Goal continuation* answers a goal paused by a usage limit; where the limit's recorded reset has passed and usage shows room before
   the send, the watcher has verified the reset, and that continuation is claimed against a day of its own - up to 24 in one
   conversation in 24 hours - with the watcher's own 15 minutes between sends, instead of counting toward the ceiling for one
@@ -1801,7 +1801,7 @@ conversation again in an earlier version, as every continuation did, and a watch
 
 **Kind:** New features · Bug fixes · Feature changes
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.21...v0.6.22-beta)
+Upstream comparison `v0.6.21...v0.6.22-beta`
 
 **A pre-release: the first of v0.6.22.** It is a GitHub pre-release, so `releases/latest` stays v0.6.21. An installation of v0.6.21
 is offered it by *Check for updates* where pre-releases are offered - the check asks first and says it is tested less - and
@@ -1821,7 +1821,7 @@ one more folder in the installation, the saved Codex accounts below, which an ea
 ### Both editions
 
 - **A recovery says when the app is open and none of its servers could be matched** (reported by
-  [@Chen017](https://github.com/Chen017), [#58](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/58), the
+  [@Chen017](https://github.com/Chen017), upstream #58, the
   follow-up to v0.6.21's fix). Where pairing found no server, every recovery waited and the Dashboard said *The Codex app is not
   running* beside the open app. The watcher now keeps what each look found - matched, unmatched or closed - without a second process
   list or a new process, and says plainly that the app runs and no server could be matched, on every surface and in all 18
@@ -1849,7 +1849,7 @@ one more folder in the installation, the saved Codex accounts below, which an ea
   yet cached, left the engine not official until the watcher restarted. Those answers are now kept for a minute; OpenAI's signature,
   another signer, an unsigned file and a broken signature stay kept with the file, as v0.6.21 promised.
 - **The composer rule reads long rollouts.** A conversation an agent made and you took over
-  ([#54](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/54)) was read as the agent's again once its tool
+  (upstream #54) was read as the agent's again once its tool
   output passed 32 MiB. The file is now read from its last 32 MiB on, so it is still recovered.
 - **A send whose process list cannot be read waits a look.** The send took an unreadable list as no daemon, went without its remote
   route and, beside a running daemon, ended as *may have been sent*. It now waits and sends on the next look with the route the list
@@ -1933,7 +1933,7 @@ one more folder in the installation, the saved Codex accounts below, which an ea
 
 **Kind:** Bug fixes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.20...v0.6.21)
+Upstream comparison `v0.6.20...v0.6.21`
 
 **From v0.6.20, an ordinary update.** It is the latest release, for both editions, so v0.6.20's *Check for updates* offers it in
 the edition you have, and the plugin in Codex installs it too. It carries one fix and nothing else; what v0.6.20 left planned
@@ -1943,7 +1943,7 @@ own file are as v0.6.20 left them - so going back to v0.6.20 needs no care.
 ### Both editions
 
 - **A recovery no longer waits when the Codex app runs its engine from its own package** (reported by
-  [@Chen017](https://github.com/Chen017), [#58](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/58)).
+  [@Chen017](https://github.com/Chen017), upstream #58).
   On a PC where the Codex app runs its engine from its own package instead of `%LOCALAPPDATA%\OpenAI\Codex\bin`, every recovery
   waited, saying the app was not running, with every compatibility check passing and nothing sent. An engine now counts as
   official in that folder, as before, or when it carries OpenAI's valid signature, which Windows checks on this PC with no
@@ -1957,7 +1957,7 @@ own file are as v0.6.20 left them - so going back to v0.6.20 needs no care.
 
 **Kind:** New features · Design changes · Languages · Bug fixes · Feature changes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.19...v0.6.20)
+Upstream comparison `v0.6.19...v0.6.20`
 
 **From v0.6.19, an ordinary update.** It is the latest release, for both editions, so v0.6.19's *Check for updates* offers it in
 the edition you have, an installation of one of the v0.6.20 pre-releases is offered it the same way, and the plugin in Codex
@@ -1982,7 +1982,7 @@ an older version brings the runtime that version was built with (3.14.9 for v0.6
 ### Both editions
 
 - **A conversation an agent made is recovered when you started the failed turn yourself** (reported by
-  [@kano0222](https://github.com/kano0222), [#54](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/54)).
+  [@kano0222](https://github.com/kano0222), upstream #54).
   Codex labels a conversation an agent opened as `agent_created_thread`, and both editions left every such conversation alone as
   Codex's own work - also when you had gone on using it from the input box, so a usage limit there was never recovered. Codex
   writes in a conversation's file how each turn was started; the watcher now reads that for the failed turn and takes the
@@ -1993,7 +1993,7 @@ an older version brings the runtime that version was built with (3.14.9 for v0.6
   *Recover every conversation but Codex's own* follows the same rule for these conversations.
 - **The notification area brings the open Dashboard forward** (reported by
   [@CuuuuteBrainGoo](https://github.com/CuuuuteBrainGoo),
-  [#55](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/55)). *Open Dashboard*, *Show what is waiting*, the
+  upstream #55). *Open Dashboard*, *Show what is waiting*, the
   popup's Dashboard button and a notification's Open each started another Dashboard window, because the window had no rule to keep
   to one. Now each asks the window already open for this installation to show that page and come to the front, and a new window
   starts only when none is open. Pause and Resume in the menu already acted without a window, and still do.
@@ -2108,7 +2108,7 @@ an older version brings the runtime that version was built with (3.14.9 for v0.6
   the capability stays as you left it. The words for a count, a choice after this turn and a reset's ask-first note say *failed*
   where the measurement failed, not *unmeasured*.
 - **Sleep, hibernate or shut down after tasks you pick** (new since beta.4; asked for in
-  [Discussion #57](https://github.com/songyb111-gachon/codex-auto-resume-windows/discussions/57) by
+  Discussion #57 (upstream discussions 57) by
   [@cervinho](https://github.com/cervinho)). The Advanced features page lists your own conversations whose turn is running now:
   pick one or more, choose what the PC does and how long the notice warns first, say whether a task that failed or was
   interrupted counts too, and the power action of Settings is armed once for them. It acts only when every task you picked
@@ -2153,13 +2153,13 @@ an older version brings the runtime that version was built with (3.14.9 for v0.6
   *Open Codex* button is gone. Cancel, *Open Dashboard* and the update notice's own button are as they were, and the Chat page's own
   choice of where a click goes still wins.
 - **Find a conversation...** (asked for by [@weng-wen-jun](https://github.com/weng-wen-jun),
-  [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)). Beside the conversation picker of a new scheduled
+  upstream #50). Beside the conversation picker of a new scheduled
   message and of the reset message form, a button opens a search over your own conversations of the Codex home the watcher drives,
   by name: newest first, at most 200, none archived and none you switched off for recovery, listed on the same card as every
   dialog's list. It reads a conversation's id and name and nothing it says. The one you choose goes into the picker and is offered
   there, after the ones Pending and History list, until the Dashboard closes. Saving a message to it asks for the same consent as
   before. The words are in all eighteen languages.
-- **The rest of [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)** (asked for by
+- **The rest of upstream #50** (asked for by
   [@weng-wen-jun](https://github.com/weng-wen-jun)):
   - **Pictures beside the words of a queued message.** The message editor takes up to four by paste, choice or drop and shows
     them as thumbnails, each with *Remove*. Each is checked by its bytes (PNG, JPEG, GIF or WebP, 5 MB at most) and kept as the
@@ -2202,7 +2202,7 @@ an older version brings the runtime that version was built with (3.14.9 for v0.6
 
 **Kind:** Under the hood · New features · Feature changes · Design changes
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.20-beta.3...v0.6.20-beta.4)
+Upstream comparison `v0.6.20-beta.3...v0.6.20-beta.4`
 
 **A pre-release: the fourth of v0.6.20.** It is a GitHub pre-release, so `releases/latest` stays v0.6.19. An installation of
 v0.6.20-beta, -beta.2 or -beta.3 is offered it by *Check for updates* where pre-releases are offered - the check asks first and
@@ -2260,7 +2260,7 @@ file of its own in the installation's config folder - its compatibility data, be
 
 **Kind:** New features · Design changes · Languages
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.20-beta.2...v0.6.20-beta.3)
+Upstream comparison `v0.6.20-beta.2...v0.6.20-beta.3`
 
 **A pre-release: the third of v0.6.20.** It is a GitHub pre-release, so `releases/latest` stays v0.6.19. An installation of
 v0.6.20-beta or -beta.2 is offered it by *Check for updates* where pre-releases are offered - the check asks first and says it
@@ -2324,7 +2324,7 @@ of them. If you chose Arabic or Hebrew, an earlier version reads the choice as E
 - **Continue inside the turn, through a Codex Stop hook, is built and hidden.** The hook's claim is shared with the watcher so that
   only one of them continues a stop, and its declaration stands in this product's plugin copies only while the capability is on. It
   waits, with no row, statement or switch, until three measurements on your Codex have passed; they are not made yet.
-- **The rest of [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)** (asked for by
+- **The rest of upstream #50** (asked for by
   [@weng-wen-jun](https://github.com/weng-wen-jun)):
   - **Pictures beside the words of a queued message.** The message editor takes up to four by paste, choice or drop and shows
     them as thumbnails, each with *Remove*. Each is checked by its bytes (PNG, JPEG, GIF or WebP, 5 MB at most) and kept as the
@@ -2351,7 +2351,7 @@ of them. If you chose Arabic or Hebrew, an earlier version reads the choice as E
 
 **Kind:** Design changes · Bug fixes · Feature changes
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.20-beta...v0.6.20-beta.2)
+Upstream comparison `v0.6.20-beta...v0.6.20-beta.2`
 
 **A pre-release: the second of v0.6.20.** It is a GitHub pre-release, so `releases/latest` stays v0.6.19. An installation of
 v0.6.20-beta is offered it by *Check for updates* where pre-releases are offered - the check asks first and says it is tested
@@ -2364,7 +2364,7 @@ edition's own file stays version 8. v0.6.20-beta and v0.6.19 use everything as t
 ### Both editions
 
 - **The notification area brings the open Dashboard forward** (reported by [@CuuuuteBrainGoo](https://github.com/CuuuuteBrainGoo),
-  [#55](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/55)). *Open Dashboard*, *Show what is waiting*, the popup's
+  upstream #55). *Open Dashboard*, *Show what is waiting*, the popup's
   Dashboard button and a notification's Open each started another Dashboard window, because the window had no rule to keep to one.
   Now each asks the window already open for this installation to show that page and come to the front, and a new window starts only
   when none is open. Pause and Resume in the menu already acted without a window, and still do.
@@ -2395,14 +2395,14 @@ edition's own file stays version 8. v0.6.20-beta and v0.6.19 use everything as t
 
 **Kind:** Bug fixes · New features
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.19...v0.6.20-beta)
+Upstream comparison `v0.6.19...v0.6.20-beta`
 
 **A pre-release: two small things asked for in issues, ahead of the rest of v0.6.20.** It is a GitHub pre-release, so
 `releases/latest` stays v0.6.19. An installation of v0.6.19 or earlier is offered it by *Check for updates* only where
 pre-releases are offered - the check asks first and says it is tested less - and *Install another version...* lists it.
 Both editions change in the first group; the second is the advanced edition's alone, and what it adds is off until you
 turn it on. Image attachments in scheduled messages, a direct steer send mode and a view that follows a scheduled
-message to its end, which [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50) also asked for, stay for a later pre-release of v0.6.20, with the rest of its roadmap.
+message to its end, which upstream #50 also asked for, stay for a later pre-release of v0.6.20, with the rest of its roadmap.
 
 **Going back.** Nothing stored changes: the watcher's state stays schema 5, the settings file gains no key, and the
 advanced edition's own file stays version 8. v0.6.19 uses everything as this pre-release leaves it.
@@ -2410,7 +2410,7 @@ advanced edition's own file stays version 8. v0.6.19 uses everything as this pre
 ### Both editions
 
 - **A conversation an agent made is recovered when you started the failed turn yourself** (reported by
-  [@kano0222](https://github.com/kano0222), [#54](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/54)). Codex labels a conversation an agent opened as
+  [@kano0222](https://github.com/kano0222), upstream #54). Codex labels a conversation an agent opened as
   `agent_created_thread`, and both editions left every such conversation alone as Codex's own work - also when you
   had gone on using it from the input box, so a usage limit there was never recovered. Codex writes in a conversation's
   file how each turn was started; the watcher now reads that for the failed turn and takes the conversation up as yours
@@ -2423,7 +2423,7 @@ advanced edition's own file stays version 8. v0.6.19 uses everything as this pre
 ### Advanced edition
 
 - **Find a conversation...** (asked for by [@weng-wen-jun](https://github.com/weng-wen-jun),
-  [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)). Beside the conversation picker of a new scheduled message and of the reset message
+  upstream #50). Beside the conversation picker of a new scheduled message and of the reset message
   form, a button opens a search over your own conversations of the Codex home the watcher drives, by name: newest
   first, at most 200, none archived and none you switched off for recovery. It reads a conversation's id and name and
   nothing it says. The one you choose goes into the picker and is offered there, after the ones Pending and History
@@ -2436,7 +2436,7 @@ advanced edition's own file stays version 8. v0.6.19 uses everything as this pre
 
 **Kind:** New features · Feature changes · Design changes · Bug fixes · Under the hood
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.18...v0.6.19)
+Upstream comparison `v0.6.18...v0.6.19`
 
 **From v0.6.18, an ordinary update.** It is the latest release, for both editions, so v0.6.18's *Check for updates* offers
 it in the edition you have, an installation of one of the v0.6.19 pre-releases is offered it the same way, and the plugin
@@ -2486,7 +2486,7 @@ older version's runtime.
   words are in all 18 languages.
 - **Retry now checks usage, on the row you choose.** This is the release's improvement to the standard edition, and it was
   suggested by [@weng-wen-jun](https://github.com/weng-wen-jun)
-  ([#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)). On a recovery that waits for a usage
+  (upstream #50). On a recovery that waits for a usage
   reset, a person's *Retry now* in the Dashboard now has the watcher read Codex's usage once, at its next look; a reading
   taken in the last 30 seconds answers the click, and nothing is read on a schedule. Only if Codex says that limit has
   lifted does the recovery go on - the newer reset replaces the one recorded and the recovery goes through every check as
@@ -2500,7 +2500,7 @@ older version's runtime.
   nothing, as before. Its words are in all 18 languages, and the guide says it. The owner amended standard A12 for it on
   2026-10-24: the real reset is the newest one Codex reports, read when a recovery is due or when a person asks for it.
 - **Rescan checks them all** (asked for by [@weng-wen-jun](https://github.com/weng-wen-jun),
-  [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)). *Rescan and reconcile* is now called
+  upstream #50). *Rescan and reconcile* is now called
   **Rescan** (in Korean, 다시 살펴보기), and after it looks at every waiting recovery by the watcher's own rules it also
   has the watcher read Codex's usage once for every recovery that waits for a usage reset - one reading for all of them,
   with Retry now's rules: one whose limit Codex says has lifted goes on through every check; still limited, unknown or a
@@ -2538,7 +2538,7 @@ older version's runtime.
   refusal from the start, an empty line above its buttons. It is now as tall as the range it says, and grows by a line
   only where a refused value's words need one.
 - **A recovery's continuation reaches Codex's managed daemon** (sent by [@Kdevaulo](https://github.com/Kdevaulo),
-  [#53](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/53)). Where Codex's managed app-server daemon
+  upstream #53). Where Codex's managed app-server daemon
   of the same Codex home runs, Codex refused `codex queue` when it carried the product's privacy overrides - it said it
   cannot queue through an embedded app server while a local app-server daemon is running, and to remove the overrides or
   use `--remote` - so every recovery sent then stayed unconfirmed. The continuation now goes to that daemon with
@@ -2547,7 +2547,7 @@ older version's runtime.
   codex-cli 0.164.0 (the standalone build): refused before, delivered exactly once after. With no daemon the route is the
   one it always was, and it has to be: the daemon's route with no daemon running loses the send.
 - **A queue answer with no receipt is logged in fixed words, and never sent again** (the same contribution, by
-  [@Kdevaulo](https://github.com/Kdevaulo), [#53](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/53)).
+  [@Kdevaulo](https://github.com/Kdevaulo), upstream #53).
   When `codex queue` ends without its one-line receipt, the log now says which of three things it was - a nonzero exit,
   with its code; an empty answer; an answer it does not recognise - in fixed words that never carry Codex's output or
   your text. The record is held as unconfirmed first and the log written after it, so a failure to log changes nothing,
@@ -2618,10 +2618,10 @@ older version's runtime.
   with the finished recoveries - it asks first, saying how many of each, deletes only the completed messages it shows
   that are unchanged since, and never touches a waiting, held, cancelled or failed message or anything of Codex's (asked
   for by [@weng-wen-jun](https://github.com/weng-wen-jun),
-  [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)).
+  upstream #50).
 - **Scheduled messages are written and edited from Pending** (asked for by
   [@weng-wen-jun](https://github.com/weng-wen-jun),
-  [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)). **Schedule...** opens the editor for a
+  upstream #50). **Schedule...** opens the editor for a
   message at a time or on a schedule, and **Edit...** opens it for a message still waiting; the rows show the
   conversation, where it stands, when it goes and what it does while a turn runs, never its words. The editor shows the
   words larger than the rest of the window and has **Save and return**: saved, it closes and the saved row is chosen;
@@ -2637,7 +2637,7 @@ older version's runtime.
   messages were on, you read the new statement once and turn them on again.
 - **Notice a usage limit that lifts early shows what it read** (suggested by
   [@weng-wen-jun](https://github.com/weng-wen-jun),
-  [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)). A Retry now or a Rescan reads usage at
+  upstream #50). A Retry now or a Rescan reads usage at
   once, and while this capability is on that reading counts as one of the two, five minutes apart, that must both say
   usage is available, so one click alone continues nothing; a reading is never taken within 30 seconds of the last, and a
   request older than the five minutes between two early looks is dropped. It never sends by itself - every other check
@@ -2667,7 +2667,7 @@ older version's runtime.
   With the Codex app holding the conversation and its goal paused, the probe set the goal active and queued one turn:
   that turn ran once, in its own turn, and the goal stayed active and went on counting after it. A measurement belongs to
   the engine it was made on, so the capability's record now names this one; the notes of
-  [@Kdevaulo](https://github.com/Kdevaulo)'s [#53](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/53)
+  [@Kdevaulo](https://github.com/Kdevaulo)'s upstream #53
   guided it.
 
 ### For developers
@@ -2714,7 +2714,7 @@ older version's runtime.
 
 **Kind:** Design changes · Under the hood
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.19-beta.3...v0.6.19-beta.4)
+Upstream comparison `v0.6.19-beta.3...v0.6.19-beta.4`
 
 **A pre-release: the fourth of v0.6.19.** It is a GitHub pre-release, so `releases/latest` stays v0.6.18. An installation of
 v0.6.18 or of an earlier v0.6.19 pre-release is offered it by *Check for updates* only where pre-releases are offered - the
@@ -2773,7 +2773,7 @@ so going back to v0.6.19-beta.3 brings back its layout and nothing else.
 
 **Kind:** New features · Feature changes · Under the hood
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.19-beta.2...v0.6.19-beta.3)
+Upstream comparison `v0.6.19-beta.2...v0.6.19-beta.3`
 
 **A pre-release: the third of v0.6.19.** It is a GitHub pre-release, so `releases/latest` stays v0.6.18. An installation of
 v0.6.18, v0.6.19-beta or v0.6.19-beta.2 is offered it by *Check for updates* only where pre-releases are offered - the
@@ -2802,7 +2802,7 @@ a Retry now or a Rescan writes for the early look while it is on - and no versio
   once more with it off. Running the engine from a source checkout now needs Python 3.13 or newer (3.12 is dropped); the
   guide, the contributing notes and the verification page say so, and the README's line with them.
 - **Retry now checks the row you choose; Rescan checks all of them** (both follow-ups to
-  [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50), asked for by
+  upstream #50, asked for by
   [@weng-wen-jun](https://github.com/weng-wen-jun)). v0.6.19-beta.2 made Retry now read usage once on a recovery that waits
   for a usage reset still ahead, but its button was greyed out exactly there; it is now offered on such a recovery, and
   its click reads usage as that entry says. It is still not offered while recovery is paused or switched off for that
@@ -2833,7 +2833,7 @@ a Retry now or a Rescan writes for the early look while it is on - and no versio
   delivered, and its one **Clear history** clears them with the finished recoveries - it asks first, saying how many of
   each, deletes only the completed messages it shows that are unchanged since, and never touches a waiting, held,
   cancelled or failed message or anything of Codex's (asked for by [@weng-wen-jun](https://github.com/weng-wen-jun),
-  [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)).
+  upstream #50).
 - **The early-reset line and its Check now are gone.** The line at the top of Pending and its two buttons, which
   v0.6.19-beta.2 added, are replaced by the readings above: a Retry now or a Rescan reads usage at once, and while *Notice
   a usage limit that lifts early* is on that reading counts as one of its two readings, five minutes apart; what it read
@@ -2872,7 +2872,7 @@ a Retry now or a Rescan writes for the early look while it is on - and no versio
 
 **Kind:** Feature changes · Under the hood
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.19-beta...v0.6.19-beta.2)
+Upstream comparison `v0.6.19-beta...v0.6.19-beta.2`
 
 **A pre-release: the second of v0.6.19, with the follow-up to issue #50.** It is a GitHub pre-release, so
 `releases/latest` stays v0.6.18. An installation of v0.6.18 or of v0.6.19-beta is offered it by *Check for updates*
@@ -2892,7 +2892,7 @@ going back to v0.6.19-beta, v0.6.18 or earlier loses nothing and shows nothing o
 ### Both editions
 
 - **Retry now checks usage.** This is the release's improvement to the standard edition, and it was suggested by
-  [@weng-wen-jun](https://github.com/weng-wen-jun) ([#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)).
+  [@weng-wen-jun](https://github.com/weng-wen-jun) (upstream #50).
   On a recovery that waits for a usage reset, a person's *Retry now* in the Dashboard now has the watcher read Codex's
   usage once, at its next look; a reading taken in the last 30 seconds answers the click, and nothing is read on a
   schedule. Only if Codex says that limit has lifted does the recovery go on - the newer reset replaces the one recorded
@@ -2911,7 +2911,7 @@ going back to v0.6.19-beta, v0.6.18 or earlier loses nothing and shows nothing o
 ### Advanced edition
 
 - **Notice a usage limit that lifts early, made visible** (suggested by
-  [@weng-wen-jun](https://github.com/weng-wen-jun), [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)).
+  [@weng-wen-jun](https://github.com/weng-wen-jun), upstream #50).
   While it is on, a line at the top of Pending says when it last asked Codex, what the answer was and whether anything
   was continued because of it. **Check now** on that line asks once at once, instead of at the next five minutes, for
   every waiting conversation together, without choosing a row. Repeated clicks are one request, a reading is never taken
@@ -2933,7 +2933,7 @@ going back to v0.6.19-beta, v0.6.18 or earlier loses nothing and shows nothing o
 
 **Kind:** New features · Feature changes · Under the hood
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.18...v0.6.19-beta)
+Upstream comparison `v0.6.18...v0.6.19-beta`
 
 **A pre-release: the first parts of v0.6.19 that a person can see.** The owner chose a beta, with no alpha before it,
 because they can be seen. It is a GitHub pre-release, so `releases/latest` stays v0.6.18. An installation of v0.6.18 or
@@ -3014,7 +3014,7 @@ nothing, and *Install another version...* says so before it installs one of them
   of the stage will use are in place, so none of them needs a rebuild of the file; nothing reads the nine tables that
   are still empty until the part that writes it is built.
 - **Scheduled messages in one place, on Pending** (asked for by [@weng-wen-jun](https://github.com/weng-wen-jun),
-  [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)). While queued messages are on, or
+  upstream #50). While queued messages are on, or
   anything is scheduled, Pending has two tabs: **Recoveries**, Pending as it was, and **Scheduled (N)**, which lists
   every message still to go and every reset rule still to act - the conversation, where it stands, when it goes and
   what it does while a turn runs, never its words - with **Schedule a message...**, **Edit...** for a message still
@@ -3055,7 +3055,7 @@ nothing, and *Install another version...* says so before it installs one of them
 
 **Kind:** Bug fixes · New features · Feature changes · Under the hood
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.17...v0.6.18)
+Upstream comparison `v0.6.17...v0.6.18`
 
 **From v0.6.17, an ordinary update.** It is the latest release, for both editions, so v0.6.17's *Check for updates*
 offers it in the edition you have, and the plugin in Codex installs it too. It has no pre-release of its own: it is
@@ -3440,7 +3440,7 @@ again if you come forward. Nothing else was added to either file.
 
 **Kind:** Bug fixes · Feature changes · Languages
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.16...v0.6.17)
+Upstream comparison `v0.6.16...v0.6.17`
 
 **From v0.6.16, an ordinary update.** It is the latest release, for both editions, so v0.6.16's *Check for updates*
 offers it in the edition you have, and the plugin in Codex installs it too. It has no pre-release of its own: it is
@@ -3468,12 +3468,12 @@ version...* back to v0.6.16 keeps every advanced feature on there, as it was.
   the warning says it *may* be inside such an app - a tab of Windows Terminal, which is packaged too, can raise it;
   [the guide's troubleshooting entry](GUIDE.md) says what to do either way.
 - **An update made in the Dashboard keeps the uninstaller again**, so the installation gets its Settings > Apps and
-  winget entry back ([#43](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/43)). Every update the Dashboard started had left it out; the update to v0.6.17 itself
+  winget entry back (upstream #43). Every update the Dashboard started had left it out; the update to v0.6.17 itself
   repairs an install that lost it, and **Repair** now says when it cannot write the entry.
 - **Check for updates and Install another version say when pre-releases could not be checked**, and name a GitHub
   rate limit with the time it resets, where GitHub's list was refused because a network - a VPN, a shared
   connection - had used up its requests. Before, the Dashboard said the build was the newest published release,
-  and nothing more (reported by [@Kdevaulo](https://github.com/Kdevaulo), [#41](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/41)).
+  and nothing more (reported by [@Kdevaulo](https://github.com/Kdevaulo), upstream #41).
 - **The Dashboard opens in front** after a fresh install's *Finish*, and after an update's *Open the Dashboard*.
 - **The setup window's light says what is true at each step.** It shows the working light while the product is being
   changed, is lit only once the watcher was confirmed running, and turns grey when an uninstall has finished, when a
@@ -3487,7 +3487,7 @@ version...* back to v0.6.16 keeps every advanced feature on there, as it was.
   start than the setup waits for it. The last word and the finished page then said it could not be confirmed, right
   under a health check that had just seen it running. The setup now looks once more before its last word.
 - **The Dashboard answers at once in Japanese and Chinese, and Korean, Japanese and Chinese look as Windows draws
-  them** ([#48](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/48)). Every click on the Advanced
+  them** (upstream #48). Every click on the Advanced
   features page measured its wrapped text again, and Windows measures unspaced Japanese and Chinese slowly when it has
   to borrow their letters from another font: about 1.7 s per click in Japanese on an English Windows. Measured sizes
   are now remembered, and these three languages are set in the face Windows itself uses for each - Malgun Gothic, Yu
@@ -3513,20 +3513,20 @@ version...* back to v0.6.16 keeps every advanced feature on there, as it was.
 ### Advanced edition
 
 - **The queue for a conversation you open and the continuation with no marker now apply to the same message**
-  ([#42](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/42)). The message is queued for opening with no marker and proven by its message id, which Codex keeps. This was
+  (upstream #42). The message is queued for opening with no marker and proven by its message id, which Codex keeps. This was
   measured on codex-cli 0.163.0-alpha.10.2: it runs once when the conversation is opened, as your own message, and is
   found by its id. Before, nothing was queued while the continuation with no marker was on. On any other Codex
   the queue carries the message with its marker, as it always did. A continuation for a conversation another
-  Codex session holds (a terminal's Codex, VS Code) goes to that session again, with its marker ([#42](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/42), [#47](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/47)).
-- **A reset credit spent for the window the usage pause holds lifts the pause** ([#44](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/44)). The pause waited out the
+  Codex session holds (a terminal's Codex, VS Code) goes to that session again, with its marker (upstream #42, upstream #47).
+- **A reset credit spent for the window the usage pause holds lifts the pause** (upstream #44). The pause waited out the
   reset the credit had just made unnecessary; it now goes by when Codex answered the credit, and a credit that is
   unanswered or reset nothing leaves the pause standing, as does another window's.
-- **"Sends an hour, all advanced features together" counts sends, not features** ([#45](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/45)). With two or three
+- **"Sends an hour, all advanced features together" counts sends, not features** (upstream #45). With two or three
   features on one send, the real limit was four to six: a person who set a number now gets that many sends.
-- **Continue with no words never takes or loses the message you wrote for this time** ([#46](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/46)). It yields to a
+- **Continue with no words never takes or loses the message you wrote for this time** (upstream #46). It yields to a
   continuation that carries words beyond the program's own template, and a route that never started puts the words
   back.
-- **The other pairs that kept each other from working** ([#47](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/47)):
+- **The other pairs that kept each other from working** (upstream #47):
   the goal continuation beside other sessions (a conversation a session holds goes to that session);
   the goal continuation beside the queue for open (measured on the same Codex: the queued message runs once and the
   goal carries on afterwards, so both apply there; on another Codex the goal carries the conversation alone and the
@@ -3540,7 +3540,7 @@ version...* back to v0.6.16 keeps every advanced feature on there, as it was.
   and a person's *Send now* wins where it can send, while an early look sends it where *Send now* cannot before a reset.
   When one feature stands aside for another, the journal says so and names it, in place of a silent "acted".
 - **The goal continuation resumes the goal after a usage-limit reset again** (fixed by [@Kdevaulo](https://github.com/Kdevaulo),
-  [#49](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/49)). Codex 0.163 refuses a queued message that
+  upstream #49). Codex 0.163 refuses a queued message that
   names no client message id, and the goal continuation and the continuation with no marker sent one without it when they
   carried the marker. Both now always name one; the goal is set active and read back before its continuation is queued,
   and a failed or unconfirmed activation no longer turns into one ordinary turn.
@@ -3559,7 +3559,7 @@ version...* back to v0.6.16 keeps every advanced feature on there, as it was.
 
 **Kind:** New features · Feature changes · Bug fixes · Design changes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.15...v0.6.16)
+Upstream comparison `v0.6.15...v0.6.16`
 
 **From v0.6.15, an ordinary update.** It is the latest release, for both editions, so v0.6.15's *Check for updates*
 offers it in the edition you have, and the plugin in Codex installs it too. The line went out first in four
@@ -3567,7 +3567,7 @@ pre-releases - v0.6.16-beta, beta.2, beta.3 and beta.4 - and an installation of 
 ordinary update, being newer. This entry tells everything those four announced, with what was built since beta.4, so
 it is enough to read on its own; an item marked "new since beta.4" is new to a person who ran beta.4. **The standard
 edition's improvements** are *Rescan and reconcile* on the Pending page
-([#39](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/39)), a setup program that is an
+(upstream #39), a setup program that is an
 installer and an update that shows what it is doing, notices you can keep on screen until clicked, words for one
 recovery's next send, up to three more Codex homes, and a conversation Codex records under another id followed.
 The advanced edition's capabilities are listed below, each off until you turn it on.
@@ -3589,7 +3589,7 @@ capability off), and *Install another version...* says so before it installs one
 #### Recovering more conversations
 
 - **A conversation ChatGPT hands over to the Codex app, and one Codex gives no label at all, are now recovered**
-  ([#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27)).
+  (upstream #27).
   Detection took up only conversations Codex labels `user` and whose file names `Codex Desktop`.
   That label is Codex's analytics classification, not a mark of whose a conversation is: a
   conversation ChatGPT hands over to the app is labelled `chatgpt_handoff` and opened as
@@ -3602,12 +3602,12 @@ capability off), and *Install another version...* says so before it installs one
   the conversation's own file must still say the same. Found by a person's report and the read-only
   check written for it; the tests that hold it fail with the fix taken out. A copied-in turn
   carries no Codex error code, so nothing in such a session is detected until Codex itself runs a
-  turn there that fails (reported by [@barkshah2002-pixel](https://github.com/barkshah2002-pixel), [#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27); proved by [@ZionZhang42](https://github.com/ZionZhang42), [#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27)).
+  turn there that fails (reported by [@barkshah2002-pixel](https://github.com/barkshah2002-pixel), upstream #27; proved by [@ZionZhang42](https://github.com/ZionZhang42), upstream #27).
   It is in v0.6.15 too.
 - **A conversation whose turns Codex records under another id is followed there.** Codex can carry on a
   conversation's turns under a new id, and a failure there was never found. The watcher now follows every id a
   conversation has had, in order, so its failure is found and an old one never comes back (reported by
-  [@aca22jy](https://github.com/aca22jy), [#30](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/30)).
+  [@aca22jy](https://github.com/aca22jy), upstream #30).
 - **A conversation continued in, or forked by, the Codex Desktop is recovered as the app's own.** A conversation
   started in the Codex CLI and then carried on in the Desktop app was reported as "not taken up (other_kind:
   originator codex-tui)" when it hit a usage limit: Codex rewrites the conversation's row to the app's but its
@@ -3615,16 +3615,16 @@ capability off), and *Install another version...* says so before it installs one
   "continue in a new chat". Both are now taken up as the app's own; a terminal conversation the app never took
   over, VS Code's own and a subagent's are not, and who holds a conversation still decides whether anything is
   sent (reported by [@Kdevaulo](https://github.com/Kdevaulo),
-  [#37](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/37)).
+  upstream #37).
 - **A conversation another Codex session holds waits, and nothing is sent to it.** A conversation open in a
   terminal or in VS Code shows "Open in another Codex session (a terminal or VS Code); it continues once the Codex
   app holds it." instead of being sent to; who holds it is read from the process list, and a holder that cannot
   be named, two holders and a reused process id leave the state unknown.
 - **Every failed turn the watcher does not take up is logged once, with why** - once per turn and reason,
-  across restarts, a few lines at a time (suggested by [@barkshah2002-pixel](https://github.com/barkshah2002-pixel), [#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27)).
+  across restarts, a few lines at a time (suggested by [@barkshah2002-pixel](https://github.com/barkshah2002-pixel), upstream #27).
 - **Diagnostics can check why a failure was not taken up.** *Check why a failure was not taken up...* asks the
   watcher's own rules about the newest 200 conversations, within 10 seconds, and reads nothing of what they say
-  (suggested by [@barkshah2002-pixel](https://github.com/barkshah2002-pixel), [#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27)).
+  (suggested by [@barkshah2002-pixel](https://github.com/barkshah2002-pixel), upstream #27).
 
 #### The Pending page
 
@@ -3636,7 +3636,7 @@ capability off), and *Install another version...* says so before it installs one
   re-reads each one before applying and skips any that changed. It sends nothing, writes nothing to Codex's files
   and resets no budget; the note beside the buttons says how many were retired, rechecked, left unresolved and
   changed meanwhile (reported by [@weng-wen-jun](https://github.com/weng-wen-jun),
-  [#39](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/39)).
+  upstream #39).
 - **Words for this time.** One waiting recovery on the Pending page can carry words of yours - **Add words for
   this time...** on its row - sent once, after the continuation it would send anyway, and then deleted. They
   start, speed up and skip nothing, and are deleted too when the recovery ends without a send. They are a Custom
@@ -3785,7 +3785,7 @@ capability off), and *Install another version...* says so before it installs one
 #### Near a usage limit
 
 - **Usage meter, Wrap up near a limit and Stop near a limit** (Pause near a limit in beta.3; suggested by
-  [@Hunweibyn](https://github.com/Hunweibyn), [#29](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/29)). The meter reads your Codex usage on a schedule you pick and warns near
+  [@Hunweibyn](https://github.com/Hunweibyn), upstream #29). The meter reads your Codex usage on a schedule you pick and warns near
   a limit; the wrap-up asks each running turn to finish its step; the stop holds the product's continuations until
   the reset. Both need the meter, which turns on with them. They are finished as follows:
   - the wrap-up's exact words are shown before they are sent, can be your own for each window, and can carry the
@@ -3813,7 +3813,7 @@ capability off), and *Install another version...* says so before it installs one
   turns off what needs it (the owner's request; standard K3 amended by the owner).
 - **Keep it on turns a capability on**, in one confirmation, and is refused for one that may not be kept on. It
   sits in view, in a capability's head card under its state, and the list says "· kept on" (suggested by
-  [@Hunweibyn](https://github.com/Hunweibyn), [#29](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/29)).
+  [@Hunweibyn](https://github.com/Hunweibyn), upstream #29).
 - **A watched capability can be set up**: a message or a credit at a reset, a conversation kept going and a
   queued message are counted as what they would have done, and never sent.
 - **Reinstalling the same edition after an uninstall that kept your data works like an update** (new since beta.4):
@@ -3877,7 +3877,7 @@ capability off), and *Install another version...* says so before it installs one
 
 **Kind:** New features · Bug fixes
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.16-beta.3...v0.6.16-beta.4)
+Upstream comparison `v0.6.16-beta.3...v0.6.16-beta.4`
 
 **A pre-release: stage 4 of the advanced edition, the usage capabilities finished, and two fixes for both
 editions.** It is a GitHub pre-release, so `releases/latest` stays v0.6.15; an installation of v0.6.15 or of an
@@ -3900,7 +3900,7 @@ installs one.
   "continue in a new chat". Both are now taken up as the app's own; a terminal conversation the app never took
   over, VS Code's own and a subagent's are not, and who holds a conversation still decides whether anything is
   sent (reported by [@Kdevaulo](https://github.com/Kdevaulo),
-  [#37](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/37)).
+  upstream #37).
 - **A conversation another Codex session holds waits, and nothing is sent to it.** A conversation open in a
   terminal or in VS Code shows "Open in another Codex session (a terminal or VS Code); it continues once the Codex
   app holds it." instead of being sent to; who holds it is read from the process list, and a holder that cannot
@@ -3940,7 +3940,7 @@ installs one.
   History says "continued with no words, proven by its id"; where Codex refuses it, the usual words are used and
   the capability turns itself off. Codex's own retry settings are not offered: Codex refuses any write there.
 - **Usage meter, wrap-up and Stop near a limit, finished** (suggested by [@Hunweibyn](https://github.com/Hunweibyn),
-  [#29](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/29)):
+  upstream #29):
   - the wrap-up's exact words are shown before they are sent, can be your own for each window, and can carry the
     numbers (`{percent}`, `{window}`, `{stop_at}`) and the reset time;
   - each usage window - the five-hour and the weekly - is switched on or off on its own;
@@ -3963,7 +3963,7 @@ installs one.
 
 **Kind:** New features · Bug fixes · Feature changes
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.16-beta.2...v0.6.16-beta.3)
+Upstream comparison `v0.6.16-beta.2...v0.6.16-beta.3`
 
 **A pre-release: the standard edition's words for this time, the fixes people reported, and stage 4's first
 capabilities.** It is a GitHub pre-release, so `releases/latest` stays v0.6.15; an installation of v0.6.15 or
@@ -3985,12 +3985,12 @@ there, and *Install another version...* says so before it installs one.
 - **A conversation whose turns Codex records under another id is followed there.** Codex can carry on a
   conversation's turns under a new id, and a failure there was never found. The watcher now follows every id a
   conversation has had, in order, so its failure is found and an old one never comes back (reported by
-  [@aca22jy](https://github.com/aca22jy), [#30](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/30)).
+  [@aca22jy](https://github.com/aca22jy), upstream #30).
 - **Every failed turn the watcher does not take up is logged once, with why** - once per turn and reason,
-  across restarts, a few lines at a time (suggested by [@barkshah2002-pixel](https://github.com/barkshah2002-pixel), [#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27)).
+  across restarts, a few lines at a time (suggested by [@barkshah2002-pixel](https://github.com/barkshah2002-pixel), upstream #27).
 - **Diagnostics can check why a failure was not taken up.** *Check why a failure was not taken up...* asks the
   watcher's own rules about the newest 200 conversations, within 10 seconds, and reads nothing of what they say
-  (suggested by [@barkshah2002-pixel](https://github.com/barkshah2002-pixel), [#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27)).
+  (suggested by [@barkshah2002-pixel](https://github.com/barkshah2002-pixel), upstream #27).
 - **Settings' Run at Windows sign-in shows what Windows really holds**, and Save writes it only where you moved
   it; an update keeps the entry you kept (#31).
 - **The panel says how to start the watcher when it is off**, and that nothing starts it while sign-in is off
@@ -4012,7 +4012,7 @@ there, and *Install another version...* says so before it installs one.
   turns off what needs it (the owner's request; standard K3 amended by the owner).
 - **Usage meter, Wrap up near a limit and Pause near a limit.** The meter reads your Codex usage on a schedule
   you pick and warns near a limit; the wrap-up asks each running turn to finish its step; the pause holds the
-  product's continuations until the reset. Both need the meter (suggested by [@Hunweibyn](https://github.com/Hunweibyn), [#29](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/29)).
+  product's continuations until the reset. Both need the meter (suggested by [@Hunweibyn](https://github.com/Hunweibyn), upstream #29).
 - **Recover every conversation but Codex's own** takes up a failed turn in any conversation of the app except
   subagents, reviews, memory passes and the ones an agent made.
 - **Keep it on sits in view**, in a capability's head card under its state, and the list says "· kept on".
@@ -4029,7 +4029,7 @@ there, and *Install another version...* says so before it installs one.
 
 **Kind:** Bug fixes
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.16-beta...v0.6.16-beta.2)
+Upstream comparison `v0.6.16-beta...v0.6.16-beta.2`
 
 **A pre-release with one fix, for both editions: v0.6.15's, on the beta line.** It is a GitHub
 pre-release, so `releases/latest` stays v0.6.15; an installation of v0.6.15, v0.6.15-beta or
@@ -4047,7 +4047,7 @@ with a plugin at v0.6.11-beta.2 or later.
 #### Fixes
 
 - **A conversation ChatGPT hands over to the Codex app, and one Codex gives no label at all, are now
-  recovered** ([#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27)).
+  recovered** (upstream #27).
   Detection took up only conversations Codex labels `user` and whose file names `Codex Desktop`.
   That label is Codex's analytics classification, not a mark of whose a conversation is: a
   conversation ChatGPT hands over to the app is labelled `chatgpt_handoff` and opened as
@@ -4060,7 +4060,7 @@ with a plugin at v0.6.11-beta.2 or later.
   the conversation's own file must still say the same. Found by a person's report and the read-only
   check written for it; the tests that hold it fail with the fix taken out. A copied-in turn
   carries no Codex error code, so nothing in such a session is detected until Codex itself runs a
-  turn there that fails (reported by [@barkshah2002-pixel](https://github.com/barkshah2002-pixel), [#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27); proved by [@ZionZhang42](https://github.com/ZionZhang42), [#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27)).
+  turn there that fails (reported by [@barkshah2002-pixel](https://github.com/barkshah2002-pixel), upstream #27; proved by [@ZionZhang42](https://github.com/ZionZhang42), upstream #27).
 
 ### Advanced edition
 
@@ -4081,10 +4081,10 @@ Nothing of its own: the fix above is in both editions.
 
 **Kind:** New features · Feature changes
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.15-beta...v0.6.16-beta)
+Upstream comparison `v0.6.15-beta...v0.6.16-beta`
 
 **The pre-release v0.6.15-beta, published again under the number it now has.** Nothing in it changed
-but the number: v0.6.15 became a fix alone on v0.6.14 ([#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27)), so the rest of the advanced
+but the number: v0.6.15 became a fix alone on v0.6.14 (upstream #27), so the rest of the advanced
 edition is v0.6.16 and this is its first pre-release (owner, 2026-10-13). It is a GitHub pre-release,
 so `releases/latest` stays v0.6.15; an installation of v0.6.15 or v0.6.15-beta is offered it by
 *Check for updates*, which asks first and says it is tested less, and *Install another version...*
@@ -4114,7 +4114,7 @@ Nothing new: see v0.6.15-beta, below.
 
 **Kind:** Bug fixes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.14...v0.6.15)
+Upstream comparison `v0.6.14...v0.6.15`
 
 **A fix alone, on v0.6.14 - and from v0.6.14, an ordinary update.** It is the latest release, for
 both editions, so v0.6.14's *Check for updates* offers it in the edition you have, and the plugin in
@@ -4136,7 +4136,7 @@ capabilities read as off, as v0.6.14 reads that beta's file.
 #### Fixes
 
 - **A conversation ChatGPT hands over to the Codex app, and one Codex gives no label at all, are now
-  recovered** ([#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27)).
+  recovered** (upstream #27).
   Detection took up only conversations Codex labels `user` and whose file names `Codex Desktop`.
   That label is Codex's analytics classification, not a mark of whose a conversation is: a
   conversation ChatGPT hands over to the app is labelled `chatgpt_handoff` and opened as
@@ -4149,7 +4149,7 @@ capabilities read as off, as v0.6.14 reads that beta's file.
   the conversation's own file must still say the same. Found by a person's report and the read-only
   check written for it; the tests that hold it fail with the fix taken out. A copied-in turn
   carries no Codex error code, so nothing in such a session is detected until Codex itself runs a
-  turn there that fails (reported by [@barkshah2002-pixel](https://github.com/barkshah2002-pixel), [#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27); proved by [@ZionZhang42](https://github.com/ZionZhang42), [#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27)).
+  turn there that fails (reported by [@barkshah2002-pixel](https://github.com/barkshah2002-pixel), upstream #27; proved by [@ZionZhang42](https://github.com/ZionZhang42), upstream #27).
 
 ### Advanced edition
 
@@ -4168,7 +4168,7 @@ Nothing of its own: the fix above is in both editions.
 
 **Kind:** New features · Feature changes
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.14...v0.6.15-beta)
+Upstream comparison `v0.6.14...v0.6.15-beta`
 
 **Published again as v0.6.16-beta (2026-10-13).** Built from main 43494538 and published on 2026-10-11;
 when v0.6.15 became a fix alone on v0.6.14 two days later, this pre-release's content was published again,
@@ -4291,7 +4291,7 @@ What follows from it:
 
 **Kind:** New features · Performance · Feature changes · Under the hood
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.13...v0.6.14)
+Upstream comparison `v0.6.13...v0.6.14`
 
 **From v0.6.13, it is an ordinary update.** It is the latest release, for both editions, so
 v0.6.13's *Check for updates* offers it in the edition you have, and the plugin in Codex installs it
@@ -4575,7 +4575,7 @@ now...*. [EDITIONS.md](EDITIONS.md#use-a-reset-credit-at-the-limit-you-pick) des
 
 **Kind:** Bug fixes · Under the hood
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.12...v0.6.13)
+Upstream comparison `v0.6.12...v0.6.13`
 
 **What changed since v0.6.12, in one place.** For a person, one fix, in both editions: the watcher
 finds Codex's engine again after a Codex update moves it, where v0.6.12 went on looking at the old
@@ -4670,7 +4670,7 @@ installation for none.
 
 **Kind:** Bug fixes · Under the hood
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.12...v0.6.13-beta)
+Upstream comparison `v0.6.12...v0.6.13-beta`
 
 **A pre-release with one fix, for both editions, published from `main`.** It is a GitHub
 pre-release, so `releases/latest` stays v0.6.12; an installation of v0.6.12 is offered it by *Check
@@ -4712,7 +4712,7 @@ The final v0.6.13 follows it, improved further (owner, 2026-10-07).
 **Kind:** New features · Bug fixes · Under the hood
 
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.11...v0.6.12)
+Upstream comparison `v0.6.11...v0.6.12`
 
 **What changed since v0.6.11, in one place.** For a person, two additions and two fixes. In the
 Dashboard, *Install another version...* installs any version from v0.6.2 on, of either edition,
@@ -4808,7 +4808,7 @@ installation for none. Only a pre-release's word needs a later copy: v0.6.12-alp
 
 Asked for in Discussion #22, and decided by the owner on 2026-09-30 and 2026-10-03. It is in the
 standard edition: it keeps every standard, with A28 amended by the owner for its stop button (suggested by
-[@cervinho](https://github.com/cervinho), [#22](https://github.com/songyb111-gachon/codex-auto-resume-windows/discussions/22)).
+[@cervinho](https://github.com/cervinho), upstream #22).
 
 - **Off by default, turned on only in the Dashboard.** Settings > General has a new last card, **When
   usage-limit recoveries finish**: Then (Sleep, Hibernate or Shut down), When (every recovery succeeded;
@@ -5001,7 +5001,7 @@ the change above closes.
 
 **Kind:** Under the hood
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.12-alpha...v0.6.12-alpha.2)
+Upstream comparison `v0.6.12-alpha...v0.6.12-alpha.2`
 
 **A pre-release for developers, published from `main`.** It is a GitHub pre-release, so
 `releases/latest` never answers with it, and the plugin's own route installs what `main`'s manifest
@@ -5058,7 +5058,7 @@ with a plugin at v0.6.11-beta.2 or later.
 
 **Kind:** Under the hood
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.11...v0.6.12-alpha)
+Upstream comparison `v0.6.11...v0.6.12-alpha`
 
 **A pre-release for developers, published from `main`.** It is a GitHub pre-release, so
 `releases/latest` never answers with it, and the plugin's own route installs what `main`'s manifest
@@ -5155,7 +5155,7 @@ the change above closes.
 
 **Kind:** New features · Feature changes · Languages · Bug fixes · Under the hood
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.10...v0.6.11)
+Upstream comparison `v0.6.10...v0.6.11`
 
 **What changed since v0.6.10, in one place.** This release went out first in four pre-releases - v0.6.11-alpha
 (the ground both editions stand on), v0.6.11-beta (the standard edition's additions), v0.6.11-beta.2 (the advanced
@@ -5842,7 +5842,7 @@ only turn capabilities off. [EDITIONS.md](EDITIONS.md) says what each capability
 
 **Kind:** New features
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.11-beta.2...v0.6.11-beta.3)
+Upstream comparison `v0.6.11-beta.2...v0.6.11-beta.3`
 
 **A pre-release, published from `main`.** It is a GitHub pre-release, so `releases/latest` never
 answers with it, and the plugin's own route installs what `main`'s manifest says, so an installation
@@ -5968,7 +5968,7 @@ only turn capabilities off. [EDITIONS.md](EDITIONS.md) says what each capability
 
 **Kind:** New features · Feature changes · Bug fixes
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.11-beta...v0.6.11-beta.2)
+Upstream comparison `v0.6.11-beta...v0.6.11-beta.2`
 
 **A pre-release, published from `main`.** It is a GitHub pre-release, so `releases/latest` never
 answers with it. It is on `main`, though, and the plugin's own route installs what `main`'s manifest
@@ -6193,7 +6193,7 @@ each one in full.
 
 **Kind:** New features · Languages · Feature changes
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.11-alpha...v0.6.11-beta)
+Upstream comparison `v0.6.11-alpha...v0.6.11-beta`
 
 **A pre-release, published from `main`.** It is a GitHub pre-release, so `releases/latest` never
 answers with it and an installed copy's update check never offers it. It is on `main`, though, and
@@ -6574,7 +6574,7 @@ recovery wait longer, stop sooner or wait for you.
 
 **Kind:** Under the hood · Feature changes · Bug fixes
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.10...v0.6.11-alpha)
+Upstream comparison `v0.6.10...v0.6.11-alpha`
 
 **A pre-release, published from `main`.** It is a GitHub pre-release, so `releases/latest` never
 answers with it and an installed copy's update check never offers it. It is on `main`, though, and
@@ -6709,7 +6709,7 @@ off - and a second pass found 10 more; each is fixed, with a test that failed be
 
 **Kind:** Design changes · New design · New features · Under the hood
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.10-alpha...v0.6.10)
+Upstream comparison `v0.6.10-alpha...v0.6.10`
 
 ### The repository's front page, in one language
 
@@ -6987,7 +6987,7 @@ it reached anyone:
 
 **Kind:** Under the hood
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.9...v0.6.10-alpha)
+Upstream comparison `v0.6.9...v0.6.10-alpha`
 
 **A pre-release, published from `main`.** It is a GitHub pre-release, so `releases/latest` never
 answers with it and an installed copy's update check never offers it. It is on `main`, though, and
@@ -7092,7 +7092,7 @@ the list of files above the README is thirteen instead of nineteen.
 
 **Kind:** Performance · Design changes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.8...v0.6.9)
+Upstream comparison `v0.6.8...v0.6.9`
 
 ### The window is faster, and looks exactly the same
 
@@ -7182,7 +7182,7 @@ picture breathes with the rest.
 
 **Kind:** New features · Design changes
 
-[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.8...v0.6.9-alpha)
+Upstream comparison `v0.6.8...v0.6.9-alpha`
 
 **A pre-release, and nothing is served it.** It is published from the `dev` branch as a GitHub
 pre-release, so `releases/latest` never answers with it and no installation is offered it; the
@@ -7234,7 +7234,7 @@ says so.
 
 **Kind:** Design changes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.7...v0.6.8)
+Upstream comparison `v0.6.7...v0.6.8`
 
 Three things about lights, each asked for by name, and nothing about what recovery does.
 
@@ -7293,7 +7293,7 @@ this update never turn the icon red; PRIVACY.md lists what it holds.
 
 **Kind:** Feature changes · Design changes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.6...v0.6.7)
+Upstream comparison `v0.6.6...v0.6.7`
 
 What the compatibility data can say grew by one word, what a failure can say grew by one more, and the
 notification card's light now does what every other light does. Nothing about recovery changed: the
@@ -7386,7 +7386,7 @@ drawn off-screen and read at single moments; and the Failed here overlay asked f
 
 **Kind:** Design changes · New design · Bug fixes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.5...v0.6.6)
+Upstream comparison `v0.6.5...v0.6.6`
 
 What a day of real use turned up. Nothing about recovery changed: the same classifier, the same
 gates, the same one watcher that is the only thing allowed to send. One new setting, the panel's
@@ -7519,15 +7519,15 @@ Settings > Appearance right under the Theme, is the panel's own: *Same as Theme*
 
 v0.6.6 was published twice before this, and both builds are kept as pre-releases, each on a release
 page of its own and with an entry of its own right after this one in the changelog:
-[`v0.6.6-beta`](https://github.com/songyb111-gachon/codex-auto-resume-windows/releases/tag/v0.6.6-beta), the build announced as `v0.6.6` on 2026-09-20, and
-[`v0.6.6-alpha`](https://github.com/songyb111-gachon/codex-auto-resume-windows/releases/tag/v0.6.6-alpha), the first candidate. All three archives are called `CodexAutoResume-v0.6.6-win-x64.zip`, because
+`v0.6.6-beta` (upstream `releases/tag/v0.6.6-beta`), the build announced as `v0.6.6` on 2026-09-20, and
+`v0.6.6-alpha` (upstream `releases/tag/v0.6.6-alpha`), the first candidate. All three archives are called `CodexAutoResume-v0.6.6-win-x64.zip`, because
 renaming a tag does not rename what is already attached to a release - the same name for different
 bytes. The digest pinned in `scripts/release.json` is this release's, and it is the one to check
 against.
 
 #### v0.6.6-beta
 
-**A pre-release, kept on [its own page](https://github.com/songyb111-gachon/codex-auto-resume-windows/releases/tag/v0.6.6-beta).** Built from `b17076d`, published and
+**A pre-release, kept on its own page (upstream `releases/tag/v0.6.6-beta`).** Built from `b17076d`, published and
 announced as `v0.6.6` on 2026-09-20 and renamed `v0.6.6-beta` on 2026-09-21. It went out without the panel's own
 theme, which was asked for the same day, so v0.6.6 was cut a third time. Its notes are v0.6.6's
 above less *The panel in Codex has a theme of its own*: the ordinary breath, the taskbar button that
@@ -7546,7 +7546,7 @@ window. Its evidence was measured on its own tree: 2,572 tests, and a window bui
 
 #### v0.6.6-alpha
 
-**A pre-release, kept on [its own page](https://github.com/songyb111-gachon/codex-auto-resume-windows/releases/tag/v0.6.6-alpha).** Built from `f63d904`, tagged
+**A pre-release, kept on its own page (upstream `releases/tag/v0.6.6-alpha`).** Built from `f63d904`, tagged
 `v0.6.6` and published on 2026-09-20, then stopped before it was announced: its gentler light - a
 smaller swing - was too faint to see, and the scroll bars, the dialog and the pictures' edges had not
 been made the product's own yet. It carried two things: a slower, shallower status light (a 4.4 s
@@ -7619,7 +7619,7 @@ any scaling but 150 per cent.
 
 **Kind:** Design changes · Bug fixes
 
-**A pre-release, kept on [its own page](https://github.com/songyb111-gachon/codex-auto-resume-windows/releases/tag/v0.6.6-beta).** Built from `b17076d`, published and
+**A pre-release, kept on its own page (upstream `releases/tag/v0.6.6-beta`).** Built from `b17076d`, published and
 announced as `v0.6.6` on 2026-09-20 and renamed `v0.6.6-beta` on 2026-09-21. It went out without the panel's own
 theme, which was asked for the same day, so v0.6.6 was cut a third time. Its notes are v0.6.6's
 above less *The panel in Codex has a theme of its own*: the ordinary breath, the taskbar button that
@@ -7642,7 +7642,7 @@ window. Its evidence was measured on its own tree: 2,572 tests, and a window bui
 
 **Kind:** Design changes · Bug fixes
 
-**A pre-release, kept on [its own page](https://github.com/songyb111-gachon/codex-auto-resume-windows/releases/tag/v0.6.6-alpha).** Built from `f63d904`, tagged
+**A pre-release, kept on its own page (upstream `releases/tag/v0.6.6-alpha`).** Built from `f63d904`, tagged
 `v0.6.6` and published on 2026-09-20, then stopped before it was announced: its gentler light - a
 smaller swing - was too faint to see, and the scroll bars, the dialog and the pictures' edges had not
 been made the product's own yet. It carried two things: a slower, shallower status light (a 4.4 s
@@ -7658,7 +7658,7 @@ button that moves where it is installed, which v0.6.6 carries too.
 
 **Kind:** New design · New features · Design changes · Bug fixes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.4...v0.6.5)
+Upstream comparison `v0.6.4...v0.6.5`
 
 A design and safety release. With the compatibility data this release ships, recovery decides
 what it decided in v0.6.4: the same classifier, the same gates, the same one watcher that is the
@@ -7966,7 +7966,7 @@ this one, and any scaling but 150 per cent.
 
 **Kind:** New design · Design changes · Performance · Bug fixes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.3...v0.6.4)
+Upstream comparison `v0.6.3...v0.6.4`
 
 A design and speed release. Recovery decides exactly what it decided in v0.6.3: the same
 classifier, the same gates, the same one watcher that is the only thing allowed to send. The one
@@ -8163,7 +8163,7 @@ any scaling but 150 per cent.
 
 **Kind:** New design · Languages · New features · Bug fixes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.2...v0.6.3)
+Upstream comparison `v0.6.2...v0.6.3`
 
 A feature and design release. Recovery itself decides exactly what it decided in v0.6.2:
 the same classifier, the same gates, the same one watcher that is the only thing allowed to
@@ -8330,7 +8330,7 @@ Korean documents where the generated `ko` branch keeps them.
 
 **Kind:** Bug fixes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.1...v0.6.2)
+Upstream comparison `v0.6.1...v0.6.2`
 
 One fix, in the step that decides whether anything gets installed.
 
@@ -8356,7 +8356,7 @@ One fix, in the step that decides whether anything gets installed.
 
 **Kind:** Bug fixes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.0...v0.6.1)
+Upstream comparison `v0.6.0...v0.6.1`
 
 Every change here came from the first live acceptance of v0.6.0: installing the published
 archive on a machine somebody uses and watching it work. The published v0.6.0 archive and
@@ -8400,7 +8400,7 @@ argument for running the procedure. No real Codex visual recovery is claimed.
 
 **Kind:** New features · Bug fixes · Security
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.5.7...v0.6.0)
+Upstream comparison `v0.5.7...v0.6.0`
 
 Two changes, and most of the rest follows from them. The engine no longer reads the
 conversation for signs that a recovery worked: it follows the continuation it sent to the
@@ -8761,7 +8761,7 @@ says what works in between.
 
 **Kind:** Security
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.5.6...v0.5.7)
+Upstream comparison `v0.5.6...v0.5.7`
 
 A security release, shipped on its own rather than held for v0.6.0, because it closes
 a code injection present in v0.4.0 through v0.5.6. Recovery, settings, state and the
@@ -8810,7 +8810,7 @@ release, an upgrade replaces the running watcher, which is what makes that true.
 
 **Kind:** Bug fixes · Languages · Design changes · Under the hood
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.5.5...v0.5.6)
+Upstream comparison `v0.5.5...v0.5.6`
 
 The last v0.5 release, and a quality pass rather than a feature one. **Recovery is
 untouched**: the same failure categories, the same refusals, the same exact-thread
@@ -8953,7 +8953,7 @@ were deliberately not used to mutate a released artefact; they ship here.
 
 **Kind:** Bug fixes · Under the hood
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.5.4...v0.5.5)
+Upstream comparison `v0.5.4...v0.5.5`
 
 The last corrective release before v0.6. **Recovery is untouched** again: the same failure
 categories, the same refusals, the same identity rules, the same bounded retries, the same
@@ -9064,7 +9064,7 @@ checking now check - and that the Korean branch stops being a second copy of the
 
 **Kind:** Bug fixes · Security
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.5.3...v0.5.4)
+Upstream comparison `v0.5.3...v0.5.4`
 
 The final v0.5 hardening release. **Recovery is untouched**: the same failure categories,
 the same refusals, the same identity rules, the same bounded retries, the same database.
@@ -9091,7 +9091,7 @@ mistake, unreported, on the install path, where it was worse.
   file is written. Every deletion in the installer now goes through the one gate, and
   there is a test that fails if a new one does not.
 - **Fixed: the uninstaller could delete directories it never created.**
-  ([#1](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/1)) The
+  (upstream #1) The
   installation root comes from an environment variable, and the PowerShell uninstaller
   removed `app`, `runtime`, every `*.old-*` and — with `-Purge` — `config` and `logs`
   beneath it, with no check at all. Pointed at a directory that merely *contained* folders
@@ -9101,13 +9101,13 @@ mistake, unreported, on the install path, where it was worse.
   against the canonical root before deletion, resolving each component, so a junction
   inside the installation cannot redirect a recursive delete out of it.
 - **Fixed: the installer force-stopped any process named `codex-auto-resume-mcp.exe`.**
-  ([#2](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/2)) A
+  (upstream #2) A
   filename is not ownership: another installation, a build, or a test fixture running under
   that name was killed by an unrelated install. The executable's resolved path now has to
   lie inside this installation or this plugin's own Codex cache, and a process whose path
   cannot be read is skipped — not being able to tell is not permission to kill.
 - **Fixed: uninstall removed the Codex marketplace by name.**
-  ([#5](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/5)) If you had
+  (upstream #5) If you had
   repointed `codex-auto-resume-windows` at a fork of your own, removing this product took
   your configuration with it. Both the marketplace and the installed plugin are now checked
   against where they currently point, read from `codex plugin marketplace list --json` and
@@ -9138,7 +9138,7 @@ mistake, unreported, on the install path, where it was worse.
 ### A published version is immutable
 
 - **Fixed: a published release asset could be replaced.**
-  ([#4](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/4)) The
+  (upstream #4) The
   workflow had a path that rebuilt an existing tag and re-uploaded over its assets. Since
   the plugin's bootstrap pins that version's SHA-256, a replacement would make every
   install of that version fail — or, worse, succeed with bytes the digest does not
@@ -9150,7 +9150,7 @@ mistake, unreported, on the install path, where it was worse.
 
 ### Already fixed, now proven
 
-- **[#3](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/3) was fixed
+- **upstream #3 was fixed
   in v0.5.3** by explicit Windows argument quoting. It now has regression evidence rather
   than a claim: every case the issue lists — a home with a space, a folder like
   `OneDrive - Company`, a trailing backslash, an embedded quote, a non-ASCII path — is
@@ -9173,7 +9173,7 @@ mistake, unreported, on the install path, where it was worse.
 
 **Kind:** Bug fixes · Under the hood
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.5.2...v0.5.3)
+Upstream comparison `v0.5.2...v0.5.3`
 
 The last v0.5 release. **Nothing about recovery changes** — same failure categories, same
 refusals, same identity rules, same database, same bounded retries. What changes is that the
@@ -9294,7 +9294,7 @@ phrase cannot take the history with it.
 
 **Kind:** New features · New design · Bug fixes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.5.1...v0.5.2)
+Upstream comparison `v0.5.1...v0.5.2`
 
 A patch release. Recovery is unchanged: the same failure categories, the same refusals, the
 same identity rules, the same database. What changed is how you install it and what it looks
@@ -9379,7 +9379,7 @@ that is how a colour survives a rebrand: in a document nobody reopened.
 
 **Kind:** Under the hood
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.5.0...v0.5.1)
+Upstream comparison `v0.5.0...v0.5.1`
 
 A patch release. No change to how recovery works, what it will retry, or what it refuses to
 retry. What changed is everything around that: the documentation was describing a version of
@@ -9413,7 +9413,7 @@ this project that no longer exists, and the install instructions contradicted th
   not to paste into a public issue.
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — how to run the tests and build a release, the fixture
   conventions, and the safety properties a change has to keep.
-- **[README.ko.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/ko/README.md)** — a Korean
+- **README.ko.md (upstream `blob/ko/README.md`)** — a Korean
   README, linked from the English one.
 
 ### Repository hygiene
@@ -9443,7 +9443,7 @@ documented.
 
 **Kind:** New features · Bug fixes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.4.1...v0.5.0)
+Upstream comparison `v0.4.1...v0.5.0`
 
 ### Settings, in three places, meaning one thing
 
@@ -9555,7 +9555,7 @@ the code. The watcher was not running, and the settings panel was the only thing
 
 **Kind:** Bug fixes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.4.0...v0.4.1)
+Upstream comparison `v0.4.0...v0.4.1`
 
 - **Fixed: the notification never said why it appeared.** Windows renders at most three
   `<text>` elements in a toast and silently drops a fourth, so the four-line layout lost its
@@ -9572,7 +9572,7 @@ the code. The watcher was not running, and the settings panel was the only thing
 
 **Kind:** New features · Feature changes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.3.2...v0.4.0)
+Upstream comparison `v0.3.2...v0.4.0`
 
 ### Recovery beyond usage limits
 
@@ -9639,7 +9639,7 @@ the code. The watcher was not running, and the settings panel was the only thing
 
 **Kind:** Bug fixes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.3.1...v0.3.2)
+Upstream comparison `v0.3.1...v0.3.2`
 
 - **Fixed: the registered sign-in autostart could never run.** The Run value ended in `run`, and
   the launcher appended `run` again, so the command died with an argument error at every login.
@@ -9657,7 +9657,7 @@ the code. The watcher was not running, and the settings panel was the only thing
 
 **Kind:** Bug fixes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.3.0...v0.3.1)
+Upstream comparison `v0.3.0...v0.3.1`
 
 - **Runtime state moved from `%LOCALAPPDATA%` to `%USERPROFILE%\.codex-auto-resume\`.**
   Setup may be run from a packaged (MSIX) host, and Windows silently redirects such a host's
@@ -9674,7 +9674,7 @@ the code. The watcher was not running, and the settings panel was the only thing
 
 **Kind:** New features
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.2.0...v0.3.0)
+Upstream comparison `v0.2.0...v0.3.0`
 
 - **Windows notification when an interruption is detected.** The watcher is running at that
   moment, so this is the one place a control can be offered in time; the Codex turn has already
@@ -9702,7 +9702,7 @@ the code. The watcher was not running, and the settings panel was the only thing
 
 **Kind:** New features · Bug fixes
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.1.0...v0.2.0)
+Upstream comparison `v0.1.0...v0.2.0`
 
 - **Codex plugin.** The repository root is now also a Codex plugin root, with a marketplace index
   (`.agents/plugins/marketplace.json`), a manifest (`.codex-plugin/plugin.json`) and one skill.
@@ -9754,7 +9754,7 @@ the code. The watcher was not running, and the settings panel was the only thing
 
 **Kind:** New features
 
-[The commits in this release](https://github.com/songyb111-gachon/codex-auto-resume-windows/commits/v0.1.0)
+The commits in this release (upstream `commits/v0.1.0`)
 
 First public release of `codex-auto-resume-windows`, a local-only Windows watcher that resumes Codex
 tasks interrupted by a usage limit.

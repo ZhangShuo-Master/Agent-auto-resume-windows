@@ -52,6 +52,11 @@ namespace AgentAutoResume
         internal static int Main(string[] argv)
         {
             string home = InstallHome();
+            if (!ProductIdentity.IsInstalledAt(home))
+            {
+                Console.Error.WriteLine("No Agent Auto Resume installation found at " + home);
+                return 1;
+            }
             string python = RuntimeChoice.Python(home);
             string source = Path.Combine(home, "app", "src");
 

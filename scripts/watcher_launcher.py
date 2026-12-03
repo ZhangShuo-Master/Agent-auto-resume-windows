@@ -102,10 +102,13 @@ def codex_home() -> Path:
 
 
 def _usable(root: Path) -> bool:
-    """A candidate must look like this project, not merely like a directory."""
+    """Check the installed manifest before importing anything from a candidate."""
     try:
-        return (root / "src" / "auto_resume.py").is_file() and (root / "src" / "codex_auto_resume" / "cli.py").is_file()
-    except OSError:
+        manifest = json.loads((root / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8-sig"))
+        return (isinstance(manifest, dict) and manifest.get("name") == "agent-auto-resume"
+                and (root / "src" / "auto_resume.py").is_file()
+                and (root / "src" / "codex_auto_resume" / "cli.py").is_file())
+    except (OSError, ValueError, RecursionError):
         return False
 
 
@@ -127,18 +130,21 @@ def resolve_plugin_root(config: dict) -> Path | None:
     The cache is still searched, last, for an installation from before there was an
     application directory to prefer.
     """
-    home_app = None
+    name = config.get("plugin_name", "agent-auto-resume")
+    if name != "agent-auto-resume":
+        return None
     try:
         home = Path(config.get("home") or "")
-        candidate = home / "app"
-        if home.name and _usable(candidate):
-            home_app = candidate
+        if home.name:
+            if any((folder / ".owned-by-codex-auto-resume").exists()
+                   for folder in (home, home / "config", home / "logs")):
+                return None
+            candidate = home / "app"
+            if candidate.exists():
+                return candidate if _usable(candidate) else None
     except (OSError, TypeError, ValueError):
-        home_app = None
-    if home_app is not None:
-        return home_app
+        return None
     if config.get("mode") == "plugin":
-        name = config.get("plugin_name") or ""
         # This product's own marketplace only. It used to be any marketplace, on the grounds
         # that a user might reinstall from a renamed source - which also meant another
         # publisher's plugin that happened to share the name was run by this launcher, at
@@ -242,7 +248,7 @@ def main(argv=None) -> int:
         return EXIT_ERROR
     root = resolve_plugin_root(config)
     if root is None:
-        _complain(home, "no installed agent-auto-resume engine found; not starting")
+        _complain(here, "no installed agent-auto-resume engine found; not starting")
         return EXIT_ERROR
     sys.path.insert(0, str(root / "src"))
     if os.environ.pop(AFTER_STOP_MARK, None) and not _after_stop(here, home):

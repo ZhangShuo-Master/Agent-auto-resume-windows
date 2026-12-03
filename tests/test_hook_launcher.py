@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / "build"))
 import normalize_pe  # noqa: E402
 
 SOURCE = ROOT / "gui" / "HookLauncher.cs"
+MCP = ROOT / "gui" / "McpLauncher.cs"
 READER = ROOT / "gui" / "RuntimeChoice.cs"
 CSC = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Microsoft.NET" / "Framework64" / "v4.0.30319" / "csc.exe"
 NO_WINDOW = 0x08000000
@@ -53,9 +54,11 @@ static class Program {
 
 
 def _compile(source: Path, out: Path) -> Path:
-    subprocess.run([str(CSC), "/nologo", "/target:exe", "/platform:x64", "/optimize+", "/out:" + str(out),
-                    "/reference:System.dll", str(source)] + ([str(READER)] if source == SOURCE else []),
-                   check=True, capture_output=True, timeout=180, creationflags=NO_WINDOW)
+    arguments = [str(CSC), "/nologo", "/target:exe", "/platform:x64", "/optimize+", "/out:" + str(out),
+                 "/reference:System.dll", str(source)]
+    if source in (SOURCE, MCP):
+        arguments.extend([str(READER), str(ROOT / "gui/ProductIdentity.cs"), "/reference:System.Web.Extensions.dll"])
+    subprocess.run(arguments, check=True, capture_output=True, timeout=180, creationflags=NO_WINDOW)
     return out
 
 
@@ -94,6 +97,7 @@ class CompiledTests(unittest.TestCase):
         time.sleep(1.2)                     # the compiler's timestamp has one-second resolution
         (cls.folder / "b").mkdir()
         cls.second = _compile(SOURCE, cls.folder / "b" / "agent-auto-resume-hook.exe")
+        cls.mcp = _compile(MCP, cls.folder / "mcp.exe")
         stand_in = cls.folder / "StandIn.cs"
         stand_in.write_text(STAND_IN, encoding="utf-8")
         cls.interpreter = _compile(stand_in, cls.folder / "python.exe")
@@ -114,18 +118,43 @@ class CompiledTests(unittest.TestCase):
         if mode is not None:
             (home / "runtime").mkdir()
             (home / "app" / "src").mkdir(parents=True)
+            (home / "app/.codex-plugin").mkdir()
+            (home / "app/.codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}')
             shutil.copyfile(self.interpreter, home / "runtime" / "python.exe")
             (home / "runtime" / "mode.txt").write_text(mode, encoding="utf-8")
         return home
 
-    def run_launcher(self, home, stdin=b'{"hook_event_name":"Stop"}', timeout=60):
+    def run_launcher(self, home, stdin=b'{"hook_event_name":"Stop"}', timeout=60, executable=None):
         env = {key: value for key, value in os.environ.items()
                if key not in ("AGENT_AUTO_RESUME_PLUGIN_HOME", "AGENT_AUTO_RESUME_HOME")}
         env["AGENT_AUTO_RESUME_PLUGIN_HOME"] = str(home)
         started = time.monotonic()
-        done = subprocess.run([str(self.first)], input=stdin, capture_output=True, timeout=timeout, env=env,
+        done = subprocess.run([str(executable or self.first)], input=stdin, capture_output=True, timeout=timeout, env=env,
                               creationflags=NO_WINDOW)
         return done, time.monotonic() - started
+
+    def test_foreign_home_never_starts_its_interpreter(self):
+        home = self.home("block")
+        (home / "app/.codex-plugin/plugin.json").write_text('{"name":"codex-auto-resume"}')
+        done, _ = self.run_launcher(home)
+        self.assertEqual((done.returncode, done.stdout, done.stderr), (0, b"", b""))
+        self.assertFalse((home / "runtime/seen.txt").exists())
+
+    def test_mcp_requires_this_products_top_level_manifest_name(self):
+        home = self.home("block")
+        manifest = home / "app/.codex-plugin/plugin.json"
+        for content in (None, "{", '{"name":"codex-auto-resume","interface":{"name":"agent-auto-resume"}}'):
+            if content is None:
+                manifest.unlink()
+            else:
+                manifest.write_text(content)
+            done, _ = self.run_launcher(home, executable=self.mcp)
+            self.assertEqual((done.returncode, done.stdout), (1, b""))
+            self.assertFalse((home / "runtime/seen.txt").exists())
+        manifest.write_text('{"name":"agent-auto-resume"}', encoding="utf-8-sig")
+        done, _ = self.run_launcher(home, executable=self.mcp)
+        self.assertEqual(done.returncode, 0)
+        self.assertTrue((home / "runtime/seen.txt").is_file())
 
     def test_the_handler_s_answer_is_relayed_whole_and_its_input_handed_over(self):
         home = self.home("block")

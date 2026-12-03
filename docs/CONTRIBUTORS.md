@@ -50,50 +50,50 @@ Project creator and maintainer. Copyright holder.
 Everyone below is a person outside the project who helped it, in the order they first did.
 
 - [@cervinho](https://github.com/cervinho) asked for the computer to shut down or sleep once every recovery has
-  finished ([discussion #22](https://github.com/songyb111-gachon/codex-auto-resume-windows/discussions/22)), and later for the
+  finished (discussion #22 (upstream discussions 22)), and later for the
   same once tasks they picked have finished, which v0.6.20 brought to the advanced edition
-  ([discussion #57](https://github.com/songyb111-gachon/codex-auto-resume-windows/discussions/57)). They then found their
+  (discussion #57 (upstream discussions 57)). They then found their
   antivirus blocking PowerShell when the app raised notifications, which led to the app no longer handing PowerShell encoded
-  command lines ([#65](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/65)), and came back to confirm the
+  command lines (upstream #65), and came back to confirm the
   fix on v0.6.25, with the power action tried end to end.
 - [@barkshah2002-pixel](https://github.com/barkshah2002-pixel) reported a usage-limit interruption that was not
-  detected ([#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27)) and suggested logging every failed turn the watcher does not take up, with why.
-- [@ZionZhang42](https://github.com/ZionZhang42) proved the cause of that missed detection ([#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27)).
-- [@aca22jy](https://github.com/aca22jy) reported a missed detection on a desktop conversation ([#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27)) and then a conversation whose turns Codex
-  records under another id ([#30](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/30)).
+  detected (upstream #27) and suggested logging every failed turn the watcher does not take up, with why.
+- [@ZionZhang42](https://github.com/ZionZhang42) proved the cause of that missed detection (upstream #27).
+- [@aca22jy](https://github.com/aca22jy) reported a missed detection on a desktop conversation (upstream #27) and then a conversation whose turns Codex
+  records under another id (upstream #30).
 - [@Hunweibyn](https://github.com/Hunweibyn) suggested watching the usage limit ahead of time, with a safe pause
-  and resume ([#29](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/29)).
+  and resume (upstream #29).
 - [@TheEleage](https://github.com/TheEleage) reviewed the Russian labels in their fork; the Russian *Retry now* button and the two
   strings that quote it follow their wording.
-- [@Zephreo](https://github.com/Zephreo) suggested resuming a goal that was running ([#36](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/36)).
+- [@Zephreo](https://github.com/Zephreo) suggested resuming a goal that was running (upstream #36).
 - [@Kdevaulo](https://github.com/Kdevaulo) reported a terminal conversation continued in the Codex Desktop that
-  was left out of recovery ([#37](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/37)) and an update status that misled when GitHub could not be reached ([#41](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/41)),
-  and sent the fix that resumes a goal after a usage-limit reset ([#49](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/49)) and the one that
+  was left out of recovery (upstream #37) and an update status that misled when GitHub could not be reached (upstream #41),
+  and sent the fix that resumes a goal after a usage-limit reset (upstream #49) and the one that
   sends a continuation to Codex's managed daemon where one runs and says in fixed words what a queue answer without a receipt was
-  ([#53](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/53)). They also reported a goal left paused after a
+  (upstream #53). They also reported a goal left paused after a
   usage-limit reset once goal continuation reached its ceiling for one conversation, and suggested the fix: a reset the
-  watcher verified no longer counts toward that ceiling ([#59](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/59)).
+  watcher verified no longer counts toward that ceiling (upstream #59).
 - [@weng-wen-jun](https://github.com/weng-wen-jun) asked for a manual rescan that reconciles obsolete
-  pending recoveries ([#39](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/39)), then proposed the Pending and editor work for queued messages and the
+  pending recoveries (upstream #39), then proposed the Pending and editor work for queued messages and the
   usage check behind Retry now and Rescan, and the searchable conversation picker that became Find a conversation, and
   the follow-up that became pictures beside the words of a queued message, the steer send mode and the follow-through view in History
-  ([#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)), and confirmed the app-server pairing fix end to end on a later Codex
+  (upstream #50), and confirmed the app-server pairing fix end to end on a later Codex
   app, with the note that led the guide to send people on older versions to an update first
-  ([#67](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/67)).
+  (upstream #67).
 - [@kano0222](https://github.com/kano0222) reported that a conversation an agent made was never recovered, even when the
-  person went on using it from the input box, and traced it to the exact rule in the code ([#54](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/54)).
+  person went on using it from the input box, and traced it to the exact rule in the code (upstream #54).
 - [@CuuuuteBrainGoo](https://github.com/CuuuuteBrainGoo) reported that opening the Dashboard from the notification area opened another
-  window each time ([#55](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/55)).
+  window each time (upstream #55).
 - [@Chen017](https://github.com/Chen017) reported that every recovery waited when the Codex app ran its engine from its own package instead of the
-  usual folder, with the engine path read out of the code and the diagnostics attached ([#58](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/58)).
+  usual folder, with the engine path read out of the code and the diagnostics attached (upstream #58).
 - [@Amin-Tgz](https://github.com/Amin-Tgz) sent Persian: the catalogs of both editions, Persian among the right-to-left
-  languages on every surface, and the language lists and counts in the documents ([#63](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/63)).
+  languages on every surface, and the language lists and counts in the documents (upstream #63).
 - [@7Magicbunny](https://github.com/7Magicbunny) reported that a conversation forked from a `codex exec` run into the Codex Desktop was left out of recovery,
-  with the shape of its records and a fix they had checked themselves ([#66](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/66)).
+  with the shape of its records and a fix they had checked themselves (upstream #66).
 - [@a115599663322](https://github.com/a115599663322) reported that every recovery waited when the Codex app started its server under one of its
-  own helper processes, with the cause read out of the code and a patch ([#67](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/67)).
+  own helper processes, with the cause read out of the code and a patch (upstream #67).
 - [@harshespop](https://github.com/harshespop) reported the same wait at a usage-limit reset on a version before that fix, with the process tree, the watcher's
-  timeline and the rule read out of the code ([#68](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/68)).
+  timeline and the rule read out of the code (upstream #68).
 
 ## A note on the AI contributors
 

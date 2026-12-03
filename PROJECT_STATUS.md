@@ -3,20 +3,26 @@
 > Maintained throughout the expansion of `songyb111-gachon/codex-auto-resume-windows` (`v0.6.26`, commit `b919fb759`) to monitor and auto-resume both **Codex** and **Google Antigravity** (Desktop IDE + CLI) on Windows while preserving existing user interaction flows.
 
 - **Workspace**: `D:\A_User\Github_project\Agent-auto-resume-windows`
-- **Upstream Baseline**: `https://github.com/songyb111-gachon/codex-auto-resume-windows.git` (`main` @ `b919fb759`, v0.6.26)
+- **Upstream Baseline**: `songyb111-gachon/codex-auto-resume-windows` (`main` @ `b919fb759`, v0.6.26)
 - **Last Updated**: `2026-12-03`
 
 ---
 
 ## Agent Auto Resume 独立应用维护记录（2026-12-03）
 
-- 项目发布仓库为 [ZhangShuo-Master/Agent-auto-resume-windows](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows)。本地 `origin` 指向此仓库，`upstream` 保留上游。继承的版本基线为 0.6.26，发布者负责创建本项目的标签、安装包和校验值。原项目的发布哈希不适用于本项目。
+- 项目发布仓库为 [ZhangShuo-Master/Agent-auto-resume-windows](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows)。本地 `origin` 指向此仓库，该工作区仅配置此远端。继承的版本基线为 0.6.26，发布者负责创建本项目的标签、安装包和校验值。原项目的发布哈希不适用于本项目。
 - Windows 窗口身份为 `AgentAutoResume.Settings`，通知身份为 `AgentAutoResume.Watcher`，登录启动项和标准版卸载项为 `AgentAutoResume`，通知协议为 `agent-auto-resume:`，安装锁为 `Local\AgentAutoResume.Install`。
 - 默认安装目录为 `%USERPROFILE%\.agent-auto-resume`。设置、恢复队列和日志属于此目录。主程序为 `AgentAutoResumeSettings.exe`。命令行和安装脚本使用 `AGENT_AUTO_RESUME_*` 环境变量，自定义安装位置时检查安装标记、插件清单和运行记录。原应用的目录、注册表项、快捷方式及队列不参与迁移。
 - 插件和 MCP 服务使用 `agent-auto-resume`。内部 Python 包名 `codex_auto_resume` 仍然保留，以确保源代码导入和嵌入式 Python 启动入口兼容。
 - 唯一有意共享的恢复互斥目录为 `%LOCALAPPDATA%\codex-auto-resume\homes`。原应用和本项目对同一个 Codex 数据目录使用相同的路径锁和文件身份锁，从而避免重复发送。卸载 Agent 时应保留这个共享目录。
 - 图标母版为 `assets/agent-auto-resume.png`。依次运行 `python assets/make_icon.py` 和 `python build/make_brand.py`，再编译 GUI。窗口、任务栏、托盘、安装器和插件使用同一图案。运行状态通过图案中的金色指示灯表现。
 - 独立构建：运行 `build/make_gui.ps1` 和 `python build/make_release.py`。高级版分别增加 `-Edition advanced` 和 `--edition advanced`。安装包的离线检查使用 `python build/smoke_archive.py <ZIP路径> 0.6.26`，在临时目录和隔离的注册表中执行。
+
+### 启动入口和仓库隔离（2026-12-04）
+
+后台启动器依次检查安装目录、Agent 插件缓存和记录的代码目录。每个候选目录都必须有可读的 `.codex-plugin/plugin.json`，顶层 `name` 必须是 `agent-auto-resume`。已存在的应用目录身份不符时，启动立即结束。MCP 和高级版 Stop hook 入口也在选择或启动 Python 前验证同一身份。两个版本的发行包、更新检查和兼容性数据都使用本项目的 GitHub 地址。
+
+历史版本说明在本项目内归档；原作者和许可证信息保留。历史签名证据里的证书标识按原样保存，不参与下载或更新。两个程序仍通过同一个 Codex 数据目录的锁避免重复续跑。
 
 ### 共存验证
 
@@ -40,7 +46,7 @@
 ## Detailed Checkpoint Log
 
 ### 2026-12-03 — Baseline Clone, Antigravity Probe & Test Verification
-- Cloned `https://github.com/songyb111-gachon/codex-auto-resume-windows` into `D:\A_User\Github_project\Agent-auto-resume-windows` (`b919fb759`).
+- Cloned `songyb111-gachon/codex-auto-resume-windows` into `D:\A_User\Github_project\Agent-auto-resume-windows` (`b919fb759`).
 - Verified build & runtime toolchain:
   - Python `3.13.5`
   - .NET Framework 4 C# compiler at `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`

@@ -198,6 +198,6 @@ Build -Name 'AgentAutoResumeSettings.exe' -Target 'winexe' -Kind 'window' -WithM
 if ($Edition -eq 'standard') {
     Build -Name 'agent-auto-resume-mcp.exe' -Target 'exe' -Kind 'launcher' `
           -Description 'Agent Auto Resume MCP launcher' `
-          -Sources @((Join-Path $Root 'gui\McpLauncher.cs'), (Join-Path $Root 'gui\RuntimeChoice.cs')) `
-          -References @('System.dll')
+          -Sources @((Join-Path $Root 'gui\McpLauncher.cs'), (Join-Path $Root 'gui\RuntimeChoice.cs'), (Join-Path $Root 'gui\ProductIdentity.cs')) `
+          -References @('System.dll', 'System.Web.Extensions.dll')
 }

@@ -7,9 +7,7 @@
 
 <h1 align="center">Agent Auto Resume</h1>
 
-Independent Windows application for Codex and Antigravity. See [project maintenance and coexistence checks](PROJECT_STATUS.md).
-
-<p align="center"><b>Automatically resume the exact same Codex task on Windows after a usage limit resets.</b></p>
+<p align="center"><b>Automatically resume interrupted OpenAI Codex and Google Antigravity tasks on Windows after a usage limit resets.</b></p>
 
 <p align="center">
 <a href="https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/actions/workflows/test.yml"><img src="https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/actions/workflows/test.yml/badge.svg" alt="tests"></a>
@@ -19,53 +17,118 @@ Independent Windows application for Codex and Antigravity. See [project maintena
 <a href="https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/GUIDE.md#languages"><img src="https://img.shields.io/badge/languages-22-0891b2" alt="languages: 22"></a>
 </p>
 
-<p align="center"><sub>🇰🇷 <a href="https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/ko/README.md">한국어 README</a> · The app speaks twenty-two languages: English · 한국어 · 日本語 · 简体中文 · 繁體中文 · Español · Deutsch · Français · Português (Brasil) · Русский · Italiano · Türkçe · Polski · Українська · Tiếng Việt · Bahasa Indonesia · العربية · עברית · فارسی · Čeština · Magyar · ไทย</sub></p>
+<p align="center"><sub>22 interface languages: English · 한국어 · 日本語 · 简体中文 · 繁體中文 · Español · Deutsch · Français · Português (Brasil) · Русский · Italiano · Türkçe · Polski · Українська · Tiếng Việt · Bahasa Indonesia · العربية · עברית · فارسی · Čeština · Magyar · ไทย</sub></p>
+
+<details>
+<summary><b>中文简介 (Chinese Overview)</b></summary>
+
+**Agent Auto Resume 1.0.0** 是一款独立运行的 Windows 桌面应用，用于同时监控并在配额重置或临时故障恢复后自动续跑 **OpenAI Codex**（桌面端 / CLI）与 **Google Antigravity**（桌面 IDE `%USERPROFILE%\.gemini\antigravity` 与 `agy` CLI `%USERPROFILE%\.gemini\antigravity-cli`）任务。
+
+- **双引擎监控与安全续跑**：
+  - **Codex**：只读读取本地状态，按 Codex 自身报告的重置时间等待，确认会话已加载且安全后，按精确会话 UUID 通过官方 `codex queue` 续跑（绝不猜 `--last`，绝不模拟键盘点击）。
+  - **Google Antigravity**：自动发现桌面端与 CLI 数据目录（另支持最多 3 个自定义目录）；只读读取 WAL 安全模式的 `conversation_summaries.db`、`conversations/<uuid>.db`（受限 protobuf 解析，绝不读取用户提示词文本）与 `transcript.jsonl`；严格校验并配对本地 `127.0.0.1` 回环 `language_server`（`daemon/hub_*.json`、`presence/<uuid>.lock`、进程创建时间、官方二进制签名与 Win32 TCP 监听 PID 归属）；通过 `RetrieveUserQuotaSummary` RPC 或 `agy.exe usage --json` 读取配额，仅在安全就绪时通过 `127.0.0.1` 回环 Connect RPC 发送或撤销带所有权标记的续跑指令。
+- **双引擎仪表盘与 1.0.0 单一发行包**：
+  - **概览（Overview）**独立展示 `Codex engine` 与 `Antigravity engine` 状态；**诊断（Diagnostics）**提供 Codex 兼容性与 8 项 Antigravity 兼容性检测卡片（`antigravity-status`）；**设置（Settings）**提供独立的 **受监控代理（Monitored agents）**开关、**Codex / Antigravity 主目录**与 **引擎可执行文件**（`codex.exe` / `agy.exe`）配置。
+  - 50 余项高级功能已全部整合进 **1.0.0 单一安装包**（全新安装默认关闭，可在 **Advanced features** 页按需逐项开启）。
+- **独立应用身份与安全共存**：独立安装至 `%USERPROFILE%\.agent-auto-resume`（主程序 `AgentAutoResumeSettings.exe`），拥有自定义图标与状态指示灯、独立 Windows 通知/启动项/卸载注册信息，并通过共享 `%LOCALAPPDATA%\codex-auto-resume\homes` 目录锁与原版 Codex Auto Resume 安全共存而不重复发送。详情见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
+- **隐私承诺**：本地守护进程无遥测、无分析上报、无自动联网更新；Codex 用量与续跑流量经 Codex 发往 OpenAI，Antigravity IPC 严格限于本机 `127.0.0.1` 回环通信。
+
+</details>
 
 <p align="center">
 <img src="docs/images/readme-motion.png" alt="The Agent Auto Resume Dashboard at work, drawn by the product's own code from synthetic sample data: the Overview with two recoveries waiting; the pointer opens Pending, right-clicks a waiting task to open its menu and closes it, presses Retry now while the header's light shows work in progress, scrolls Why it is waiting to its last check, opens the task's Timeline and closes it, then opens History, Statistics and Diagnostics, opens Settings and scrolls; it changes the interface language to Korean, saves, and the window opens again in Korean, where the pointer pauses recovery and resumes it" width="750"><br>
-<sub>The exact conversation, by UUID · the reset time Codex reports · fails closed · no telemetry</sub>
+<sub>Exact conversation by UUID · OpenAI Codex & Google Antigravity · fails closed · no telemetry</sub>
 </p>
 
-Codex stops mid-task and tells you to try again at 6:34 AM. You are asleep at 6:34 AM, and in
-the morning the task is exactly where it stopped.
+An agent task stops mid-run because of a usage limit reset window or a temporary error at 3:14 AM.
+You are away from the keyboard when the quota resets at 6:34 AM, and by morning the task is still
+sitting right where it paused.
 
-**Typical use:** the Codex desktop app on Windows, left working overnight or on a long task, hits
-a usage limit - the "5-hour limit", as many people call it, or the weekly one - and should carry
-on in the same conversation once the limit resets.
+**Agent Auto Resume** is an independent Windows 10/11 desktop application (with a unified
+Dashboard, system-tray watcher, notification cards, CLI, and optional Codex MCP plugin) that
+monitors **both OpenAI Codex and Google Antigravity** and resumes the **exact same conversation**
+once recovery is genuinely safe.
 
-Agent Auto Resume waits for the reset time Codex itself reports, not a fixed number of hours,
-checks that continuing is genuinely safe, and sends one continuation message to **that exact
-conversation** through the official `codex queue` command - found by its thread UUID, never
-guessed with `--last`, and never by typing into the Codex window.
+- **OpenAI Codex recovery**: waits for the exact reset time Codex itself reports (not a blind
+  timer), verifies the thread is loaded and safe to resume, and sends one continuation message to
+  **that exact conversation UUID** through the official `codex queue` command — never guessed
+  with `--last`, never by typing into the Codex window.
+- **Google Antigravity recovery (Desktop IDE & `agy` CLI)**: automatically discovers
+  `%USERPROFILE%\.gemini\antigravity` and `%USERPROFILE%\.gemini\antigravity-cli` (plus up to 3
+  custom folders), reads `conversation_summaries.db`, `conversations/<uuid>.db` (WAL-safe read-only
+  SQLite with bounded protobuf trajectory decoding that never inspects user prompt text), and
+  `transcript.jsonl`. It checks per-model quota via `RetrieveUserQuotaSummary` RPC or
+  `agy.exe usage --json` (failing closed when a requested pool is absent), pairs strictly with a
+  single verified local `language_server` on loopback `127.0.0.1` (`daemon/hub_*.json`,
+  `presence/<uuid>.lock`, process creation time, official binary check, and Win32 TCP listener PID
+  ownership), and sends or cancels queued steps over loopback `127.0.0.1` Connect RPC with strict
+  marker ownership checks.
+- **Temporary faults & fail-closed discipline**: beyond usage limits, it recovers temporary rate
+  limits (HTTP 429), network failures, timeouts, 5xx server errors, and interrupted response streams
+  — only when a specific, recoverable error is recorded. **It deliberately does not retry
+  everything**, leaves user cancellations, approvals, permissions, policy errors, and unclassified
+  failures untouched, waits when unsure, and never resends a message that may already have been
+  delivered.
 
-It also recovers temporary rate limits (HTTP 429), network failures, timeouts, server errors and
-interrupted streams - but only a failure it can name, and only where it is safe to retry.
-**It deliberately does not retry everything**, and it fails closed: when unsure it waits rather
-than sends, and never resends a message that may already have been delivered.
+## What's in Agent Auto Resume 1.0.0
+
+- **Dual-Agent Dashboard (`AgentAutoResumeSettings.exe`, 22 languages)**:
+  - **Overview**: separate live status cards for **Codex engine** and **Antigravity engine**,
+    waiting recovery count, next check countdown, 7-day statistics, and recent recoveries.
+  - **Pending, History & Statistics**: unified queue across all discovered and custom Codex and
+    Antigravity homes with per-home labels, *Why it is waiting* readiness checklist, per-task
+    timeline, Retry now, and cancellation controls.
+  - **Diagnostics**: live health for both engines, **Codex compatibility** checks, and an 8-point
+    **Antigravity compatibility** card (`antigravity-status`) covering installation detection, SQLite
+    WAL readability, `agy usage --json`, loopback server pairing, presence locks, quota RPC, and
+    loopback send/cancel paths.
+  - **Settings**: independent **Monitored agents** toggles (`Codex` and `Antigravity`,
+    Dashboard-only and excluded from MCP writes), **Codex homes** & **Antigravity homes**
+    (auto-discovery plus up to 3 custom folders each), and **Engine executables** (`codex.exe` and
+    `agy.exe` custom path or auto-detect, masked in diagnostics).
+- **Single-Package 1.0.0 Distribution**: every release builds once with both engines and over 50
+  optional capabilities bundled in the same installer (offline turn execution, mobile/Telegram/webhook/email
+  notifications, loopback web view, scheduled sends, wake timer, sleep/shutdown after work
+  coordinated across all active Codex + Antigravity homes, usage/token analytics, etc.). All
+  optional features start **off** on a fresh install and can be reviewed and enabled individually
+  under **Advanced features** (`docs/EDITIONS.md`).
+- **Independent Windows Identity & Safe Coexistence**: installs into `%USERPROFILE%\.agent-auto-resume`
+  with its own `AgentAutoResume` icon and animated status light, Start Menu entry, notification
+  AUMID (`AgentAutoResume.Watcher` / `AgentAutoResume.Settings`), protocol (`agent-auto-resume:`),
+  startup/uninstall entries, and plugin identity (`agent-auto-resume`), while coordinating Codex
+  recovery locks cleanly through `%LOCALAPPDATA%\codex-auto-resume\homes` so it never double-sends
+  alongside an existing Codex Auto Resume installation. See
+  [project maintenance and coexistence checks](PROJECT_STATUS.md).
 
 This page is the short version. **[The full guide](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/GUIDE.md)** has everything else: every
 setting, the notification, the command line, the safety model and privacy in full.
 
 |  |  |
 | --- | --- |
-| **Recovers** | Codex usage limits, and - when Codex records a specific error for them - rate limits (HTTP 429), network failures, timeouts, temporary server errors (5xx) and dropped response streams; also monitors Google Antigravity (Desktop IDE and CLI) over local read-only SQLite + verified `127.0.0.1` loopback IPC when paired |
+| **Recovers** | Usage limits (`usage_limit`), temporary rate limits (HTTP 429), network failures, timeouts, temporary server errors (5xx), and interrupted response streams — for both **OpenAI Codex** and **Google Antigravity** (when a specific recoverable error is recorded) |
+| **Engines & homes** | OpenAI Codex (`%USERPROFILE%\.codex` + custom homes via `codex queue` / App Server) and Google Antigravity (`%USERPROFILE%\.gemini\antigravity` Desktop IDE + `%USERPROFILE%\.gemini\antigravity-cli` CLI/ACP + custom homes over read-only SQLite + verified loopback `127.0.0.1` IPC) |
 | **Never touches** | user cancellation · permission · approval · content policy · invalid requests · context length · permanent authentication failures · anything unclassified |
-| **Identity** | the exact conversation UUID only — never `--last`, never "the most recent one", never a title or a folder name |
-| **Configure it** | the Dashboard from the Start Menu, a settings panel inside Codex, or the command line |
+| **Identity** | exact conversation UUID only — never `--last`, never "the most recent one", never a title or a folder name; independent `AgentAutoResume` Windows identity & install folder |
+| **Configure it** | the Dashboard (`AgentAutoResumeSettings.exe`) from the Start Menu, the settings panel inside Codex, or the command line (`codex-auto-resume` / `agent-auto-resume` bridge) |
 | **Languages** | English · 한국어 · 日本語 · 简体中文 · 繁體中文 · Español · Deutsch · Français · Português (Brasil) · Русский · Italiano · Türkçe · Polski · Українська · Tiếng Việt · Bahasa Indonesia · العربية · עברית · فارسی · Čeština · Magyar · ไทย |
-| **Privacy** | no telemetry, no analytics, no automatic update check. Setting it up from Codex downloads the release from GitHub, and *Check for updates* asks GitHub which release is newest, and reads its list of releases on api.github.com for a newer pre-release, only when you press it - and it then also refreshes the Codex compatibility data from raw.githubusercontent.com, sending nothing about your machine; *Install another version...* reads that whole list there when you open it and again when you confirm a version, and downloads only the version you confirmed. The watcher has no network code; the usage check and the resumed turn go to OpenAI through Codex, as Codex's traffic always does |
+| **Privacy** | no telemetry, no analytics, no automatic update check. Setting it up from Codex downloads the release from GitHub, and *Check for updates* asks GitHub which release is newest, and reads its list of releases on api.github.com for a newer pre-release, only when you press it - and it then also refreshes the Codex compatibility data from raw.githubusercontent.com, sending nothing about your machine; *Install another version...* reads that whole list there when you open it and again when you confirm a version, and downloads only the version you confirmed. The standard watcher has no outbound internet network code (optional Advanced features that contact external notification or webhook hosts are off by default); Antigravity monitoring communicates strictly with the local `language_server` on loopback `127.0.0.1`, while Codex usage checks and resumed turns go to OpenAI through Codex, as Codex's traffic always does |
 
 > [!IMPORTANT]
-> **One honest limitation, up front.** Codex has to currently have that conversation open for a
-> recovery to be delivered. If the app restarted since, open the conversation once and recovery
-> continues on its own. [Why](#please-read-this-limitation-first). An optional feature you
-> turn on can [run it here while Codex is closed](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/EDITIONS.md#run-a-conversation-here-while-codex-is-closed) instead.
+> **Honest readiness requirements, up front.** Agent Auto Resume does not use GUI automation or
+> force windows open. For **Codex**, the Windows ChatGPT/Codex desktop app has to currently have
+> that conversation open/loaded (or you can turn on the optional capability to
+> [run it here while Codex is closed](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/EDITIONS.md#run-a-conversation-here-while-codex-is-closed)).
+> For **Google Antigravity**, recovery requires a paired live local `language_server` on
+> `127.0.0.1` (`Antigravity` IDE or `agy` CLI daemon) with an idle trajectory and no foreign lock
+> holding the conversation. [Why](#please-read-this-limitation-first).
 
 ## Install
 
-**Windows 10/11. No Python needed. No administrator rights.**
+**Windows 10/11 (x64). No Python needed. No administrator rights.**
 
-Agent Auto Resume 1.0.0 includes Codex and Antigravity recovery. Optional capabilities are included in the same installation and start off. Review and enable them individually on the Dashboard’s **Advanced features** page. [Optional features](docs/EDITIONS.md).
+Agent Auto Resume 1.0.0 includes Codex and Antigravity recovery in a single package. Optional
+capabilities are included in the same installation and start off. Review and enable them
+individually on the Dashboard’s **Advanced features** page ([Optional features](docs/EDITIONS.md)).
 
 ### With the setup program (recommended)
 
@@ -117,19 +180,40 @@ and installs it for your Windows account only.
 
 ### Either way
 
-Every route ends at the same installation, by default in `%USERPROFILE%\.agent-auto-resume`.
-Running any of them again upgrades or repairs it, and keeps anything already waiting to resume.
+Every route ends at the same installation, by default in `%USERPROFILE%\.agent-auto-resume`
+(launching `AgentAutoResumeSettings.exe`). Running any of them again upgrades or repairs it, and
+keeps both your settings and anything already waiting to resume.
+
+### Build from source (Windows)
+
+To compile the C# Dashboard & MCP executables (using Windows' built-in .NET Framework 4 `csc.exe`)
+and build the `1.0.0` release archive + setup installer from a source checkout (with `Python 3.13`
+or newer):
+
+```powershell
+./build/make_gui.ps1
+python build/make_release.py --output build/dist/1.0.0
+```
+
+See [PROJECT_STATUS.md](PROJECT_STATUS.md) and [docs/VERIFY.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/VERIFY.md)
+for the verification gates (`make_setup.py --check`, `edition_audit.py`, `legacy_bootstraps.py`, and
+`smoke_archive.py`).
 
 ## First steps
 
-- There is nothing to set up: the recommended settings are on from the start.
+- There is nothing required to configure: both **Codex** and **Google Antigravity** monitoring are
+  enabled with recommended defaults from the start.
 - When a task stops, a notification names it, as a card beside the notification area (or Windows'
   own notification where a card must not show). Doing nothing resumes it,
   **Don't resume** cancels only that one, and **Open Dashboard** shows what is waiting.
 - The notification-area icon shows what the watcher is doing; click it to see what is waiting or
   to pause recovery.
-- Change anything from **Start Menu → Agent Auto Resume**, or just ask Codex: "show auto resume
-  status", "show pending auto resumes", "open auto resume settings", "turn auto resume off".
+- Open **Start Menu → Agent Auto Resume** to view **Overview** (Codex & Antigravity engines side by
+  side), inspect **Diagnostics** (including the 8-check **Antigravity compatibility** card), or
+  customize **Monitored agents**, **Codex / Antigravity homes**, **Engine executables** (`codex.exe`
+  / `agy.exe`), and **Advanced features** in **Settings**. You can also ask Codex: "show auto
+  resume status", "show pending auto resumes", "open auto resume settings", or "turn auto resume
+  off".
 
 ## What it looks like
 
@@ -172,32 +256,49 @@ The notification-area icon, moving:
 
 ## Please read this limitation first
 
-This tool can only auto-resume a thread that the Windows ChatGPT/Codex desktop app **currently has
-loaded**. After the app restarts, a thread is `notLoaded`, and there is no verified, supported way to
-wake an unloaded thread programmatically. Codex may still deliver such a message later, when the
-thread next loads. So this tool queues only for a thread it has just confirmed is loaded, and an
-unloaded thread is resumed **only after you open that conversation in the app yourself**. It will
-not use GUI automation, will not force the conversation open, and will not queue a message on the
-off chance. [The full guide](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/GUIDE.md#please-read-this-limitation-first) has the measurement
-behind it. With the corresponding optional capability enabled, Agent Auto Resume can run that
-turn itself while the Codex app is closed, or leave the continuation in Codex's queue for when you open the
-conversation - both described in [docs/EDITIONS.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/EDITIONS.md#run-a-conversation-here-while-codex-is-closed).
+- **OpenAI Codex**: this tool can only auto-resume a thread that the Windows ChatGPT/Codex desktop
+  app **currently has loaded**. After the app restarts, a thread is `notLoaded`, and there is no
+  verified, supported way to wake an unloaded thread programmatically. Codex may still deliver such
+  a message later, when the thread next loads. So by default this tool queues only for a thread it
+  has just confirmed is loaded, and an unloaded thread is resumed **only after you open that
+  conversation in the app yourself**. It will not use GUI automation, will not force the
+  conversation open, and will not queue a message on the off chance.
+  [The full guide](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/GUIDE.md#please-read-this-limitation-first)
+  has the measurement behind it. With the corresponding optional capability enabled under
+  **Advanced features**, Agent Auto Resume can run that turn itself while the Codex app is closed,
+  or leave the continuation in Codex's queue for when you open the conversation — both described in
+  [docs/EDITIONS.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/EDITIONS.md#run-a-conversation-here-while-codex-is-closed).
+- **Google Antigravity**: this tool can only deliver an Antigravity continuation when the
+  corresponding home (`antigravity` Desktop IDE or `antigravity-cli`) has a single verified live
+  `language_server` paired on loopback `127.0.0.1`, the target conversation trajectory is idle, and
+  no foreign `presence/<uuid>.lock` or foreign queued step holds it. When Antigravity is closed or
+  busy, Agent Auto Resume keeps the recovery safely queued in waiting state rather than using GUI
+  automation or starting processes unexpectedly.
 
 ## Safety and privacy
 
-It resumes only the exact conversation that stopped, by its UUID, and only for a failure it can name;
-anything unclassified is left alone, and whenever it cannot be sure, it waits rather than sends. It
-reads Codex's own state read-only, and never resends a message that may already have been delivered.
-The watcher itself has no network code and nothing is sent to this project: the usage check and the
-resumed turn go to OpenAI through Codex, and setting it up from Codex downloads the release from
-GitHub. [PRIVACY.md](docs/PRIVACY.md) says what is read, stored and sent, and [SECURITY.md](docs/SECURITY.md)
-gives the threat model and how to report a vulnerability.
+Agent Auto Resume resumes only the exact conversation that stopped, by its UUID, and only for a
+failure it can name; anything unclassified is left alone, and whenever it cannot be sure, it waits
+rather than sends. It reads Codex's own state read-only and never resends a message that may
+already have been delivered. For Google Antigravity, it uses read-only SQLite connections (`?mode=ro`),
+a bounded protobuf decoder that never returns user prompt text, Win32 TCP listener ownership checks,
+and strictly loopback-only (`127.0.0.1`) Connect RPC calls to a closed 5-method allowlist.
+
+The default watcher has no outbound internet network code of its own and sends nothing to this
+project: Codex usage checks and resumed turns go to OpenAI through Codex, Antigravity IPC stays on
+local loopback `127.0.0.1`, setting it up from Codex downloads the release from GitHub, and optional
+external notification channels in **Advanced features** are off by default. [PRIVACY.md](docs/PRIVACY.md)
+says what is read, stored and sent, and [SECURITY.md](docs/SECURITY.md) gives the threat model and
+how to report a vulnerability.
 
 ## Requirements
 
-- Windows 10/11 and the official Windows ChatGPT/Codex desktop app, running.
-- No Python for either install route; the installation brings its own runtime. Python 3.13 or newer
-  is needed only to run it from a source checkout.
+- Windows 10/11 (x64), with at least one supported agent installed and running:
+  - the official Windows ChatGPT/Codex desktop app (or Codex CLI), and/or
+  - Google Antigravity Desktop IDE (`%USERPROFILE%\.gemini\antigravity`) or `agy` CLI (`%USERPROFILE%\.gemini\antigravity-cli`).
+- No Python needed for the setup program or release archive; the installation brings its own runtime.
+  Python 3.13 or newer (plus Windows .NET Framework 4 `csc.exe` for rebuilding the GUI) is needed
+  only to run or build from a source checkout.
 
 ## Uninstall
 
@@ -205,19 +306,23 @@ Remove it from Windows **Settings > Apps**, run the setup program again and choo
 `Uninstall.cmd` from a release archive, or ask Codex to uninstall auto resume. By default your
 settings and pending recoveries are kept, so reinstalling picks them up; `Uninstall.cmd -Purge`
 deletes them too. It removes only what it can prove is its own: directories it can show it owns (by
-its provenance marker), and Windows registrations that belong to this installation.
+its provenance marker), and Windows registrations that belong to this installation (preserving the
+shared `%LOCALAPPDATA%\codex-auto-resume\homes` lock directory used for safe coexistence with Codex
+Auto Resume).
 
 ## Learn more
 
 | | |
 | --- | --- |
 | **[The full guide](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/GUIDE.md)** | Everything above in full, and every setting, the notification, the command line, the safety model, privacy and testing. |
+| [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.0.0 single-package build instructions, coexistence verification, and dual-agent implementation milestones. |
+| [docs/ANTIGRAVITY_INTEGRATION_DESIGN.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/ANTIGRAVITY_INTEGRATION_DESIGN.md) | Antigravity SQLite/protobuf schema, loopback pairing, quota resolution, and readiness contracts. |
 | [docs/VERIFY.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/VERIFY.md) | How to check a downloaded archive is the one this project published, and how to rebuild a release. |
 | [docs/FEATURE_MATRIX.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/FEATURE_MATRIX.md) | Every capability this product claims, beside the evidence it has actually earned. |
 | [docs/PLUGIN.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/PLUGIN.md) | The Codex plugin layer: what setup fetches and checks, updates and removal. |
 | [docs/COMPARISON.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/COMPARISON.md) | Other projects in this space, and what each does better than this one. |
 | [docs/ROADMAP.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/ROADMAP.md) | Where the project is heading, release by release: a planned direction, not a promise. |
-| [docs/EDITIONS.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/EDITIONS.md) | Optional capabilities, their effects, and how to enable and disable them. |
+| [docs/EDITIONS.md](docs/EDITIONS.md) | Optional capabilities bundled in 1.0.0, their effects, and how to enable and disable them. |
 | [docs/STANDARDS.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/STANDARDS.md) | Every rule the product keeps, by id, with how each is held and the tests that hold it. |
 | [PRIVACY.md](docs/PRIVACY.md) | What is read, what is stored, and what is sent anywhere. |
 | [SECURITY.md](docs/SECURITY.md) | The threat model and how to report a vulnerability. |

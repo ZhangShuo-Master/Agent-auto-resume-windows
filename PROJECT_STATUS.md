@@ -8,6 +8,20 @@
 
 ---
 
+## 1.1.1 单一发行包（2026-12-04）
+
+Agent Auto Resume **1.1.1** 修复「受监控代理全关时仍显示正在监视中断」的矛盾状态，并补齐设置页总开关与概览页快速停机控制：
+
+1. **设置页「监视程序」总开关（`__watcher`）**：位于「设置 → 自动恢复 → 受监控代理」顶部，优先级高于下方 `Codex` 与 `Antigravity` 开关；关闭监视程序总开关时自动禁用下方单代理开关并在保存时停止后台监视程序，开启后启用单代理开关并在保存时启动监视程序。
+2. **概览页直接「停止监视程序」控制**：在「概览 → 当前」卡片中于 `暂停恢复` / `继续恢复` 右侧新增 `停止监视程序` 按钮（间距取 `LeadGap` 即 12 px 以避开按钮阴影环带与 RTL 布局边界；当监视程序未运行时由 `启动监视程序` 独占底部左侧位置）。
+3. **无受监控代理状态一致性**：当监视程序运行且 `自动恢复` 为开启但 `codex_enabled=false` 且 `antigravity_enabled=false` 时，`control/watcher.py` 返回 `agents_enabled=false`，`runtime/loop.py` 记入空闲日志，`Dashboard` / 任务栏图标 / 托盘弹窗与提示 / Codex MCP 面板统一展现 `paused` 与明确提示（`未启用任何受监控代理` / `No monitored agents enabled`），不再亮青灯或显示「正在监视中断」。
+4. **验证与 1.1.1 发布门禁**：22 种语言词条与 basis 全通过（`build/l10n.py check`）；`scripts/test_parts.py --check` 通过；核心与 GUI 行为/一致/文档测试 453 + 136 + 42 项（及定向多语言布局与阴影/焦点环审计 `en`/`zh-CN`/`fr`/`de`/`hu`/`ar`）全部通过；`make_gui.ps1`、`make_release.py --output build/dist/1.1.1` 及全部 4 项发布门禁（`make_setup.py --check`、`edition_audit.py`、`legacy_bootstraps.py`、`smoke_archive.py`）全部通过。
+5. **GitHub Release `v1.1.1` 已发布并公网校验通过**（Release ID `469124891`，Tag `v1.1.1` @ `565dac741`，`latest`）：
+   - Release 页面：`https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/releases/tag/v1.1.1`
+   - `AgentAutoResume-v1.1.1-win-x64.zip`：`17,020,631` bytes，SHA-256 `e7dd4f02071dd0ca870bdd09510e6d43f3e29f8c0d3e69e16894fd45deff43b7`（已回填至 `scripts/release.json`）
+   - `AgentAutoResume-Setup-v1.1.1.exe`：`17,841,664` bytes，SHA-256 `02cca4d7e4a167101dedcd3aee10c2470fb81995c8f1932847a0f4d36b70f9d2`
+   - 匿名公网 HTTPS 下载、`.sha256` 校验与 `releases/latest` 重定向全部通过。
+
 ## 1.1.0 单一发行包（2026-12-04）
 
 Agent Auto Resume **1.1.0** 补齐 Google Antigravity CLI/ACP 全链路自动续跑与主动用量监控：

@@ -8,6 +8,18 @@
 
 ---
 
+## 1.1.3 单一发行包（2026-12-04）
+
+Agent Auto Resume **1.1.3** 修复 Codex `v1.1.2` 复审指出的唯一遗留 `[Medium]` 项（全局暂停状态下托盘图标/tooltip 与桌面端告警优先级对齐）：
+
+1. **全局暂停（`enabled=false`）托盘图标与 tooltip 优先级对齐**：`src/codex_auto_resume/ui/popup/model.py`（`snapshot_activity`）将 `blocked` 上移至与 `held`、`unconfirmed` 同级（位于 `enabled=false` 之前，同时保留 `unmatched` 在 `enabled=false` 之后以符合 `domain/public.py` 语义）；`src/codex_auto_resume/ui/tray/words.py`（`tooltip_parts`）在 `enabled=false` 分支下存在 `held` 或 `blocked` 时先输出 `activity.attention`，再输出 `tray.paused`。
+2. **回归测试与验证**：`tests/data/light_states.json`、`tests/test_status_light_states.py`、`tests/test_antigravity_runtime.py` 与 `tests/test_privacy_claims.py` 补齐 `enabled=false` + `agents_enabled=false` 下 `held`/`blocked`/`unmatched`/干净状态回归测试；`build/l10n.py check`、`scripts/test_parts.py --check`、核心单元与跨界面回归套件 491 项（1 项仅 dev 韩文 changelog 用例按预期跳过）与 `tests.test_plugin` 全部通过；`make_gui.ps1`、`make_release.py --output build/dist/1.1.3` 及全部 4 项发布门禁（`make_setup.py --check`、`edition_audit.py`、`legacy_bootstraps.py`、`smoke_archive.py`）全部通过。
+3. **GitHub Release `v1.1.3` 已发布并公网校验通过**（Release ID `469202523`，Tag `v1.1.3` @ `89b70e92d`，`latest`）：
+   - Release 页面：`https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/releases/tag/v1.1.3`
+   - `AgentAutoResume-v1.1.3-win-x64.zip`：`17,024,301` bytes，SHA-256 `3bb5e86d7a726fea148bfeef4c5862c36d9944f63bf93062c87cadfa44dfc099`（已回填至 `scripts/release.json`）
+   - `AgentAutoResume-Setup-v1.1.3.exe`：`17,845,248` bytes，SHA-256 `fd1c28ce99df9ea503e650a77fb5bdabe5b6347b3341c2fd0717693f5602e57d`
+   - 匿名公网 HTTPS 下载、`.sha256` 校验、`releases/latest` 重定向、`raw.githubusercontent.com` 与 `bootstrap.ps1 -CheckOnly` 全部验证通过。
+
 ## 1.1.2 单一发行包（2026-12-04）
 
 Agent Auto Resume **1.1.2** 依据 Codex 独立代码审查意见修复全部 6 项边缘状态与交互细节，并补齐自动化回归测试：

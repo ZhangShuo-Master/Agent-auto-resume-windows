@@ -736,11 +736,20 @@ namespace AgentAutoResume
         /// window, redrawn every second, is checking; then anything else waiting; and a running watcher with
         /// nothing to do is monitoring. With no pending list - it could not be read - the status's own counts say
         /// what it would have, so a list that cannot be read is never shown as nothing to do.
+        internal static bool NoAgents(Dictionary<string, object> status)
+        {
+            if (status == null) return false;
+            if (Equals(Get(status, "agents_enabled"), false)) return true;
+            var cfg = Map(status, "settings");
+            return cfg != null && Equals(Get(cfg, "codex_enabled"), false) && Equals(Get(cfg, "antigravity_enabled"), false);
+        }
+
         internal static string ActivityWord(Dictionary<string, object> status, List<object> pending, double now)
         {
             if (status == null || !Equals(Get(status, "watcher_running"), true)) return "attention";
             if (AttentionCause(status, pending) != null) return "attention";
             if (!Equals(Get(status, "enabled"), true)) return "paused";
+            if (NoAgents(status)) return "paused";
             bool waiting = Number(status, "pending") > 0, due = false, recovering = false;
             var codes = Map(status, "codes");
             if (codes != null)
@@ -808,8 +817,9 @@ namespace AgentAutoResume
             object running = Get(status, "watcher_running");
             if (running == null) return Said(strings, "status.unknown", "Watcher status unknown");
             if (!KnownRunning(status, pending)) return Said(strings, "status.not_running", "Watcher not running");
-            return Equals(Get(status, "enabled"), true) ? Said(strings, "status.watching", "Watching for interruptions")
-                                                        : Said(strings, "status.paused", "Automatic recovery paused");
+            if (!Equals(Get(status, "enabled"), true)) return Said(strings, "status.paused", "Automatic recovery paused");
+            return NoAgents(status) ? Said(strings, "status.no_agents", "No monitored agents enabled")
+                                    : Said(strings, "status.watching", "Watching for interruptions");
         }
 
         /// Why a watcher that runs needs a person, or null when it does not: an older watcher still owns the state, it
@@ -903,9 +913,11 @@ namespace AgentAutoResume
             else if (cause != null)
                 recovery = Said(strings, "status.not_responding", "Watcher not responding");
             else
-                recovery = Equals(Get(status, "enabled"), true)
-                           ? Said(strings, "status.recovery_on", "Automatic recovery is on")
-                           : Said(strings, "status.recovery_paused", "Automatic recovery is paused");
+                recovery = !Equals(Get(status, "enabled"), true)
+                           ? Said(strings, "status.recovery_paused", "Automatic recovery is paused")
+                           : NoAgents(status)
+                           ? Said(strings, "status.recovery_no_agents", "Turn on Codex or Antigravity in Settings to monitor")
+                           : Said(strings, "status.recovery_on", "Automatic recovery is on");
             return new List<string> { recovery, waiting };
         }
 
@@ -960,6 +972,7 @@ namespace AgentAutoResume
                 }
             object enabled;
             if (status.TryGetValue("enabled", out enabled) && (enabled == null || Equals(enabled, false))) return "paused";
+            if (NoAgents(status)) return "paused";
             bool waiting = false, due = false, running = false;
             if (pending != null)
                 foreach (object entry in pending)

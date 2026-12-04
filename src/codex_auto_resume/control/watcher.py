@@ -458,6 +458,7 @@ class WatcherMixin:
             # v0.6.11: an administrator's DisableAutoResume is a pause at once, before the watcher has
             # written it into the state (runtime/app.py).
             "enabled": bool(stored["enabled"]) and not held.disable_auto_resume,
+            "agents_enabled": bool(values.get("codex_enabled", True) or values.get("antigravity_enabled", True)),
             # v0.6.11: observe only - the state's switch or the setting it is written from, either of
             # which the watcher obeys - so every surface says nothing will be sent. False at the defaults.
             "observe_only": bool(stored.get("observe_only") or values.get("observe_only")),

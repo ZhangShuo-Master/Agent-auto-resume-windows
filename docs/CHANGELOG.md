@@ -1,5 +1,13 @@
 # Agent Auto Resume changelog
 
+## v1.1.1 — Watcher master switch and overview stop control
+
+> **Watcher master switch and overview stop control.** Control the background watcher from Settings and Overview, and show a paused no-agents state when both Codex and Antigravity are disabled.
+
+**Kind:** Feature changes · Bug fixes
+
+Settings → Automatic recovery → **Monitored agents** now provides a top-level **Watcher** master switch with higher priority than the individual Codex and Antigravity toggles: turning it off disables the subordinate agent toggles and stops the background watcher on Save, while turning it on enables them and starts the watcher on Save. **Overview → Right now** also places a **Stop watcher** button directly beside Pause/Resume recovery while the watcher runs (and swaps to Start watcher when stopped). When the watcher is running with both Codex and Antigravity turned off, the Dashboard header, Right now card, taskbar indicator, tray tooltip/popup, and Codex MCP panel consistently report a paused no-monitored-agents state rather than active interruption monitoring.
+
 ## v1.1.0 — Antigravity CLI/ACP auto-resume and proactive usage meter
 
 > **Antigravity CLI auto-resume and proactive quota meter.** Watch and resume Antigravity CLI/ACP conversations via `agy.exe`, and poll Antigravity quota proactively in the Usage Meter.

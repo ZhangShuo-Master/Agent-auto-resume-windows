@@ -1822,9 +1822,10 @@ class LayoutAuditTests(LayoutProbeCase):
         heading and what the card holds first, as they are seen, and the button last."""
         for lift in self.answer["lifts"]:
             with self.subTest(lift["text"]):
-                self.assertEqual(lift["order"][-1], "SoftButton")
-                self.assertEqual(lift["order"].count("SoftButton"), 1)
-                self.assertEqual(lift["tabs"][-1], "SoftButton")
+                expected = 2 if lift["text"] == "Pause recovery" else 1
+                self.assertEqual(lift["order"].count("SoftButton"), expected)
+                self.assertEqual(lift["order"][-expected:], ["SoftButton"] * expected)
+                self.assertEqual(lift["tabs"][-expected:], ["SoftButton"] * expected)
 
     def test_the_audit_finds_an_overview_that_would_scroll(self):
         """The fullest Overview in every language at every scaling is in the first test's empty

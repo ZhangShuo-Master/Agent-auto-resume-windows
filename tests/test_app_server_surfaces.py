@@ -209,7 +209,7 @@ class PanelHeaderTests(unittest.TestCase):
     def test_the_header_names_the_cause_and_never_says_the_watcher_is_not_responding(self):
         rows = [{"state": "waiting_for_app", "code": "waiting_thread", "eligible_at": NOW + 60, "overlays": [OVERLAY]}]
         word, light, cause, facts, chip = run_javascript(
-            ["t", "fill", "activity", "due", "checkingRow", "attentionCause", "lightFor", "clockTime", "stoppedFact",
+            ["t", "fill", "noAgents", "activity", "due", "checkingRow", "attentionCause", "lightFor", "clockTime", "stoppedFact",
              "heroFacts", "tone"], """
           S = %s;
           var now = %s, status = %s, rows = %s;

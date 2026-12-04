@@ -1296,7 +1296,7 @@ namespace AgentAutoResume
                       runningLine, usageLine, weekDetected, weekSent, weekRecovered, weekSuccess, recentEmpty;
         // v0.6.11: the usage line's whole text, while the pointer rests on it (WaitingLine).
         private SoftTip lineTip;
-        private Button toggleButton;
+        private Button toggleButton, overviewStopButton;
         private TableLayoutPanel recentGrid;
         private string recentShown;
         // Pending and history

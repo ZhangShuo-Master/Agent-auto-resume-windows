@@ -91,6 +91,16 @@ def urgency(row):
 MOVING_CODES = ("submission_claimed", "submitted", "withdrawing", "turn_running", "turn_finishing")
 
 
+def _no_agents(status) -> bool:
+    """Whether both Codex and Antigravity monitoring are disabled in Settings."""
+    if not isinstance(status, dict):
+        return False
+    if status.get("agents_enabled") is False:
+        return True
+    cfg = status.get("settings")
+    return isinstance(cfg, dict) and cfg.get("codex_enabled") is False and cfg.get("antigravity_enabled") is False
+
+
 def activity(status, rows, now) -> str:
     """The one word the header says. A pure function of what the control layer returned.
 
@@ -113,6 +123,8 @@ def activity(status, rows, now) -> str:
     if any(HELD_OVERLAY in (row.get("overlays") or ()) for row in known):
         return "attention"
     if status.get("enabled") is not True:
+        return "paused"
+    if _no_agents(status):
         return "paused"
     codes = status.get("codes") or {}
     if (any(not is_waiting(row) for row in known)
@@ -164,6 +176,8 @@ def snapshot_activity(snapshot, now, *, attention=False) -> str:
     if snapshot.get("held") or snapshot.get("unconfirmed"):
         return "attention"
     if snapshot and not snapshot.get("enabled", True):
+        return "paused"
+    if snapshot.get("agents_enabled") is False:
         return "paused"
     # #58's follow-up: a record whose last look found the app open and no server matched (under a pause, as its overlay);
     # and v0.6.26, the watcher's own judge finding that recovery cannot work here (App._update_tray), under a pause too.

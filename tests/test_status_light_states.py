@@ -104,7 +104,7 @@ class PanelTests(unittest.TestCase):
         cases = [[RUNNING, [row("held")]], [dict(RUNNING, enabled=False), [row("paused", "held")]],
                  [RUNNING, [row("held", "engine_unavailable")]], [RUNNING, [row()]],
                  [dict(RUNNING, upgrade_pending=True), [row("held")]]]
-        cls.answers = run_javascript(["t", "fill", "activity", "due", "checkingRow", "attentionCause", "lightFor", "clockTime",
+        cls.answers = run_javascript(["t", "fill", "noAgents", "activity", "due", "checkingRow", "attentionCause", "lightFor", "clockTime",
                                       "stoppedFact", "heroFacts"], """
           var now = %s;
           var out = %s.map(function (c) {

@@ -365,7 +365,7 @@ class ActivityTests(unittest.TestCase):
     )
 
     def test_one_word_for_the_whole_product(self):
-        observed = run_javascript(["activity", "attentionCause", "due", "checkingRow"], "process.stdout.write(JSON.stringify(%s.map("
+        observed = run_javascript(["noAgents", "activity", "attentionCause", "due", "checkingRow"], "process.stdout.write(JSON.stringify(%s.map("
                                   "function (c) {return activity(c[0], c[1]);})));" % json.dumps(
                                       [[status, rows] for status, rows, _ in self.CASES]))
         self.assertEqual(observed, [expected for _, _, expected in self.CASES])
@@ -387,7 +387,7 @@ class ActivityTests(unittest.TestCase):
             (dict(running, watcher={"ticking": False}), [{"code": "waiting_reset", "eligible_at": 900.0}], 1000.0,
              "attention"),
         )
-        observed = run_javascript(["activity", "attentionCause", "due", "checkingRow"], "process.stdout.write(JSON.stringify(%s.map("
+        observed = run_javascript(["noAgents", "activity", "attentionCause", "due", "checkingRow"], "process.stdout.write(JSON.stringify(%s.map("
                                   "function (c) {return activity(c[0], c[1], c[2] === null ? undefined : c[2]);})));"
                                   % json.dumps([[status, rows, now] for status, rows, now, _ in cases]))
         self.assertEqual(observed, [expected for _, _, _, expected in cases])
@@ -421,7 +421,7 @@ class ActivityTests(unittest.TestCase):
             ([{"code": "waiting_reset", "eligible_at": 1000.0}, {"code": "submitted"}], 1000.0 + 4 * 3600, 900.0,
              "recovering"),
         )
-        observed = run_javascript(["activity", "attentionCause", "due", "checkingRow"], "process.stdout.write("
+        observed = run_javascript(["noAgents", "activity", "attentionCause", "due", "checkingRow"], "process.stdout.write("
                                   "JSON.stringify(%s.map(function (c) {return activity(%s, c[0], c[1], "
                                   "c[2] === null ? undefined : c[2]);})));"
                                   % (json.dumps([[rows, now, read] for rows, now, read, _ in cases]),
@@ -1076,7 +1076,7 @@ class StatusLightTests(unittest.TestCase):
 
 
 # The panel's functions the hero and the tile are drawn with, and what they call.
-DRAWING = ["t", "fill", "element", "card", "activity", "attentionCause", "due", "checkingRow", "lightFor", "lightNode",
+DRAWING = ["t", "fill", "element", "card", "noAgents", "activity", "attentionCause", "due", "checkingRow", "lightFor", "lightNode",
            "lightClass", "nextCheck", "heroFacts", "soonestFact", "showFacts", "renderHero", "renderRecovery",
            # v0.6.11: and the last usage reading among the facts.
            "usageLine", "age", "windowName", "clockTime",

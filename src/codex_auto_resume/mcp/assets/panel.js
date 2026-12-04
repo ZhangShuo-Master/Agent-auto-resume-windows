@@ -387,6 +387,13 @@ function previewArguments(category, read) {
 // it read can still say so (checkingRow): the others leave checking at the watcher's next pass,
 // which they see and this page does not. The one timer the page keeps (watchClock) reads the rows
 // again when a time they carry comes, and when that stops. Without a clock nothing has come due.
+function noAgents(status) {
+  if (!status) return false;
+  if (status.agents_enabled === false) return true;
+  var cfg = status.settings;
+  return !!(cfg && cfg.codex_enabled === false && cfg.antigravity_enabled === false);
+}
+
 function activity(status, rows, now, read) {
   var moving = ['submission_claimed', 'submitted', 'withdrawing', 'turn_running', 'turn_finishing'];
   var codes = (status && status.codes) || {};
@@ -395,6 +402,7 @@ function activity(status, rows, now, read) {
   if (status.watcher_running !== true) return 'attention';
   if (attentionCause(status, list) !== null) return 'attention';
   if (status.enabled !== true) return 'paused';
+  if (noAgents(status)) return 'paused';
   for (var i = 0; i < moving.length; i++) {
     if (codes[moving[i]] > 0) return 'recovering';
   }
@@ -1355,7 +1363,12 @@ function heroFacts(status, state, rows) {
             : t('status.not_responding', 'Watcher not responding');
     return [why, pending];
   }
-  if (state === 'paused') return [t('status.recovery_paused', 'Automatic recovery is paused'), pending];
+  if (state === 'paused') {
+    if (status.enabled === true && noAgents(status)) {
+      return [t('status.recovery_no_agents', 'Turn on Codex or Antigravity in Settings to monitor'), pending];
+    }
+    return [t('status.recovery_paused', 'Automatic recovery is paused'), pending];
+  }
   return [t('status.recovery_on', 'Automatic recovery is on'), pending];
 }
 

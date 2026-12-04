@@ -647,7 +647,16 @@ namespace AgentAutoResume
 
             TableLayoutPanel agents = NewGroup(S("group.agents", "Monitored agents"), sections["recovery"]);
             agents.Controls.Add(HelpText(S("help.agents",
-                "Choose which AI coding agents this watcher monitors and resumes. Turning an agent off stops checking its conversations.")));
+                "Turn on the watcher below first, then choose which AI coding agents it monitors and resumes. The watcher switch takes priority over the agent switches.")));
+            var snapStatus = snapshot == null ? null : Map(snapshot, "status");
+            bool initialWatcher = snapStatus != null ? Equals(Get(snapStatus, "watcher_running"), true) : !watcherOff;
+            CheckBox watcherMaster = NewCheck(S("field.watcher_switch", "Watcher"), initialWatcher, false);
+            watcherMaster.Font = Soft.RoleFont("heading");
+            watcherMaster.Margin = Pad(0, 2, 0, 4);
+            agents.Controls.Add(watcherMaster);
+            agents.Controls.Add(HelpText(S("help.watcher_switch",
+                "Master switch for background monitoring. Codex and Antigravity below can only monitor while the watcher is turned on. Turning this off stops the watcher.")));
+            editors["__watcher"] = watcherMaster;
 
             // Automatic recovery: which kinds of interruption may be recovered at all.
             TableLayoutPanel recovery = NewGroup(S("group.recovery", "Automatic recovery"), sections["recovery"]);
@@ -675,6 +684,7 @@ namespace AgentAutoResume
             var slice = Stopwatch.StartNew();
             CheckBox master = null;
             var subordinate = new List<CheckBox>();
+            var agentSubordinate = new List<CheckBox>();
             // v0.6.11: When a conversation needs you, and what is told only while it is on (NeedsYouPart).
             CheckBox needsYou = null;
             var needsYouParts = new List<Control>();
@@ -732,15 +742,28 @@ namespace AgentAutoResume
                         subordinate.Add(check);
                         if (name == "notify_needs_you") needsYou = check;
                     }
+                    else if (host == agents)
+                    {
+                        check.Margin = Pad(21, 2, 0, 2);
+                        if (!Equals(Get(field, "managed"), true)) agentSubordinate.Add(check);
+                    }
                     host.Controls.Add(check);
                     editors[name] = check;
                     Managed(field, check, host);
                     if (name == "codex_enabled")
-                        host.Controls.Add(HelpText(S("help.codex_enabled",
-                            "Detects and resumes interrupted conversations in the OpenAI Codex desktop app and CLI.")));
+                    {
+                        Label codexHelp = HelpText(S("help.codex_enabled",
+                            "Detects and resumes interrupted conversations in the OpenAI Codex desktop app and CLI."));
+                        codexHelp.Margin = Pad(21, 2, 0, 8);
+                        host.Controls.Add(codexHelp);
+                    }
                     if (name == "antigravity_enabled")
-                        host.Controls.Add(HelpText(S("help.antigravity_enabled",
-                            "Detects and resumes interrupted conversations in Google Antigravity IDE and agy CLI.")));
+                    {
+                        Label agHelp = HelpText(S("help.antigravity_enabled",
+                            "Detects and resumes interrupted conversations in Google Antigravity IDE and agy CLI."));
+                        agHelp.Margin = Pad(21, 2, 0, 8);
+                        host.Controls.Add(agHelp);
+                    }
                     if (name == "reduce_motion")
                         host.Controls.Add(HelpText(S("help.reduce_motion",
                             "Stops every animation - the status light's breathing, controls that glide, a notification card sliding in - in the Dashboard, the notification-area popup and icon, the notification card, the taskbar button and the panel in Codex, in every design. Windows' own Animation effects setting is always honored as well.")));
@@ -907,6 +930,16 @@ namespace AgentAutoResume
                 if (told != null) told.CheckedChanged += follow;
                 follow(governing, EventArgs.Empty);
             }
+            if (watcherMaster != null)
+            {
+                CheckBox governingWatcher = watcherMaster;
+                EventHandler followAgents = delegate
+                {
+                    foreach (CheckBox sub in agentSubordinate) sub.Enabled = governingWatcher.Checked;
+                };
+                governingWatcher.CheckedChanged += followAgents;
+                followAgents(governingWatcher, EventArgs.Empty);
+            }
             yield return true;
 
             // v0.6.23 (round 5): the Continuation cards a card a step, and the page laid out a step before its section is
@@ -926,6 +959,10 @@ namespace AgentAutoResume
             startupBaseline = startupCheck != null && startupCheck.Checked;
             // Not read yet: until a status read says what Windows holds (ApplyStatus), Save leaves the entry alone.
             startupKnown = false;
+            CheckBox watcherCheck = editors.ContainsKey("__watcher") ? editors["__watcher"] as CheckBox : null;
+            watcherBaseline = watcherCheck != null && watcherCheck.Checked;
+            watcherKnown = false;
+            if (snapStatus != null) KnowWatcher(snapStatus, watcherCheck);
             // v0.6.23: Save in the accent only once something differs from this (ShowSaveLook).
             WatchEdits(columns);
             ShowSaveLook();
@@ -1607,6 +1644,18 @@ namespace AgentAutoResume
             ShowSaveLook();
         }
 
+        private void KnowWatcher(Dictionary<string, object> status, CheckBox watcher)
+        {
+            if (watcher == null) watcher = editors.ContainsKey("__watcher") ? editors["__watcher"] as CheckBox : null;
+            object running = Get(status, "watcher_running");
+            if (watcher == null || !(running is bool)) return;
+            bool moved = watcher.Checked != watcherBaseline;
+            watcherBaseline = (bool)running;
+            if (!moved) watcher.Checked = watcherBaseline;
+            watcherKnown = true;
+            ShowSaveLook();
+        }
+
         private void ApplyStatus(Dictionary<string, object> status, CheckBox startup)
         {
             // v0.6.24 final (L3): the first state the window shows, for the start's marks.
@@ -1618,6 +1667,7 @@ namespace AgentAutoResume
             }
             object running = status["watcher_running"];
             KnowStartup(status, startup);
+            KnowWatcher(status, null);
 
             // The header (Hero). A read rewrites it, as it always has, over a note or a hold written since the
             // last one. From the status alone until the Dashboard has a snapshot, and from a status read after
@@ -1746,6 +1796,7 @@ namespace AgentAutoResume
         private void UpdateWatcherButton()
         {
             if (stopButton != null) stopButton.Enabled = busy == 0 && !starting;
+            if (overviewStopButton != null) overviewStopButton.Enabled = busy == 0 && !starting;
         }
 
         private void StartWatcher()
@@ -1858,6 +1909,8 @@ namespace AgentAutoResume
             // stops the rest rather than reporting a save that half happened.
             var startup = editors.ContainsKey("__startup") ? editors["__startup"] as CheckBox : null;
             bool startAtSignIn = startup != null && startup.Checked;
+            var watcher = editors.ContainsKey("__watcher") ? editors["__watcher"] as CheckBox : null;
+            bool wantWatcher = watcher != null && watcher.Checked;
             CallAsync("update", changes, delegate(Dictionary<string, object> updated)
             {
                 if (!Ok(updated)) { SaveFailed(updated); return; }
@@ -1887,30 +1940,110 @@ namespace AgentAutoResume
                 // (startupKnown); where that read fails too, the entry is left as it is, the move stays unsaved, and
                 // the save says so rather than "Saved".
                 bool entryUnread = false;
+                bool watcherUnread = false;
+                string watcherNote = null;
                 Action<Dictionary<string, object>> registeredThen = delegate(Dictionary<string, object> registered)
                 {
                     if (registered != null && !Ok(registered)) { SaveFailed(registered); return; }
                     if (registered != null) startupBaseline = startAtSignIn;
-                    ShowSaveLook();
-                    // A new Interface language or theme: the window reopens in it, where it is.
-                    reopenFocus = focus;
-                    CheckReopen(false);
-                    reopenFocus = null;
-                    // Said by this window only if it stays.
-                    HoldForReopen(delegate
+                    Action finishSave = delegate
                     {
-                        LoadAntigravityStatus(false);
-                        RefreshStatusAsync(delegate
+                        ShowSaveLook();
+                        // A new Interface language or theme: the window reopens in it, where it is.
+                        reopenFocus = focus;
+                        CheckReopen(false);
+                        reopenFocus = null;
+                        // Said by this window only if it stays.
+                        HoldForReopen(delegate
                         {
-                            // A new interface language this window could not reopen in reaches it the next
-                            // time it opens; saying so is better than a window that half changes.
-                            detail.Text = entryUnread
-                                ? S("settings.startup_unchecked", "Saved, except Run at Windows sign-in: what Windows holds could not be read, so it was left as it is. Save again in a moment.")
-                                : languageChanged
-                                ? S("settings.language_changed", "Language changed. Anything already open changes the next time it opens.")
-                                : S("settings.saved", "Saved. The watcher uses these from its next check.");
-                            header.Invalidate(true);
+                            LoadAntigravityStatus(false);
+                            RefreshStatusAsync(delegate
+                            {
+                                // A new interface language this window could not reopen in reaches it the next
+                                // time it opens; saying so is better than a window that half changes.
+                                detail.Text = watcherNote ?? (entryUnread
+                                    ? S("settings.startup_unchecked", "Saved, except Run at Windows sign-in: what Windows holds could not be read, so it was left as it is. Save again in a moment.")
+                                    : watcherUnread
+                                    ? S("settings.watcher_unchecked", "Saved, except the watcher switch: whether the watcher is running could not be read, so it was left as it is. Save again in a moment.")
+                                    : languageChanged
+                                    ? S("settings.language_changed", "Language changed. Anything already open changes the next time it opens.")
+                                    : S("settings.saved", "Saved. The watcher uses these from its next check."));
+                                header.Invalidate(true);
+                            });
                         });
+                    };
+                    Action applyWatcher = delegate
+                    {
+                        if (watcher == null || !watcherKnown || wantWatcher == watcherBaseline)
+                        {
+                            finishSave();
+                            return;
+                        }
+                        if (wantWatcher)
+                        {
+                            starting = true;
+                            SetBusy(true);
+                            UpdateWatcherButton();
+                            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+                            {
+                                Dictionary<string, object> reply = null;
+                                Exception failure = null;
+                                try { reply = bridge.CallOnce("start-watcher", null); }
+                                catch (Exception error) { failure = error; }
+                                MethodInvoker done = delegate
+                                {
+                                    starting = false;
+                                    SetBusy(false);
+                                    UpdateWatcherButton();
+                                    if (failure != null)
+                                    {
+                                        Tell(S("start.failed", "Could not start the watcher.") + Environment.NewLine +
+                                             Environment.NewLine + failure.Message);
+                                    }
+                                    else if (!Ok(reply))
+                                    {
+                                        Tell(S("start.failed", "Could not start the watcher.") + Environment.NewLine +
+                                             Environment.NewLine + Convert.ToString(Get(reply, "error"), CultureInfo.InvariantCulture));
+                                    }
+                                    else
+                                    {
+                                        var result = Map(reply, "result");
+                                        string state = Str(result, "state");
+                                        if (state == "running" || state == "already-running") watcherBaseline = true;
+                                        else watcherNote = state == "exited"
+                                            ? S("start.exited", "It started and stopped again. See the logs in the installation folder.")
+                                            : S("start.unconfirmed", "Started, but not confirmed running yet");
+                                    }
+                                    finishSave();
+                                };
+                                try { if (IsHandleCreated && !IsDisposed) BeginInvoke(done); }
+                                catch (Exception) { }
+                            });
+                            return;
+                        }
+                        CallAsync("stop-watcher", null, delegate(Dictionary<string, object> stopped)
+                        {
+                            if (!Ok(stopped))
+                            {
+                                SaveFailed(stopped);
+                                finishSave();
+                                return;
+                            }
+                            string state = Str(Map(stopped, "result"), "state") ?? "unknown";
+                            if (state == "stopped" || state == "not-running") watcherBaseline = false;
+                            else watcherNote = state == "still-finishing"
+                                ? S("diag.stop_finishing", "The watcher is finishing the check it is in, and stops when that is done.")
+                                : S("diag.stop_unknown", "Whether the watcher stopped could not be confirmed.");
+                            finishSave();
+                        });
+                    };
+                    if (watcher == null || watcherKnown || wantWatcher == watcherBaseline) { applyWatcher(); return; }
+                    CallAsync("status", null, delegate(Dictionary<string, object> reply)
+                    {
+                        var status = Ok(reply) ? Map(reply, "status") : null;
+                        if (status != null) KnowWatcher(status, watcher);
+                        watcherUnread = !watcherKnown;
+                        applyWatcher();
                     });
                 };
                 Action decide = delegate

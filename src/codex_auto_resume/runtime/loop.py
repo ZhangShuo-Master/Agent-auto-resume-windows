@@ -361,6 +361,7 @@ class WatchLoop:
         session, started = uuid.uuid4().hex[:12], time.time()
         engine = None
         last_enabled = None
+        no_agents_logged = False
         exit_code = EXIT_OK
         # v0.6.11: how this watcher ends, once it chooses to (WatcherEnd); None for any other end.
         end = None
@@ -396,6 +397,13 @@ class WatchLoop:
                     if getattr(self, "_settings_good", True) is False:
                         raise Unreadable("not read yet", True)
                     codex_on = bool((self.settings or {}).get("codex_enabled", True))
+                    ag_on = bool((self.settings or {}).get("antigravity_enabled", True))
+                    if not codex_on and not ag_on:
+                        if not no_agents_logged:
+                            self.logger.info("no monitored agents enabled; watcher idling until Codex or Antigravity is turned on")
+                            no_agents_logged = True
+                    else:
+                        no_agents_logged = False
                     if not codex_on:
                         engine = None
                         self._compatibility_tick()

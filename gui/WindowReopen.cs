@@ -468,7 +468,9 @@ namespace AgentAutoResume
                 if (!baseline.TryGetValue(pair.Key, out was) || was != pair.Value) return true;
             }
             var startup = editors.ContainsKey("__startup") ? editors["__startup"] as CheckBox : null;
-            return startup != null && startup.Checked != startupBaseline;
+            if (startup != null && startup.Checked != startupBaseline) return true;
+            var watcher = editors.ContainsKey("__watcher") ? editors["__watcher"] as CheckBox : null;
+            return watcher != null && watcher.Checked != watcherBaseline;
         }
 
         /// v0.6.23 (the final's live acceptance): Save in the accent only while the page holds an unsaved edit (Dirty), and
@@ -522,7 +524,7 @@ namespace AgentAutoResume
             var values = new Dictionary<string, string>();
             foreach (KeyValuePair<string, Control> pair in editors)
             {
-                if (pair.Key == "__startup") continue;
+                if (pair.Key == "__startup" || pair.Key == "__watcher") continue;
                 var check = pair.Value as CheckBox;
                 var spin = pair.Value as NumericUpDown;
                 var combo = pair.Value as ComboBox;

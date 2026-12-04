@@ -36,6 +36,8 @@ def tooltip_parts(snapshot: dict, strings: dict, now: float, edition: str | None
         line = [(strings.get("activity.attention", "Needs your attention"), False)]
     elif not snapshot.get("enabled", True):
         line = [(strings.get("tray.paused", "Paused"), False)]
+    elif snapshot.get("agents_enabled") is False:
+        line = [(strings.get("tray.no_agents", "No monitored agents"), False)]
     else:
         waiting, running = snapshot.get("waiting", 0), snapshot.get("running", 0)
         line = []

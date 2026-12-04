@@ -24,7 +24,7 @@ import unittest
 
 import guiscan
 
-from codex_auto_resume import l10n
+from codex_auto_resume import l10n, settings
 
 from test_gui_layout import fullest_snapshot
 
@@ -138,7 +138,38 @@ foreach ($locale in (ConvertFrom-Json $env:CAR_LOCALES)) {
     $steps += ,(Look 'running, busy')
     $null = Invoke-Window $window 'SetBusy' @($false)
     $steps += ,(Look 'running, idle again')
-    $out[$locale] = $steps
+    # Overview's Stop watcher button: built when Overview is shown, tracks watcher state and busy/starting.
+    $null = Invoke-Window $window 'ShowPage' @('overview')
+    Pump 40
+    $overviewStop = Get-Field $window 'overviewStopButton'
+    Invoke-Window $window 'ApplySnapshot' @((Read-Json 'running.json'))
+    Pump 40
+    $ovRun = @{ visible = [bool]$overviewStop.Visible; enabled = [bool]$overviewStop.Enabled }
+    $null = Invoke-Window $window 'SetBusy' @($true)
+    $ovBusy = @{ visible = [bool]$overviewStop.Visible; enabled = [bool]$overviewStop.Enabled }
+    $null = Invoke-Window $window 'SetBusy' @($false)
+    $ovIdle = @{ visible = [bool]$overviewStop.Visible; enabled = [bool]$overviewStop.Enabled }
+    Invoke-Window $window 'ApplySnapshot' @((Read-Json 'stopped.json'))
+    Pump 40
+    $ovStop = @{ visible = [bool]$overviewStop.Visible; enabled = [bool]$overviewStop.Enabled }
+    # Watcher master switch in Settings disables Codex and Antigravity and drives Dirty().
+    Invoke-Window $window 'ApplySnapshot' @((Read-Json 'running.json'))
+    $schema = $parse.Invoke($null, [object[]]@([IO.File]::ReadAllText((Join-Path $work 'schema.json'), $utf8)))
+    $settingsObj = Read-Json 'settings.json'
+    $null = Invoke-Window $window 'BuildEditors' @($schema, $settingsObj)
+    $editors = Get-Field $window 'editors'
+    $watcherSwitch = $editors['__watcher']
+    $codexSwitch = $editors['codex_enabled']
+    $agSwitch = $editors['antigravity_enabled']
+    Pump 20
+    $wOn = @{ checked = [bool]$watcherSwitch.Checked; codex = [bool]$codexSwitch.Enabled; ag = [bool]$agSwitch.Enabled; dirty = [bool](Invoke-Window $window 'Dirty' @()) }
+    $watcherSwitch.Checked = $false
+    Pump 20
+    $wOff = @{ checked = [bool]$watcherSwitch.Checked; codex = [bool]$codexSwitch.Enabled; ag = [bool]$agSwitch.Enabled; dirty = [bool](Invoke-Window $window 'Dirty' @()) }
+    $watcherSwitch.Checked = $true
+    Pump 20
+    $wBack = @{ checked = [bool]$watcherSwitch.Checked; codex = [bool]$codexSwitch.Enabled; ag = [bool]$agSwitch.Enabled; dirty = [bool](Invoke-Window $window 'Dirty' @()) }
+    $out[$locale] = @{ steps = $steps; overview = @{ run = $ovRun; busy = $ovBusy; idle = $ovIdle; stopped = $ovStop }; master = @{ on = $wOn; off = $wOff; back = $wBack } }
     $frame.Close()
     $frame.Dispose()
 }
@@ -166,6 +197,8 @@ class WatcherButtonTests(unittest.TestCase):
             reply = {"ok": True, "language": locale, "strings": cls.catalogs[locale], "endonyms": dict(l10n.ENDONYMS),
                      "preference": locale, "system_language": locale}
             (work / ("strings-%s.json" % locale)).write_text(json.dumps(reply, ensure_ascii=False), encoding="utf-8")
+        (work / "schema.json").write_text(json.dumps(settings.describe(), ensure_ascii=False), encoding="utf-8")
+        (work / "settings.json").write_text(json.dumps(settings.defaults(), ensure_ascii=False), encoding="utf-8")
         running = fullest_snapshot(time.time())
         running["status"]["watcher_running"] = True
         stopped = json.loads(json.dumps(running))
@@ -191,7 +224,7 @@ class WatcherButtonTests(unittest.TestCase):
             self.fail("the probe did not run: " + (self.result.stderr or self.result.stdout)[-4000:])
 
     def look(self, locale, name):
-        found = [step for step in self.answer[locale] if step["name"] == name]
+        found = [step for step in self.answer[locale]["steps"] if step["name"] == name]
         self.assertEqual(len(found), 1, name)
         return found[0]
 
@@ -231,6 +264,33 @@ class WatcherButtonTests(unittest.TestCase):
         for locale in LOCALES:
             with self.subTest(locale=locale):
                 self.assertEqual(self.look(locale, "stopped, busy")["light"], self.look(locale, "stopped")["light"])
+
+    def test_overview_stop_button_follows_watcher_and_busy(self):
+        for locale in LOCALES:
+            ov = self.answer[locale]["overview"]
+            with self.subTest(locale=locale):
+                self.assertTrue(ov["run"]["visible"])
+                self.assertTrue(ov["run"]["enabled"])
+                self.assertTrue(ov["busy"]["visible"])
+                self.assertFalse(ov["busy"]["enabled"])
+                self.assertTrue(ov["idle"]["visible"])
+                self.assertTrue(ov["idle"]["enabled"])
+                self.assertFalse(ov["stopped"]["visible"])
+
+    def test_watcher_master_switch_gates_agent_switches_and_dirty(self):
+        for locale in LOCALES:
+            master = self.answer[locale]["master"]
+            with self.subTest(locale=locale):
+                self.assertTrue(master["on"]["checked"])
+                self.assertTrue(master["on"]["codex"] and master["on"]["ag"])
+                self.assertFalse(master["on"]["dirty"])
+                self.assertFalse(master["off"]["checked"])
+                self.assertFalse(master["off"]["codex"])
+                self.assertFalse(master["off"]["ag"])
+                self.assertTrue(master["off"]["dirty"])
+                self.assertTrue(master["back"]["checked"])
+                self.assertTrue(master["back"]["codex"] and master["back"]["ag"])
+                self.assertFalse(master["back"]["dirty"])
 
 
 class SourceTests(unittest.TestCase):

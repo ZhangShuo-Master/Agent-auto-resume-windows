@@ -417,6 +417,32 @@ class AntigravityRuntimeTests(unittest.TestCase):
                 app._tick_plug_without_codex(store)
                 self.assertEqual(fake_plug.calls[-1], ("resident", True))
 
+    def test_no_monitored_agents_enabled_reports_paused_and_tray_label(self):
+        from codex_auto_resume import l10n
+        from codex_auto_resume.ui import popup
+        from codex_auto_resume.ui.tray import words as tray_words
+
+        ctrl = control.Control(self.paths)
+        status_on = ctrl.get_status()
+        self.assertIs(status_on["agents_enabled"], True)
+
+        ctrl.update_settings({"codex_enabled": False, "antigravity_enabled": False})
+        status_off = ctrl.get_status()
+        self.assertIs(status_off["agents_enabled"], False)
+        running_off = dict(status_off, watcher_running=True, watcher={"running": True, "ticking": True, "engine_state": "verified"})
+        self.assertEqual(popup.activity(running_off, [], BASE), "paused")
+        self.assertEqual(popup.snapshot_activity({"enabled": True, "agents_enabled": False}, BASE), "paused")
+
+        parts = tray_words.tooltip_parts(
+            {"enabled": True, "agents_enabled": False, "waiting": 0, "running": 0},
+            l10n.catalog("zh-CN"),
+            BASE,
+        )
+        self.assertEqual(parts["line"], [(l10n.catalog("zh-CN")["tray.no_agents"], False)])
+
+        ctrl.update_settings({"antigravity_enabled": True})
+        self.assertIs(ctrl.get_status()["agents_enabled"], True)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1021,6 +1021,8 @@ namespace AgentAutoResume
                 findings.Add("overview with Start :: Start watcher is not in the Right now card");
             if (!Showing(startButton)) findings.Add("overview with Start :: Start watcher is not shown");
             if (Showing(toggleButton)) findings.Add("overview with Start :: Pause stands beside Start watcher");
+            if (overviewStopButton != null && Showing(overviewStopButton))
+                findings.Add("overview with Start :: Stop watcher stands beside Start watcher");
             for (Control c = startButton.Parent; c != null; c = c.Parent)
                 if (c == header) findings.Add("overview with Start :: Start watcher is in the header");
         }

@@ -658,6 +658,7 @@ namespace AgentAutoResume
                     string recovery = !enabled ? (managed.Contains("DisableAutoResume")
                                                   ? S("overview.off_managed", "paused by your administrator")
                                                   : S("overview.off", "paused"))
+                                    : NoAgents(status) ? S("overview.no_agents", "no agents enabled")
                                     : Equals(Get(status, "observe_only"), true) ? S("overview.observe_only", "observe only")
                                     : S("overview.on", "on");
                     // and that some settings are an administrator's, said after whatever the state is.

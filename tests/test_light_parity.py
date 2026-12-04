@@ -73,7 +73,7 @@ def panel_answers():
     cases = [[vector["status"], vector["rows"]] for vector in VECTORS]
     catalogs = {language: l10n.catalog(language) for language in FACT_LANGUAGES}
     hold = re.search(r"^var CHECKING_HOLD = \d+;$", mcpui._SCRIPT, re.M).group(0)
-    return run_javascript(["t", "fill", "activity", "due", "checkingRow", "attentionCause", "lightFor", "clockTime",
+    return run_javascript(["t", "fill", "noAgents", "activity", "due", "checkingRow", "attentionCause", "lightFor", "clockTime",
                            "stoppedFact", "heroFacts"], """
       var catalogs = %s;
       var now = %s;
@@ -324,8 +324,14 @@ class WindowTests(unittest.TestCase):
                 running = status.get("watcher_running")
                 known = running is True and not any("engine_unavailable" in (row.get("overlays") or ())
                                                     for row in vector["rows"] or ())
+                cfg = status.get("settings") or {}
+                no_agents = status.get("agents_enabled") is False or (
+                    cfg.get("codex_enabled") is False and cfg.get("antigravity_enabled") is False
+                )
                 key = ("status.unknown" if running is None else "status.not_running" if not known
-                       else "status.watching" if status.get("enabled") is True else "status.paused")
+                       else "status.paused" if status.get("enabled") is not True
+                       else "status.no_agents" if no_agents
+                       else "status.watching")
                 with self.subTest(vector=vector["name"], language=language):
                     self.assertEqual(headlines[language], catalog[key])
 
@@ -345,10 +351,15 @@ class WindowTests(unittest.TestCase):
                 catalog = l10n.catalog(language)
                 pending = (catalog["status.pending_none"] if count == 0 else catalog["status.pending_one"] if count == 1
                            else catalog["status.pending_many"].replace("{n}", str(count)))
+                cfg = status.get("settings") or {}
+                no_agents = status.get("agents_enabled") is False or (
+                    cfg.get("codex_enabled") is False and cfg.get("antigravity_enabled") is False
+                )
                 first = (catalog["status.recovery_idle"] if not known
                          else panel[language][0] if vector["word"] == "attention"
-                         else catalog["status.recovery_on"] if status.get("enabled") is True
-                         else catalog["status.recovery_paused"])
+                         else catalog["status.recovery_paused"] if status.get("enabled") is not True
+                         else catalog["status.recovery_no_agents"] if no_agents
+                         else catalog["status.recovery_on"])
                 with self.subTest(vector=vector["name"], language=language):
                     said = facts[language].split(SEPARATOR)
                     self.assertEqual(said, [first, pending])

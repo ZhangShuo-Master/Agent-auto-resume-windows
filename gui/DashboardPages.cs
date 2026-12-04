@@ -54,6 +54,7 @@ namespace AgentAutoResume
             toggleButton = MakeButton(S("action.pause", "Pause recovery"), false, delegate { TogglePause(); });
             Lead(now, toggleButton);
             PlaceStartButton(now);
+            PlaceOverviewStopButton(now);
 
             TableLayoutPanel waiting = MakeCard(S("overview.waiting", "Waiting"));
             waiting.Margin = RowGap(1, 0);
@@ -172,6 +173,21 @@ namespace AgentAutoResume
             ShowWatcherAction();
         }
 
+        private void PlaceOverviewStopButton(TableLayoutPanel card)
+        {
+            int row = card.GetPositionFromControl(toggleButton).Row;
+            card.ColumnCount = 2;
+            card.ColumnStyles[0] = new ColumnStyle(SizeType.AutoSize);
+            card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            foreach (Control child in card.Controls)
+                if (child != toggleButton && child != startButton) card.SetColumnSpan(child, 2);
+            overviewStopButton = MakeButton(S("action.stop_watcher", "Stop watcher"), false, delegate { StopWatcher(); });
+            overviewStopButton.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
+            overviewStopButton.Margin = Mirror.Sides(Mirror.Of(this), Pad(LeadGap, LeadGap, 0, 0));
+            card.Controls.Add(overviewStopButton, 1, row);
+            ShowWatcherAction();
+        }
+
         /// While the watcher is off, Start watcher and no Pause; once it runs, Pause and no Start watcher - and the Right now
         /// card's watcher row in the warning colour while it is off.
         private void ShowWatcherAction()
@@ -185,6 +201,11 @@ namespace AgentAutoResume
             if (toggleButton != null && Soft.OwnVisible(toggleButton) == watcherOff)
             {
                 toggleButton.Visible = !watcherOff;
+                changed = true;
+            }
+            if (overviewStopButton != null && Soft.OwnVisible(overviewStopButton) == watcherOff)
+            {
+                overviewStopButton.Visible = !watcherOff;
                 changed = true;
             }
             if (nowWatcher != null) nowWatcher.ForeColor = watcherOff ? Palette.Warning : Ink;

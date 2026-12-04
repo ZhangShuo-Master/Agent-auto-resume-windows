@@ -8,6 +8,21 @@
 
 ---
 
+## 1.1.2 单一发行包（2026-12-04）
+
+Agent Auto Resume **1.1.2** 依据 Codex 独立代码审查意见修复全部 6 项边缘状态与交互细节，并补齐自动化回归测试：
+
+1. **设置页保存竞态与部分成功反馈（High / Medium）**：`gui/SettingsPage.cs` 在进入异步 `update` 前冻结 `watcherTouched`，外部在保存窗口期间停止或启动监视程序且用户未改动 `__watcher` 开关时不误触发相反的启动/停止操作；当普通设置已保存但 `start-watcher` / `stop-watcher` 失败时，以 `settings.watcher_start_failed` / `settings.watcher_stop_failed`（并用 `Report(stopped)` 替代 `SaveFailed`）明确区分“普通设置已写入，监视程序操作失败可重试”。
+2. **设置页停留同步（Medium）**：`gui/DashboardActions.cs` 的 `RefreshFailure()` 在不干扰已修改项（保持未保存 `__watcher` 移动）前提下调用 `KnowWatcher(status, null)`，使停留在设置页时仍能同步外部托盘停/启带来的监视程序开关状态与代理子开关启用态。
+3. **跨界面状态优先级与无代理文案收敛（Medium × 2）**：`src/codex_auto_resume/ui/popup/model.py`（`snapshot_activity` 与 `view_model`）、`src/codex_auto_resume/ui/tray/words.py`（`tooltip_parts`）及 `src/codex_auto_resume/mcp/assets/panel.js`（`renderRecovery`）统一在 `agents_enabled=false` 下先判定 `held` / `unmatched` / `blocked` 等需人工介入原因，其次呈现无代理暂停状态；托盘弹窗在无启用代理时使用 `tray.no_agents` 并抑制 `observe_only` 提示，MCP 恢复卡片同步提示 `status.recovery_no_agents`。
+4. **RTL 语言概览页停机按钮间距与审计覆盖（Low）**：`gui/DashboardPages.cs` 移除 `overviewStopButton.Margin` 的重复 `Mirror.Sides` 翻转，确保阿拉伯语（`ar`）与希伯来语（`he`）和 LTR 语言同样保持 12 px 水平间距，并在 `gui/WindowAudit.cs` 新增 `AuditOverviewStop` 纳入 `AuditState`、`AuditShortest` 与 `AuditPins` 审计。
+5. **验证与 1.1.2 发布门禁**：`build/l10n.py check` 与 `scripts/test_parts.py --check` 通过；定向测试 483 项 + 22 项 + 61 项 + 136 项全部通过（含真窗口保存竞态、RTL 12 px 几何实测、托盘/MCP 优先级矩阵），定向 `LayoutAudit` / RTL `MirrorAudit` / `LIFTS` 全部通过；`make_gui.ps1`、`make_release.py --output build/dist/1.1.2` 及全部 4 项发布门禁（`make_setup.py --check`、`edition_audit.py`、`legacy_bootstraps.py`、`smoke_archive.py`）全部通过。
+6. **GitHub Release `v1.1.2` 已发布并公网校验通过**（Release ID `469187465`，Tag `v1.1.2` @ `2aa0be1fe`，`latest`）：
+   - Release 页面：`https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/releases/tag/v1.1.2`
+   - `AgentAutoResume-v1.1.2-win-x64.zip`：`17,023,207` bytes，SHA-256 `4ac2f55401e1cf34d37903f787a430528def044b2d66edd5456de85bcf489903`（已回填至 `scripts/release.json`）
+   - `AgentAutoResume-Setup-v1.1.2.exe`：`17,844,224` bytes，SHA-256 `b492a5b287f493dca37909d5c039837d59d36b550e13dbe95e8f692d248a7fe4`
+   - 匿名公网 HTTPS 下载、`.sha256` 校验、`releases/latest` 重定向、`raw.githubusercontent.com` 与 `bootstrap.ps1 -CheckOnly` 全部验证通过。
+
 ## 1.1.1 单一发行包（2026-12-04）
 
 Agent Auto Resume **1.1.1** 修复「受监控代理全关时仍显示正在监视中断」的矛盾状态，并补齐设置页总开关与概览页快速停机控制：

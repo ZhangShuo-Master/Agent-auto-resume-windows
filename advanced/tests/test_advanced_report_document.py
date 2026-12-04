@@ -118,7 +118,7 @@ class LoginTests(unittest.TestCase):
                             (None, DocumentRefusal.LOGIN_INVALID), ("dou--ble", DocumentRefusal.LOGIN_INVALID),
                             ("nul", DocumentRefusal.LOGIN_RESERVED), ("COM1", DocumentRefusal.LOGIN_RESERVED),
                             ("ZhangShuo-Master", DocumentRefusal.LOGIN_OWNER),
-                            ("SongYB111-Gachon", DocumentRefusal.LOGIN_OWNER)):
+                            ("zhangshuo-master", DocumentRefusal.LOGIN_OWNER)):
             with self.subTest(login=login):
                 with self.assertRaises(document.DocumentRefused) as raised:
                     made(found, login)

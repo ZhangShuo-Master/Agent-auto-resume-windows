@@ -447,6 +447,18 @@ class AntigravityRuntimeTests(unittest.TestCase):
             self.assertEqual(attn_parts["line"], [(zh["activity.attention"], False), (zh["tray.no_agents"], False)])
             self.assertEqual(popup.snapshot_activity(snap, BASE), "attention")
 
+        for flag in ("held", "blocked"):
+            paused_attn = {"enabled": False, "agents_enabled": False, "waiting": 1, "running": 0, flag: 1}
+            self.assertEqual(
+                tray_words.tooltip_parts(paused_attn, zh, BASE)["line"],
+                [(zh["activity.attention"], False), (zh["tray.paused"], False)],
+            )
+            self.assertEqual(popup.snapshot_activity(paused_attn, BASE), "attention")
+
+        paused_unmatched = {"enabled": False, "agents_enabled": False, "waiting": 1, "running": 0, "unmatched": 1}
+        self.assertEqual(tray_words.tooltip_parts(paused_unmatched, zh, BASE)["line"], [(zh["tray.paused"], False)])
+        self.assertEqual(popup.snapshot_activity(paused_unmatched, BASE), "paused")
+
         ctrl.update_settings({"antigravity_enabled": True})
         self.assertIs(ctrl.get_status()["agents_enabled"], True)
 

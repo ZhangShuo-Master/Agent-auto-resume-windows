@@ -116,6 +116,27 @@ class IconTests(unittest.TestCase):
         self.assertEqual(tray.icon_state(self.snapshot(agents_enabled=False, waiting=0)), "idle")
         self.assertEqual(tray.icon_state(self.snapshot(agents_enabled=False, blocked=True), failed=True), "failed")
 
+    def test_paused_no_agents_prioritizes_held_and_blocked_for_tray_icon_and_tooltip(self):
+        from codex_auto_resume.ui.tray import words as tray_words
+        en = l10n.catalog("en")
+        for flag in ("held", "blocked"):
+            with self.subTest(flag=flag):
+                snap = self.snapshot(enabled=False, agents_enabled=False, waiting=1, **{flag: 1 if flag == "held" else True})
+                self.assertEqual(popup.snapshot_activity(snap, NOW), "attention")
+                self.assertEqual(tray.icon_state(snap), "attention")
+                self.assertEqual(
+                    tray_words.tooltip_parts(snap, en, NOW)["line"],
+                    [(en["activity.attention"], False), (en["tray.paused"], False)],
+                )
+        for snap in (
+            self.snapshot(enabled=False, agents_enabled=False, waiting=0),
+            self.snapshot(enabled=False, agents_enabled=False, waiting=1, unmatched=1),
+        ):
+            with self.subTest(snap=snap):
+                self.assertEqual(popup.snapshot_activity(snap, NOW), "paused")
+                self.assertEqual(tray.icon_state(snap), "idle")
+                self.assertEqual(tray_words.tooltip_parts(snap, en, NOW)["line"], [(en["tray.paused"], False)])
+
 
 class CardTests(unittest.TestCase):
     def test_the_sleep_notice_wears_the_attention_light_as_the_needs_you_notice_does(self):

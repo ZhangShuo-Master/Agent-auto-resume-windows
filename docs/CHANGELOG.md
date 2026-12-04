@@ -1,5 +1,13 @@
 # Agent Auto Resume changelog
 
+## v1.1.3 — Paused tray attention priority
+
+> **Paused tray attention priority.** Surface held items and valid self-check blocks before Paused in tray snapshots and tooltips across paused states.
+
+**Kind:** Bug fixes
+
+Aligned paused-state tray icon and tooltip attention priority (`snapshot_activity` in `src/codex_auto_resume/ui/popup/model.py` and `tooltip_parts` in `src/codex_auto_resume/ui/tray/words.py`) with the Desktop Dashboard and header lights: when automatic recovery is paused (`enabled=false`, including when both monitored agents are off), pending items waiting for user confirmation (`held`) or valid self-check blockers (`blocked`) raise `attention` and prepend `Needs your attention` to the tray tooltip ahead of `Paused`, while keeping `app_server_unmatched` gated behind `enabled=true` per `domain/public.py`.
+
 ## v1.1.2 — Watcher state fixes and RTL alignment
 
 > **Watcher state fixes and RTL alignment.** Freeze Settings watcher intent on Save, sync watcher status in Settings, improve partial-save and no-agents wording, prioritize tray attention alerts, and fix RTL button spacing.

@@ -173,13 +173,12 @@ def snapshot_activity(snapshot, now, *, attention=False) -> str:
         return "attention"
     # v0.6.20: a record held for a person (snapshot_from counts them), as every header asks for their attention.
     # v0.6.20: and a sending nobody has confirmed, unseen (tray._unconfirmed_unseen): amber and not red (J14).
-    if snapshot.get("held") or snapshot.get("unconfirmed"):
+    if snapshot.get("held") or snapshot.get("unconfirmed") or snapshot.get("blocked"):
         return "attention"
     if snapshot and not snapshot.get("enabled", True):
         return "paused"
-    # #58's follow-up: a record whose last look found the app open and no server matched (under a pause, as its overlay);
-    # and v0.6.26, the watcher's own judge finding that recovery cannot work here (App._update_tray), under a pause too.
-    if snapshot.get("unmatched") or snapshot.get("blocked"):
+    # #58's follow-up: a record whose last look found the app open and no server matched (under a pause, as its overlay).
+    if snapshot.get("unmatched"):
         return "attention"
     if snapshot.get("agents_enabled") is False:
         return "paused"

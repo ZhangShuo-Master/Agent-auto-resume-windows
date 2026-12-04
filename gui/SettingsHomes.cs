@@ -270,6 +270,7 @@ namespace AgentAutoResume
             if (state == "other_home") return S("homes.state.other_home", "The Codex app runs on another home");
             if (state == "duplicate") return S("homes.state.duplicate", "The same folder as another home");
             if (state == "retiring") return S("homes.state.retiring", "Removing: waiting for what was sent there to settle");
+            if (state == "disabled") return S("homes.state.disabled", "Turned off");
             return S("homes.state.waiting", "Not looked at yet");
         }
 
@@ -354,11 +355,11 @@ namespace AgentAutoResume
         }
 
         /// An alias for a home, asked in a small dialog: 1 to 32 characters on one line. Null when cancelled.
-        private string AskAlias(string current)
+        private string AskAlias(string current, string title = null)
         {
             using (var dialog = new SoftDialog())
             {
-                dialog.Text = S("homes.alias", "Name for this Codex home");
+                dialog.Text = title ?? S("homes.alias", "Name for this Codex home");
                 dialog.Font = Font;
                 dialog.BackColor = Canvas;
                 dialog.ForeColor = Ink;
@@ -384,7 +385,7 @@ namespace AgentAutoResume
                 area.Box.MaxLength = HomeAliasMax;
                 string start = current ?? "";
                 area.Box.Text = start.Length > HomeAliasMax ? start.Substring(0, HomeAliasMax) : start;
-                area.Box.AccessibleName = S("homes.alias", "Name for this Codex home");
+                area.Box.AccessibleName = title ?? S("homes.alias", "Name for this Codex home");
                 area.Height = Px(38);
                 body.Controls.Add(area);
                 dialog.Controls.Add(DialogBodyCard(body));

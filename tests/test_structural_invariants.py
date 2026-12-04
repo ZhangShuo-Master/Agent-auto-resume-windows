@@ -334,6 +334,7 @@ class ProcessTests(unittest.TestCase):
                                            "(open_in_codex; in notify.py until v0.6.18)",
         "codex_auto_resume/shortcut.py": "catches SubprocessError from pwsh.run",
         "codex_auto_resume/antigravity/usage.py": "the Antigravity adapter: `agy usage --json`",
+        "codex_auto_resume/antigravity/compat.py": "the Antigravity adapter: `agy --version` on explicit live checks",
     }
 
     def test_subprocess_is_imported_only_by_the_adapters_listed(self):

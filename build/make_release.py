@@ -100,7 +100,7 @@ MCP_EXE = "agent-auto-resume-mcp.exe"
 # (they are written on dev and read on the generated ko branch). The three Korean ones this
 # used to ship left with them; no published bootstrap requires any of them.
 APP_FILES = ("LICENSE", "README.md", "PROJECT_STATUS.md", "docs/PRIVACY.md", "docs/SECURITY.md", "docs/SUPPORT.md",
-             "docs/CONTRIBUTING.md", "docs/CONTRIBUTORS.md", "docs/CHANGELOG.md", ".mcp.json")
+             "docs/CONTRIBUTING.md", "docs/CONTRIBUTORS.md", "docs/CHANGELOG.md", "docs/EDITIONS.md", ".mcp.json")
 # Where an APP_FILES entry comes from when it is not at its own path in the repository. The
 # payload keeps `.mcp.json` at its root - every published bootstrap requires
 # payload/app/.mcp.json - while the repository keeps its source in build/, off the front page

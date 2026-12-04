@@ -202,6 +202,166 @@ class AntigravityRuntimeTests(unittest.TestCase):
                 self.assertEqual(list(rescan.sources_for(ctrl)), [""])
                 controlcli._labels(ctrl)
 
+    def test_codex_disabled_skips_codex_engine_and_homes_while_antigravity_runs(self):
+        extra_codex = self.base / "extra-codex"
+        extra_codex.mkdir(parents=True, exist_ok=True)
+        (extra_codex / "state_5.sqlite").write_bytes(b"")
+        self.d_home.add_conversation(T1, workspace_uri="file:///d%3A/Repo/ProjOne", project_id="proj-ag")
+        self.d_home.add_user_step(T1, 0, "go", created_at=BASE, execution_id=E1)
+        self.d_home.add_error_step(T1, 1, error_code=429, rpc_error_details=tuple(quota_error_info(RESET)), created_at=BASE + 2)
+
+        ctrl = control.Control(self.paths)
+        with patch.object(configured_homes, "problem", return_value=None):
+            ctrl.update_settings({"codex_enabled": False, "codex_homes": [{"path": str(extra_codex), "alias": "c0"}]})
+
+        with patch.dict(os.environ, {
+            "LOCALAPPDATA": str(self.base / "no-codex"),
+            "CODEX_HOME": str(self.codex),
+            "CODEX_AR_ANTIGRAVITY_ROOT": str(self.ag_root),
+        }):
+            # `_labels()` skips Codex LocalSource cleanly when codex_enabled=False
+            with patch.object(controlcli, "LocalSource",
+                              side_effect=AssertionError("must not read Codex when codex_enabled=False")):
+                source = controlcli._labels(ctrl)
+            self.assertIsNotNone(source)
+
+            app = App(self.paths, codex_home=self.codex, antigravity_root=self.ag_root, enable_logging=False)
+            self.assertEqual(app.run(once=True), EXIT_OK)
+
+            app2 = App(self.paths, codex_home=self.codex, antigravity_root=self.ag_root, enable_logging=False)
+            app2._home_lock = type("L", (), {"held": True, "identity": ("vol", 1)})()
+            homes = Homes(app2)
+            app2._homes = homes
+            with Store(self.paths.state_dir, migrate=False, check=True) as store:
+                try:
+                    homes.sync(store)
+                    # Only Antigravity homes run when codex_enabled=False; extra Codex homes are skipped and no Codex heartbeat exists
+                    expected_keys = {
+                        configured_homes.key(str(self.ag_desktop)),
+                        configured_homes.key(str(self.ag_cli)),
+                    }
+                    self.assertEqual(set(homes.runs), expected_keys)
+                    self.assertIsNone(homes.heartbeat())
+                    homes.tick()
+                    rows = store.all_records()
+                    self.assertEqual(len(rows), 1)
+                    with patch.object(controlcli, "LocalSource",
+                                      side_effect=AssertionError("must not read Codex when codex_enabled=False")):
+                        pending = ctrl.list_pending(source=controlcli._labels(ctrl))
+                    self.assertEqual(len(pending), 1)
+                    self.assertEqual(pending[0]["home"], "Antigravity")
+                    self.assertEqual(pending[0]["project"], "proj-ag")
+                finally:
+                    homes.close()
+
+    def test_antigravity_homes_validation_masking_restore_and_mcp_exclusions(self):
+        from codex_auto_resume import antigravity_homes
+
+        props = settings_schema()["properties"]
+        for excluded in ("codex_enabled", "antigravity_enabled", "antigravity_homes", "antigravity_auto_discover"):
+            with self.subTest(excluded=excluded):
+                self.assertNotIn(excluded, props)
+
+        ctrl = control.Control(self.paths)
+        srv = Server(ctrl)
+        for blocked in (
+            {"codex_enabled": False},
+            {"antigravity_enabled": False},
+            {"antigravity_auto_discover": False},
+            {"antigravity_homes": []},
+        ):
+            with self.assertRaises(ControlError):
+                srv._tool_update_settings(blocked)
+
+        custom_ag = self.base / "custom-ag-secret"
+        AntigravityHome(custom_ag, kind="desktop")
+        empty_dir = self.base / "not-ag-home"
+        empty_dir.mkdir(parents=True, exist_ok=True)
+        extra_codex = self.base / "extra-codex-keep"
+        extra_codex.mkdir(parents=True, exist_ok=True)
+
+        # Missing/non-state folder and duplicate paths are refused
+        with self.assertRaises(Exception):
+            ctrl.update_settings({"antigravity_homes": [{"path": str(empty_dir), "alias": "BadAG"}]})
+        with self.assertRaises(Exception):
+            ctrl.update_settings({"antigravity_homes": [
+                {"path": str(custom_ag), "alias": "OneAG"},
+                {"path": str(custom_ag), "alias": "TwoAG"},
+            ]})
+
+        # Duplicate against auto-discovered home is refused when auto-discovery sees it
+        with patch.dict(os.environ, {"CODEX_AR_ANTIGRAVITY_ROOT": str(self.ag_root)}):
+            with self.assertRaises(Exception):
+                ctrl.update_settings({"antigravity_homes": [{"path": str(self.ag_desktop), "alias": "DupDefault"}]})
+
+        with patch.object(configured_homes, "problem", return_value=None):
+            ctrl.update_settings({
+                "codex_homes": [{"path": str(extra_codex), "alias": "KeepCodex"}],
+                "antigravity_homes": [{"path": str(custom_ag), "alias": "SecretWorkAG"}],
+                "codex_enabled": False,
+                "antigravity_auto_discover": False,
+            })
+
+        with patch.dict(os.environ, {"LOCALAPPDATA": str(self.base / "no-codex"), "CODEX_HOME": str(self.codex)}):
+            bundle = diagnostics.collect(ctrl)
+        self.assertEqual(bundle["settings"]["antigravity_homes"], 1)
+        dumped = json.dumps(bundle)
+        self.assertNotIn("custom-ag-secret", dumped)
+        self.assertNotIn("SecretWorkAG", dumped)
+
+        # restore_defaults() preserves both codex_homes and antigravity_homes while resetting flags
+        with patch.object(configured_homes, "problem", return_value=None), \
+             patch.object(antigravity_homes, "problem", return_value=None):
+            restored = ctrl.restore_defaults()
+        self.assertIs(restored["codex_enabled"], True)
+        self.assertIs(restored["antigravity_auto_discover"], True)
+        self.assertEqual(len(restored["codex_homes"]), 1)
+        self.assertEqual(len(restored["antigravity_homes"]), 1)
+        self.assertEqual(restored["antigravity_homes"][0]["alias"], "SecretWorkAG")
+
+    def test_antigravity_status_bridge_command_and_waiting_home_state(self):
+        from codex_auto_resume.antigravity import compat as ag_compat
+
+        fake_agy = self.base / "bin" / "agy.exe"
+        fake_agy.parent.mkdir(parents=True, exist_ok=True)
+        fake_agy.write_bytes(b"MZ")
+        ctrl = control.Control(self.paths)
+        ctrl.update_settings({"agy_exe": str(fake_agy)})
+
+        with patch("codex_auto_resume.antigravity.compat.discover_homes",
+                   return_value=[(self.ag_desktop, "Antigravity"), (self.ag_cli, "Antigravity CLI")]), \
+             patch("codex_auto_resume.antigravity.compat.pairing.pair_home", return_value=None):
+            reply = controlcli.dispatch(ctrl, "antigravity-status", {"live": False})
+            self.assertIs(reply["ok"], True)
+            ag = reply["antigravity"]
+            self.assertEqual(ag["engine_state"], "compatible")
+            self.assertEqual(ag["overall"], "COMPATIBLE")
+            self.assertIs(ag["auto_discover"], True)
+            self.assertEqual(ag["server_state"], "offline_cli")
+            self.assertEqual([h["state"] for h in ag["homes"]], ["waiting", "waiting"])
+            self.assertEqual(ag["capabilities"]["ag_home_history"]["state"], "COMPATIBLE")
+
+            completed = type("CP", (), {"stdout": "1.2.3\n", "stderr": "", "returncode": 0})()
+            with patch("codex_auto_resume.antigravity.compat.pairing.pair_home",
+                       return_value={"pid": 1, "port": 2}), \
+                 patch.object(ag_compat.subprocess, "run", return_value=completed):
+                live_reply = controlcli.dispatch(ctrl, "antigravity-status", {"live": True})
+            live_ag = live_reply["antigravity"]
+            self.assertIs(live_ag["live"], True)
+            self.assertIs(live_ag["cli_found"], True)
+            self.assertEqual(live_ag["cli_version"], "1.2.3")
+            self.assertEqual(live_ag["server_state"], "matched")
+            self.assertEqual(live_ag["engine_state"], "checked")
+            self.assertEqual(live_ag["overall"], "CHECKED")
+
+            ctrl.update_settings({"antigravity_enabled": False})
+            off_reply = controlcli.dispatch(ctrl, "antigravity-status", {"live": False})
+            off_ag = off_reply["antigravity"]
+            self.assertIs(off_ag["enabled"], False)
+            self.assertEqual(off_ag["engine_state"], "disabled")
+            self.assertEqual(off_ag["server_state"], "disabled")
+            self.assertEqual([h["state"] for h in off_ag["homes"]], ["disabled", "disabled"])
+
 
 if __name__ == "__main__":
     unittest.main()

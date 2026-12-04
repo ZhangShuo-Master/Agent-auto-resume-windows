@@ -135,6 +135,7 @@ namespace AgentAutoResume
                     // keeps it for when it is built), and beside its button the longest answer a refresh can give.
                     var compatibility = snapshot == null ? null : Map(snapshot, "compatibility");
                     if (compatibility != null) form.ApplyCompatibility(compatibility, false);
+                    form.ApplyAntigravityStatus(AuditAntigravityStatus(Now()));
                     string longest = "";
                     foreach (string outcome in new[] { "refreshed", "refused", "unavailable", "incomplete", "failed", "busy" })
                     {
@@ -142,6 +143,7 @@ namespace AgentAutoResume
                         if (said.Length > longest.Length) longest = said;
                     }
                     form.SetCompatNote(longest);
+                    form.SetAgCompatNote(form.S("diag.ag_compat_failed", "Could not check Antigravity right now."));
                     foreach (string page in PageOrder)
                     {
                         form.ShowPage(page);
@@ -1269,6 +1271,48 @@ namespace AgentAutoResume
         /// where it first shows.
         /// A `host-app` answer at its longest (v0.6.17): the watcher and this window inside two apps, each line said apart,
         /// and the sentence under the facts.
+        private static Dictionary<string, object> AuditAntigravityStatus(double now)
+        {
+            var caps = new Dictionary<string, object>();
+            foreach (string name in AgCompatOrder)
+            {
+                var entry = new Dictionary<string, object>();
+                entry["state"] = "CHECKED";
+                entry["tier"] = "required";
+                entry["source"] = "live";
+                entry["reason"] = "home_found";
+                caps[name] = entry;
+            }
+            var homeDefault = new Dictionary<string, object>();
+            homeDefault["key"] = "";
+            homeDefault["alias"] = "Antigravity";
+            homeDefault["path"] = "C:\\Users\\ExampleUser\\.gemini\\antigravity";
+            homeDefault["state"] = "watched";
+            var homeExtra = new Dictionary<string, object>();
+            homeExtra["key"] = "extra-ag";
+            homeExtra["alias"] = "Work";
+            homeExtra["path"] = "D:\\Work\\antigravity";
+            homeExtra["state"] = "watched";
+            var homes = new List<object>();
+            homes.Add(homeDefault);
+            homes.Add(homeExtra);
+            var ag = new Dictionary<string, object>();
+            ag["status"] = "ok";
+            ag["enabled"] = true;
+            ag["codex_enabled"] = true;
+            ag["auto_discover"] = true;
+            ag["live"] = true;
+            ag["checked_at"] = now - 120;
+            ag["engine_state"] = "checked";
+            ag["overall"] = "CHECKED";
+            ag["cli_found"] = true;
+            ag["cli_version"] = "2.4.1";
+            ag["server_state"] = "offline_none";
+            ag["homes"] = homes;
+            ag["capabilities"] = caps;
+            return ag;
+        }
+
         private static Dictionary<string, object> AuditHostApp()
         {
             var watcher = new Dictionary<string, object>();
@@ -1699,18 +1743,14 @@ namespace AgentAutoResume
         /// another version... with, through the parser the listing's answer goes through (VersionsLines).
         internal const string AuditedVersions =
             "version: 0.6.13 standard offered newer,release,kept,latest\n" +
-            "version: 0.6.13 advanced offered newer,release,kept,latest,edition\n" +
             "version: 0.6.12-beta.2 standard refused not-offered\n" +
             "version: 0.6.12-beta standard installed -\n" +
-            "version: 0.6.12-beta advanced offered same,prerelease,kept,edition\n" +
             "version: 0.6.11-beta.2 standard refused older-prerelease\n" +
             "version: 0.6.11 standard offered older,release,kept\n" +
-            "version: 0.6.11-alpha advanced offered older,prerelease,convert3,edition,advanced-off\n" +
             "version: 0.6.10 standard offered older,release,convert3\n" +
             "version: 0.6.6-alpha standard refused no-archive\n" +
             "version: 0.6.5 standard refused no-checksum\n" +
             "version: 0.6.4 standard refused managed-policy\n" +
-            "version: 0.6.2 advanced refused edition-first\n" +
             "versions: listed 0.6.12-beta standard 0.6.13 v0.6.2 v0.6.11-alpha\n";
 
         /// Install another version...'s dialog (v0.6.12), built by BuildVersions alone - which starts nothing - and filled

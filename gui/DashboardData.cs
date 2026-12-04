@@ -49,6 +49,7 @@ namespace AgentAutoResume
                 if (ticks % 5 == 0 && currentPage != "settings")
                 {
                     RefreshNow();
+                    if (currentPage == "overview") LoadAntigravityStatus(false);
                     if (currentPage == "statistics") LoadStatistics();
                     // The watcher's report, read as the rest of the page is. Never the refresh: that is a request to
                     // GitHub, and only its button makes one.
@@ -168,7 +169,7 @@ namespace AgentAutoResume
         {
             if (!shown || currentPage != firstPage) return false;
             if (!settingsRead || readingSettings || reopening || pendingSchema != null || buildQueued) return false;
-            if (busy > 0 || refreshing || loadingStats || loadingCompat || readingFailure || acknowledging) return false;
+            if (busy > 0 || refreshing || loadingStats || loadingCompat || loadingAgStatus || readingFailure || acknowledging) return false;
             if (bridge.InFlight > 0 || Transition.Moving > 0) return false;
             if (previewTimer != null && previewTimer.Enabled) return false;
             if (firstPage == "settings") return previewToken > 0;
@@ -595,6 +596,40 @@ namespace AgentAutoResume
             return value == null || Equals(value, true);
         }
 
+        private string CodexEngineWord(Dictionary<string, object> status, Dictionary<string, object> watcher)
+        {
+            var settings = Map(status, "settings");
+            if (Equals(Get(settings, "codex_enabled"), false)) return S("engine.disabled", "turned off");
+            string engine = Str(watcher, "engine_state") ?? "unknown";
+            return S("engine." + engine, engine);
+        }
+
+        private string AntigravityEngineWord(Dictionary<string, object> status)
+        {
+            var settings = Map(status, "settings");
+            if (Equals(Get(settings, "antigravity_enabled"), false)) return S("engine.disabled", "turned off");
+            if (agStatusView != null)
+            {
+                string agState = Str(agStatusView, "engine_state") ?? "unknown";
+                return S("engine." + agState, agState);
+            }
+            if (agStatusUnreadable) return S("diag.unknown", "unknown");
+            return S("diag.unknown", "unknown");
+        }
+
+        private void UpdateOverviewAndDiagEngines()
+        {
+            var status = snapshot == null ? null : Map(snapshot, "status");
+            if (status == null) return;
+            var watcher = Map(status, "watcher");
+            string codexWord = CodexEngineWord(status, watcher);
+            string agWord = AntigravityEngineWord(status);
+            if (nowEngine != null && Writes("overview")) nowEngine.Text = codexWord;
+            if (nowAntigravity != null && Writes("overview")) nowAntigravity.Text = agWord;
+            if (diagEngine != null && Writes("diagnostics")) diagEngine.Text = codexWord;
+            if (diagAntigravity != null && Writes("diagnostics")) diagAntigravity.Text = agWord;
+        }
+
         // ------------------------------------------------------------ snapshot use
         private void ApplySnapshot(Dictionary<string, object> reply)
         {
@@ -635,8 +670,6 @@ namespace AgentAutoResume
                                        : S("diag.running", "running");
                     // Diagnostics says a stop with when; Right now without it (StoppedText).
                     string watcherFull = running != null && !Equals(running, true) ? StoppedText(watcher, true) : watcherText;
-                    string engine = Str(watcher, "engine_state") ?? "unknown";
-                    string engineText = S("engine." + engine, engine);
                     double last = Number(watcher, "last_tick_at");
                     // v0.6.11: under what is waiting, the last usage reading - and before it that the watcher keeps this PC
                     // awake while a task waits - in one line, whole in its tooltip and on Diagnostics (WaitingLine).
@@ -646,14 +679,12 @@ namespace AgentAutoResume
                     {
                         nowRecovery.Text = recovery;
                         nowWatcher.Text = watcherText;
-                        nowEngine.Text = engineText;
                         nowLastCheck.Text = Ago(last);
                     }
                     if (diagVersion != null && Writes("diagnostics"))
                     {
                         ShowVersion(diagVersion, status);
                         diagWatcher.Text = watcherFull;
-                        diagEngine.Text = engineText;
                         diagLastCheck.Text = Ago(last);
                         // v0.6.11: the most private memory the watcher committed, in whole MB, rounded up (memguard.mib).
                         double peak = Number(watcher, "memory_peak");
@@ -669,6 +700,7 @@ namespace AgentAutoResume
                         diagUpgrade.Text = upgrade ? S("diag.upgrade_pending", "An older watcher still owns the state; finish by restarting the watcher") : "";
                         diagCodexNote.Text = CodexNote(watcher);
                     }
+                    UpdateOverviewAndDiagEngines();
                 }
                 UpdateToggle();
 
@@ -789,8 +821,8 @@ namespace AgentAutoResume
             // Only the pages built so far have labels; a page built later starts from its own
             // placeholders, which say no more than these do.
             string unknown = S("diag.unknown", "unknown");
-            foreach (Label label in new[] { nowRecovery, nowWatcher, nowEngine, nowLastCheck,
-                                            diagWatcher, diagEngine, diagLastCheck, diagRecovery })
+            foreach (Label label in new[] { nowRecovery, nowWatcher, nowEngine, nowAntigravity, nowLastCheck,
+                                            diagWatcher, diagEngine, diagAntigravity, diagLastCheck, diagRecovery })
                 if (label != null) label.Text = unknown;
             string unreadable = S("pending.unavailable", "This cannot be read right now");
             if (pendingList != null) ShowUnreadableList(pendingList, pendingEmpty, unreadable);
@@ -1376,6 +1408,7 @@ namespace AgentAutoResume
             UpdateWatcherButton();
             if (demoButton != null) demoButton.Enabled = busy == 0;
             if (compatButton != null) compatButton.Enabled = busy == 0;
+            if (agCompatButton != null) agCompatButton.Enabled = busy == 0;
             if (saveButton != null) saveButton.Enabled = busy == 0;
             if (restoreButton != null) restoreButton.Enabled = busy == 0;
             // v0.6.12: and the header's Start watcher, which was live through every action. An install that has stopped

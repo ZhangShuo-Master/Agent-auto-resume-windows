@@ -202,6 +202,33 @@ jobs:
       - name: Build the release archive and installer
         run: python build/make_release.py
 
+      - name: Check the archive carries everything the bootstrap requires
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path "build/dist/AgentAutoResume-v$($env:VERSION)-win-x64.zip"))
+          try {
+            $names = @($zip.Entries.FullName)
+            foreach ($required in @(
+              'payload/runtime/python.exe',
+              'payload/app/src/codex_auto_resume/mcpserver.py',
+              'payload/app/mcp/agent-auto-resume-mcp.exe',
+              'payload/app/.mcp.json',
+              'payload/app/.codex-plugin/plugin.json',
+              'payload/app/scripts/plugin_setup.py',
+              'payload/AgentAutoResumeSettings.exe',
+              'payload/agent-auto-resume.ico',
+              'install/install.ps1',
+              'Install.cmd'
+            )) {
+              if ($names -notcontains $required) { throw "archive missing $required" }
+            }
+          } finally {
+            $zip.Dispose()
+          }
+
       - name: Verify the embedded archive and installer reproducibility
         run: python build/make_setup.py --check
 
@@ -305,7 +332,7 @@ jobs:
         run: |
           set -euo pipefail
           unzip -Z1 "$STANDARD_ZIP" > entries.txt
-          for entry in payload/runtime/python.exe payload/app/src/codex_auto_resume_advanced/plug.py payload/app/hook/agent-auto-resume-hook.exe; do
+          for entry in payload/runtime/python.exe payload/app/src/codex_auto_resume_advanced/plug.py payload/app/hook/agent-auto-resume-hook.exe payload/app/mcp/agent-auto-resume-mcp.exe payload/AgentAutoResumeSettings.exe; do
             grep -Fxq "$entry" entries.txt
           done
 

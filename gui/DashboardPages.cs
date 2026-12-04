@@ -48,6 +48,7 @@ namespace AgentAutoResume
             nowRecovery = Fact(facts, S("overview.recovery", "Automatic recovery"));
             nowWatcher = Fact(facts, S("diag.watcher", "Watcher"));
             nowEngine = Fact(facts, S("overview.engine", "Codex engine"));
+            nowAntigravity = Fact(facts, S("diag.antigravity_engine", "Antigravity engine"));
             nowLastCheck = Fact(facts, S("overview.last_check", "Last check"));
             nowFacts = facts;
             toggleButton = MakeButton(S("action.pause", "Pause recovery"), false, delegate { TogglePause(); });
@@ -766,6 +767,7 @@ namespace AgentAutoResume
             diagWatcher = Fact(facts, S("diag.watcher", "Watcher"));
             diagLastCheck = Fact(facts, S("diag.last_check", "Last check"));
             diagEngine = Fact(facts, S("diag.engine", "Codex engine"));
+            diagAntigravity = Fact(facts, S("diag.antigravity_engine", "Antigravity engine"));
             diagRecovery = Fact(facts, S("diag.recovery", "Automatic recovery"));
             diagStartup = Fact(facts, S("diag.startup", "Starts at sign-in"));
             // Blank until somebody asks. Nothing here contacts github.com on its own, so a
@@ -788,8 +790,8 @@ namespace AgentAutoResume
             // v0.6.11: each value stretched across its column, so one longer than the card - a watcher stopped by the
             // memory guard at a time on another day, a state folder other accounts can open - wraps under itself in every
             // language rather than being cut off. A value that fits is drawn where it always was.
-            foreach (Label value in new[] { diagVersion, diagWatcher, diagLastCheck, diagEngine, diagRecovery, diagStartup,
-                                            diagUpdate, diagMemory, diagStateAccess, diagWaiting, diagHostApp })
+            foreach (Label value in new[] { diagVersion, diagWatcher, diagLastCheck, diagEngine, diagAntigravity, diagRecovery,
+                                            diagStartup, diagUpdate, diagMemory, diagStateAccess, diagWaiting, diagHostApp })
                 value.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
             diagUpgrade = Value("");
             diagUpgrade.ForeColor = Accent;
@@ -859,10 +861,15 @@ namespace AgentAutoResume
             grid.Controls.Add(health, 0, 0);
             grid.Controls.Add(tools, 1, 0);
             yield return true;
-            // Under both, across the page: what the Codex Compatibility Registry says about the engine on this machine.
+            // Under both, across the page: Codex Compatibility Registry card and Antigravity compatibility card.
             TableLayoutPanel compat = BuildCompatibility();
+            compat.Margin = Pad(0, 0, 0, Brand.PageGap);
             grid.Controls.Add(compat, 0, 1);
             grid.SetColumnSpan(compat, 2);
+            yield return true;
+            TableLayoutPanel agCompat = BuildAntigravityCompatibility();
+            grid.Controls.Add(agCompat, 0, 2);
+            grid.SetColumnSpan(agCompat, 2);
             yield return true;
             page.Controls.Add(grid);
         }

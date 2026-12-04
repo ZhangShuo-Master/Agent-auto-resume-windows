@@ -66,12 +66,12 @@ def _home_state(path: Path, *, enabled: bool, watcher_running: bool | None, is_c
         return HomeState.UNAVAILABLE.value
     try:
         with HomeLock(path):
-            return HomeState.WAITING.value if watcher_running is not True else HomeState.WATCHED.value
+            return "waiting" if watcher_running is not True else HomeState.WATCHED.value
     except AdapterError as exc:
         if str(exc) == "home_lock_busy":
             return HomeState.WATCHED.value if watcher_running is True else HomeState.LOCK_BUSY.value
         return HomeState.UNAVAILABLE.value
-    except Exception:
+    except OSError:
         return HomeState.UNAVAILABLE.value
 
 
@@ -134,12 +134,13 @@ def status_view(settings: dict | None, *, live: bool = False, watcher_running: b
         homes_list.append({"key": custom_key, "alias": alias, "path": raw_path, "state": state})
 
     paired_count = 0
-    for home in readable_homes:
-        try:
-            if pairing.discover_paired_servers(home, env=env):
-                paired_count += 1
-        except Exception:
-            continue
+    if enabled:
+        for home in readable_homes:
+            try:
+                if pairing.pair_home(home) is not None:
+                    paired_count += 1
+            except (AdapterError, OSError):
+                continue
 
     has_home = len(readable_homes) > 0
     has_delivery = paired_count > 0 or cli_found

@@ -636,7 +636,10 @@ class BridgeTests(ControlTestCase):
             # write that sets that folder aside. Nothing is added or sent.
             "home-suggestion", "home-dismiss",
             # v0.6.19: Diagnostics' compatibility report from this PC's own records - read only, sent nowhere.
-            "own-report"]))
+            "own-report",
+            # Dual-agent GUI parity: reads Antigravity homes/pairing and optionally runs `agy --version` on explicit
+            # live checks; sends nothing to any conversation.
+            "antigravity-status"]))
 
     def test_serve_answers_every_line_with_exactly_one_line(self):
         requests = "\n".join([

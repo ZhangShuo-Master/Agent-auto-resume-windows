@@ -780,15 +780,14 @@ class ReleaseNotesTests(unittest.TestCase):
             with self.subTest(version):
                 bare = version.lstrip("v")
                 body = self.notes.download_block(version)
-                self.assertTrue(body.startswith("**\u2b07 Download:**"))
+                self.assertTrue(body.startswith("[Download Agent Auto Resume for Windows]("))
                 first, second = body.split("\n")[:2]
-                for edition in ("standard", "advanced"):
-                    self.assertIn("/releases/download/v%s/%s)" % (bare, setup.setup_name(edition, bare)), first)
-                self.assertTrue(second.startswith("<sub>"))
+                self.assertIn("/releases/download/v%s/%s)" % (bare, setup.setup_name("standard", bare)), first)
+                self.assertEqual(second, "The ZIP archive and SHA-256 checksums are under Assets.")
 
     def test_the_block_comes_first_then_a_blank_line_then_the_changelog_section(self):
         lines = self.notes.notes(self.changelog, self.version).split("\n")
-        self.assertTrue(lines[0].startswith("**\u2b07 Download:**"))
+        self.assertTrue(lines[0].startswith("[Download Agent Auto Resume for Windows]("))
         self.assertEqual(lines[2], "")
         self.assertTrue(lines[3].strip())
 

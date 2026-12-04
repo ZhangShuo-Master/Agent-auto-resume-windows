@@ -1292,7 +1292,7 @@ namespace AgentAutoResume
         private bool filling;
 
         // Overview
-        private Label nowRecovery, nowWatcher, nowEngine, nowLastCheck, waitingLine, nextLine,
+        private Label nowRecovery, nowWatcher, nowEngine, nowAntigravity, nowLastCheck, waitingLine, nextLine,
                       runningLine, usageLine, weekDetected, weekSent, weekRecovered, weekSuccess, recentEmpty;
         // v0.6.11: the usage line's whole text, while the pointer rests on it (WaitingLine).
         private SoftTip lineTip;
@@ -1355,7 +1355,7 @@ namespace AgentAutoResume
         private OutcomeChart chart;
         // Diagnostics
         private VersionLabel diagVersion;
-        private Label diagWatcher, diagLastCheck, diagEngine, diagRecovery, diagStartup,
+        private Label diagWatcher, diagLastCheck, diagEngine, diagAntigravity, diagRecovery, diagStartup,
                       diagUpgrade, diagUpdate, diagMemory, diagPlugin, diagStateAccess, diagStateNote, diagWaiting;
         // v0.6.17: whether the watcher and this window's bridge run inside another app, and what that means.
         private Label diagHostApp, diagHostNote;
@@ -1380,6 +1380,16 @@ namespace AgentAutoResume
         // What the report said when the live check arrived (Reading): news the live check has already seen past.
         private string compatLiveOver;
         private bool compatUnreadable, loadingCompat, compatRefreshing;
+        // Antigravity compatibility & live status (BuildAntigravityCompatibility).
+        private Label agCompatOverall, agCompatVersion, agCompatServer, agCompatHomes, agCompatChecked, agCompatLegend;
+        private TableLayoutPanel agCompatNotice;
+        private GateList agCompatLeft, agCompatRight;
+        private Control agCompatLists;
+        private NoteLabel agCompatNote;
+        private Button agCompatButton;
+        private string agCompatSaid = "";
+        private Dictionary<string, object> agStatusView;
+        private bool agStatusUnreadable, loadingAgStatus, agCompatRefreshing;
 
         // ------------------------------------------------------ the advanced edition
         // Where the advanced edition's window joins this one (v0.6.11). Each is a `partial void`
@@ -1631,12 +1641,14 @@ namespace AgentAutoResume
             // Coming back to Pending: the countdowns the clock did not write while it was hidden.
             if (name == "pending" && snapshot != null) WriteCountdowns(Now());
             if (auditing) return;
+            if (name == "overview") LoadAntigravityStatus(false);
             if (name == "statistics") LoadStatistics();
             if (name == "diagnostics") LoadCompatibility();
             // The power action's card, if Settings opens on General: what Windows offers is asked once it is shown.
             if (settings) LoadPowerWhereShown();
             // v0.6.18: the Codex home the homes' card suggests, if Settings opens on Advanced.
             if (settings) LoadHomeSuggestionWhereShown();
+            if (settings) LoadAntigravityHomesWhereShown();
             // Not when the snapshot on screen is under two seconds old: switching pages straight
             // after a read asked for the same answer again - 17-87 ms of Python and up to 45 ms of
             // redrawing, for nothing new.

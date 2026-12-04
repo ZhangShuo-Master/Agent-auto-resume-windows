@@ -35,17 +35,13 @@ ENGLISH = ROOT / "src" / "codex_auto_resume" / "locales" / "en.json"
 LISTED = "versions: listed 0.6.12-beta standard 0.6.13 v0.6.2 v0.6.11-alpha"
 ROWS = [
     "version: 0.6.13 standard offered newer,release,kept,latest",
-    "version: 0.6.13 advanced offered newer,release,kept,latest,edition",
     "version: 0.6.12-beta.2 standard refused not-offered",
     "version: 0.6.12-beta standard installed -",
-    "version: 0.6.12-beta advanced offered same,prerelease,kept,edition",
     "version: 0.6.11 standard offered older,release,kept",
-    "version: 0.6.11-alpha advanced offered older,prerelease,convert3,edition,advanced-off",
     "version: 0.6.10 standard offered older,release,convert3",
     "version: 0.6.6-alpha standard refused no-archive",
     "version: 0.6.5 standard refused no-checksum",
     "version: 0.6.4 standard refused managed-policy",
-    "version: 0.6.3 advanced refused edition-first",
     "version: 0.6.3 standard refused older-prerelease",
 ]
 GOOD = "\n".join(["  Asking api.github.com for this repository's whole list of releases, page by page."] + ROWS + [LISTED])
@@ -60,8 +56,8 @@ def rows_with(*replaced: str) -> str:
 VERSIONS = {
     "listed": (GOOD, 0, "listed", [row[len("version: "):] for row in ROWS],
                "0.6.12-beta standard 0.6.13 0.6.2 0.6.11-alpha"),
-    "no_rows": ("versions: listed 0.6.12 advanced - v0.6.2 v0.6.11-alpha", 0, "listed", [],
-                "0.6.12 advanced - 0.6.2 0.6.11-alpha"),
+    "no_rows": ("versions: listed 0.6.12 standard - v0.6.2 v0.6.11-alpha", 0, "listed", [],
+                "0.6.12 standard - 0.6.2 0.6.11-alpha"),
     "unavailable": ("  [!] The list of releases could not be read (timeout).\nversions: unavailable", 12,
                     "unavailable", [], None),
     # The line and the code have to agree, and "could not ask" carries no row.
@@ -439,7 +435,7 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(self.window.count('" -Force"'), 1)
         self.assertLess(install.index("VersionRule.IsMatch(row[0])"), install.index('"-Pick "'),
                         "the version is held to the rule before it reaches the command line")
-        self.assertIn('(row[1] == "advanced" ? "Advanced" : "Standard")', install)
+        self.assertIn('row[1] != "standard"', install)
         # v0.6.18: the pick runs in the installer window (tests/test_gui_pick_window.py), busy from before it opens.
         self.assertIn("SetBusy(true);", install[:install.index("new InstallerWindow(")])
 
@@ -470,16 +466,17 @@ class WindowTests(unittest.TestCase):
         for key, said in re.findall(r'S\("(pick\.[a-z_.]+|action\.pick_version)",\s*' + literal, self.window):
             found.setdefault(key, set()).add(json.loads('"%s"' % said))
         self.assertNotRegex(self.window, r'S\("pick\.[a-z_.]*"\s*\+', "a key built at run time")
-        wanted = {key for key in english if key.startswith("pick.")} | {"action.pick_version"}
+        wanted = ({key for key in english if key.startswith("pick.")} | {"action.pick_version"}) - {
+            "pick.col_edition", "pick.floor", "pick.advanced_since", "pick.confirm.head"
+        }
         self.assertEqual(set(found), wanted)
         for key, fallbacks in sorted(found.items()):
             with self.subTest(key):
                 self.assertEqual(fallbacks, {english[key]})
-        for key, said in (("diag.update_watcher_unknown", "Whether the watcher restarted could not be confirmed."),
-                          ("edition.standard", "Standard"), ("edition.advanced", "Advanced")):
-            with self.subTest(key):
-                self.assertEqual(english[key], said)
-                self.assertIn('S("%s", "%s")' % (key, said), guiscan.read("gui/DashboardVersions.cs"))
+        key, said = "diag.update_watcher_unknown", "Whether the watcher restarted could not be confirmed."
+        with self.subTest(key):
+            self.assertEqual(english[key], said)
+            self.assertIn('S("%s", "%s")' % (key, said), guiscan.read("gui/DashboardVersions.cs"))
 
 
 if __name__ == "__main__":

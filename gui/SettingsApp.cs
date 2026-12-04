@@ -1599,6 +1599,7 @@ namespace AgentAutoResume
             LoadPowerWhereShown();
             // v0.6.18: Advanced holds the homes' card: the Codex home it suggests is asked each time it is shown.
             LoadHomeSuggestionWhereShown();
+            LoadAntigravityHomesWhereShown();
         }
 
         private const int WM_SETREDRAW = 0x000B;

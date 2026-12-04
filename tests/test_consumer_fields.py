@@ -103,6 +103,10 @@ _RECEIVERS = {
         # v0.6.11: what delivery showed of each continuation, after the journal.
         "receipt": [("bridge:timeline", "result.receipts[]")],
         "view": COMPAT_VIEW, "live": COMPAT_VIEW, "report": COMPAT_VIEW, "compatLive": COMPAT_VIEW,
+        "agView": [("bridge:antigravity-status", "antigravity")],
+        "agStatusView": [("bridge:antigravity-status", "antigravity")],
+        "agCapabilities": [("bridge:antigravity-status", "antigravity.capabilities")],
+        "agEntry": [("bridge:antigravity-status", "antigravity.capabilities.*")],
         "engine": _under(COMPAT_VIEW, ".engine"),
         "data": _under(COMPAT_VIEW, ".data"),
         "capabilities": _under(COMPAT_VIEW, ".capabilities"),
@@ -181,6 +185,11 @@ _RECEIVERS = {
         # v0.6.18: the Codex home the card suggests, and what Not now leaves to suggest.
         "suggestion": [("bridge:home-suggestion", "result"), ("bridge:home-dismiss", "result")],
     },
+    "gui/SettingsAntigravity.cs": {
+        "agStatus": [("bridge:antigravity-status", "antigravity")],
+        "agHomeItem": [("bridge:antigravity-status", "antigravity.homes[]")],
+        "agHomeSettings": SETTINGS,
+    },
     "panel": {
         "payload": [("@", "")],
         "row": PANEL_ROW,
@@ -201,8 +210,10 @@ _LOCAL = {
     "gui/SoftTheme.cs": {"MOTION"},
     # v0.6.15-beta: the homes the card writes back - their folders and aliases - and the request it writes them in.
     "gui/SettingsHomes.cs": {"entry", "changes"},
+    "gui/SettingsAntigravity.cs": {"agEntry", "agChanges"},
     # v0.6.16: the installer window reads a plugin.json's version, never a reply.
     "gui/InstallerFlow.cs": {"manifest"},
+    "gui/ProductIdentity.cs": {"manifest"},
     # v0.6.20: the layout audit's own sample of the power action armed for tasks a person picked, never a reply.
     "gui/WindowAudit.cs": {"forTasks"},
     # v0.6.16: the render mode's job (build/motion_window.py writes it, not the bridge): the job, its forms and
@@ -256,6 +267,8 @@ UNCHECKED = {
     ("gui/DashboardData.cs", "map", "key"): "the accessor helpers themselves (Number, Str, Items, Map)",
     ("gui/DashboardCompat.cs", "capabilities", "name"): "each capability the report carries, in the "
                                                    "order the window lists them",
+    ("gui/DashboardCompat.cs", "agCapabilities", "name"): "each Antigravity capability the antigravity-status reply "
+                                                         "carries, in AgCompatOrder",
     ("gui/DashboardActions.cs", "gates", "name"): "each gate, in GateOrder, which "
                                             "tests/test_gui_decisions.py holds to machine.GATES",
     ("gui/SettingsPage.cs", "current", "name"): "each field the schema names, read back by that name",
@@ -312,6 +325,8 @@ _TYPED = {
         "status": wire.StatusSnapshot, "watcher": wire.WatcherView,
         "reading": wire.UsageReading, "window": wire.UsageWindow,
         "view": _COMPAT, "live": _COMPAT, "report": _COMPAT, "compatLive": _COMPAT,
+        "agView": wire.AntigravityStatusView, "agStatusView": wire.AntigravityStatusView,
+        "agEntry": wire.CompatCapability,
         "engine": wire.CompatEngine, "data": wire.CompatData, "entry": wire.CompatCapability,
         "reported": wire.CompatReported,
         "week": wire.Statistics, "stats": wire.Statistics, "outcomes": wire.Outcomes,
@@ -327,6 +342,7 @@ _TYPED = {
         "armed": wire.PowerArmed, "shown": wire.PowerShown, "last": wire.PowerLast,
     },
     "gui/SettingsHomes.cs": {"view": wire.HomesView, "home": wire.HomeView, "suggestion": wire.HomeSuggestion},
+    "gui/SettingsAntigravity.cs": {"agStatus": wire.AntigravityStatusView, "agHomeItem": wire.HomeView},
 }
 TYPED = {(name, receiver): contract for name, table in _spread(_TYPED).items()
          for receiver, contract in table.items()}

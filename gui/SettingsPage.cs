@@ -645,6 +645,10 @@ namespace AgentAutoResume
             BuildPower(sections["general"]);
             yield return true;
 
+            TableLayoutPanel agents = NewGroup(S("group.agents", "Monitored agents"), sections["recovery"]);
+            agents.Controls.Add(HelpText(S("help.agents",
+                "Choose which AI coding agents this watcher monitors and resumes. Turning an agent off stops checking its conversations.")));
+
             // Automatic recovery: which kinds of interruption may be recovered at all.
             TableLayoutPanel recovery = NewGroup(S("group.recovery", "Automatic recovery"), sections["recovery"]);
             recovery.Controls.Add(HelpText(S("help.recovery",
@@ -663,6 +667,10 @@ namespace AgentAutoResume
             // v0.6.15-beta: the Codex homes watched, after the limits - never an editor (SettingsHomes.cs).
             BuildHomes(sections["advanced"]);
             yield return true;
+            BuildAntigravityHomes(sections["advanced"]);
+            yield return true;
+            BuildEnginePaths(sections["advanced"]);
+            yield return true;
 
             var slice = Stopwatch.StartNew();
             CheckBox master = null;
@@ -676,7 +684,8 @@ namespace AgentAutoResume
                 string name = Str(field, "name");
                 if (name == null) continue;
                 string group = Str(field, "group") ?? "advanced";
-                TableLayoutPanel host = group == "recovery" ? recovery
+                TableLayoutPanel host = group == "agents" ? agents
+                                      : group == "recovery" ? recovery
                                       : group == "limits" ? limits
                                       : group == "notifications" ? notifications
                                       : group == "windows" ? windows
@@ -726,6 +735,12 @@ namespace AgentAutoResume
                     host.Controls.Add(check);
                     editors[name] = check;
                     Managed(field, check, host);
+                    if (name == "codex_enabled")
+                        host.Controls.Add(HelpText(S("help.codex_enabled",
+                            "Detects and resumes interrupted conversations in the OpenAI Codex desktop app and CLI.")));
+                    if (name == "antigravity_enabled")
+                        host.Controls.Add(HelpText(S("help.antigravity_enabled",
+                            "Detects and resumes interrupted conversations in Google Antigravity IDE and agy CLI.")));
                     if (name == "reduce_motion")
                         host.Controls.Add(HelpText(S("help.reduce_motion",
                             "Stops every animation - the status light's breathing, controls that glide, a notification card sliding in - in the Dashboard, the notification-area popup and icon, the notification card, the taskbar button and the panel in Codex, in every design. Windows' own Animation effects setting is always honored as well.")));
@@ -745,11 +760,11 @@ namespace AgentAutoResume
                     // v0.6.11: what waiting for an internet connection does, under its switch.
                     if (name == "wait_for_network")
                         host.Controls.Add(HelpText(S("help.wait_for_network",
-                            "When a recovery is due, Windows is asked whether this PC is connected to the internet before Codex's usage is read. While Windows reports no connection it waits, and looks again every minute. Nothing is sent to find out. Behind some proxies Windows reports no internet when there is; leave this off there.")));
+                            "When a recovery is due, Windows is asked whether this PC is connected to the internet before reading engine status. While Windows reports no connection it waits, and looks again every minute. Nothing is sent to find out. Behind some proxies Windows reports no internet when there is; leave this off there.")));
                     // v0.6.11: what the status file holds, under its switch.
                     if (name == "status_file")
                         host.Controls.Add(HelpText(S("help.status_file",
-                            "After every check the watcher writes status.json in its settings folder, for a tool of your own to read: whether it runs, whether recovery is on, how many tasks wait and when the next is looked at, and Codex's usage as last read. It holds no conversation, name or path. Nothing in this product reads it, and it is removed when this is off.")));
+                            "After every check the watcher writes status.json in its settings folder, for a tool of your own to read: whether it runs, whether recovery is on, how many tasks wait and when the next is looked at, and usage as last read. It holds no conversation, name or path. Nothing in this product reads it, and it is removed when this is off.")));
                     // v0.6.11: what observe only does, under its switch.
                     if (name == "observe_only")
                         host.Controls.Add(HelpText(S("help.observe_only",
@@ -861,7 +876,7 @@ namespace AgentAutoResume
                             "After every check, the memory the watcher has committed is compared with this. Warn me says so once and goes on; Warn me, then stop the watcher also stops it before its next check - nothing waiting is lost - and it stays stopped until you start it again. Diagnostics shows the most it has used. Nothing is compared while this is Off.")));
                     if (name == "context_guard")
                         host.Controls.Add(HelpText(S("help.context_guard",
-                            "Codex's own count, read when an interruption is detected, where Codex keeps one. Show them in Pending puts the count beside the task; a Hold choice also keeps a task whose conversation has used more waiting until you let it continue. Nothing is read while this is Off. For interruptions detected from then on.")));
+                            "The agent's token count, read when an interruption is detected, where available. Show them in Pending puts the count beside the task; a Hold choice also keeps a task whose conversation has used more waiting until you let it continue. Nothing is read while this is Off. For interruptions detected from then on.")));
                 }
                 if (slice.ElapsedMilliseconds >= PrepareSliceMilliseconds)
                 {
@@ -1623,6 +1638,7 @@ namespace AgentAutoResume
             FollowWatcher(running);
             ApplyPowerStatus(status);
             ApplyHomesStatus(status);
+            ApplyEnginePathsStatus(status);
             header.Invalidate(true);
         }
 
@@ -1883,6 +1899,7 @@ namespace AgentAutoResume
                     // Said by this window only if it stays.
                     HoldForReopen(delegate
                     {
+                        LoadAntigravityStatus(false);
                         RefreshStatusAsync(delegate
                         {
                             // A new interface language this window could not reopen in reaches it the next

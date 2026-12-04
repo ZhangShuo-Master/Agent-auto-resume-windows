@@ -237,7 +237,7 @@ LAYER = {_q(name): layer for layer, names in {
               # v0.6.10-alpha: notice_window.py became ui/card/, the last module over budget.
               "ui.card", "ui.card.win32", "ui.card.surfaces", "ui.card.card", "ui.card.stack",
               # v0.6.10-alpha: brand.py became brand/ - one palette in nine files.
-              "brand.checkbox", "brand.colour", "brand.css", "brand.days", "brand.elevation", "brand.light",
+              "brand.artwork", "brand.checkbox", "brand.colour", "brand.css", "brand.days", "brand.elevation", "brand.light",
               "brand.mark", "brand.motion", "brand.scale", "brand.tokens",
               # v0.6.10: the four designs, a tenth file.
               "brand.design",
@@ -311,6 +311,7 @@ UI_EXCEPTIONS = {
     (_q("ui.tray.animation"), _q("tray_place")): "the icon asks where Windows keeps it and whether battery "
                                               "saver is on before it moves; both are Windows adapters "
                                               "(win/ takes them at step 9)",
+    (_q("brand.artwork"), _q("config")): "reads PROJECT_ROOT to locate assets/agent-auto-resume.ico",
 }
 
 # Import cycles, which exist only through imports made inside functions. Each is removed by
@@ -404,6 +405,7 @@ LAZY_IMPORTS = {(_q(importer), _q(imported)): (kind, reason) for (importer, impo
                                             "to reach it; its front is the pure model"),
     ("codex.appserver", "config"): ("cost", "the product version for the App Server's clientInfo, "
                                             "when a Protocol opens"),
+    ("brand.mark", "brand.artwork"): ("cost", "loads PNG icon pixels only when a mark raster is drawn"),
 }.items()}
 
 

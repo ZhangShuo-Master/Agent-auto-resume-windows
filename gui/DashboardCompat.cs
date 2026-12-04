@@ -433,6 +433,7 @@ namespace AgentAutoResume
             LoadPluginCopy();
             LoadStateAccess();
             LoadHostApp();
+            LoadAntigravityStatus(false);
             loadingCompat = true;
             System.Threading.ThreadPool.QueueUserWorkItem(delegate
             {
@@ -646,6 +647,282 @@ namespace AgentAutoResume
         {
             compatSaid = text ?? "";
             if (compatNote != null) SetNote(compatNote, compatSaid);
+        }
+
+        // ---------------------------------------------------------- Antigravity compatibility
+        private static readonly string[] AgCompatOrder = {
+            "ag_home_history", "ag_protobuf_steps", "ag_projection_freshness",
+            "ag_usage_limit_detection", "ag_usage_probe", "ag_server_pairing",
+            "ag_loaded_state_detection", "ag_exact_delivery_withdraw"
+        };
+
+        private TableLayoutPanel BuildAntigravityCompatibility()
+        {
+            TableLayoutPanel card = MakeCard(S("compat.ag.title", "Antigravity compatibility"));
+            card.Margin = new Padding(0);
+            TableLayoutPanel facts = Facts(card);
+            agCompatOverall = Fact(facts, S("compat.overall", "Overall"));
+            agCompatVersion = Fact(facts, S("compat.ag.cli", "Antigravity CLI"));
+            agCompatServer = Fact(facts, S("compat.ag.server", "Antigravity server"));
+            agCompatHomes = Fact(facts, S("compat.ag.homes", "Watched homes"));
+            agCompatChecked = Fact(facts, S("compat.checked", "Evaluated"));
+
+            agCompatNotice = new SoftStack();
+            agCompatNotice.ColumnCount = 1;
+            agCompatNotice.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            agCompatNotice.AutoSize = true;
+            agCompatNotice.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            agCompatNotice.Dock = DockStyle.Fill;
+            agCompatNotice.BackColor = Card;
+            agCompatNotice.Margin = Pad(0, Brand.SpaceM, 0, 0);
+            agCompatNotice.Visible = false;
+            card.Controls.Add(agCompatNotice);
+
+            var lists = new SoftStack();
+            lists.ColumnCount = 2;
+            lists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+            lists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+            lists.AutoSize = true;
+            lists.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            lists.Dock = DockStyle.Fill;
+            lists.Margin = Pad(0, Brand.SpaceM, 0, 0);
+            lists.BackColor = Card;
+            agCompatLeft = new GateList();
+            agCompatLeft.Dock = DockStyle.Fill;
+            agCompatLeft.Font = Font;
+            agCompatLeft.AccessibleName = S("compat.ag.title", "Antigravity compatibility");
+            agCompatLeft.Margin = Pad(0, 0, Brand.SpaceXl / 2, 0);
+            agCompatRight = new GateList();
+            agCompatRight.Dock = DockStyle.Fill;
+            agCompatRight.Font = Font;
+            agCompatRight.AccessibleName = S("compat.ag.title", "Antigravity compatibility");
+            agCompatRight.Margin = Pad(Brand.SpaceXl / 2, 0, 0, 0);
+            lists.Controls.Add(agCompatLeft, 0, 0);
+            lists.Controls.Add(agCompatRight, 1, 0);
+            card.Controls.Add(lists);
+            agCompatLists = lists;
+
+            agCompatLegend = HelpText("");
+            agCompatLegend.Margin = Pad(0, Brand.SpaceM, 0, 0);
+            agCompatLegend.MaximumSize = Size.Empty;
+            card.Controls.Add(agCompatLegend);
+
+            var row = new SoftStack();
+            row.ColumnCount = 2;
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            row.AutoSize = true;
+            row.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            row.Dock = DockStyle.Fill;
+            row.Margin = Pad(0, LeadGap, 0, 0);
+            row.BackColor = Card;
+            agCompatButton = MakeButton(S("diag.ag_compat_refresh", "Re-check Antigravity"), false, delegate { RefreshAntigravityCompatibility(); });
+            agCompatButton.Margin = new Padding(0);
+            agCompatButton.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
+            agCompatButton.Enabled = busy == 0;
+            agCompatNote = Note();
+            agCompatNote.AutoSize = true;
+            agCompatNote.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            agCompatNote.Margin = Pad(Brand.SpaceM, 0, 0, 0);
+            agCompatNote.Text = agCompatSaid;
+            row.Controls.Add(agCompatButton, 0, 0);
+            row.Controls.Add(agCompatNote, 1, 0);
+            card.Controls.Add(row);
+            ShowAntigravityCompatibility();
+            return card;
+        }
+
+        private const string AgLivePayload = "{\"live\":true}";
+
+        private void LoadAntigravityStatus(bool live)
+        {
+            if (loadingAgStatus || auditing) return;
+            loadingAgStatus = true;
+            bridge.Queue(delegate
+            {
+                Dictionary<string, object> reply;
+                try { reply = bridge.Call("antigravity-status", live ? AgLivePayload : null); }
+                catch (Exception) { reply = null; }
+                MethodInvoker apply = delegate
+                {
+                    loadingAgStatus = false;
+                    var agView = Ok(reply) ? Map(reply, "antigravity") : null;
+                    if (agView != null) ApplyAntigravityStatus(agView);
+                    else
+                    {
+                        agStatusUnreadable = true;
+                        ShowAntigravityCompatibility();
+                        UpdateOverviewAndDiagEngines();
+                    }
+                };
+                try { if (IsHandleCreated && !IsDisposed) BeginInvoke(apply); }
+                catch (Exception) { loadingAgStatus = false; }
+            });
+        }
+
+        private void RefreshAntigravityCompatibility()
+        {
+            if (agCompatRefreshing) return;
+            agCompatRefreshing = true;
+            SetBusy(true);
+            SetAgCompatNote(S("diag.ag_compat_refreshing", "Checking Antigravity on this computer..."));
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            {
+                Dictionary<string, object> reply;
+                try { reply = bridge.CallOnce("antigravity-status", AgLivePayload); }
+                catch (Exception) { reply = null; }
+                MethodInvoker finish = delegate
+                {
+                    agCompatRefreshing = false;
+                    SetBusy(false);
+                    var agView = Ok(reply) ? Map(reply, "antigravity") : null;
+                    if (agView != null)
+                    {
+                        ApplyAntigravityStatus(agView);
+                        SetAgCompatNote(S("diag.ag_compat_refreshed", "Antigravity check updated."));
+                    }
+                    else
+                    {
+                        agStatusUnreadable = true;
+                        ShowAntigravityCompatibility();
+                        SetAgCompatNote(S("diag.ag_compat_failed", "Could not check Antigravity right now."));
+                    }
+                };
+                try { if (IsHandleCreated && !IsDisposed) BeginInvoke(finish); }
+                catch (Exception) { agCompatRefreshing = false; }
+            });
+        }
+
+        private void SetAgCompatNote(string text)
+        {
+            agCompatSaid = text ?? "";
+            if (agCompatNote != null) SetNote(agCompatNote, agCompatSaid);
+        }
+
+        private void ApplyAntigravityStatus(Dictionary<string, object> agView)
+        {
+            if (agView == null) return;
+            agStatusView = agView;
+            agStatusUnreadable = false;
+            ShowAntigravityCompatibility();
+            UpdateOverviewAndDiagEngines();
+            ApplyAntigravityHomesView(agView);
+        }
+
+        private void ShowAntigravityCompatibility()
+        {
+            if (agCompatOverall == null) return;
+            List<Control> held = HoldPages();
+            Control page = CompatPageOnScreen();
+            bool paused = page != null && Redraw(page, false);
+            List<Control> inner = null;
+            bool written = false;
+            try
+            {
+                if (page != null)
+                {
+                    page.SuspendLayout();
+                    inner = HoldWithin(page);
+                }
+                WriteAntigravityCompatibility();
+                written = true;
+            }
+            finally
+            {
+                LayOutHeld(held);
+                if (page != null)
+                {
+                    if (inner != null)
+                    {
+                        if (written) LetGoWithin(inner);
+                        else for (int i = inner.Count - 1; i >= 0; i--) if (!inner[i].IsDisposed) inner[i].ResumeLayout(false);
+                    }
+                    if (!page.IsDisposed) page.ResumeLayout(written);
+                    if (paused) Redraw(page, true);
+                }
+            }
+            if (paused) PaintNow(this);
+        }
+
+        private void WriteAntigravityCompatibility()
+        {
+            var agView = agStatusView;
+            var shown = new List<string[]>();
+            var notices = new List<string>();
+            var states = new List<string>();
+            if (agView == null)
+            {
+                agCompatOverall.Text = agCompatVersion.Text = agCompatChecked.Text = agStatusUnreadable ? S("diag.unknown", "unknown") : "-";
+                agCompatServer.Text = agCompatHomes.Text = "-";
+                SetCallouts(agCompatNotice, agStatusUnreadable
+                    ? new List<string> { S("pending.unavailable", "This cannot be read right now") }
+                    : notices);
+                ShowAgParts(shown);
+                SetLines(agCompatLegend, notices);
+                return;
+            }
+            bool enabled = !Equals(Get(agView, "enabled"), false);
+            string overall = CompatState(Str(agView, "overall"));
+            agCompatOverall.Text = S("compat.state." + overall, overall.ToLowerInvariant());
+
+            string cliVersion = Str(agView, "cli_version");
+            bool cliFound = Equals(Get(agView, "cli_found"), true);
+            agCompatVersion.Text = !string.IsNullOrEmpty(cliVersion) ? cliVersion
+                                 : cliFound ? S("compat.ag.cli_found", "found")
+                                 : S("compat.engine_none", "not found");
+
+            string serverState = Str(agView, "server_state") ?? "offline_none";
+            if (serverState == "disabled") agCompatServer.Text = S("engine.disabled", "turned off");
+            else if (serverState == "matched") agCompatServer.Text = S("compat.ag.server.matched", "paired with running local server");
+            else if (serverState == "offline_cli") agCompatServer.Text = S("compat.ag.server.offline_cli", "not running (will use CLI queue)");
+            else if (serverState == "no_home") agCompatServer.Text = S("compat.ag.server.no_home", "no Antigravity home found");
+            else agCompatServer.Text = S("compat.ag.server.offline_none", "not running");
+
+            var homes = Items(agView, "homes");
+            int homeCount = homes == null ? 0 : homes.Count;
+            agCompatHomes.Text = homeCount > 0
+                ? S("compat.ag.homes_count", "{n} home(s)", "n", Mirror.Embed(homeCount.ToString(CultureInfo.InvariantCulture)))
+                : S("compat.ag.homes_none", "none found");
+            agCompatChecked.Text = Ago(Number(agView, "checked_at"));
+
+            if (!enabled)
+                notices.Add(S("compat.ag.notice.disabled",
+                    "Antigravity monitoring is turned off in Settings > Automatic recovery. Nothing in Antigravity is checked or resumed while it is off."));
+            else if (serverState == "no_home")
+                notices.Add(S("compat.ag.notice.no_home",
+                    "No Antigravity home folder was found on this computer yet. Start Antigravity once, or add a custom Antigravity home in Settings > Advanced."));
+            else if (serverState == "offline_none")
+                notices.Add(S("compat.ag.notice.offline_none",
+                    "Antigravity is not currently running and agy.exe was not found. Recoveries will wait until Antigravity opens, or configure agy.exe in Settings > Advanced."));
+            SetCallouts(agCompatNotice, notices);
+
+            states.Add(overall);
+            var agCapabilities = Map(agView, "capabilities");
+            if (agCapabilities != null)
+                foreach (string name in AgCompatOrder)
+                {
+                    var agEntry = Map(agCapabilities, name);
+                    if (agEntry == null) continue;
+                    string state = CompatState(Str(agEntry, "state"));
+                    if (!states.Contains(state)) states.Add(state);
+                    shown.Add(new[] { S("compat.capability." + name, name.Replace('_', ' ')),
+                                      S("compat.state." + state, state.ToLowerInvariant()),
+                                      state == "INCOMPATIBLE" || state == "FAILED_HERE" ? "BLOCK" : state == "UNKNOWN" ? "UNKNOWN" : "PASS" });
+                }
+            ShowAgParts(shown);
+            var meanings = new List<string>();
+            foreach (string state in CompatStates)
+                if (states.Contains(state)) meanings.Add(S("compat.meaning." + state, state));
+            SetLines(agCompatLegend, meanings);
+        }
+
+        private void ShowAgParts(List<string[]> shown)
+        {
+            int half = (shown.Count + 1) / 2;
+            agCompatLeft.SetRows(shown.GetRange(0, half), "");
+            agCompatRight.SetRows(shown.GetRange(half, shown.Count - half), "");
+            bool any = shown.Count > 0;
+            if (Soft.OwnVisible(agCompatLists) != any) agCompatLists.Visible = any;
         }
     }
 }

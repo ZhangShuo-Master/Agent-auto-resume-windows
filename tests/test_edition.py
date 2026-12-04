@@ -460,7 +460,7 @@ class EditionBadgeTests(unittest.TestCase):
             def surface(self, name, facts):
                 return {"edition": "advanced", "on": 2} if name == Surface.STATUS else DEFER
 
-        self.assertEqual(self.line(Loaded()), "Advanced (2 armed)")
+        self.assertEqual(self.line(Loaded()), "2 armed")
 
     def test_an_advanced_edition_that_did_not_load_shows_only_its_badge(self):
         self.assertEqual(self.line(DamagedPlug(PlugFailure.SHADOWED)), "Advanced - not loaded")

@@ -66,10 +66,7 @@ start it, it checks the archive against that digest and stops if they differ, un
 folder of its own in your temporary folder, runs the archive's own `Install.cmd` there - the same
 installer - and then removes that folder. From v0.6.16 it does this in a window of its own, in the
 Dashboard's look - the theme your installation is set to, where there is one - and in your Windows language (you
-can pick another): it says what it installs, which
-edition and version, and where; asks only what the installer has a choice about - whether to run at
-Windows sign-in on a first installation, and whether to change the edition when the other one is
-installed - shows how far the installer is and which step it is on, and ends by saying whether it
+can pick another): it shows the version and install location, asks about Windows sign-in on a first installation, and shows the current step and whether it
 finished, with the installer's exit code and its log, and offers to open the Dashboard. Run where its own
 version is installed already, it first offers Repair, which installs it again in place and keeps your settings,
 everything waiting and the sign-in choice, or Remove, the uninstall with its question about the settings and the
@@ -86,8 +83,7 @@ is beside it. Started from a command line, it passes switches such as `-SkipStar
 
 From v0.6.16, `-Silent` installs without a question and without waiting for a key:
 `AgentAutoResume-Setup-vX.Y.Z.exe -Silent`, which is how `winget` runs it. Nothing else changes: it prints what
-it prints and ends with the exit code it ends with otherwise (0 done, 1 stopped, 14 when the other edition is
-installed, in which case nothing is changed, since nobody can be asked). It is a Windows program rather than a
+it prints and ends with the exit code it ends with otherwise (0 done, 1 stopped, in which case nothing is changed, since nobody can be asked). It is a Windows program rather than a
 console one, so that no console window opens when it is double-clicked, and PowerShell does not wait for a Windows
 program it only starts: there, in the folder it is in, run `cmd /c .\AgentAutoResume-Setup-vX.Y.Z.exe -Silent`,
 which waits, shows its lines and leaves its exit code in `$LASTEXITCODE`. `winget`, a `.cmd` script and `cmd /c` wait for it as they are. The
@@ -108,11 +104,11 @@ cannot be made stops nothing: the Finish page says so in one line, and the log s
 you press Finish again.
 
 From v0.6.16 an installation also appears in Windows' Settings > Apps and in `winget list`, as *Agent Auto Resume*
-(*Agent Auto Resume Advanced* for the advanced edition), for your Windows user only. Its Uninstall button runs the
+ for your Windows user only. Its Uninstall button runs the
 uninstaller the installer keeps in `%USERPROFILE%\.agent-auto-resume\uninstall\`, the same one as `Uninstall.cmd`, in
 the same installer window: it asks whether to delete the settings and the recovery history too, and shows the
 removal as it goes. `winget uninstall` runs the same uninstaller with `-Silent`, with no window.
-A change of edition replaces the entry with the other edition's, and an update rewrites it. An installation placed
+An update refreshes the same entry. An installation placed
 elsewhere with `AGENT_AUTO_RESUME_PLUGIN_HOME` gets neither the kept uninstaller nor an entry.
 
 It is not code-signed (see the end of [From the release archive](#from-the-release-archive)), so
@@ -252,9 +248,7 @@ replace the plugin because this plugin's own MCP launcher is holding its files o
 installer force-stops that launcher and tries again; Codex starts a new one when it next needs
 it. If Codex still cannot replace it, the installer says so and finishes everything else: the
 plugin's tools already run the program just installed, and only the skill's text in Codex's own
-copy of the plugin waits until you close the ChatGPT/Codex app and run the installer again. From
-v0.6.11, when the installation changed edition, the installer says which edition that copy still is,
-and the Dashboard's Diagnostics says so too until the copy is replaced. `Uninstall.cmd`, or asking
+copy of the plugin waits until you close the ChatGPT/Codex app and run the installer again. `Uninstall.cmd`, or asking
 Codex to remove it, removes it; see [Uninstall](#uninstall) for what each route leaves behind.
 
 **Check for updates**, on the Dashboard's Diagnostics page, asks GitHub whether a newer release has
@@ -269,7 +263,7 @@ way, and opens no window. From v0.6.11 it also looks for a newer *pre-release*: 
 `-alpha` or `-beta` build published before its release is finished, and tested less than a release.
 When there is one newer than both the version you have and the newest release, and no release to
 offer first, it asks whether to install it - and **Not now** is the button Enter presses. Saying yes
-installs that pre-release over the version you have, in the edition you have, after checking it
+installs that pre-release over the version you have, after checking it
 against the checksum published beside it, and keeps your settings, your pause, everything waiting
 and the sign-in choice. Nothing else installs a pre-release: not the watcher, not the panel inside
 Codex and not Codex's tools, and `scripts/bootstrap.ps1 -Update` still installs releases only. From
@@ -297,64 +291,7 @@ menu has no entry, `AgentAutoResumeSettings.exe` in `%USERPROFILE%\.agent-auto-r
 
 ### Installing another version
 
-**Install another version...**, last in the Tools card of the Dashboard's Diagnostics page, installs a
-version you choose, in the edition you choose, in place of the one you have: newer or older, standard
-or advanced. Two editions side by side are not possible - one watcher per Codex home, one plugin, one
-sign-in entry - so it always replaces the installation its window belongs to. It sends nothing to
-Codex, and nothing else offers it: not the watcher, not the panel inside Codex, not Codex's tools.
-
-When you press it, it asks GitHub for this repository's whole list of releases, up to twenty pages of
-thirty - it stops at the first page that is short or that reaches below v0.6.2, and the whole reading has
-400 seconds - and asks nothing before that. It shows every version from v0.6.2 on in each edition it was
-published in, newest first; the advanced edition begins with v0.6.11-alpha. A version it cannot install
-stays in the list, greyed, and says why: it is the version you have; no archive of that edition was
-published under that number; there is no checksum to check it against; its installer predates editions,
-so the edition has to be changed first; or your administrator's policy is set and that version does
-not keep it ([below](#settings-an-administrator-manages)). If GitHub cannot be asked, its answer
-cannot be read, or the list goes on past the twentieth page, it says so and lists nothing. Versions before v0.6.2 are not offered: from v0.6.0 and
-v0.6.1 the Dashboard cannot check a download, and v0.5 installers do not keep a paused recovery paused,
-so from them the Dashboard could not bring you back.
-
-**Pre-releases too.** Pre-releases are offered as releases are, older and newer, in either edition: one
-you pick by name and confirm is installed as a release would be, an older one with your state converted
-first where it needs that. *Check for updates* still offers only the newest pre-release newer than both
-the version you have and the newest release; this list is where you choose any other.
-
-Choosing a row and pressing **Install...** asks first, and **Not now** is the button Enter and Escape
-press. The question says only what applies: that it is a pre-release, tested less than a release; that
-it is older, so what came since is not in it, and a setting or a value it does not know reads as its
-default there and is lost the next time it saves your settings; that your state is converted for it
-first (below); that a change to the standard edition takes the advanced features and their code away,
-and one to the advanced edition starts every advanced feature off; that an advanced version before
-v0.6.11-beta.2 cannot read this version's advanced settings, so every advanced feature is off there and
-the settings are kept for later; and that the download is checked against its pinned digest or its
-published checksum before anything runs.
-
-Saying yes reads the list again - a version no longer offered as it was shown installs nothing - then
-downloads that version's archive (and its `.sha256` where no digest is pinned for it), checks it and its
-contents as every install does, and only then takes the install lock. A version that reads an older state - v0.6.11-beta to v0.6.14 and the v0.6.15 hotfix (schema 4), or v0.6.2 to
-v0.6.11-alpha (schema 3) - gets the state converted: it then asks the watcher to stop,
-waits up to a minute and never kills it, and converts the state as `downgrade-state --to 4` or `--to 3` does: a copy
-of the state as it is now is kept beside it, a continuation that may already have gone to Codex becomes
-final and is never sent again, a conversation that waited for you or whose continuation Codex may still
-deliver is switched off, and Observe only, if it is on, becomes a pause. A watcher that does not stop
-within the minute gets nothing installed and its state left as it was, but it was asked to stop and may
-still do so afterwards, and nothing starts it again then: if the header says it is not running, press
-**Start watcher**. A conversion that fails starts the watcher again and installs nothing. Then the version's own installer runs in the setup window, headed as an install of another version, with the download and the steps filling its bar, and ends with its exit code and its log; it keeps every record, your pause and the
-sign-in choice. A version older than v0.6.16 knows neither the entry in Settings > Apps nor the uninstaller kept
-for it, so picking one over an installation that has them first removes both. While all this runs, every action button on the page is greyed, **Start watcher**
-included.
-
-Where it installed and *Open the Dashboard* is ticked, the new Dashboard opens and this one closes, as after an update. Otherwise the window says whether the watcher now runs the version installed, and, where the state was
-converted, how many continuations were made final and how many conversations were switched off. Close
-the window and open it again so it runs the version installed. For an older version of the edition you
-have, the question also says to come back with *Check for updates* in that version - but only where that
-works: from a release, any version's check offers the newest release; from a pre-release, only a version
-from v0.6.11-beta.2 on, the first whose check offers pre-releases, and no check changes the edition.
-Otherwise come back with this version's setup program, from its release page. If the installer fails
-after the state was converted, the state stays converted - it
-sends less, never more - and the window says what stays; a copy of the state as it was is kept in the
-state folder.
+In **Diagnostics**, choose **Install another version** to see releases of Agent Auto Resume from this repository, starting with 1.0.0. Select a version to review the change. After confirmation the updater checks the release list again and verifies the downloaded archive before installation.
 
 ## What it looks like
 
@@ -540,17 +477,7 @@ button. Its tooltip says whether recovery is paused, how many recoveries
 are waiting, how many are running in Codex and how long until the next check - or, until you have
 seen it, that a recovery failed.
 
-From v0.6.11 every place that shows the version also names the Advanced edition when it is the one
-installed, in the interface language: the version in a pill at the end of the Dashboard's page tabs (the number
-alone, without its "v", where the Advanced edition is told by the number's blue ink instead of a word; it is
-shown only where the tabs leave it room), the Version row on its Diagnostics page, which always has
-it, and the heading of the panel in Codex, those two with the edition after the version
-in smaller grey text (`v0.6.11` *Advanced*). The icon's tooltip names it after the product's name.
-From v0.6.14 the Standard edition shows the version alone in each of those places, and the product's
-name alone in the tooltip. Its name appears only where editions are told apart: where you choose one,
-as in *Install another version...*, and where the installer and Diagnostics say that Codex still has
-the other edition's copy of the plugin. An Advanced installation whose own part could not be loaded
-runs as the Standard edition and says *Advanced - not loaded* there instead.
+The Dashboard, Diagnostics and Codex panel show the installed application version.
 
 The icon moves, in the mark it already has. While the watcher watches, the head - the bright dot at
 the end of the ring - breathes, dimming toward the icon's deep blue and back every 4.4 seconds, and
@@ -667,38 +594,7 @@ its popup are not an exception: the watcher owns both, so they cannot show a wat
 there, and everything their menus, buttons and switches offer goes through the same control layer
 as the other surfaces.
 
-**Two editions.** From v0.6.11 the product is built and released as two editions, from one repository
-and with one version. The **standard** edition is the one this guide describes: it keeps every one of
-the project's standards - what [Safety model](#safety-model) and [Privacy](#privacy) promise among
-them - and what it gains keeps them too, each addition off, or doing what the release before it did,
-until you change it. The **advanced** edition is the standard one plus capabilities that break one of
-those standards on purpose. Each says which it breaks, is off until you turn it on after reading
-that, and turns itself off again when what you agreed to stops being true - unless it is kept on, as
-turning it on does unless you untick the dialog's Keep it on check box (or as you can choose later on the same
-page, after its own warning), and then it notes what would have turned it off instead.
-One that needs another turns that one on with it, in the same confirmation and with both statements
-shown, and turning the needed one off turns off first what needs it.
-You turn one on in the Dashboard, on the page that edition adds, **Advanced features**, and nowhere
-else; from v0.6.14 that page can also send one waiting recovery now, while Send now is on, and have a
-reset credit used, or a message of your own sent, at a usage reset you pick, each shown as a row of
-Pending's list until it acts (a queued message is scheduled from that page's card or from Pending's Schedule..., and managed on Pending) - and, from v0.6.19, while chat with a conversation is on, a **Chat** tab beside
-**Advanced features** opens a page of its own that reads a conversation the Codex app has open and sends it a message
-of yours: the reply shows
-once its turn ends ("in progress" until then), approvals are still answered in Codex, and a message written while
-the usage limit is full waits and goes when it resets. Their code is left
-out of the standard edition's archive, and `build/edition_audit.py` proves from the archive's own
-bytes, in every release build, that none of it is there. An installation updates within its edition;
-moving to the other is a reinstall. The [roadmap](ROADMAP.md) says what each has, and what is still
-to come. [EDITIONS.md](EDITIONS.md) says what each edition is and what each capability does, and
-[STANDARDS.md](STANDARDS.md) lists every standard by its id, with how it is held.
-
-The advanced edition's state is the one exception to *a second state database*: which capability is
-on, what each has spent and what it did, the choices and the rules a person set for the capabilities
-that have them, which capability took up which interruption, the samples of failures nothing
-classified, the reset rules and - until it is sent - the words of a message written for a reset are kept in `config/advanced/advanced.sqlite`, apart from the watcher's own state, so nothing in the standard edition's database changes for it
-(`advanced/tests/test_advanced_state.py`). It exists only in the advanced edition, and is made
-there only when something in it is first turned on or changed; the standard edition never creates
-it, and `Uninstall.cmd -Purge` removes it with the rest of `config\`.
+The Dashboard includes an **Advanced features** page. Each optional capability starts off and can be enabled individually. See [Optional features](EDITIONS.md).
 
 ## Features
 
@@ -817,7 +713,7 @@ ownership information. It never acquires a lock on the app's file.
   passed over, a failure in it adds the warning, a pass in it removes the "not measured" warning only for your exact
   version, and data that has expired or is malformed anywhere is ignored whole. It hides and shows no capability.
 
-  From v0.6.19 the Dashboard writes such a report of your own as well, in either edition:
+  From v0.6.19 the Dashboard writes such a report of your own as well:
   **Diagnostics > Compatibility report from this PC...** reads this installation's own records -
   its state, the engine lines of its log and the watcher's own compatibility report, never
   Codex's files - and shows, for every version of Codex the log names, how many records it holds,
@@ -1531,7 +1427,7 @@ recovery state, no action is offered on the made-up rows, and the card is never 
 so nothing of it is left in Windows' notification center. The watcher's icon hears the request through
 a Windows event of its own, which can ask for that card and nothing else.
 
-**Install another version...**, after it, installs a release or pre-release of either edition in place
+**Install another version...**, after it, installs a release or pre-release in place
 of the one you have; [Installing another version](#installing-another-version) says what it asks and
 what it changes.
 
@@ -2006,7 +1902,7 @@ issue; diagnosing a problem does not need them.
 
 | | |
 | --- | --- |
-| [docs/EDITIONS.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/EDITIONS.md) | The standard and the advanced edition: what each is, what each advanced capability does and risks, and how to choose and switch. |
+| [docs/EDITIONS.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/EDITIONS.md) | Optional capabilities, their effects, and how to enable and disable them. |
 | [docs/STANDARDS.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/STANDARDS.md) | Every rule the product keeps, by id, with how each is held and the tests that hold it. |
 | [docs/PLUGIN.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/PLUGIN.md) | The Codex plugin layer: what the setup script may fetch and what it checks, the update and removal lifecycle, and why the usage-limit notice cannot get a checkbox. |
 | [docs/VERIFY.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/VERIFY.md) | How to check that a downloaded archive is the one this project published, how to rebuild a release, and what those checks do and do not prove. |

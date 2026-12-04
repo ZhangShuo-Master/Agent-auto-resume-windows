@@ -25,7 +25,7 @@ def tooltip_parts(snapshot: dict, strings: dict, now: float, edition: str | None
     that counts down to the next check marked; `meter` the advanced edition's usage windows (meter_rows), empty
     without them. An empty snapshot (before the first tick) has no line."""
     title = strings.get("tray.title", "Agent Auto Resume")
-    named = strings.get("edition." + edition, edition) if edition and edition != UNNAMED_EDITION else None
+    named = strings.get("edition." + edition, edition) if edition == 'advanced_not_loaded' else None
     parts = {"title": title, "edition": named, "line": [], "meter": []}
     if not snapshot:
         return parts

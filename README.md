@@ -23,7 +23,7 @@ Independent Windows application for Codex and Antigravity. See [project maintena
 
 <p align="center">
 <img src="docs/images/readme-motion.png" alt="The Agent Auto Resume Dashboard at work, drawn by the product's own code from synthetic sample data: the Overview with two recoveries waiting; the pointer opens Pending, right-clicks a waiting task to open its menu and closes it, presses Retry now while the header's light shows work in progress, scrolls Why it is waiting to its last check, opens the task's Timeline and closes it, then opens History, Statistics and Diagnostics, opens Settings and scrolls; it changes the interface language to Korean, saves, and the window opens again in Korean, where the pointer pauses recovery and resumes it" width="750"><br>
-<sub>The exact conversation, by UUID · the reset time Codex reports · fails closed · no telemetry · standard and advanced editions</sub>
+<sub>The exact conversation, by UUID · the reset time Codex reports · fails closed · no telemetry</sub>
 </p>
 
 Codex stops mid-task and tells you to try again at 6:34 AM. You are asleep at 6:34 AM, and in
@@ -58,20 +58,14 @@ setting, the notification, the command line, the safety model and privacy in ful
 > [!IMPORTANT]
 > **One honest limitation, up front.** Codex has to currently have that conversation open for a
 > recovery to be delivered. If the app restarted since, open the conversation once and recovery
-> continues on its own. [Why](#please-read-this-limitation-first). In the advanced edition, a capability you
+> continues on its own. [Why](#please-read-this-limitation-first). An optional feature you
 > turn on can [run it here while Codex is closed](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/EDITIONS.md#run-a-conversation-here-while-codex-is-closed) instead.
 
 ## Install
 
 **Windows 10/11. No Python needed. No administrator rights.**
 
-It comes in two editions, of which you install one. **Standard**, the default and the one the routes
-below install, keeps every one of the project's standards - every promise on this page among them.
-**Advanced** adds capabilities that each depart from at least one of those standards on purpose, every
-one off until you turn it on in the Dashboard's **Advanced features** page; take the files with
-`Advanced` in their name, or ask Codex to set up the advanced edition. An update stays in your edition,
-and installing the other one over it switches, keeping your settings and everything waiting.
-[docs/EDITIONS.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/EDITIONS.md) says what each capability does and risks.
+Agent Auto Resume 1.0.0 includes Codex and Antigravity recovery. Optional capabilities are included in the same installation and start off. Review and enable them individually on the Dashboard’s **Advanced features** page. [Optional features](docs/EDITIONS.md).
 
 ### With the setup program (recommended)
 
@@ -185,7 +179,7 @@ thread next loads. So this tool queues only for a thread it has just confirmed i
 unloaded thread is resumed **only after you open that conversation in the app yourself**. It will
 not use GUI automation, will not force the conversation open, and will not queue a message on the
 off chance. [The full guide](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/GUIDE.md#please-read-this-limitation-first) has the measurement
-behind it. This is the standard edition's rule. The advanced edition can, once you turn it on, run that
+behind it. With the corresponding optional capability enabled, Agent Auto Resume can run that
 turn itself while the Codex app is closed, or leave the continuation in Codex's queue for when you open the
 conversation - both described in [docs/EDITIONS.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/EDITIONS.md#run-a-conversation-here-while-codex-is-closed).
 
@@ -223,7 +217,7 @@ its provenance marker), and Windows registrations that belong to this installati
 | [docs/PLUGIN.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/PLUGIN.md) | The Codex plugin layer: what setup fetches and checks, updates and removal. |
 | [docs/COMPARISON.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/COMPARISON.md) | Other projects in this space, and what each does better than this one. |
 | [docs/ROADMAP.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/ROADMAP.md) | Where the project is heading, release by release: a planned direction, not a promise. |
-| [docs/EDITIONS.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/EDITIONS.md) | The standard and the advanced edition: what each is, what each advanced capability does and risks, and how to choose and switch. |
+| [docs/EDITIONS.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/EDITIONS.md) | Optional capabilities, their effects, and how to enable and disable them. |
 | [docs/STANDARDS.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/STANDARDS.md) | Every rule the product keeps, by id, with how each is held and the tests that hold it. |
 | [PRIVACY.md](docs/PRIVACY.md) | What is read, what is stored, and what is sent anywhere. |
 | [SECURITY.md](docs/SECURITY.md) | The threat model and how to report a vulnerability. |

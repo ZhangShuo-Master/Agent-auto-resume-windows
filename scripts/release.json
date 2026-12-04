@@ -53,15 +53,7 @@
     "pin test excuses it; it may name that version alone, which empties it at the next bump.",
     "A pre-release is installed only when a person says yes to the check's offer (`-Version`,",
     "which asks `latest` and `releases` again first and installs only what they would still",
-    "offer), and then against the .sha256 published beside it, since none is ever pinned here.",
-    "",
-    "`advanced` is the advanced edition's archive and its digests, from the version in",
-    "`since` on. The keys above stay the standard edition's, because every published",
-    "bootstrap reads `archive` and `sha256` from its own copy of this file and has to go on",
-    "finding the standard archive under the name it has always built. The advanced name is",
-    "a second constant rather than a variation of the first, so which edition is fetched",
-    "only ever chooses between two fixed templates; its `sha256` is kept exactly as the one",
-    "above is, and a version is pinned in both in the same commit."
+    "offer), and then against the .sha256 published beside it, since none is ever pinned here."
   ],
   "owner": "ZhangShuo-Master",
   "repo": "Agent-auto-resume-windows",
@@ -71,10 +63,5 @@
   "release_pages": "https://api.github.com/repos/ZhangShuo-Master/Agent-auto-resume-windows/releases?per_page=30&page={page}",
   "archive": "AgentAutoResume-v{version}-win-x64.zip",
   "sha256": {},
-  "prerelease": [],
-  "advanced": {
-    "archive": "AgentAutoResume-Advanced-v{version}-win-x64.zip",
-    "sha256": {},
-    "since": "0.6.11"
-  }
+  "prerelease": []
 }

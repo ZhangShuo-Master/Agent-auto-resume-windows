@@ -174,9 +174,7 @@ file with `-ArchivePath`.
   runs. Because the check comes after the download, a redirect to another host would still
   send the request there, with the details below, before the file is refused.
 - It downloads at most two things: this version's release archive and, only when the
-  plugin carries no pinned digest for that version, the `.sha256` published beside it. From
-  v0.6.11 the archive is the installed edition's - `AgentAutoResume-Advanced-vX.Y.Z-win-x64.zip`
-  for the advanced edition - and nothing else changes.
+  plugin carries no pinned digest for that version, the `.sha256` published beside it. All installations use the same archive.
 - The URL is built from constants in the repository and the plugin's own version. There is
   no "latest", and nothing you type becomes part of it.
 - It uploads nothing. No prompt, conversation, account identifier, machine identifier or

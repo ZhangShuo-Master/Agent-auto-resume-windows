@@ -59,6 +59,8 @@ def inputs(root: Path, edition: str, kind: str) -> list:
     """Every file the build reads, as root-relative names in the order the compiler takes them."""
     if kind == "launcher":
         names = list(LAUNCHER_SOURCES) + [ICON]
+    elif kind == "hook":
+        names = ["gui/HookLauncher.cs", "gui/RuntimeChoice.cs", "gui/ProductIdentity.cs", ICON]
     elif kind == "window":
         names = ["gui/window.sources"] + _source_list(root, "gui/window.sources")
         if edition == "advanced":
@@ -97,10 +99,8 @@ def write(exe: Path, root: Path, edition: str, kind: str) -> dict:
 
 
 def rebuild_command(edition: str, kind: str) -> str:
-    """What makes the executable again; the launcher is built by the standard run only."""
-    if kind == "launcher" or edition == "standard":
-        return "powershell -File build/make_gui.ps1"
-    return "powershell -File build/make_gui.ps1 -Edition %s" % edition
+    """Every shipped executable is built by the same command."""
+    return "powershell -File build/make_gui.ps1"
 
 
 def check(exe: Path, root: Path, edition: str, kind: str) -> None:
@@ -134,7 +134,7 @@ def main(argv=None) -> int:
     parser.add_argument("exe")
     parser.add_argument("--root", required=True)
     parser.add_argument("--edition", choices=("standard", "advanced"), default="standard")
-    parser.add_argument("--kind", choices=("window", "launcher"), required=True)
+    parser.add_argument("--kind", choices=("window", "launcher", "hook"), required=True)
     args = parser.parse_args(argv)
     try:
         if args.action == "write":

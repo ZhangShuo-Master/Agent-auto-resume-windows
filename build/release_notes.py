@@ -150,19 +150,11 @@ def kinds(text: str, version: str) -> list:
 
 
 def download_block(version: str) -> str:
-    """The first lines of every release page: direct links to the tag's two setup programs, so
-    nobody has to scroll to Assets. The file names come from make_setup, which builds them."""
+    """Direct download for the installer of this release."""
     version = str(version).lstrip("v")
-    tag = "v" + version
-
-    def link(label, edition):
-        return "[%s edition \u2014 Setup.exe](%s/releases/download/%s/%s)" % (
-            label, REPO, tag, make_setup.setup_name(edition, version))
-
-    return ("**\u2b07 Download:** %s \u00b7 %s\n"
-            "<sub>Run the one you want. The ZIP archives and their SHA-256 files are under Assets below; "
-            "how to check them: [VERIFY.md](%s/blob/main/docs/VERIFY.md).</sub>\n"
-            % (link("Standard", "standard"), link("Advanced", "advanced"), REPO))
+    setup = make_setup.setup_name("standard", version)
+    return ("[Download Agent Auto Resume for Windows](%s/releases/download/v%s/%s)\n"
+            "The ZIP archive and SHA-256 checksums are under Assets.\n" % (REPO, version, setup))
 
 
 # The longest release body this project publishes (the car-release checklist's rule, held here since v0.6.26, audit4 F4):

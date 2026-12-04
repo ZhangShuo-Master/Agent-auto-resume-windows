@@ -928,15 +928,7 @@ version resource described below are new in v0.6.0.
   digest; if the version has none, its SHA-256 is compared with nothing, and the script says so.
   Every archive from v0.5.4 on also carries a GitHub build provenance attestation, which ties it
   to the workflow run and the commit that built it.
-- **Two editions, one attestation.** From v0.6.11 a release publishes each edition's archive
-  (`AgentAutoResume-vX.Y.Z-win-x64.zip`, `AgentAutoResume-Advanced-vX.Y.Z-win-x64.zip`) and each
-  one's setup program (`AgentAutoResume-Setup-vX.Y.Z.exe`,
-  `AgentAutoResume-Advanced-Setup-vX.Y.Z.exe`), each with its `.sha256`, and one attestation names
-  all four as its subjects (`tests/test_workflow_privilege.py`). `scripts/release.json` pins the
-  standard archive's digest under `sha256` and the advanced archive's under `advanced`, each version
-  in both in the same commit on `main`, and each edition's bootstrap checks its own archive against
-  its own pin. A setup program has no pin of its own: it carries its edition's archive byte for
-  byte, and `build/make_setup.py --check` shows that from the published files.
+- The release workflow attests the ZIP and the installer that embeds it. The published ZIP digest can be pinned by version in `scripts/release.json`.
 - **Reproducible executables.** From v0.6.0. The in-box C# compiler stamps every build with the
   time and a random module id (MVID). `build/normalize_pe.py` fixes the PE timestamp and derives
   the MVID from the module's content, so the two executables depend only on their source and the
@@ -993,10 +985,6 @@ gh attestation verify .\AgentAutoResume-vX.Y.Z-win-x64.zip `
     --signer-workflow ZhangShuo-Master/Agent-auto-resume-windows/.github/workflows/release.yml `
     --source-ref refs/tags/vX.Y.Z
 ```
-
-The advanced edition's archive, from v0.6.11, is checked the same way, under its own name
-(`AgentAutoResume-Advanced-vX.Y.Z-win-x64.zip`) and against its own pin, under `advanced` in the
-same file; so is each setup program, against its `.sha256` and the attestation.
 
 `Install.cmd` checks nothing about the archive it came in; this step is the check. The plugin route
 does the SHA-256 comparison itself, except for a file passed with `-ArchivePath` for a version with

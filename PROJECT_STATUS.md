@@ -4,11 +4,30 @@
 
 - **Workspace**: `D:\A_User\Github_project\Agent-auto-resume-windows`
 - **Upstream Baseline**: `songyb111-gachon/codex-auto-resume-windows` (`main` @ `b919fb759`, v0.6.26)
-- **Last Updated**: `2026-12-03`
+- **Last Updated**: `2026-12-04`
 
 ---
 
-## Agent Auto Resume 独立应用维护记录（2026-12-03）
+## 1.0.0 单一发行包（2026-12-04）
+
+Agent Auto Resume 的第一个独立版本为 **1.0.0**。每个版本只构建一次，同时包含 Codex、Antigravity 和可选高级功能。全新安装时所有高级功能默认关闭，可在“高级功能”页逐项启用。同一安装的后续更新保留用户选择。
+
+1. 在 `.codex-plugin/plugin.json` 维护应用版本，同步更新 `docs/CHANGELOG.md`。
+2. 在仓库根目录执行以下 PowerShell 命令。安装器内嵌同一份 ZIP。两个文件各有 SHA-256 校验文件。
+
+```powershell
+./build/make_gui.ps1
+python build/make_release.py --output build/dist/1.0.0
+python build/make_setup.py --check --dist build/dist/1.0.0
+python build/edition_audit.py --dist build/dist/1.0.0
+python build/legacy_bootstraps.py --dist build/dist/1.0.0
+python build/smoke_archive.py build/dist/1.0.0/AgentAutoResume-v1.0.0-win-x64.zip 1.0.0
+```
+
+3. 从本项目旧的 0.6.26 开发包升级时，运行 1.0.0 安装器一次。开发包的更新器仍按原来的两个文件名及内容规则检查下载。今后的更新只通过本仓库的同一发行包分发。
+4. 正式发布时使用与清单一致的标签，并在发布后从 GitHub 下载的 ZIP 取得校验值写入 `scripts/release.json`。本地打包与发布到 GitHub 是单独的步骤。
+
+## 独立应用与 0.6.26 开发阶段的维护记录
 
 - 项目发布仓库为 [ZhangShuo-Master/Agent-auto-resume-windows](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows)。本地 `origin` 指向此仓库，该工作区仅配置此远端。继承的版本基线为 0.6.26，发布者负责创建本项目的标签、安装包和校验值。原项目的发布哈希不适用于本项目。
 - Windows 窗口身份为 `AgentAutoResume.Settings`，通知身份为 `AgentAutoResume.Watcher`，登录启动项和标准版卸载项为 `AgentAutoResume`，通知协议为 `agent-auto-resume:`，安装锁为 `Local\AgentAutoResume.Install`。
@@ -16,7 +35,6 @@
 - 插件和 MCP 服务使用 `agent-auto-resume`。内部 Python 包名 `codex_auto_resume` 仍然保留，以确保源代码导入和嵌入式 Python 启动入口兼容。
 - 唯一有意共享的恢复互斥目录为 `%LOCALAPPDATA%\codex-auto-resume\homes`。原应用和本项目对同一个 Codex 数据目录使用相同的路径锁和文件身份锁，从而避免重复发送。卸载 Agent 时应保留这个共享目录。
 - 图标母版为 `assets/agent-auto-resume.png`。依次运行 `python assets/make_icon.py` 和 `python build/make_brand.py`，再编译 GUI。窗口、任务栏、托盘、安装器和插件使用同一图案。运行状态通过图案中的金色指示灯表现。
-- 独立构建：运行 `build/make_gui.ps1` 和 `python build/make_release.py`。高级版分别增加 `-Edition advanced` 和 `--edition advanced`。安装包的离线检查使用 `python build/smoke_archive.py <ZIP路径> 0.6.26`，在临时目录和隔离的注册表中执行。
 
 ### 启动入口和仓库隔离（2026-12-04）
 

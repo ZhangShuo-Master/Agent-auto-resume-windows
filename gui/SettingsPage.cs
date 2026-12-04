@@ -1637,7 +1637,7 @@ namespace AgentAutoResume
         private void ShowVersion(VersionLabel label, Dictionary<string, object> status)
         {
             string edition = Str(status, "edition");
-            bool named = !string.IsNullOrEmpty(edition) && edition != UnnamedEdition;
+            bool named = edition == "advanced_not_loaded";
             string number = Convert.ToString(Get(status, "version"), CultureInfo.InvariantCulture);
             label.Set(label == versionText ? number : "v" + number, named ? S("edition." + edition, edition) : null);
         }

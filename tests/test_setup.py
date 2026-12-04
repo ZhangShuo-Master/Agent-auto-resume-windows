@@ -182,15 +182,11 @@ class BuildTests(unittest.TestCase):
         for elevated in (b"requireAdministrator", b"highestAvailable"):
             self.assertNotIn(elevated, self.image)
 
-    def test_its_name_and_version_resource_say_the_edition(self):
-        self.assertEqual(make_setup.setup_name("standard", "0.6.11"), "AgentAutoResume-Setup-v0.6.11.exe")
-        self.assertEqual(make_setup.setup_name("advanced", "0.6.11-beta.2"),
-                         "AgentAutoResume-Advanced-Setup-v0.6.11-beta.2.exe")
+    def test_the_one_installer_uses_the_product_name(self):
         self.assertEqual(self.exe.name, "AgentAutoResume-Setup-v9.9.9.exe")
-        self.assertIn("Agent Auto Resume setup (Standard edition)".encode("utf-16-le"), self.image)
-        advanced = make_setup.build(self.archive, self.work / "advanced", "advanced", VERSION).read_bytes()
-        self.assertIn("Agent Auto Resume setup (Advanced edition)".encode("utf-16-le"), advanced)
+        self.assertIn("Agent Auto Resume setup".encode("utf-16-le"), self.image)
         self.assertNotIn("(Advanced edition)".encode("utf-16-le"), self.image)
+        self.assertNotIn("(Standard edition)".encode("utf-16-le"), self.image)
         with self.assertRaises(ValueError):
             make_setup.version_source("standard", "0.6.11-beta.1")
 
@@ -605,31 +601,27 @@ class ReleaseTests(unittest.TestCase):
         source = (ROOT / "build" / "make_release.py").read_text(encoding="utf-8")
         body = source[source.index("def main("):]
         order = [body.index(marker) for marker in ("target = write_archive(", "digest = write_sidecar(target)",
-                                                   "setup = build_setup(target, edition, release)",
+                                                   'setup = build_setup(target, "standard", release)',
                                                    "setup_digest = write_sidecar(setup)")]
         self.assertEqual(order, sorted(order))
         self.assertIn("return make_setup.build(archive, archive.parent, edition, release)", source)
 
     def test_the_workflow_checks_each_one_before_the_audit_and_keeps_and_publishes_it(self):
         order = [WORKFLOW.index(marker) for marker in (
-            "run: python build/make_release.py --edition advanced",
-            "run: python build/make_setup.py --check --edition standard",
-            "run: python build/make_setup.py --check --edition advanced",
+            "run: python build/make_release.py\n",
+            "run: python build/make_setup.py --check\n",
             "run: python build/edition_audit.py",
             "- name: Keep the archives even when nothing is published")]
         self.assertEqual(order, sorted(order))
         self.assertIn("            build/dist/*.exe\n", WORKFLOW)
-        for edition, variable in (("standard", "STANDARD_SETUP"), ("advanced", "ADVANCED_SETUP")):
-            with self.subTest(edition):
-                name = make_setup.setup_name(edition, "${{ needs.build.outputs.version }}")
-                self.assertIn("      %s: dist/%s\n" % (variable, name), WORKFLOW)
+        self.assertIn("STANDARD_SETUP: dist/" + make_setup.setup_name("standard", "${{ needs.build.outputs.version }}"), WORKFLOW)
+        self.assertNotIn("ADVANCED_SETUP:", WORKFLOW)
 
-    def test_the_names_are_apart_from_every_archive_name(self):
-        templates = json.loads((ROOT / "scripts" / "release.json").read_text(encoding="utf-8"))
-        for template in (templates["archive"], templates["advanced"]["archive"]):
-            for edition in make_setup.EDITIONS:
-                self.assertNotEqual(template, make_setup.NAMES[edition])
-                self.assertTrue(make_setup.NAMES[edition].endswith("-v{version}.exe"))
+    def test_the_release_metadata_names_one_archive_and_one_installer(self):
+        release = json.loads((ROOT / "scripts" / "release.json").read_text(encoding="utf-8"))
+        self.assertNotIn("advanced", release)
+        self.assertNotEqual(release["archive"], make_setup.NAMES["standard"])
+        self.assertEqual(set(make_setup.NAMES), {"standard"})
 
 
 RELEASES = "https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/releases"

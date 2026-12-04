@@ -72,18 +72,7 @@ It needs nothing installed first: no Python, no administrator rights, no manual 
 It is safe to run again - that is also the repair path and the upgrade path. Add
 `-NoStartup` if the user does not want it to run at Windows sign-in.
 
-The product comes in two editions, standard and advanced, and an installation stays in
-its own: the script repairs and updates standard as standard and advanced as advanced.
-Change the edition only when the user asks for the other one by name, and say first what
-changes. Then add `-Edition Advanced -Force`, or `-Edition Standard -Force` to go back;
-the script says what the change means before it downloads anything, keeps their
-settings and pending recoveries, and starts every advanced capability off. Never add
-`-Edition` on your own, and never together with `-Update`, which refuses it. Never pass
-`-Version` either: it installs a pre-release, and a pre-release is installed only when the
-user says yes to it in the Dashboard's Check for updates. Never run `-Versions` or `-Pick`:
-they are the Dashboard's Install another version..., which shows the user every version,
-asks them and passes on only what they confirmed. If the user wants another version or
-edition, point them to it on the Diagnostics page.
+All installations include the optional features. They start off, and only the user enables them on the Dashboard. Use the default setup command. For a pre-release or a different release, direct the user to Diagnostics so they can confirm the version.
 
 Tell the user plainly what it is about to do before running it: it downloads this
 version's release archive from the project's GitHub releases over HTTPS, checks its

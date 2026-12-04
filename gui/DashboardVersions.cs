@@ -111,7 +111,6 @@ namespace AgentAutoResume
             var view = List(S("pick.title", "Install another version"),
                             Col(S("pick.col_version", "Version"), 120),
                             Col(S("pick.col_kind", "Kind"), 130),
-                            Col(S("pick.col_edition", "Edition"), 110),
                             Col(S("pick.col_note", "What it means"), 300));
             // After FitColumns, which List asked first: held to the list's width however narrow Windows makes the dialog.
             view.ClientSizeChanged += delegate { HoldVersionColumns(view); };
@@ -231,7 +230,6 @@ namespace AgentAutoResume
             {
                 var item = new ListViewItem("v" + row[0]);
                 item.SubItems.Add(KindText(row));
-                item.SubItems.Add(EditionName(row[1]));
                 item.SubItems.Add(MeaningOf(row));
                 // The chip's colour by its code (ToneFor), and a refused row's words in Secondary (DrawCell).
                 item.Tag = new Dictionary<string, object> { { "code", KindCode(row) } };
@@ -240,11 +238,7 @@ namespace AgentAutoResume
             versionsList.EndUpdate();
             MeasureCells(versionsList);
             HoldVersionColumns(versionsList);
-            versionsNotes.Text = shown
-                ? S("pick.floor", "Versions before {version} are not offered: from them, the Dashboard could not bring you back.", "version", listed[3]) +
-                  Environment.NewLine +
-                  S("pick.advanced_since", "The advanced edition begins with {version}.", "version", listed[4])
-                : "";
+            versionsNotes.Text = "";
             ShowVersionChoice();
             if (state == "unavailable")
                 versionsSaid.Text = ListUnavailableWords(releases);
@@ -364,11 +358,6 @@ namespace AgentAutoResume
             return HasWord(row, "prerelease") ? S("pick.kind.prerelease", "Pre-release") : S("pick.kind.release", "Release");
         }
 
-        private string EditionName(string edition)
-        {
-            return edition == "advanced" ? S("edition.advanced", "Advanced") : S("edition.standard", "Standard");
-        }
-
         /// What a row means, the first that applies: a refusal's reason, or an offered row's note.
         private string MeaningOf(string[] row)
         {
@@ -402,10 +391,7 @@ namespace AgentAutoResume
         {
             bool older = HasWord(row, "older"), convert = HasWord(row, "convert3");
             var text = new List<string>();
-            text.Add(S("pick.confirm.head", "Install {version} ({edition}) in place of the version you have, {installed} ({installed_edition})?", "version", row[0])
-                         .Replace("{edition}", EditionName(row[1]))
-                         .Replace("{installed_edition}", EditionName(listed[1]))
-                         .Replace("{installed}", Mirror.Embed(listed[0])));
+            text.Add("Agent Auto Resume  " + Mirror.Embed("v" + listed[0]) + " → " + Mirror.Embed("v" + row[0]) + "?");
             if (HasWord(row, "prerelease"))
                 text.Add(S("pick.confirm.prerelease", "It is a pre-release: published before its release is finished, and tested less than a release."));
             if (older)
@@ -504,10 +490,10 @@ namespace AgentAutoResume
         /// (saying first what the conversion did, where there was one).
         private void InstallPick(string root, string script, string[] row)
         {
-            if (!VersionRule.IsMatch(row[0]) || (row[1] != "standard" && row[1] != "advanced")) return;
+            if (!VersionRule.IsMatch(row[0]) || row[1] != "standard") return;
             var words = new List<string>(row[3].Split(','));
             bool force = words.Contains("older") || words.Contains("edition");
-            string flag = "-Pick " + row[0] + " -Edition " + (row[1] == "advanced" ? "Advanced" : "Standard") +
+            string flag = "-Pick " + row[0] +
                           (force ? " -Force" : "");
             // The same switch the setup window passes (InstallerFlow.Switches), only for what the confirmation offered it for.
             if (pickDeletesAccounts && row[1] == InstallerFlow.Standard && words.Contains("edition")) flag += " -DeleteSavedAccounts";
@@ -524,7 +510,7 @@ namespace AgentAutoResume
             int[] converted = null;
             string app = Path.Combine(root, "app");
             var flow = new InstallerFlow(InstallerFlow.Update, root, edition,
-                                         InstallerFlow.EditionOfSource(Path.Combine(app, "src")), version);
+                                         edition, version);
             flow.Another = true;
             flow.From = InstallerFlow.VersionOf(ReadText(Path.Combine(Path.Combine(app, ".codex-plugin"), "plugin.json")));
             var window = new InstallerWindow(flow, new InstallerWords(strings, openedLanguage), null,
@@ -798,7 +784,7 @@ namespace AgentAutoResume
 
         private static bool IsEdition(string word)
         {
-            return word == "standard" || word == "advanced";
+            return word == "standard";
         }
 
         /// The -Pick answer: "installed" (exit 0 after the `pick: offered` line, with `installed` its version and

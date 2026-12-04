@@ -23,18 +23,8 @@ same compiler, produced a byte-identical archive. That is all that has been show
 build on another machine, or with another compiler build, has not been compared. Every
 archive published up to v0.5.7 was built before this and is not reproducible.
 
-Two editions, one build. `--edition standard` - the default - is the build as it always was,
-and reads nothing of the repository's `advanced/` tree: APP_TREES does not name it, and nothing
-is filtered out, so there is no exclusion anyone could forget. `--edition advanced` is that same
-build with ADVANCED_TREES added, its own settings window, and one display name changed in the
-payload manifest. Each edition is staged in a directory of its own under build/stage/, so
-building one never wipes the other. build/edition_audit.py proves from the two archives' bytes
-that the standard one holds nothing of the advanced edition, and that the advanced one differs
-from it only there.
-
-Each archive also goes out as a one-file installer: right after writing it, main() compiles that very file
-into AgentAutoResume[-Advanced]-Setup-v<version>.exe beside it (build/make_setup.py), with a .sha256 of its
-own. The archive is written first and not touched again, so it is what it was without the setup program.
+The single Windows archive includes the optional feature package and Dashboard pages.
+The installer embeds the same ZIP and both files receive SHA-256 sidecars.
 """
 from __future__ import annotations
 
@@ -138,9 +128,6 @@ README_CANDIDATE = re.compile(r"""(^|,)(\s*)([^,\s]+)""")
 RUNTIME_KEEP = "build/runtime_keep.json"
 LAUNCHER_FILES = ("Install.cmd", "Uninstall.cmd", "README.txt", "install.ps1")
 
-# The editions (src/codex_auto_resume/domain/plug.py, Edition). The advanced one is the standard
-# one plus what follows, and nothing is ever taken away from either.
-EDITIONS = ("standard", "advanced")
 # The advanced package and skill. Core takes the package only from beside itself, in the same
 # `src` directory (src/codex_auto_resume/edition.py), so that is where the payload puts it; the
 # skill goes beside the standard one, where Codex reads the plugin's skills.
@@ -156,9 +143,6 @@ ADVANCED_TREES = (("advanced/src/" + ADVANCED_PACKAGE, "src/" + ADVANCED_PACKAGE
 # its plug an installation of it runs as the standard edition with a badge that says so.
 REQUIRED_ADVANCED_FILES = ("src/%s/__init__.py" % ADVANCED_PACKAGE,
                            "src/%s/plug.py" % ADVANCED_PACKAGE)
-# The word the advanced edition adds to the name Codex shows for the plugin: the badge its plug
-# carries (advanced/src/codex_auto_resume_advanced/plug.py).
-ADVANCED_WORD = "Advanced"
 
 EXCLUDE_DIRS = {"__pycache__", ".git", ".github", "node_modules", ".pytest_cache",
                 "comparison", "config", "logs", "build", "tests", ".venv", "venv"}
@@ -181,13 +165,8 @@ def version() -> str:
 
 
 def archive_name(edition: str, release: str) -> str:
-    """The archive's file name, from the template scripts/release.json holds for its edition.
-
-    Every bootstrap builds the name it downloads from that same file, so the name a build writes
-    and the name an installation asks for cannot drift apart. The top-level `archive` is the
-    standard edition's, as it always was; the advanced one is a constant of its own."""
-    templates = json.loads((ROOT / "scripts" / "release.json").read_text(encoding="utf-8"))
-    template = templates["archive"] if edition == "standard" else templates[edition]["archive"]
+    """The one archive name shared with the updater."""
+    template = json.loads((ROOT / "scripts" / "release.json").read_text(encoding="utf-8"))["archive"]
     return template.replace("{version}", release)
 
 
@@ -517,15 +496,11 @@ def collect_gui(stage: Path, edition: str = "standard") -> int:
     so it must sit at the root of the installed home - which is where the installer
     copies the whole payload folder.
 
-    Each edition has a window of its own: `make_gui.ps1 -Edition advanced` compiles the
-    advanced one into build/advanced/, beside the standard one and never over it. The MCP
-    launcher is one file, the same in both editions.
     """
-    built = BUILT / "advanced" if edition == "advanced" else BUILT
+    built = BUILT
     source = built / GUI_EXE
     if not source.is_file():
-        raise SystemExit("missing %s - run build/make_gui.ps1 -Edition %s first"
-                         % (source, edition))
+        raise SystemExit("missing %s - run build/make_gui.ps1 first" % source)
     check_built_for_this_tree(source, edition, "window")
     shutil.copyfile(source, stage / "payload" / GUI_EXE)
     # Required, not optional. The bootstrap's archive check names both files at the payload
@@ -544,7 +519,12 @@ def collect_gui(stage: Path, edition: str = "standard") -> int:
     destination = stage / "payload" / "app" / "mcp" / MCP_EXE
     destination.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(launcher, destination)
-    return 3
+    hook = BUILT / "agent-auto-resume-hook.exe"
+    check_built_for_this_tree(hook, edition, "hook")
+    destination = stage / "payload" / "app" / "hook" / hook.name
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(hook, destination)
+    return 4
 
 
 def declare_mcp_server(stage: Path, edition: str = "standard") -> None:
@@ -562,10 +542,6 @@ def declare_mcp_server(stage: Path, edition: str = "standard") -> None:
     declaration should be reviewable as source rather than assembled out of a string in
     a build script.
 
-    The advanced edition's one difference in the manifest is made here too, in the one step
-    that rewrites it: its display name gains ADVANCED_WORD, so Codex's list of plugins says
-    which edition is installed. `name` and `version` stay as they are, because every bootstrap
-    checks both before it installs an archive (scripts/bootstrap.ps1, Test-Archive).
     """
     app = stage / "payload" / "app"
     companion = app / ".mcp.json"
@@ -580,10 +556,6 @@ def declare_mcp_server(stage: Path, edition: str = "standard") -> None:
         ordered[key] = value
         if key == "skills":
             ordered["mcpServers"] = "./.mcp.json"
-    if edition == "advanced":
-        interface = dict(ordered["interface"])
-        interface["displayName"] = "%s %s" % (interface["displayName"], ADVANCED_WORD)
-        ordered["interface"] = interface
     manifest_path.write_text(json.dumps(ordered, indent=2, ensure_ascii=False) + "\n",
                              encoding="utf-8")
 
@@ -637,13 +609,9 @@ def write_sidecar(target: Path) -> str:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Build the Windows release archive.")
     parser.add_argument("--output", default=str(OUT))
-    parser.add_argument("--edition", choices=EDITIONS, default="standard",
-                        help="the edition to build; standard, the default, is the build as it always was")
     args = parser.parse_args(argv)
-    edition = args.edition
-
     release = version()
-    stage = STAGES / edition
+    stage = STAGES / "agent"
     if stage.exists():
         shutil.rmtree(stage)
     stage.mkdir(parents=True)
@@ -653,24 +621,21 @@ def main(argv=None) -> int:
     removed = trim_runtime(stage)
     runtime_files = sum(1 for path in (stage / "payload" / "runtime").rglob("*") if path.is_file())
     app_files = collect_app(stage)
-    if edition == "advanced":
-        app_files += collect_advanced(stage)
-    check_app_files(stage, edition)
+    app_files += collect_advanced(stage)
+    check_app_files(stage, "advanced")
     check_trimmed_runtime(stage, removed)
-    if edition == "advanced":
-        check_courier_starts(stage)
-    gui_files = collect_gui(stage, edition)
+    check_courier_starts(stage)
+    gui_files = collect_gui(stage, "advanced")
     launcher_files = collect_launchers(stage)
-    declare_mcp_server(stage, edition)
+    declare_mcp_server(stage)
 
-    name = archive_name(edition, release)
+    name = archive_name("standard", release)
     target = write_archive(stage, Path(args.output) / name)
     digest = write_sidecar(target)
-    setup = build_setup(target, edition, release)
+    setup = build_setup(target, "standard", release)
     setup_digest = write_sidecar(setup)
 
     print("version        : %s" % release)
-    print("edition        : %s" % edition)
     print("runtime files  : %d" % runtime_files)
     print("app files      : %d" % app_files)
     print("gui files      : %d" % gui_files)

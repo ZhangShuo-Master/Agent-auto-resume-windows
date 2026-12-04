@@ -58,8 +58,8 @@ UNATTENDED_SWITCH = "-Silent"
 # What Install.cmd ends with when the other edition is installed: install.ps1's EDITION_CHANGE_REFUSED.
 EDITION_CHANGE_REFUSED = 14
 LOCALES = ("en-US", "ko-KR")
-EDITIONS = ("standard", "advanced")
-SUFFIX = {"standard": "AgentAutoResume", "advanced": "AgentAutoResume.Advanced"}
+EDITIONS = ("standard",)
+SUFFIX = {"standard": "AgentAutoResume"}
 SHORT = "Waits out a Codex usage limit, then continues the same conversation."
 SHORT_KO = "Codex \uc791\uc5c5\uc774 \uc0ac\uc6a9\ub7c9 \ud55c\ub3c4\ub85c \uba48\ucd94\uba74 \ud55c\ub3c4\uac00 \ud480\ub9b4 \ub54c\uae4c\uc9c0 \uae30\ub2e4\ub838\ub2e4\uac00 \uac19\uc740 \ub300\ud654\ub97c \uc774\uc5b4 \uac11\ub2c8\ub2e4."
 LONG = ("A Windows watcher for the Codex desktop app. When a task stops because of a usage limit, a rate limit or a "
@@ -93,7 +93,7 @@ def plugin_manifest(root: Path) -> dict:
 
 def display_name(edition: str, root: Path = ROOT) -> str:
     name = str(plugin_manifest(root)["interface"]["displayName"])
-    return name if edition == "standard" else "%s %s" % (name, make_setup.WORDS["advanced"])
+    return name
 
 
 def installer_url(release: dict, edition: str, version: str) -> str:
@@ -170,7 +170,6 @@ def version_manifest(edition: str, version: str) -> dict:
 
 def installer_manifest(release: dict, edition: str, version: str, digest: str, root: Path = ROOT) -> dict:
     author = str(plugin_manifest(root)["author"]["name"])
-    url = BLOB.format(owner=release["owner"], repo=release["repo"], path="docs/EDITIONS.md")
     return {
         **_base(edition, version),
         "InstallerLocale": "en-US",
@@ -180,8 +179,6 @@ def installer_manifest(release: dict, edition: str, version: str, digest: str, r
         "Scope": "user",
         "InstallModes": ["interactive", "silent", "silentWithProgress"],
         "InstallerSwitches": {"Silent": UNATTENDED_SWITCH, "SilentWithProgress": UNATTENDED_SWITCH},
-        "ExpectedReturnCodes": [{"InstallerReturnCode": str(EDITION_CHANGE_REFUSED), "ReturnResponse": "custom",
-                                 "ReturnResponseUrl": url}],
         "UpgradeBehavior": "install",
         "ElevationRequirement": "elevationProhibited",
         "AppsAndFeaturesEntries": [{"DisplayName": display_name(edition, root), "Publisher": author,
@@ -289,7 +286,7 @@ def main(argv=None) -> int:
     for item in arguments.sha256:
         edition, _, value = item.partition("=")
         if edition not in EDITIONS:
-            parser.error("--sha256 takes standard=<hex> or advanced=<hex>")
+            parser.error("--sha256 takes standard=<hex>")
         digests[edition] = value
     if arguments.from_dir:
         for edition in EDITIONS:

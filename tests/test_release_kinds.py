@@ -106,7 +106,7 @@ class EntryLineTests(unittest.TestCase):
     def test_every_english_entry_has_its_kind_line_as_the_second_paragraph(self):
         text = _text(EN)
         versions = _versions(text)
-        self.assertGreaterEqual(len(versions), 69)
+        self.assertIn("1.0.0", versions)
         wrong = [v for v in versions if not _second_paragraph(text, v).startswith("**Kind:** ")]
         self.assertEqual(wrong, [], "entries whose second paragraph is not '**Kind:** A · B'")
 
@@ -114,7 +114,7 @@ class EntryLineTests(unittest.TestCase):
     def test_every_korean_entry_has_its_kind_line_as_the_second_paragraph(self):
         text = _text(KO)
         versions = _versions(text)
-        self.assertGreaterEqual(len(versions), 69)
+        self.assertIn("1.0.0", versions)
         wrong = [v for v in versions if not _second_paragraph(text, v).startswith("**성격:** ")]
         self.assertEqual(wrong, [], "entries whose second paragraph is not '**성격:** 가 · 나'")
 
@@ -162,7 +162,7 @@ class KindsTests(unittest.TestCase):
         # betas did, a language among them; v0.6.3 brought the neumorphic design.
         # docs/CHANGELOG.md on every branch: on ko it is the Korean text (no CHANGELOG.ko.md there), whose Korean kind
         # lines the reader gives back as the same English words.
-        english = _text(EN)
+        english = _text(ROOT / "docs" / "UPSTREAM_CHANGELOG.md")
         self.assertEqual(notes.kinds(english, "0.6.15"), ["Bug fixes"])
         self.assertEqual(notes.kinds(english, "0.6.2"), ["Bug fixes"])
         self.assertEqual(notes.kinds(english, "0.5.7"), ["Security"])

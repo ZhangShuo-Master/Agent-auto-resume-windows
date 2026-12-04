@@ -127,7 +127,7 @@ namespace AgentAutoResume
         internal bool Upgrade { get { return Installed != null; } }
 
         /// Whether the other edition is installed here: then installing is a change of edition, asked for or refused.
-        internal bool EditionChange { get { return Installed != null && Installed != Edition; } }
+        internal bool EditionChange { get { return Installed == Advanced && Edition == Standard; } }
 
         /// Whether the edition-change page says what happens to the saved Codex sign-ins and offers to delete them
         /// (v0.6.22): a change that takes the advanced edition away, from an installation that keeps some. Nothing else

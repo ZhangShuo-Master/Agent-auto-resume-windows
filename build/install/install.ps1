@@ -1919,7 +1919,7 @@ if (-not (Test-Path -LiteralPath $Payload)) { Fail 'This installer is missing it
 # Said before anything is done: which edition this archive installs. Every route in - Install.cmd,
 # the bootstrap, an update - passes here, so every install says it.
 $edition = Get-Edition -Src (Join-Path $Payload 'app\src')
-Write-Host ('edition: ' + $edition)
+Write-Host 'Agent Auto Resume'
 
 $codex = Get-CodexCli
 if ($null -eq $codex) {
@@ -2105,18 +2105,7 @@ try {
         $installedVersion = Get-AppVersion -Root $AppDir
         if ($installedVersion -and ($installedVersion -ceq (Get-AppVersion -Root (Join-Path $Payload 'app')))) { $repair = $true }
     }
-    if ($editionChange) {
-        Write-Host ''
-        Write-Host (Get-EditionStatement -From $previousEdition -To $edition)
-        if (-not $AllowEditionChange) {
-            Fail ('This archive is the ' + $edition + ' edition, and the ' + $previousEdition + ' edition is installed here.')
-            Write-Host '       An edition is changed only when that is asked for, so nothing was changed.'
-            Write-Host '       Install.cmd asks before it changes it; run by hand, add -AllowEditionChange.'
-            exit $EDITION_CHANGE_REFUSED
-        }
-        Ok ('Replacing the ' + $previousEdition + ' edition with the ' + $edition + ' edition, as asked')
-    }
-
+    # A development installation without optional features enters with each feature off.
     if ($upgrade) { Step 'Updating program files' } else { Step 'Installing program files' }
 
     # Sweep up copies moved aside by an earlier upgrade. They are only removable once

@@ -4,37 +4,7 @@ How to check that the setup program or the archive you are about to install is t
 project published, what the Codex plugin checks for you, how to rebuild a release yourself, and
 what none of that covers.
 
-From v0.6.11 a release publishes two editions, and every check below applies to each of the four
-files it installs from, with that file's own name and its own `.sha256`:
-
-| Edition | Archive | Setup program |
-| --- | --- | --- |
-| Standard | `AgentAutoResume-vX.Y.Z-win-x64.zip` | `AgentAutoResume-Setup-vX.Y.Z.exe` |
-| Advanced | `AgentAutoResume-Advanced-vX.Y.Z-win-x64.zip` | `AgentAutoResume-Advanced-Setup-vX.Y.Z.exe` |
-
-The commands below use the standard names; for the advanced edition, put its names in their place.
-One attestation names all four, so `gh attestation verify` finds it for whichever file you give it,
-and it is worth running on the setup program and on the archive alike. Each edition's archive has a
-pin of its own in `scripts/release.json` (step 3 below). Releases up to v0.6.10 have the standard
-archive alone.
-
-## Why it is worth doing
-
-What you extract from the release archive - or what the setup program unpacks for you - runs as
-you. It installs a watcher that, unless
-you opt out, starts at every sign-in and can queue messages to your Codex conversations,
-and it registers a plugin that Codex runs.
-
-`Install.cmd` does not check the archive it came in. By the time it runs, the archive has
-already been unpacked, and the installer cannot tell a genuine download from a modified
-one. The check has to happen before you extract, and on the manual route you are the one
-who makes it.
-
-The programs and scripts this project builds are not code-signed (the bundled Python
-interpreter keeps the signatures it was published with: the Python Software Foundation's,
-and Microsoft's on the two Visual C++ runtime DLLs; see [Code signing](#code-signing)), so
-the Windows dialog that would normally name a publisher has no publisher to name for them.
-The digest is the check.
+Each release provides a Windows setup program and the ZIP it embeds. Each download has its own SHA-256 sidecar.
 
 ## Before you run a downloaded setup program
 
@@ -55,7 +25,7 @@ saved them to:
 
 2. **If you have the GitHub CLI, check the build provenance**, as step 4 of the archive's list
    below does: the one attestation of a release names every file it publishes, the setup programs
-   too - both editions' archives and both editions' setup programs.
+   too, for the installer and archive.
 
    ```powershell
    gh attestation verify .\AgentAutoResume-Setup-vX.Y.Z.exe `
@@ -64,8 +34,6 @@ saved them to:
        --source-ref refs/tags/vX.Y.Z
    ```
 
-   For the advanced edition's setup program, the same command with
-   `.\AgentAutoResume-Advanced-Setup-vX.Y.Z.exe`.
 
 Then double-click it. It is not code-signed, so SmartScreen may show *Windows protected your PC*:
 choose **More info**, then **Run anyway** (see [Code signing](#code-signing)).
@@ -76,8 +44,7 @@ the tag, with the published archive, setup program and its `.sha256` in `build/d
 `python build/make_setup.py --check` reads the archive out of the setup program and compares it
 with the one beside it byte for byte, and builds the setup program again around that archive and
 compares the two (see [Rebuilding a release yourself](#rebuilding-a-release-yourself)); the
-archive's own digest is then the one step 3 compares. For the advanced edition's pair, add
-`--edition advanced`.
+archive's own digest is then the one step 3 compares.
 
 The setup program checks the archive it carries against the SHA-256 compiled in beside it, and
 stops when they differ. That catches a damaged download or disk, not a replaced file: whoever could
@@ -113,8 +80,7 @@ Do not extract anything yet. In PowerShell, in the folder you saved them to:
 
 3. **Compare it with the digest pinned for that version on `main`.** Open
    [`scripts/release.json` on the main branch](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/scripts/release.json)
-   and find the version, without its leading `v`, in the `sha256` table - for the advanced
-   edition's archive, in the `sha256` table inside `advanced`, which begins at v0.6.11. A version
+   and find the version, without its leading `v`, in the `sha256` table. A version
    is pinned in both tables in the same commit. Then:
 
    ```powershell
@@ -219,12 +185,7 @@ and does not prove:
 When you install from Codex, the plugin's `scripts/bootstrap.ps1` makes these checks
 itself, before anything from the archive runs:
 
-- From v0.6.11 it fetches the installed edition's archive, by that edition's own name, and checks
-  it against that edition's own pin. An update stays in the edition that is installed. It refuses
-  an archive of the other edition: one that holds anything of the advanced package when the
-  standard edition was asked for, and one without the package when the advanced edition was.
-  Moving to the other edition is a reinstall you ask for, and it is said before anything is
-  fetched.
+- The updater fetches the same archive for every installation and checks that it includes the optional features.
 - It downloads from one URL shape, built from constants in `scripts/release.json` and the
   version in the plugin's own manifest. There is no "latest", and nothing you type becomes
   part of the URL.
@@ -364,39 +325,7 @@ Get-Content .\build\dist\AgentAutoResume-vX.Y.Z-win-x64.zip.sha256
 names. The last line should match the published `.sha256` and the digest pinned on
 `main`. If it does, the published archive is exactly what that source produces.
 
-For the advanced edition of a release from v0.6.11 on, build its window and its archive too, then
-compare as above:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File build/make_gui.ps1 -Edition advanced
-python build/make_release.py --edition advanced
-Get-Content .\build\dist\AgentAutoResume-Advanced-vX.Y.Z-win-x64.zip.sha256
-python build/edition_audit.py
-```
-
-The last command is the proof the release workflow runs before anything is published: from the
-two archives and the two setup programs in `build\dist`, that the standard ones hold nothing of the
-advanced edition, that the standard archive built again with `advanced/` deleted is the same file,
-and that every standard entry is in the advanced archive unchanged. It rebuilds the standard
-edition to do so, so it needs what a release build needs.
-
-For a release that publishes setup programs, `build/make_release.py` also writes
-`AgentAutoResume-Setup-vX.Y.Z.exe` beside the archive, compiled around it, with its own `.sha256`;
-that should match the published one too. To check a published setup program against a published
-archive instead, put both, with the setup program's `.sha256`, in `build\dist` and run
-`python build/make_setup.py --check`: it reads the archive out of the setup program and compares it
-with the one beside it byte for byte, compares the setup program with its `.sha256`, and builds the
-setup program again around that archive and compares the two. The release workflow runs the same
-check before anything is published.
-
-`build/make_gui.ps1` prints the compiler it used (a `compiler` line with its version) and the
-SHA-256 of each executable it built. The release run's log in the repository's Actions tab has
-the same lines while GitHub retains the run's logs, which is for the repository's retention
-period (90 days unless the repository sets otherwise), and GitHub shows them only to signed-in
-users. In that log, the step that builds the executables a second time prints each one's digest
-again. Comparing those tells you whether a difference is in the two compiled programs or
-somewhere else. These lines and the second build are new in v0.6.0; the runs that built v0.5.0
-through v0.5.7 print each executable's size, with no `compiler` line and no executable digest.
+Run the packaged [smoke test](../build/smoke_archive.py) and compare the installer with its archive using `python build/make_setup.py --check`.
 
 ### How the build is made reproducible
 
@@ -494,7 +423,7 @@ Python Software Foundation's, and Microsoft's on the two Visual C++ runtime DLLs
   Python code it runs is this project's own and is not signed.
 - **What is not signed:** the settings window `AgentAutoResumeSettings.exe`, the MCP launcher
   `agent-auto-resume-mcp.exe` that Codex starts for the plugin's tools and panel, the setup
-  programs `AgentAutoResume-Setup-vX.Y.Z.exe` and `AgentAutoResume-Advanced-Setup-vX.Y.Z.exe`,
+  program `AgentAutoResume-Setup-vX.Y.Z.exe` and the optional Stop hook launcher,
   `Install.cmd` and `Uninstall.cmd`, and the
   project's scripts. A `.cmd` file cannot carry an
   Authenticode signature at all.
@@ -579,11 +508,6 @@ If either one blocks you, please open an issue naming the file and the message.
 - **`Install.cmd` does not check the archive**, and **the plugin route does not check the
   attestation.**
 - **Archives before v0.5.4 have no attestation.**
-- **Advanced archives are pinned from v0.6.11 on.** The `advanced` table's `sha256` in
-  `scripts/release.json` starts with v0.6.11, the first release that publishes the advanced edition.
-  The four pre-releases that carried it before, v0.6.11-alpha, v0.6.11-beta, v0.6.11-beta.2 and
-  v0.6.11-beta.3, are never pinned: for them an advanced archive has its `.sha256` and the
-  attestation, and the plugin route falls back to the `.sha256` and says so.
 - **All four proposed action upgrades are in, and two of them nothing can test.**
   Dependabot opened pull requests raising `actions/checkout` to v7.0.1,
   `actions/setup-python` to v7.0.0 (since moved on to v7.1.0), `actions/attest-build-provenance` to v4.2.2, and the

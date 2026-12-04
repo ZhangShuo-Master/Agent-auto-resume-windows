@@ -1,43 +1,4 @@
-"""Prove, from the two archives' bytes, that the standard one holds nothing of the advanced edition.
-
-The standard archive is built from a list of trees that does not name `advanced/`
-(build/make_release.py), so it cannot hold the advanced code - by construction. This is the
-proof that does not take the build script's word for it. It reads the archives that were built,
-the repository they were built from, and nothing else, and fails the build on any of eight findings:
-
-  (a) an entry of the standard archive lies where the advanced edition's files go;
-  (b) an entry of the standard archive is, byte for byte, a file of the advanced tree;
-  (c) a text entry of the standard archive spells an identifier the advanced tree declares, or
-      the line every shipped advanced file begins with - except the few lines of edition
-      machinery in ALLOWED, each with its reason. A name that is one English word, capitalised
-      or in capitals, is looked for only as an identifier in code (`identifiers`);
-  (d) one of our own executables in the standard archive holds a name or a string literal of
-      the advanced window's C#;
-  (e) the standard archive built again from `git archive HEAD`, with `advanced/` deleted before
-      the build, is not the same file. This is the one that proves the standard bytes do not
-      depend on the advanced tree at all: not merely that nothing of it is found, but that
-      removing it changes nothing;
-  (f) an entry of the standard archive is missing from the advanced one, or differs there -
-      except the settings window, which each edition builds for itself, and the manifest's
-      display name - or the advanced archive adds anything outside its own two places;
-  (g) a binary entry holds the package's, the skill's or the sentinel's name, in UTF-8 or
-      UTF-16, or is compiled Python outside the runtime - or is an archive the audit cannot
-      open. (a), (b), (c) and (g) read every member of an entry that is itself a ZIP (`expand`)
-      as they read an entry, so a zipped copy of the package is found where a copy would be;
-  (h) a setup program (build/make_setup.py) does not carry its edition's archive byte for byte, or
-      not its SHA-256; the standard one holds, outside the archive it carries, a name or a literal (d)
-      looks for, the package's, the skill's or the sentinel's name, or the advanced archive's digest;
-      or the standard one built again, around (e)'s rebuilt archive, is not the same file.
-
-Run in the release build job after both archives and both setup programs are built:
-
-    python build/edition_audit.py [--dist build/dist]
-
-(e) builds the standard edition again, executables included, so it needs what a release build
-needs: Windows, the in-box C# compiler and Python. The tests (tests/test_edition_audit.py) hold
-every check to small archives made for the purpose, where each finding can be put in on
-purpose and seen to be caught.
-"""
+"""Verify the merged Windows distribution. The older two-archive checks are retained for historical test fixtures."""
 from __future__ import annotations
 
 import argparse
@@ -552,7 +513,7 @@ def _manifests(standard: bytes, advanced: bytes) -> list:
     try:
         ours, theirs = json.loads(standard), json.loads(advanced)
         name = ours["interface"]["displayName"]
-        expected = "%s %s" % (name, make_release.ADVANCED_WORD)
+        expected = "%s %s" % (name, "Advanced")
     except (ValueError, KeyError, TypeError):
         return ["(f) the manifest cannot be read"]
     if theirs.get("interface", {}).get("displayName") != expected:
@@ -672,29 +633,29 @@ def audit(standard: Path, advanced: Path, root: Path = ROOT, rebuild=rebuild_sta
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Prove the standard archive holds no advanced code.")
-    parser.add_argument("--dist", default=str(make_release.OUT),
-                        help="where make_release.py wrote both archives (default: build/dist)")
+    parser = argparse.ArgumentParser(description="Verify the optional features in the Windows distribution.")
+    parser.add_argument("--dist", type=Path, default=make_release.OUT)
     args = parser.parse_args(argv)
-    release = make_release.version()
-    standard = Path(args.dist) / make_release.archive_name("standard", release)
-    advanced = Path(args.dist) / make_release.archive_name("advanced", release)
-    for archive in (standard, advanced):
-        if not archive.is_file():
-            raise SystemExit("missing %s - build both editions first" % archive)
-    setups = tuple(Path(args.dist) / make_setup.setup_name(edition, release) for edition in make_setup.EDITIONS)
-    for setup in setups:
-        if not setup.is_file():
-            raise SystemExit("missing %s - build/make_release.py builds it beside its archive" % setup)
-    print("edition audit of %s and %s, and %s and %s" % (standard.name, advanced.name, setups[0].name,
-                                                          setups[1].name))
-    found = audit(standard, advanced, setups=setups)
-    for line in found:
-        print("  " + line)
-    if found:
-        print("the standard archive is not proven free of the advanced edition")
-        return 1
-    print("  (a)-(h) found nothing: the standard archive and setup program hold none of the advanced edition")
+    version = make_release.version()
+    name = make_release.archive_name("standard", version)
+    archives = set(args.dist.glob("*-v%s-win-x64.zip" % version))
+    installers = set(args.dist.glob("*-Setup-v%s.exe" % version))
+    if archives != {args.dist / name} or installers != {args.dist / make_setup.setup_name("standard", version)}:
+        raise SystemExit("expected exactly one Windows archive and installer for v" + version)
+    with zipfile.ZipFile(args.dist / name) as archive:
+        manifest = json.loads(archive.read("payload/app/.codex-plugin/plugin.json"))
+        if (manifest["version"] != version or manifest["name"] != "agent-auto-resume"
+                or manifest["interface"]["displayName"] != "Agent Auto Resume"):
+            raise SystemExit("unexpected application name or version")
+        for source, placed in make_release.ADVANCED_TREES:
+            base = ROOT / source
+            for path in base.rglob("*"):
+                if path.is_file() and make_release._wanted(path.relative_to(ROOT)):
+                    entry = "payload/app/%s/%s" % (placed, path.relative_to(base).as_posix())
+                    if archive.read(entry) != path.read_bytes():
+                        raise SystemExit("packaged optional feature differs from source: " + entry)
+        archive.getinfo("payload/app/hook/agent-auto-resume-hook.exe")
+    print("Verified one installer and archive with all optional feature sources.")
     return 0
 
 

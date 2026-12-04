@@ -59,11 +59,10 @@ ICON = "assets/agent-auto-resume.ico"
 # The name of the one managed resource, the carried archive, as Setup.cs asks for it (Embedded.Resource).
 RESOURCE = "archive.zip"
 REFERENCES = ("System.dll", "System.IO.Compression.dll", "System.Drawing.dll", "System.Windows.Forms.dll")
-EDITIONS = ("standard", "advanced")
+EDITIONS = ("standard",)
 # Each edition's file name, beside its archive's (scripts/release.json holds those). The release workflow
 # spells both in its publish job, and tests/test_setup.py holds it to these.
-NAMES = {"standard": "AgentAutoResume-Setup-v{version}.exe",
-         "advanced": "AgentAutoResume-Advanced-Setup-v{version}.exe"}
+NAMES = {"standard": "AgentAutoResume-Setup-v{version}.exe"}
 WORDS = {"standard": "Standard", "advanced": "Advanced"}
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
@@ -112,7 +111,7 @@ def version_source(edition: str, version: str, root: Path = ROOT) -> str:
     numeric = "%d.%d.%d" % legacy_bootstraps.order(version)[:3]
     publisher = str(manifest["author"]["name"])
     product = str(manifest["interface"]["displayName"])
-    description = "%s setup (%s edition)" % (product, WORDS[edition])
+    description = "%s setup" % product
     return "\r\n".join([
         "// Made by build/make_setup.py from .codex-plugin/plugin.json. Do not edit.",
         "using System.Reflection;",
@@ -258,7 +257,7 @@ def check(dist: Path, edition: str, version: str, archive_name: str) -> list:
 def main(argv=None) -> int:
     import make_release
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--edition", choices=EDITIONS, default="standard")
+    parser.set_defaults(edition="standard")
     parser.add_argument("--dist", default=str(make_release.OUT),
                         help="where make_release.py wrote the archive (default: build/dist)")
     parser.add_argument("--check", action="store_true",
@@ -276,8 +275,7 @@ def main(argv=None) -> int:
         print("%s carries %s byte for byte and is reproducible" % (setup_name(args.edition, version), archive_name))
         return 0
     if not (dist / archive_name).is_file():
-        raise SystemExit("missing %s - run build/make_release.py --edition %s first" % (dist / archive_name,
-                                                                                       args.edition))
+        raise SystemExit("missing %s - run build/make_release.py first" % (dist / archive_name))
     exe = build(dist / archive_name, dist, args.edition, version)
     print("%s  %s" % (make_release.write_sidecar(exe), exe))
     return 0

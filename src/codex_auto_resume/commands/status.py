@@ -34,7 +34,7 @@ def _edition_line(plug):
         return None
     fields = plug.surface(Surface.STATUS, {})
     on = fields.get("on") if isinstance(fields, dict) else None
-    return "%s (%d armed)" % (plug.badge, on) if isinstance(on, int) else plug.badge
+    return "%d armed" % on if isinstance(on, int) else plug.badge
 
 
 def cmd_status(args) -> int:
@@ -52,7 +52,7 @@ def cmd_status(args) -> int:
     # adds no line, so a standard status is exactly what it always was (decision C12).
     edition_line = _edition_line(app.plug)
     if edition_line is not None:
-        _print("edition          : %s" % edition_line)
+        _print("optional features: %s" % edition_line)
     try:
         value = startup.current_value()
         _print("login autostart  : %s" % ("registered" if value else "not registered"))

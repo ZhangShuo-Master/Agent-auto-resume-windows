@@ -185,7 +185,7 @@ param(
     [switch]$Compatibility,
     # A closed word, not a value: it only chooses which of two constant archive names is
     # fetched, and nothing of what was typed reaches a URL.
-    [ValidateSet('Standard', 'Advanced')]
+    [ValidateSet('Standard')]
     [string]$Edition,
     # The pre-release a person said yes to when the update check offered it. Never spliced as
     # typed: Get-PrereleaseVersion accepts a pre-release in this product's grammar alone and
@@ -307,7 +307,7 @@ $ExitOtherEdition = 14
 # none is offered. $PolicyValues are the values a version below $PolicySince would drop
 # (src/codex_auto_resume/managed.py, VALUES): a value that guards a feature no older version has
 # is not among them, since no older version could do what it holds back.
-$PickFloor = '0.6.2'
+$PickFloor = '1.0.0'
 # The first version that lists the installation in Add or remove programs and keeps an uninstaller for that entry
 # (src/codex_auto_resume/addremove.py, FIRST_VERSION). A pick of anything older removes both first, since that
 # version's own installer and uninstaller know neither and would leave an entry that says the wrong version and
@@ -758,21 +758,9 @@ function Get-PinnedDigest {
 }
 
 function Get-EditionRelease {
-    <#
-        The part of scripts/release.json that names and pins one edition's archive: an object
-        with `archive` and `sha256`, which is how Get-PinnedDigest reads it.
-
-        The top-level keys are the standard edition's and stay so, because every published
-        bootstrap reads them from its own copy and has to go on finding the standard archive
-        under the name it always built. The advanced edition's are a second constant under
-        `advanced`. So an edition only ever chooses between two fixed templates.
-    #>
     param($Release, [string]$Edition)
-    if ($Edition -ne 'advanced') { return $Release }
-    if (-not $Release.PSObject.Properties.Match('advanced').Count -or $null -eq $Release.advanced) {
-        throw 'scripts/release.json names no advanced edition, so there is none to fetch.'
-    }
-    return $Release.advanced
+    if ($Edition -and $Edition -ne 'standard') { throw 'This release has a single Windows package.' }
+    return $Release
 }
 
 function Get-FinalUri {
@@ -1400,18 +1388,13 @@ function Get-VersionTable {
     # Sorted by the five numbers Compare-ProductVersion compares, written to sort as text.
     $sorted = @($Listed | Sort-Object -Descending -Property @{ Expression = {
         (Get-VersionParts $_.Version | ForEach-Object { '{0:D6}' -f $_ }) -join '.' } })
-    $otherEdition = 'advanced'
-    if ($InstalledEdition -eq 'advanced') { $otherEdition = 'standard' }
-    $editions = @($InstalledEdition, $otherEdition)
     if ($null -ne $Clock -and $Clock.Elapsed.TotalSeconds -gt $PickBudgetSeconds) { throw 'The list of releases took longer to go through than its budget.' }
     $kept = New-Object 'System.Collections.Generic.List[object]'
     foreach ($entry in $sorted) {
         if ($null -ne $Clock -and $Clock.Elapsed.TotalSeconds -gt $PickBudgetSeconds) { throw 'The list of releases took longer to go through than its budget.' }
-        foreach ($edition in $editions) {
-            $row = Get-VersionVerdict -Entry $entry -Edition $edition -Installed $Installed -InstalledEdition $InstalledEdition `
-                                      -Release $Release -Policy $Policy -Offer $offer -Latest $latest
-            if ($null -ne $row) { $kept.Add($row) }
-        }
+        $row = Get-VersionVerdict -Entry $entry -Edition 'standard' -Installed $Installed -InstalledEdition $InstalledEdition `
+                                  -Release $Release -Policy $Policy -Offer $offer -Latest $latest
+        if ($null -ne $row) { $kept.Add($row) }
     }
     $rows = @($kept.ToArray())
     return [pscustomobject]@{ Rows = $rows; Latest = $latest; Offer = $offer }
@@ -2031,31 +2014,10 @@ function Test-Archive {
         if ($manifest.version -ne $Version) {
             throw ('The archive is version ' + $manifest.version + ', not ' + $Version + '.')
         }
-        # And the edition this run asked for. The advanced package in app\src is what makes an
-        # installation advanced (Get-Edition below), so an advanced archive has to carry it, and a
-        # standard one may carry nothing of that edition: not the package, and not its skill,
-        # which Codex would read from the plugin tree. Names are compared as the extraction will
-        # write them: either separator, no '.' or empty segment, and no '.' or ' ' at the end of
-        # a segment, which Windows drops - the extraction below puts 'src/./x', 'src//x' and
-        # 'src/x./y' into src\x, which the raw name hid from this check. A standard
-        # archive holds nothing there in any case; an advanced one holds the package in exactly
-        # its case, which is the one Python imports (Get-Edition). An archive named for one
-        # edition and holding the other is refused here, before anything of it is unpacked.
-        $package = 'payload/app/src/codex_auto_resume_advanced/'
-        $skill = 'payload/app/skills/agent-auto-resume-advanced/'
-        $written = @($names | ForEach-Object { @($_ -split '[\\/]' | ForEach-Object { $_.TrimEnd('.', ' ') } | Where-Object { $_ -ne '' }) -join '/' })
-        if ($Edition -eq 'advanced') {
-            if ($written -cnotcontains ($package + '__init__.py')) {
-                throw ('The archive is not the advanced edition: it has no ' + $package + '__init__.py.')
-            }
-        } else {
-            for ($index = 0; $index -lt $written.Count; $index++) {
-                $path = $written[$index] + '/'
-                if ($path.StartsWith($package, [StringComparison]::OrdinalIgnoreCase) -or
-                    $path.StartsWith($skill, [StringComparison]::OrdinalIgnoreCase)) {
-                    throw ('The archive holds the advanced edition (' + $names[$index] + '), and the standard edition was asked for.')
-                }
-            }
+        foreach ($featureFile in @('payload/app/src/codex_auto_resume_advanced/__init__.py',
+                                   'payload/app/src/codex_auto_resume_advanced/plug.py',
+                                   'payload/app/hook/agent-auto-resume-hook.exe')) {
+            if ($names -cnotcontains $featureFile) { throw ('The archive is missing ' + $featureFile + '.') }
         }
     } finally { $archive.Dispose() }
 }
@@ -2095,7 +2057,8 @@ function Get-InstalledEdition {
     param([string]$Home_)
     $app = Join-Path $Home_ 'app'
     if (-not (Test-Path -LiteralPath $app)) { return $null }
-    return Get-Edition -Src (Join-Path $app 'src')
+    # The package in app/src provides optional features in every current installation.
+    return 'standard'
 }
 
 function Get-TreeEdition {
@@ -2517,12 +2480,7 @@ if ($Pick) {
         Step 'Nothing was downloaded, and nothing was changed.'
         exit 1
     }
-    if (-not $Edition) {
-        Fail '-Pick goes with -Edition: the edition of the row that was picked.'
-        Step 'Nothing was downloaded, and nothing was changed.'
-        exit 1
-    }
-    $pickEdition = $Edition.ToLowerInvariant()
+    $pickEdition = 'standard'
     $installedEdition = Get-InstalledEdition -Home_ $installHome
     $order = $null
     if ($installed -and $installedEdition) {
@@ -2631,7 +2589,7 @@ if ($Edition -and ($CheckOnly -or $Update)) {
     exit $ExitUnavailable
 }
 $installedEdition = Get-InstalledEdition -Home_ $installHome
-$plan = Resolve-Edition -Asked $Edition -Installed $installedEdition -Tree (Get-TreeEdition -Root $PluginRoot) -Force:$Force
+$plan = Resolve-Edition -Asked $Edition -Installed $installedEdition -Tree 'standard' -Force:$Force
 $targetEdition = $plan.Edition
 if ($plan.Verdict -eq 'refused') {
     Write-Host ('edition: ' + $installedEdition)

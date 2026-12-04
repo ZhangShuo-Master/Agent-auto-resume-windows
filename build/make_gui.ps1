@@ -10,17 +10,12 @@
     literal prefix - `/win32icon:(Join-Path ...)` is passed through verbatim, and csc
     then reports "Illegal characters in path".
 
-    -Edition advanced builds the advanced edition's settings window instead, into
-    build\advanced\ beside the standard one: the same sources, then the ones
-    advanced\gui\window.sources lists. The standard build never reads that file. The MCP
-    launcher is one file, the same in both editions, so only the standard run builds it.
+    The Dashboard includes the core and optional feature pages.
 #>
 [CmdletBinding()]
 param(
     [string]$Root,
-    [string]$Out,
-    [ValidateSet('standard', 'advanced')]
-    [string]$Edition = 'standard'
+    [string]$Out
 )
 
 $ErrorActionPreference = 'Stop'
@@ -34,9 +29,7 @@ $ErrorActionPreference = 'Stop'
 if (-not $Root) { $Root = Split-Path -Parent $PSScriptRoot }
 if (-not $Out) {
     $Out = Join-Path $Root 'build'
-    # Each edition's window has a directory of its own, so building one never replaces the
-    # other (build/make_release.py takes each from its own).
-    if ($Edition -eq 'advanced') { $Out = Join-Path $Out 'advanced' }
+
 }
 
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
@@ -134,7 +127,7 @@ function Build {
     # produces the same bytes and anyone can rebuild a release and compare digests.
     & $python $normalizer $exe | Out-Null
     if ($LASTEXITCODE -ne 0) { throw ($Name + ' could not be made reproducible.') }
-    & $python -B $stamper write --root $Root --edition $Edition --kind $Kind $exe
+    & $python -B $stamper write --root $Root --edition advanced --kind $Kind $exe
     if ($LASTEXITCODE -ne 0) { throw ($Name + ' could not be stamped.') }
     # .NET rather than Get-FileHash. This script is run three ways - by a contributor in
     # an ordinary Windows PowerShell session, by the release workflow under pwsh 7, and by
@@ -173,31 +166,21 @@ function Read-SourceList([string]$List) {
 $WindowSources = @(Read-SourceList 'gui\window.sources')
 if ($WindowSources.Count -lt 1) { throw 'gui/window.sources names no source' }
 
-# The advanced window is the standard one with the overlay's sources compiled after it. They
-# give bodies to the `partial void` methods the standard sources declare on SettingsForm
-# (gui/Dashboard.cs); a declaration with no body is removed by the compiler, calls and all, so
-# the standard window carries nothing of these - not even a call that does nothing. The overlay
-# may list no source at all, and then the two windows differ only in their version resource.
-if ($Edition -eq 'advanced') {
-    $WindowSources += @(Read-SourceList 'advanced\gui\window.sources')
-}
-
-# The window says which edition it is in its version resource, where Explorer's Properties and
-# the SmartScreen prompt read what a file is; the Dashboard says it where it shows the version.
-$EditionWord = @{ standard = 'Standard'; advanced = 'Advanced' }[$Edition]
+$WindowSources += @(Read-SourceList 'advanced\gui\window.sources')
 Build -Name 'AgentAutoResumeSettings.exe' -Target 'winexe' -Kind 'window' -WithManifest `
-      -Description ('Agent Auto Resume settings (' + $EditionWord + ' edition)') `
+      -Description 'Agent Auto Resume settings' `
       -Sources $WindowSources `
       -References @('System.dll', 'System.Drawing.dll', 'System.Windows.Forms.dll')
 
 # A console-subsystem executable on purpose: it inherits Codex's standard streams and
 # hands them straight to the MCP server, which is the whole reason it exists.
 #
-# One file in both editions, byte for byte, so it names neither and only the standard run
-# builds it: the advanced archive takes it from build/ like the standard one does.
-if ($Edition -eq 'standard') {
-    Build -Name 'agent-auto-resume-mcp.exe' -Target 'exe' -Kind 'launcher' `
-          -Description 'Agent Auto Resume MCP launcher' `
-          -Sources @((Join-Path $Root 'gui\McpLauncher.cs'), (Join-Path $Root 'gui\RuntimeChoice.cs'), (Join-Path $Root 'gui\ProductIdentity.cs')) `
-          -References @('System.dll', 'System.Web.Extensions.dll')
-}
+Build -Name 'agent-auto-resume-mcp.exe' -Target 'exe' -Kind 'launcher' `
+      -Description 'Agent Auto Resume MCP launcher' `
+      -Sources @((Join-Path $Root 'gui\McpLauncher.cs'), (Join-Path $Root 'gui\RuntimeChoice.cs'), (Join-Path $Root 'gui\ProductIdentity.cs')) `
+      -References @('System.dll', 'System.Web.Extensions.dll')
+
+Build -Name 'agent-auto-resume-hook.exe' -Target 'exe' -Kind 'hook' `
+      -Description 'Agent Auto Resume optional Stop hook launcher' `
+      -Sources @((Join-Path $Root 'gui\HookLauncher.cs'), (Join-Path $Root 'gui\RuntimeChoice.cs'), (Join-Path $Root 'gui\ProductIdentity.cs')) `
+      -References @('System.dll', 'System.Web.Extensions.dll')

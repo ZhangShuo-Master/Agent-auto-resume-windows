@@ -443,6 +443,9 @@ def main():
 
         code, out = cli("--quiet", "status")
         check("status reads that home", code == 0, out)
+        check("optional features are loaded and initially disarmed",
+              "optional features: 0 armed" in out, out)
+        check("one product name in the plugin", manifest["interface"]["displayName"] == "Agent Auto Resume")
 
         code, again = cli("--quiet", "install")
         check("installing twice is not an error", code == 0, again)
@@ -481,6 +484,8 @@ def main():
         window = payload / "AgentAutoResumeSettings.exe"
         launcher = payload / "app" / "mcp" / "agent-auto-resume-mcp.exe"
         check("the window is in the payload root", window.is_file())
+        hook = payload / "app" / "hook" / "agent-auto-resume-hook.exe"
+        check("the Stop hook launcher is in the payload", hook.is_file())
         check("the MCP launcher is in the payload", launcher.is_file())
 
         system_root = os.environ.get("SystemRoot", r"C:\Windows")
@@ -488,16 +493,16 @@ def main():
         probe = workspace / "version.ps1"
         probe.write_text(
             "$ErrorActionPreference='Stop'\n"
-            "foreach ($p in @($env:CAR_WINDOW, $env:CAR_LAUNCHER)) {\n"
+            "foreach ($p in @($env:CAR_WINDOW, $env:CAR_LAUNCHER, $env:CAR_HOOK)) {\n"
             "  $i = [Diagnostics.FileVersionInfo]::GetVersionInfo($p)\n"
             "  Write-Output ($i.FileVersion + '|' + $i.ProductVersion + '|' + $i.ProductName)\n"
             "}\n", encoding="utf-8")
         code, out = run([str(powershell), "-NoProfile", "-NonInteractive", "-ExecutionPolicy",
                          "Bypass", "-File", str(probe)],
-                        env=dict(os.environ, CAR_WINDOW=str(window), CAR_LAUNCHER=str(launcher)))
+                        env=dict(os.environ, CAR_WINDOW=str(window), CAR_LAUNCHER=str(launcher), CAR_HOOK=str(hook)))
         reported = [line.strip() for line in out.splitlines() if "|" in line]
-        check("both executables report the expected version",
-              code == 0 and len(reported) == 2
+        check("all executables report the expected version",
+              code == 0 and len(reported) == 3
               and all(line.startswith(expected.split("-")[0] + ".0|" + expected + "|") for line in reported),
               out)
 

@@ -33,7 +33,7 @@ POWERSHELL = (Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
               / "WindowsPowerShell" / "v1.0" / "powershell.exe")
 
 OWNER = "ZhangShuo-Master"
-REPO = "agent-auto-resume-windows"
+REPO = "Agent-auto-resume-windows"
 TAG = "https://github.com/%s/%s/releases/tag/" % (OWNER, REPO)
 
 # Each case is a final URL - where the request ended up after redirects - and what the
@@ -494,13 +494,14 @@ class NeverGoesBackwardsTests(unittest.TestCase):
         result = self.run_it(self.installation_at("0.6.0"), "-Force")
         self.assertIn("Downloading v0.5.7", result.stdout)
 
-    def test_an_installation_whose_version_cannot_be_read_is_not_treated_as_newer(self):
+    def test_a_malformed_installation_manifest_refuses_the_download(self):
         home = self.installation_at("0.6.0")
         (home / "app" / ".codex-plugin" / "plugin.json").write_text("{ not json",
                                                                     encoding="utf-8")
         self.plugin_at("0.6.0")
         result = self.run_it(home)
-        self.assertIn("Downloading v0.6.0", result.stdout)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("Downloading", result.stdout)
 
 
 # The network as the two tests below see it: the update question is answered with a redirect to a

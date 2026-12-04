@@ -251,7 +251,7 @@ namespace AgentAutoResume
             Soft.BaseFont = Font;
             title.Font = Soft.RoleFont("display");
             version.Font = Font;
-            version.Set(string.IsNullOrEmpty(flow.Version) ? "" : "v" + flow.Version, words.EditionWord(flow.Edition));
+            version.Set(string.IsNullOrEmpty(flow.Version) ? "" : "v" + flow.Version, null);
             logArea.Font = Font;
             logArea.Box.Font = Font;
             notesArea.Font = Font;

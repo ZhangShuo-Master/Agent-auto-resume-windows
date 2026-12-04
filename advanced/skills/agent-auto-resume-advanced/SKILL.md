@@ -1,36 +1,15 @@
 ---
 name: agent-auto-resume-advanced
-description: What the advanced edition of Agent Auto Resume adds to the standard one, and the rule for its opt-in capabilities - only the user turns one on, in the Dashboard. Use alongside agent-auto-resume when the user asks about the advanced edition, which edition is installed, or an advanced capability.
+description: Explain Agent Auto Resume's optional capabilities and how the user can enable them individually in the Dashboard.
 ---
 
-<!-- ADVANCED-EDITION-CODE: in the advanced edition's archive, never the standard one's. -->
+# Agent Auto Resume optional features
 
-# Agent Auto Resume, advanced edition
-
-The advanced edition is the standard edition plus capabilities that go further than the
-standard edition's own rules allow. Each one is off until the user turns it on, one at a time,
-after reading a plain statement of what it does, what the standard edition does instead, which
-rules it departs from, what can go wrong and how to stop it.
-
-Everything in the `agent-auto-resume` skill applies here unchanged: the tools, the commands,
-the two kinds of id, how to report results and how to remove the product. This file adds only
-what the advanced edition changes.
-
-Windows only.
-
-## Which edition is installed
-
-An installation names its edition in one word: `Standard`, `Advanced`, or
-`Advanced - not loaded`. The last means the advanced edition is installed but its own code
-could not be loaded, so the installation is doing exactly what the standard edition does and
-nothing more. Say so plainly and offer the setup script's repair path from the
-`agent-auto-resume` skill. Never describe an installation in that state as having any advanced
-capability.
+These features are included in every Windows installation. A fresh installation has all of them off. If the feature module fails to load, use the repair path described in the agent-auto-resume skill.
 
 ## What it can do
 
-Every capability is off until the user turns it on, so an advanced installation with nothing
-turned on behaves exactly as the standard edition does. Do not describe capabilities from
+Every capability is off until the user turns it on, so a fresh installation uses the default recovery rules. Do not describe capabilities from
 anywhere else, and do not present one as active unless `list_advanced_capabilities` says it is.
 
 - **Start with Codex.** When the user has turned this on, the watcher starts as Codex starts,

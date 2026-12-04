@@ -821,7 +821,7 @@
   "page.push.restarted": "The watcher restarted",
   "page.push.update_offered": "An update is offered",
   "page.push.test": "Test notice from Agent Auto Resume",
-  "page.push.edition": "Agent Auto Resume, advanced edition",
+  "page.push.edition": "Agent Auto Resume",
   "page.courier.title": "Where notices go",
   "page.courier.events": "Which notices go",
   "page.courier.channel.ntfy": "ntfy",

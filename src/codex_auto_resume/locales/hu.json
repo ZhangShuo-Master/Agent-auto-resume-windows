@@ -1257,6 +1257,8 @@
   "settings.save_failed": "Nem sikerült menteni.",
   "settings.saved": "Mentve. A figyelő a következő ellenőrzésétől ezeket használja.",
   "settings.startup_unchecked": "Mentve, kivéve a Futtatás Windows-bejelentkezéskor beállítást: a Windows által tárolt értéket nem lehetett beolvasni, ezért változatlan maradt. Mentsen újra egy pillanat múlva.",
+  "settings.watcher_start_failed": "Mentve, kivéve hogy nem sikerült elindítani a figyelőt. Mentsen újra egy pillanat múlva.",
+  "settings.watcher_stop_failed": "Mentve, kivéve hogy nem sikerült leállítani a figyelőt. Mentsen újra egy pillanat múlva.",
   "settings.watcher_unchecked": "Mentve, kivéve a figyelő kapcsolóját: nem sikerült kiolvasni, hogy fut-e a figyelő, ezért változatlan maradt. Mentsen újra egy pillanat múlva.",
   "start.exited": "Elindult, majd ismét leállt. Nézze meg a naplókat a telepítési mappában.",
   "start.failed": "Nem sikerült elindítani a figyelőt.",

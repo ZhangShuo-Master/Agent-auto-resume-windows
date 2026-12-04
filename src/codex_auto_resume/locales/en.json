@@ -1257,6 +1257,8 @@
   "settings.save_failed": "Could not save.",
   "settings.saved": "Saved. The watcher uses these from its next check.",
   "settings.startup_unchecked": "Saved, except Run at Windows sign-in: what Windows holds could not be read, so it was left as it is. Save again in a moment.",
+  "settings.watcher_start_failed": "Saved, except the watcher could not be started. Save again in a moment.",
+  "settings.watcher_stop_failed": "Saved, except the watcher could not be stopped. Save again in a moment.",
   "settings.watcher_unchecked": "Saved, except the watcher switch: whether the watcher is running could not be read, so it was left as it is. Save again in a moment.",
   "start.exited": "It started and stopped again. See the logs in the installation folder.",
   "start.failed": "Could not start the watcher.",

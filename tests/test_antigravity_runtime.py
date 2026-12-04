@@ -438,7 +438,14 @@ class AntigravityRuntimeTests(unittest.TestCase):
             l10n.catalog("zh-CN"),
             BASE,
         )
-        self.assertEqual(parts["line"], [(l10n.catalog("zh-CN")["tray.no_agents"], False)])
+        zh = l10n.catalog("zh-CN")
+        self.assertEqual(parts["line"], [(zh["tray.no_agents"], False)])
+
+        for flag in ("held", "unmatched", "blocked"):
+            snap = {"enabled": True, "agents_enabled": False, "waiting": 1, "running": 0, flag: 1}
+            attn_parts = tray_words.tooltip_parts(snap, zh, BASE)
+            self.assertEqual(attn_parts["line"], [(zh["activity.attention"], False), (zh["tray.no_agents"], False)])
+            self.assertEqual(popup.snapshot_activity(snap, BASE), "attention")
 
         ctrl.update_settings({"antigravity_enabled": True})
         self.assertIs(ctrl.get_status()["agents_enabled"], True)

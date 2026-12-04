@@ -1257,6 +1257,8 @@
   "settings.save_failed": "Speichern nicht möglich.",
   "settings.saved": "Gespeichert. Der Watcher verwendet sie ab seiner nächsten Prüfung.",
   "settings.startup_unchecked": "Gespeichert, außer „Bei Windows-Anmeldung starten“: Was Windows dafür eingetragen hat, ließ sich nicht lesen, daher blieb es unverändert. Speichern Sie gleich noch einmal.",
+  "settings.watcher_start_failed": "Gespeichert, außer dass der Watcher nicht gestartet werden konnte. Speichern Sie gleich noch einmal.",
+  "settings.watcher_stop_failed": "Gespeichert, außer dass der Watcher nicht beendet werden konnte. Speichern Sie gleich noch einmal.",
   "settings.watcher_unchecked": "Gespeichert, außer dem Watcher-Schalter: Ob der Watcher läuft, ließ sich nicht lesen, daher blieb er unverändert. Speichern Sie gleich noch einmal.",
   "start.exited": "Er wurde gestartet und hat sich wieder beendet. Sehen Sie sich die Protokolle im Installationsordner an.",
   "start.failed": "Der Watcher konnte nicht gestartet werden.",

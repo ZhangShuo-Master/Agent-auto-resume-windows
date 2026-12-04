@@ -1257,6 +1257,8 @@
   "settings.save_failed": "4ff8fa1bce038c4e",
   "settings.saved": "626cfc3984a359e5",
   "settings.startup_unchecked": "d63cdffd75c25e70",
+  "settings.watcher_start_failed": "c78eb53d976cb084",
+  "settings.watcher_stop_failed": "b8858fd65e5a3047",
   "settings.watcher_unchecked": "a00e2a283a5d3d79",
   "start.exited": "6d437797f427f46e",
   "start.failed": "ff4597f708af7ec8",

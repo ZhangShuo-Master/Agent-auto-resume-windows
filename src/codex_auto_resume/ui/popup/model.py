@@ -177,12 +177,12 @@ def snapshot_activity(snapshot, now, *, attention=False) -> str:
         return "attention"
     if snapshot and not snapshot.get("enabled", True):
         return "paused"
-    if snapshot.get("agents_enabled") is False:
-        return "paused"
     # #58's follow-up: a record whose last look found the app open and no server matched (under a pause, as its overlay);
     # and v0.6.26, the watcher's own judge finding that recovery cannot work here (App._update_tray), under a pause too.
     if snapshot.get("unmatched") or snapshot.get("blocked"):
         return "attention"
+    if snapshot.get("agents_enabled") is False:
+        return "paused"
     if snapshot.get("running"):
         return "recovering"
     if snapshot.get("waiting"):
@@ -324,12 +324,14 @@ def view_model(rows, status, strings, now, *, notice=None, error=None) -> dict:
     more = len(ordered) - len(tasks)
     # What the header says and what the toggle offers are one reading: recovery not known to be on is paused.
     paused = None if status is None else status.get("enabled") is not True
+    no_agents = status is not None and not paused and _no_agents(status)
     return {
         "title": say(strings, "tray.title"),
         "state": state,
         # The dot: the word's light, grey and still for a watcher not known to be running (v0.6.10).
         "light": light_for(status, state, ordered if known else None),
-        "state_text": say(strings, "activity." + state),
+        "state_text": (say(strings, "tray.no_agents") if state == "paused" and no_agents
+                       else say(strings, "activity." + state)),
         "counts": [
             (say(strings, "popup.count_waiting"), str(len(waiting)) if known else dash),
             (say(strings, "popup.count_recovering"), str(len(ordered) - len(waiting)) if known else dash),
@@ -347,7 +349,7 @@ def view_model(rows, status, strings, now, *, notice=None, error=None) -> dict:
         "dashboard_text": say(strings, "popup.open_dashboard"),
         # v0.6.11: observe only, said under the list while recovery is on and nothing will be sent.
         "observe_note": (say(strings, "popup.observe_only")
-                         if status is not None and status.get("observe_only") is True and not paused else None),
+                         if status is not None and status.get("observe_only") is True and not paused and not no_agents else None),
         # v0.6.11: Codex's usage as the watcher last read it, and how long ago - None until it has.
         "usage_note": usage_line(newest_reading(status), lambda key, **fields: say(strings, key, **fields), now, keep),
     }

@@ -67,6 +67,23 @@ class PopupTests(unittest.TestCase):
         self.assertNotIn(popup_model.HELD_OVERLAY, popup_model.ATTENTION_OVERLAYS)
         self.assertFalse(popup_model.icon_attention(RUNNING, [row("held")]))
 
+    def test_no_monitored_agents_with_observe_only_and_attention_states(self):
+        en = l10n.catalog("en")
+        no_agents = dict(RUNNING, pending=0, codes={}, agents_enabled=False, observe_only=True,
+                         settings={"codex_enabled": False, "antigravity_enabled": False})
+        vm = popup.view_model([], no_agents, en, NOW)
+        self.assertEqual((vm["state"], vm["light"], vm["state_text"]), ("paused", "paused", en["tray.no_agents"]))
+        self.assertIs(vm["paused"], False)
+        self.assertEqual(vm["toggle_text"], en["action.pause"])
+        self.assertIsNone(vm["observe_note"])
+
+        held_no_agents = dict(no_agents, pending=1, codes={"scheduled": 1})
+        held_vm = popup.view_model([row("held")], held_no_agents, en, NOW)
+        self.assertEqual((held_vm["state"], held_vm["light"], held_vm["state_text"]),
+                         ("attention", "attention", en["activity.attention"]))
+        self.assertEqual(held_vm["toggle_text"], en["action.pause"])
+        self.assertIsNone(held_vm["observe_note"])
+
 
 class IconTests(unittest.TestCase):
     def snapshot(self, **fields):
@@ -88,6 +105,16 @@ class IconTests(unittest.TestCase):
 
     def test_the_red_of_a_failure_nobody_has_seen_still_comes_first(self):
         self.assertEqual(tray.icon_state(self.snapshot(held=1), failed=True), "failed")
+
+    def test_attention_reasons_outrank_no_monitored_agents(self):
+        for extra in ({"held": 1}, {"blocked": True}, {"unmatched": 1}, {"unconfirmed": True}):
+            with self.subTest(extra=extra):
+                snap = self.snapshot(agents_enabled=False, **extra)
+                self.assertEqual(popup.snapshot_activity(snap, NOW), "attention")
+                self.assertEqual(tray.icon_state(snap), "attention")
+        self.assertEqual(popup.snapshot_activity(self.snapshot(agents_enabled=False, waiting=0), NOW), "paused")
+        self.assertEqual(tray.icon_state(self.snapshot(agents_enabled=False, waiting=0)), "idle")
+        self.assertEqual(tray.icon_state(self.snapshot(agents_enabled=False, blocked=True), failed=True), "failed")
 
 
 class CardTests(unittest.TestCase):

@@ -516,6 +516,7 @@ namespace AgentAutoResume
                 findings.Add(where + " :: the page scrolls, " + page.Extent + " high in " + page.ClientSize.Height);
             foreach (KeyValuePair<Control, Control> pair in led)
                 if (Showing(pair.Key)) AuditLead(where, pair.Key, pair.Value, Px(LeadGap), findings);
+            AuditOverviewStop(where, findings);
             AuditRows(where, true, findings);
             AuditNames(where, findings);
             Control block = toggleButton.Parent;
@@ -746,6 +747,7 @@ namespace AgentAutoResume
                     }
                     foreach (KeyValuePair<Control, Control> pair in led)
                         if (Showing(pair.Key)) AuditLead(where, pair.Key, pair.Value, Px(LeadGap), findings);
+                    AuditOverviewStop(where, findings);
                     Walk(page, where, findings);
                     AuditedWraps = WrappedNames().Count;
                 }
@@ -1345,6 +1347,42 @@ namespace AgentAutoResume
                 AuditedPins++;
                 AuditLead(where, pair.Key, pair.Value, Px(LeadGap), findings);
             }
+            AuditOverviewStop(where, findings);
+        }
+
+        private void AuditOverviewStop(string where, List<string> findings)
+        {
+            if (overviewStopButton == null || !Showing(overviewStopButton)) return;
+            Control block = toggleButton.Parent;
+            if (block == null || overviewStopButton.Parent != block)
+            {
+                findings.Add(where + "/overviewStopButton :: is not in the Right now card");
+                return;
+            }
+            string place = where + "/" + AuditName(overviewStopButton);
+            int gap = Px(LeadGap);
+            var inner = new Rectangle(block.Padding.Left, block.Padding.Top,
+                                      block.ClientSize.Width - block.Padding.Horizontal,
+                                      block.ClientSize.Height - block.Padding.Vertical);
+            bool mirrored = Mirror.Of(block);
+            if (mirrored) inner = Mirror.Box(true, block.ClientSize.Width, inner);
+            var toggleBounds = new Rectangle(Point.Empty, toggleButton.Size);
+            for (Control c = toggleButton; c != null && c != block; c = c.Parent) toggleBounds.Offset(c.Left, c.Top);
+            var stopBounds = new Rectangle(Point.Empty, overviewStopButton.Size);
+            for (Control c = overviewStopButton; c != null && c != block; c = c.Parent) stopBounds.Offset(c.Left, c.Top);
+            if (Math.Abs(stopBounds.Bottom - toggleBounds.Bottom) > 1)
+                findings.Add(place + " :: bottom " + stopBounds.Bottom + " does not align with toggleButton bottom " + toggleBounds.Bottom);
+            int actualGap = mirrored ? toggleBounds.Left - stopBounds.Right : stopBounds.Left - toggleBounds.Right;
+            if (actualGap < gap - 1)
+                findings.Add(place + " :: horizontal gap from toggleButton is " + actualGap + " px, less than " + gap);
+            if (stopBounds.Left < inner.Left - 1 || stopBounds.Right > inner.Right + 1 || stopBounds.Bottom > inner.Bottom + 1)
+                findings.Add(place + " :: " + stopBounds + " reaches outside its card padding " + inner);
+            Covered(place, overviewStopButton, block, Point.Empty, stopBounds, findings);
+            var above = new Rectangle(stopBounds.Left, stopBounds.Top - gap, stopBounds.Width, gap);
+            var crowding = new List<string>();
+            Covered(place, overviewStopButton, block, Point.Empty, above, crowding);
+            foreach (string line in crowding)
+                findings.Add(line.Replace(" :: covers ", " :: has less than " + gap + " px above it to "));
         }
 
         /// Whether a control, and everything it is in up to the window, is told to be visible.

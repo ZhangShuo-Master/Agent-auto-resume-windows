@@ -1257,6 +1257,8 @@
   "settings.save_failed": "Kaydedilemedi.",
   "settings.saved": "Kaydedildi. İzleyici bunları bir sonraki kontrolünden itibaren kullanır.",
   "settings.startup_unchecked": "Kaydedildi; yalnızca “Windows oturumu açılınca çalıştır” hariç: Windows'ta kayıtlı olan okunamadığı için olduğu gibi bırakıldı. Birazdan yeniden kaydedin.",
+  "settings.watcher_start_failed": "Kaydedildi, ancak izleyici başlatılamadı. Birazdan yeniden kaydedin.",
+  "settings.watcher_stop_failed": "Kaydedildi, ancak izleyici durdurulamadı. Birazdan yeniden kaydedin.",
   "settings.watcher_unchecked": "Kaydedildi; yalnızca izleyici anahtarı hariç: izleyicinin çalışıp çalışmadığı okunamadığı için olduğu gibi bırakıldı. Birazdan yeniden kaydedin.",
   "start.exited": "Başladı ve yeniden durdu. Yükleme klasöründeki günlüklere bakın.",
   "start.failed": "İzleyici başlatılamadı.",

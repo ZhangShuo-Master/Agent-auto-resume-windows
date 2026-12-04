@@ -1257,6 +1257,8 @@
   "settings.save_failed": "Impossible d'enregistrer.",
   "settings.saved": "Enregistré. Le surveillant les utilise dès sa prochaine vérification.",
   "settings.startup_unchecked": "Enregistré, sauf « Lancer à la connexion à Windows » : ce que Windows a enregistré n'a pas pu être lu, il a donc été laissé tel quel. Enregistrez de nouveau dans un instant.",
+  "settings.watcher_start_failed": "Enregistré, sauf que le surveillant n'a pas pu démarrer. Enregistrez de nouveau dans un instant.",
+  "settings.watcher_stop_failed": "Enregistré, sauf que le surveillant n'a pas pu être arrêté. Enregistrez de nouveau dans un instant.",
   "settings.watcher_unchecked": "Enregistré, sauf l'interrupteur du surveillant : impossible de vérifier s'il s'exécute, il a donc été laissé tel quel. Enregistrez de nouveau dans un instant.",
   "start.exited": "Il a démarré puis s'est de nouveau arrêté. Consultez les journaux dans le dossier d'installation.",
   "start.failed": "Impossible de démarrer le surveillant.",

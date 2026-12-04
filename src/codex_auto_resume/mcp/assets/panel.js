@@ -2135,8 +2135,9 @@ function renderRecovery(status, schema, now) {
   text.appendChild(lightNode(lightFor(status, activity(status, DATA.pending, now, READ_AT), DATA.pending), true));
   text.appendChild(element('span', null, !running
     ? t('status.recovery_idle', 'Nothing will be recovered until it is running')
-    : status.enabled ? t('status.recovery_on', 'Automatic recovery is on')
-    : t('status.recovery_paused', 'Automatic recovery is paused')));
+    : !status.enabled ? t('status.recovery_paused', 'Automatic recovery is paused')
+    : noAgents(status) ? t('status.recovery_no_agents', 'Turn on Codex or Antigravity in Settings to monitor')
+    : t('status.recovery_on', 'Automatic recovery is on')));
   body.appendChild(text);
   var note = element('p', 'note');
   note.setAttribute('role', 'status');

@@ -1911,6 +1911,7 @@ namespace AgentAutoResume
             bool startAtSignIn = startup != null && startup.Checked;
             var watcher = editors.ContainsKey("__watcher") ? editors["__watcher"] as CheckBox : null;
             bool wantWatcher = watcher != null && watcher.Checked;
+            bool watcherTouched = watcher != null && wantWatcher != watcherBaseline;
             CallAsync("update", changes, delegate(Dictionary<string, object> updated)
             {
                 if (!Ok(updated)) { SaveFailed(updated); return; }
@@ -1974,7 +1975,7 @@ namespace AgentAutoResume
                     };
                     Action applyWatcher = delegate
                     {
-                        if (watcher == null || !watcherKnown || wantWatcher == watcherBaseline)
+                        if (!watcherTouched || watcher == null || !watcherKnown || wantWatcher == watcherBaseline)
                         {
                             finishSave();
                             return;
@@ -1997,11 +1998,13 @@ namespace AgentAutoResume
                                     UpdateWatcherButton();
                                     if (failure != null)
                                     {
+                                        watcherNote = S("settings.watcher_start_failed", "Saved, except the watcher could not be started. Save again in a moment.");
                                         Tell(S("start.failed", "Could not start the watcher.") + Environment.NewLine +
                                              Environment.NewLine + failure.Message);
                                     }
                                     else if (!Ok(reply))
                                     {
+                                        watcherNote = S("settings.watcher_start_failed", "Saved, except the watcher could not be started. Save again in a moment.");
                                         Tell(S("start.failed", "Could not start the watcher.") + Environment.NewLine +
                                              Environment.NewLine + Convert.ToString(Get(reply, "error"), CultureInfo.InvariantCulture));
                                     }
@@ -2025,7 +2028,8 @@ namespace AgentAutoResume
                         {
                             if (!Ok(stopped))
                             {
-                                SaveFailed(stopped);
+                                watcherNote = S("settings.watcher_stop_failed", "Saved, except the watcher could not be stopped. Save again in a moment.");
+                                Report(stopped);
                                 finishSave();
                                 return;
                             }
@@ -2037,7 +2041,7 @@ namespace AgentAutoResume
                             finishSave();
                         });
                     };
-                    if (watcher == null || watcherKnown || wantWatcher == watcherBaseline) { applyWatcher(); return; }
+                    if (!watcherTouched || watcher == null || watcherKnown || wantWatcher == watcherBaseline) { applyWatcher(); return; }
                     CallAsync("status", null, delegate(Dictionary<string, object> reply)
                     {
                         var status = Ok(reply) ? Map(reply, "status") : null;

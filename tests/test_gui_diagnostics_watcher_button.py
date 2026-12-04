@@ -27,12 +27,13 @@ import guiscan
 from codex_auto_resume import l10n, settings
 
 from test_gui_layout import fullest_snapshot
+from test_gui_v0611_access import NO_WINDOW, compile_window, reply, run_probe
 
 ROOT = Path(__file__).resolve().parents[1]
 CSC = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Microsoft.NET" / "Framework64" / "v4.0.30319" / "csc.exe"
 POWERSHELL = (Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
               / "WindowsPowerShell" / "v1.0" / "powershell.exe")
-LOCALES = ("en", "ko")
+LOCALES = ("en", "ko", "ar", "he")
 
 PROBE = r"""
 $ErrorActionPreference = 'Stop'
@@ -142,9 +143,15 @@ foreach ($locale in (ConvertFrom-Json $env:CAR_LOCALES)) {
     $null = Invoke-Window $window 'ShowPage' @('overview')
     Pump 40
     $overviewStop = Get-Field $window 'overviewStopButton'
+    $toggleBtn = Get-Field $window 'toggleButton'
     Invoke-Window $window 'ApplySnapshot' @((Read-Json 'running.json'))
     Pump 40
-    $ovRun = @{ visible = [bool]$overviewStop.Visible; enabled = [bool]$overviewStop.Enabled }
+    $window.PerformLayout()
+    Pump 20
+    $ovRun = @{ visible = [bool]$overviewStop.Visible; enabled = [bool]$overviewStop.Enabled
+                mirrored = ($window.RightToLeft -eq 'Yes')
+                tL = [int]$toggleBtn.Left; tR = [int]$toggleBtn.Right; tB = [int]$toggleBtn.Bottom
+                sL = [int]$overviewStop.Left; sR = [int]$overviewStop.Right; sB = [int]$overviewStop.Bottom }
     $null = Invoke-Window $window 'SetBusy' @($true)
     $ovBusy = @{ visible = [bool]$overviewStop.Visible; enabled = [bool]$overviewStop.Enabled }
     $null = Invoke-Window $window 'SetBusy' @($false)
@@ -170,6 +177,7 @@ foreach ($locale in (ConvertFrom-Json $env:CAR_LOCALES)) {
     Pump 20
     $wBack = @{ checked = [bool]$watcherSwitch.Checked; codex = [bool]$codexSwitch.Enabled; ag = [bool]$agSwitch.Enabled; dirty = [bool](Invoke-Window $window 'Dirty' @()) }
     $out[$locale] = @{ steps = $steps; overview = @{ run = $ovRun; busy = $ovBusy; idle = $ovIdle; stopped = $ovStop }; master = @{ on = $wOn; off = $wOff; back = $wBack } }
+    $assembly.GetType('AgentAutoResume.Mirror', $true).GetField('Window', $static).SetValue($null, $false)
     $frame.Close()
     $frame.Dispose()
 }
@@ -277,6 +285,17 @@ class WatcherButtonTests(unittest.TestCase):
                 self.assertTrue(ov["idle"]["enabled"])
                 self.assertFalse(ov["stopped"]["visible"])
 
+    def test_overview_stop_button_gap_and_alignment_in_ltr_and_rtl(self):
+        for locale in LOCALES:
+            run = self.answer[locale]["overview"]["run"]
+            rtl = locale in ("ar", "he")
+            with self.subTest(locale=locale):
+                self.assertEqual(run["mirrored"], rtl)
+                self.assertLessEqual(abs(run["sB"] - run["tB"]), 1)
+                gap = (run["tL"] - run["sR"]) if rtl else (run["sL"] - run["tR"])
+                self.assertGreaterEqual(gap, 11)
+                self.assertEqual(gap, 12)
+
     def test_watcher_master_switch_gates_agent_switches_and_dirty(self):
         for locale in LOCALES:
             master = self.answer[locale]["master"]
@@ -315,6 +334,298 @@ class SourceTests(unittest.TestCase):
         self.assertIn("UpdateWatcherButton();", guiscan.member_body("SettingsForm", "SetBusy"))
         self.assertIn("UpdateWatcherButton();", guiscan.member_body("SettingsForm", "StartWatcher"))
         self.assertIn("UpdateWatcherButton();", guiscan.member_body("SettingsForm", "StartWatcherFinished"))
+
+    def test_watcher_save_race_settings_refresh_partial_feedback_and_audit(self):
+        save = guiscan.member_body("SettingsForm", "Save")
+        self.assertIn("bool watcherTouched = watcher != null && wantWatcher != watcherBaseline;", save)
+        self.assertIn("if (!watcherTouched || watcher == null || !watcherKnown || wantWatcher == watcherBaseline)", save)
+        self.assertIn('"settings.watcher_start_failed"', save)
+        self.assertIn('"settings.watcher_stop_failed"', save)
+        refresh = guiscan.member_body("SettingsForm", "RefreshFailure")
+        self.assertIn("KnowWatcher(status, null);", refresh)
+        audit = guiscan.member_body("SettingsForm", "AuditOverviewStop")
+        self.assertIn("overviewStopButton", audit)
+        self.assertIn("AuditOverviewStop(where, findings);", guiscan.member_body("SettingsForm", "AuditState"))
+        self.assertIn("AuditOverviewStop(where, findings);", guiscan.member_body("SettingsForm", "AuditShortest"))
+        self.assertIn("AuditOverviewStop(where, findings);", guiscan.member_body("SettingsForm", "AuditPins"))
+
+
+SAVE_FAKE = r"""
+using System;
+using System.IO;
+using System.Text.RegularExpressions;
+using System.Threading;
+static class Fake {
+    static string ReadFlag(string dir, string name, string fallback) {
+        string path = Path.Combine(dir, name);
+        return File.Exists(path) ? File.ReadAllText(path).Trim() : fallback;
+    }
+    static string Answer(string command, string argument) {
+        string dir = Environment.GetEnvironmentVariable("CAR_FAKE_STATE");
+        string log = Path.Combine(dir, "asked.txt");
+        if (command == "update") {
+            File.WriteAllText(Path.Combine(dir, "update_entered.flag"), "1");
+            string delay = Path.Combine(dir, "delay_update.flag");
+            for (int i = 0; i < 400 && File.Exists(delay); i++) Thread.Sleep(25);
+        }
+        File.AppendAllText(log, command + "\n");
+        if (command == "status") {
+            string running = ReadFlag(dir, "running.txt", "true");
+            return "{\"ok\":true,\"status\":{\"watcher_running\":" + running +
+                   ",\"enabled\":true,\"startup_enabled\":false,\"agents_enabled\":true," +
+                   "\"settings\":{\"codex_enabled\":true,\"antigravity_enabled\":true}}}";
+        }
+        if (command == "update") return "{\"ok\":true}";
+        if (command == "start-watcher") {
+            return ReadFlag(dir, "start_ok.txt", "true") == "true"
+                ? "{\"ok\":true,\"result\":{\"state\":\"running\"}}"
+                : "{\"ok\":false,\"error\":\"fake start failed\"}";
+        }
+        if (command == "stop-watcher") {
+            return ReadFlag(dir, "stop_ok.txt", "true") == "true"
+                ? "{\"ok\":true,\"result\":{\"state\":\"stopped\"}}"
+                : "{\"ok\":false,\"error\":\"fake stop failed\"}";
+        }
+        return "{\"ok\":false,\"error\":\"unknown:" + command + "\"}";
+    }
+    static int Main(string[] args) {
+        int options = 0;
+        while (options + 1 < args.Length && args[options] == "-X") options += 2;
+        if (options > 0) { var rest = new string[args.Length - options]; Array.Copy(args, options, rest, 0, rest.Length); args = rest; }
+        string command = args.Length > 3 ? args[3] : "";
+        if (command != "serve") {
+            string argument = args.Length > 4 && args[4] == "-" ? Console.In.ReadToEnd() : "";
+            Console.Out.Write(Answer(command, argument));
+            return 0;
+        }
+        string line;
+        while ((line = Console.In.ReadLine()) != null) {
+            string id = Regex.Match(line, "\"id\":(\\d+)").Groups[1].Value;
+            string name = Regex.Match(line, "\"command\":\"([a-z_-]+)\"").Groups[1].Value;
+            Match given = Regex.Match(line, "\"argument\":(\\{[^}]*\\})");
+            Console.Out.Write("{\"id\":" + id + ",\"reply\":" + Answer(name, given.Success ? given.Groups[1].Value : "") + "}\n");
+            Console.Out.Flush();
+        }
+        return 0;
+    }
+}
+"""
+
+SAVE_PROBE = r"""
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Drawing
+Add-Type -AssemblyName System.Windows.Forms
+$assembly = [Reflection.Assembly]::LoadFile($env:CAR_EXE)
+$flags = [Reflection.BindingFlags]'Instance,Static,NonPublic,Public'
+$FormType = $assembly.GetType('AgentAutoResume.SettingsForm', $true)
+$PB = $assembly.GetType('AgentAutoResume.PersistentBridge', $true)
+$BT = $assembly.GetType('AgentAutoResume.Bridge', $true)
+$J = $assembly.GetType('AgentAutoResume.Json', $true)
+$utf8 = New-Object Text.UTF8Encoding $false
+function Read($name) { return [IO.File]::ReadAllText((Join-Path $env:CAR_WORK $name), $utf8) }
+function Parse([string]$text) { return ,$J.GetMethod('Parse', $flags).Invoke($null, [object[]]@($text)) }
+function Call($form, $name, $arguments) {
+    $given = New-Object 'object[]' $arguments.Count
+    for ($i = 0; $i -lt $arguments.Count; $i++) {
+        $value = $arguments[$i]
+        if ($null -ne $value -and $value -is [psobject]) { $value = $value.PSObject.BaseObject }
+        $given[$i] = $value
+    }
+    return $FormType.GetMethod($name, $flags).Invoke($form, $given)
+}
+function Field($form, $name) { return $FormType.GetField($name, $flags).GetValue($form) }
+function Settle($form) {
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    do { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 10 }
+    while (([int](Field $form 'busy') -gt 0 -or [bool](Field $form 'starting') -or [bool](Field $form 'readingFailure') -or [int]$PB.GetProperty('InFlight', $flags).GetValue((Field $form 'bridge'), $null) -gt 0) -and $clock.ElapsedMilliseconds -lt 30000)
+    $clock.Restart()
+    do { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 10 } while ($clock.ElapsedMilliseconds -lt 250)
+    do { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 10 }
+    while (([int](Field $form 'busy') -gt 0 -or [bool](Field $form 'starting') -or [bool](Field $form 'readingFailure') -or [int]$PB.GetProperty('InFlight', $flags).GetValue((Field $form 'bridge'), $null) -gt 0) -and $clock.ElapsedMilliseconds -lt 30000)
+}
+$make = $FormType.GetConstructor($flags, $null, [type[]]@($PB, [Collections.Generic.Dictionary[string,object]], [Drawing.Font]), $null)
+$stateDir = $env:CAR_FAKE_STATE
+$askedPath = Join-Path $stateDir 'asked.txt'
+$enteredFlag = Join-Path $stateDir 'update_entered.flag'
+$delayFlag = Join-Path $stateDir 'delay_update.flag'
+$runningFile = Join-Path $stateDir 'running.txt'
+$startOkFile = Join-Path $stateDir 'start_ok.txt'
+$stopOkFile = Join-Path $stateDir 'stop_ok.txt'
+
+function NewWin([string]$initialRunning) {
+    [IO.File]::WriteAllText($runningFile, $initialRunning, $utf8)
+    [IO.File]::WriteAllText($startOkFile, 'true', $utf8)
+    [IO.File]::WriteAllText($stopOkFile, 'true', $utf8)
+    foreach ($flagPath in @($askedPath, $enteredFlag, $delayFlag)) { if (Test-Path $flagPath) { Remove-Item $flagPath -Force } }
+    $bridge = $BT.GetConstructors($flags)[0].Invoke([object[]]@($env:CAR_HOME))
+    $persistent = $PB.GetConstructors($flags)[0].Invoke([object[]]@($env:CAR_HOME, $bridge))
+    $form = $make.Invoke([object[]]@($persistent.PSObject.BaseObject, (Parse (Read 'strings-en.json')), [Drawing.SystemFonts]::MessageBoxFont))
+    $form.StartPosition = 'Manual'
+    $form.Location = New-Object Drawing.Point -4000, -4000
+    $form.ShowInTaskbar = $false
+    $form.Show()
+    [Windows.Forms.Application]::DoEvents()
+    $snapText = Read ($initialRunning + '.json')
+    Call $form 'ApplySnapshot' @((Parse $snapText)) | Out-Null
+    Call $form 'BuildEditors' @((Parse (Read 'schema.json')), (Parse (Read 'settings.json'))) | Out-Null
+    Call $form 'ShowPage' @('settings') | Out-Null
+    Settle $form
+    foreach ($flagPath in @($askedPath, $enteredFlag)) { if (Test-Path $flagPath) { Remove-Item $flagPath -Force } }
+    return $form
+}
+
+function CloseWin($form) {
+    try { $PB.GetMethod('Stop', $flags).Invoke((Field $form 'bridge'), [object[]]@()) | Out-Null } catch {}
+    $form.Close()
+    $form.Dispose()
+}
+
+$dialogs = New-Object 'Collections.Generic.List[string]'
+$cb = [Func[string, string, bool]]{ param($text, $affirm) $dialogs.Add([string]$text); return $true }
+$FormType.GetField('DialogAnswers', $flags).SetValue($null, $cb)
+$out = @{}
+try {
+    # 1. External stop during Save when only codex_enabled changed -> must NOT restart watcher.
+    $form = NewWin 'true'
+    $ed = Field $form 'editors'
+    $ed['codex_enabled'].Checked = $false
+    [IO.File]::WriteAllText($delayFlag, '1', $utf8)
+    Call $form 'Save' @() | Out-Null
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while (-not (Test-Path $enteredFlag) -and $sw.ElapsedMilliseconds -lt 5000) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 10 }
+    [IO.File]::WriteAllText($runningFile, 'false', $utf8)
+    Call $form 'ApplyStatus' @((Parse '{"watcher_running":false,"enabled":true,"startup_enabled":false}'), $null) | Out-Null
+    Remove-Item $delayFlag -Force
+    Settle $form
+    $asked = if (Test-Path $askedPath) { @([IO.File]::ReadAllLines($askedPath) | Where-Object { $_ -ne '' }) } else { @() }
+    $out.race_stop = @{ asked = $asked; watcher = [bool]$ed['__watcher'].Checked; dirty = [bool](Call $form 'Dirty' @()) }
+    CloseWin $form
+
+    # 2. External start during Save when only codex_enabled changed -> must NOT stop watcher.
+    $form = NewWin 'false'
+    $ed = Field $form 'editors'
+    $ed['codex_enabled'].Checked = $false
+    [IO.File]::WriteAllText($delayFlag, '1', $utf8)
+    Call $form 'Save' @() | Out-Null
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while (-not (Test-Path $enteredFlag) -and $sw.ElapsedMilliseconds -lt 5000) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 10 }
+    [IO.File]::WriteAllText($runningFile, 'true', $utf8)
+    Call $form 'ApplyStatus' @((Parse '{"watcher_running":true,"enabled":true,"startup_enabled":false}'), $null) | Out-Null
+    Remove-Item $delayFlag -Force
+    Settle $form
+    $asked = if (Test-Path $askedPath) { @([IO.File]::ReadAllLines($askedPath) | Where-Object { $_ -ne '' }) } else { @() }
+    $out.race_start = @{ asked = $asked; watcher = [bool]$ed['__watcher'].Checked; dirty = [bool](Call $form 'Dirty' @()) }
+    CloseWin $form
+
+    # 3. RefreshFailure on Settings updates clean master switch + agents and keeps unsaved move.
+    $form = NewWin 'true'
+    $ed = Field $form 'editors'
+    [IO.File]::WriteAllText($runningFile, 'false', $utf8)
+    Call $form 'RefreshFailure' @() | Out-Null
+    Settle $form
+    $cleanState = @{ watcher = [bool]$ed['__watcher'].Checked; codex = [bool]$ed['codex_enabled'].Enabled; ag = [bool]$ed['antigravity_enabled'].Enabled; dirty = [bool](Call $form 'Dirty' @()) }
+    $ed['__watcher'].Checked = $true
+    [IO.File]::WriteAllText($runningFile, 'false', $utf8)
+    Call $form 'RefreshFailure' @() | Out-Null
+    Settle $form
+    $dirtyState = @{ watcher = [bool]$ed['__watcher'].Checked; codex = [bool]$ed['codex_enabled'].Enabled; dirty = [bool](Call $form 'Dirty' @()) }
+    $out.refresh_failure = @{ clean = $cleanState; dirty = $dirtyState }
+    CloseWin $form
+
+    # 4a. Partial success: update ok + start-watcher fails -> specific note, dirty=true.
+    $dialogs.Clear()
+    $form = NewWin 'false'
+    $ed = Field $form 'editors'
+    $ed['__watcher'].Checked = $true
+    [IO.File]::WriteAllText($startOkFile, 'false', $utf8)
+    Call $form 'Save' @() | Out-Null
+    Settle $form
+    $out.start_failed = @{ detail = [string](Field $form 'detail').Text; dirty = [bool](Call $form 'Dirty' @()); dialogs = @($dialogs.ToArray()) }
+    CloseWin $form
+
+    # 4b. Partial success: update ok + stop-watcher fails -> specific note, dirty=true, no "Could not save.".
+    $dialogs.Clear()
+    $form = NewWin 'true'
+    $ed = Field $form 'editors'
+    $ed['__watcher'].Checked = $false
+    [IO.File]::WriteAllText($stopOkFile, 'false', $utf8)
+    Call $form 'Save' @() | Out-Null
+    Settle $form
+    $out.stop_failed = @{ detail = [string](Field $form 'detail').Text; dirty = [bool](Call $form 'Dirty' @()); dialogs = @($dialogs.ToArray()) }
+    CloseWin $form
+}
+finally {
+    $FormType.GetField('DialogAnswers', $flags).SetValue($null, $null)
+}
+[IO.File]::WriteAllText((Join-Path $env:CAR_WORK 'result.json'), ($out | ConvertTo-Json -Depth 6 -Compress), $utf8)
+"""
+
+
+@unittest.skipUnless(CSC.is_file() and POWERSHELL.is_file(), "needs the in-box C# compiler and Windows PowerShell")
+class WatcherSaveAndRefreshTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = tempfile.TemporaryDirectory()
+        work = Path(cls.folder.name)
+        exe = compile_window(work)
+        home = work / "home"
+        (home / "runtime").mkdir(parents=True)
+        (home / "app" / "src").mkdir(parents=True)
+        state = work / "fake_state"
+        state.mkdir(parents=True)
+        source = work / "fake.cs"
+        source.write_text(SAVE_FAKE, encoding="utf-8")
+        subprocess.run([str(CSC), "/nologo", "/target:exe", "/out:" + str(home / "runtime" / "python.exe"), str(source)],
+                       check=True, capture_output=True, timeout=300, creationflags=NO_WINDOW)
+        (work / "schema.json").write_text(json.dumps(settings.describe(), ensure_ascii=False), encoding="utf-8")
+        (work / "settings.json").write_text(json.dumps(settings.defaults(), ensure_ascii=False), encoding="utf-8")
+        (work / "strings-en.json").write_text(json.dumps(reply("en"), ensure_ascii=False), encoding="utf-8")
+        for flag, fname in ((True, "true"), (False, "false")):
+            snap = fullest_snapshot(time.time())
+            snap["status"]["watcher_running"] = flag
+            snap["status"]["startup_enabled"] = False
+            (work / (fname + ".json")).write_text(json.dumps(snap, ensure_ascii=False), encoding="utf-8")
+        cls.answer = run_probe(SAVE_PROBE, work, 600, CAR_EXE=str(exe), CAR_HOME=str(home), CAR_FAKE_STATE=str(state))
+        cls.english = l10n._read("en")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.folder.cleanup()
+
+    def test_external_stop_or_start_during_save_does_not_revert_watcher_when_switch_was_untouched(self):
+        stop = self.answer["race_stop"]
+        self.assertNotIn("start-watcher", stop["asked"])
+        self.assertFalse(stop["watcher"])
+        self.assertFalse(stop["dirty"])
+
+        start = self.answer["race_start"]
+        self.assertNotIn("stop-watcher", start["asked"])
+        self.assertTrue(start["watcher"])
+        self.assertFalse(start["dirty"])
+
+    def test_refresh_failure_on_settings_updates_clean_watcher_and_preserves_unsaved_move(self):
+        clean = self.answer["refresh_failure"]["clean"]
+        self.assertFalse(clean["watcher"])
+        self.assertFalse(clean["codex"])
+        self.assertFalse(clean["ag"])
+        self.assertFalse(clean["dirty"])
+
+        dirty = self.answer["refresh_failure"]["dirty"]
+        self.assertTrue(dirty["watcher"])
+        self.assertTrue(dirty["codex"])
+        self.assertTrue(dirty["dirty"])
+
+    def test_partial_save_failure_when_watcher_start_or_stop_fails_reports_specific_note(self):
+        start_failed = self.answer["start_failed"]
+        self.assertEqual(start_failed["detail"], self.english["settings.watcher_start_failed"])
+        self.assertTrue(start_failed["dirty"])
+        self.assertTrue(any(self.english["start.failed"] in text for text in start_failed["dialogs"]))
+
+        stop_failed = self.answer["stop_failed"]
+        self.assertEqual(stop_failed["detail"], self.english["settings.watcher_stop_failed"])
+        self.assertTrue(stop_failed["dirty"])
+        self.assertFalse(any(self.english["settings.save_failed"] in text for text in stop_failed["dialogs"]))
+        self.assertTrue(any("fake stop failed" in text for text in stop_failed["dialogs"]))
 
 
 if __name__ == "__main__":

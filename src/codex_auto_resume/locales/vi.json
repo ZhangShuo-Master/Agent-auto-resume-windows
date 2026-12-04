@@ -1257,6 +1257,8 @@
   "settings.save_failed": "Không thể lưu.",
   "settings.saved": "Đã lưu. Bộ theo dõi dùng các cài đặt này từ lần kiểm tra tiếp theo.",
   "settings.startup_unchecked": "Đã lưu, trừ “Chạy khi đăng nhập Windows”: không đọc được những gì Windows đang ghi, nên mục này được giữ nguyên. Hãy lưu lại sau giây lát.",
+  "settings.watcher_start_failed": "Đã lưu, trừ việc không thể chạy bộ theo dõi. Hãy lưu lại sau giây lát.",
+  "settings.watcher_stop_failed": "Đã lưu, trừ việc không thể dừng bộ theo dõi. Hãy lưu lại sau giây lát.",
   "settings.watcher_unchecked": "Đã lưu, trừ công tắc bộ theo dõi: không thể đọc bộ theo dõi có đang chạy hay không nên được giữ nguyên. Hãy lưu lại sau giây lát.",
   "start.exited": "Nó đã khởi động rồi lại dừng. Hãy xem nhật ký trong thư mục cài đặt.",
   "start.failed": "Không thể chạy bộ theo dõi.",

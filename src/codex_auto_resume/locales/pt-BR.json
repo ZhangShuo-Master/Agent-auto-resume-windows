@@ -1257,6 +1257,8 @@
   "settings.save_failed": "Não foi possível salvar.",
   "settings.saved": "Salvo. O monitor usa estas configurações a partir da próxima verificação.",
   "settings.startup_unchecked": "Salvo, exceto “Executar ao entrar no Windows”: não foi possível ler o que o Windows tem registrado, então ficou como estava. Salve novamente em instantes.",
+  "settings.watcher_start_failed": "Salvo, exceto que não foi possível iniciar o monitor. Salve novamente em instantes.",
+  "settings.watcher_stop_failed": "Salvo, exceto que não foi possível parar o monitor. Salve novamente em instantes.",
   "settings.watcher_unchecked": "Salvo, exceto a chave do monitor: não foi possível verificar se o monitor está em execução, então ficou como estava. Salve novamente em instantes.",
   "start.exited": "Ele foi iniciado e parou novamente. Veja os logs na pasta de instalação.",
   "start.failed": "Não foi possível iniciar o monitor.",

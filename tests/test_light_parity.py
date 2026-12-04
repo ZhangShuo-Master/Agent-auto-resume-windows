@@ -190,7 +190,12 @@ class PopupTests(unittest.TestCase):
             with self.subTest(vector["name"]):
                 vm = popup.view_model(vector["rows"], vector["status"], english, NOW)
                 self.assertEqual((vm["state"], vm["light"]), (vector["word"], vector["light"]))
-                self.assertEqual(vm["state_text"], english["activity." + vector["word"]])
+                status = vector["status"] or {}
+                no_agents = popup_model._no_agents(status)
+                expected_key = ("tray.no_agents"
+                                if vector["word"] == "paused" and status.get("enabled") is True and no_agents
+                                else "activity." + vector["word"])
+                self.assertEqual(vm["state_text"], english[expected_key])
 
 
 # ------------------------------------------------------------------------------------------ the panel

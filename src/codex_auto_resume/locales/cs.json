@@ -1257,6 +1257,8 @@
   "settings.save_failed": "Nelze uložit.",
   "settings.saved": "Uloženo. Hlídač je použije od své další kontroly.",
   "settings.startup_unchecked": "Uloženo kromě Spustit po přihlášení do Windows: nastavení ve Windows nebylo možné přečíst, proto zůstalo beze změny. Za chvíli uložte znovu.",
+  "settings.watcher_start_failed": "Uloženo, ale hlídač nebylo možné spustit. Za chvíli uložte znovu.",
+  "settings.watcher_stop_failed": "Uloženo, ale hlídač nebylo možné zastavit. Za chvíli uložte znovu.",
   "settings.watcher_unchecked": "Uloženo kromě přepínače hlídače: stav běhu hlídače nebylo možné přečíst, proto zůstal beze změny. Za chvíli uložte znovu.",
   "start.exited": "Spustil se a znovu zastavil. Podívejte se do protokolů ve složce instalace.",
   "start.failed": "Hlídač nebylo možné spustit.",

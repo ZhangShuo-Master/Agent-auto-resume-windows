@@ -1079,6 +1079,7 @@ namespace AgentAutoResume
                     readingFailure = false;
                     var status = Ok(reply) ? reply["status"] as Dictionary<string, object> : null;
                     if (status == null) return;
+                    KnowWatcher(status, null);
                     var held = snapshot != null ? Map(snapshot, "status") : null;
                     if (held != null)
                     {

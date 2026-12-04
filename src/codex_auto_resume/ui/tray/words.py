@@ -37,11 +37,14 @@ def tooltip_parts(snapshot: dict, strings: dict, now: float, edition: str | None
     elif not snapshot.get("enabled", True):
         line = [(strings.get("tray.paused", "Paused"), False)]
     elif snapshot.get("agents_enabled") is False:
-        line = [(strings.get("tray.no_agents", "No monitored agents"), False)]
+        line = []
+        if snapshot.get("held") or snapshot.get("unmatched") or snapshot.get("blocked"):
+            line.append((strings.get("activity.attention", "Needs your attention"), False))
+        line.append((strings.get("tray.no_agents", "No monitored agents"), False))
     else:
         waiting, running = snapshot.get("waiting", 0), snapshot.get("running", 0)
         line = []
-        if snapshot.get("held"):
+        if snapshot.get("held") or snapshot.get("unmatched") or snapshot.get("blocked"):
             # v0.6.20: and a record waiting for a person: the amber light's own word, before the counts.
             line.append((strings.get("activity.attention", "Needs your attention"), False))
         if running:

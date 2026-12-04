@@ -1,5 +1,13 @@
 # Agent Auto Resume changelog
 
+## v1.1.2 — Watcher state fixes and RTL alignment
+
+> **Watcher state fixes and RTL alignment.** Freeze Settings watcher intent on Save, sync watcher status in Settings, improve partial-save and no-agents wording, prioritize tray attention alerts, and fix RTL button spacing.
+
+**Kind:** Bug fixes
+
+Fixed six edge cases identified in the `v1.1.1` independent review: saving unrelated settings while an external stop/start arrives no longer reverts the watcher switch; Settings-page `RefreshFailure` polling now syncs `KnowWatcher` while preserving unsaved moves; partial save failures where `start-watcher` or `stop-watcher` fails now report specific `settings.watcher_start_failed` / `settings.watcher_stop_failed` messages; tray `snapshot_activity` and `tooltip_parts` now prioritize `held`, `unmatched`, and `blocked` attention reasons before no-agents paused wording; the tray popup and MCP recovery card use no-agents wording and suppress `observe_only` promises when both agents are disabled; and Overview's Stop watcher button removes double-mirrored margin so Arabic and Hebrew RTL layouts keep full 12 px spacing alongside `WindowAudit.AuditOverviewStop`.
+
 ## v1.1.1 — Watcher master switch and overview stop control
 
 > **Watcher master switch and overview stop control.** Control the background watcher from Settings and Overview, and show a paused no-agents state when both Codex and Antigravity are disabled.

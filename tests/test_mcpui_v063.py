@@ -1206,6 +1206,23 @@ class HeroLightTests(unittest.TestCase):
         # Running with recovery on and something pending, as the old dot's "on" was: the waiting light, breathing.
         self.assertIn("halo mini waiting", [tile for _, tile, _ in observed])
 
+    def test_the_recovery_tile_explains_when_no_monitored_agents_are_enabled(self):
+        status = {"watcher_running": True, "enabled": True, "agents_enabled": False,
+                  "settings": {"codex_enabled": False, "antigravity_enabled": False}, "pending": 0}
+        light, label, button = run_javascript(DRAWING, """
+          DATA = {pending: []};
+          var tile = renderRecovery(%s, [], 2000);
+          var textRow = tile.children[1].children[0].children[0];
+          var pauseBtn = tile.children[1].children[1];
+          process.stdout.write(JSON.stringify([
+            textRow.children[0].className, textRow.children[1].textContent, pauseBtn.textContent
+          ]));
+        """ % json.dumps(status), prelude=self.PRELUDE)
+        self.assertEqual(light, "halo mini paused")
+        self.assertEqual(label, ENGLISH["status.recovery_no_agents"])
+        self.assertNotEqual(label, ENGLISH["status.recovery_on"])
+        self.assertEqual(button, ENGLISH["action.pause"])
+
 
 @unittest.skipUnless(NODE, "needs Node to run the panel's own code")
 class LightPhaseTests(unittest.TestCase):

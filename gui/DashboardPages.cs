@@ -183,7 +183,7 @@ namespace AgentAutoResume
                 if (child != toggleButton && child != startButton) card.SetColumnSpan(child, 2);
             overviewStopButton = MakeButton(S("action.stop_watcher", "Stop watcher"), false, delegate { StopWatcher(); });
             overviewStopButton.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
-            overviewStopButton.Margin = Mirror.Sides(Mirror.Of(this), Pad(LeadGap, LeadGap, 0, 0));
+            overviewStopButton.Margin = Pad(LeadGap, LeadGap, 0, 0);
             card.Controls.Add(overviewStopButton, 1, row);
             ShowWatcherAction();
         }

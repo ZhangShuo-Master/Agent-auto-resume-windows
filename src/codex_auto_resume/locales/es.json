@@ -1257,6 +1257,8 @@
   "settings.save_failed": "No se pudo guardar.",
   "settings.saved": "Guardado. El monitor usa estos valores desde su próxima comprobación.",
   "settings.startup_unchecked": "Guardado, excepto «Ejecutar al iniciar sesión en Windows»: no se pudo leer lo que Windows tiene registrado, así que se dejó como estaba. Vuelve a guardar en un momento.",
+  "settings.watcher_start_failed": "Guardado, excepto que no se pudo iniciar el monitor. Vuelve a guardar en un momento.",
+  "settings.watcher_stop_failed": "Guardado, excepto que no se pudo detener el monitor. Vuelve a guardar en un momento.",
   "settings.watcher_unchecked": "Guardado, excepto el interruptor del monitor: no se pudo leer si el monitor está ejecutándose, así que se dejó como estaba. Vuelve a guardar en un momento.",
   "start.exited": "Se inició y volvió a detenerse. Consulta los registros en la carpeta de instalación.",
   "start.failed": "No se pudo iniciar el monitor.",

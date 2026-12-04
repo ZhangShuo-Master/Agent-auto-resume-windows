@@ -1257,6 +1257,8 @@
   "settings.save_failed": "Nie udało się zapisać.",
   "settings.saved": "Zapisano. Monitor użyje tych ustawień od następnego sprawdzenia.",
   "settings.startup_unchecked": "Zapisano, z wyjątkiem „Start przy logowaniu do Windows”: nie udało się odczytać, co jest zapisane w Windows, więc pozostawiono to bez zmian. Zapisz ponownie za chwilę.",
+  "settings.watcher_start_failed": "Zapisano, jednak nie udało się uruchomić monitora. Zapisz ponownie za chwilę.",
+  "settings.watcher_stop_failed": "Zapisano, jednak nie udało się zatrzymać monitora. Zapisz ponownie za chwilę.",
   "settings.watcher_unchecked": "Zapisano, z wyjątkiem przełącznika monitora: nie udało się sprawdzić, czy monitor działa, więc pozostawiono bez zmian. Zapisz ponownie za chwilę.",
   "start.exited": "Uruchomił się i znów zatrzymał. Zajrzyj do dzienników w folderze instalacji.",
   "start.failed": "Nie udało się uruchomić monitora.",

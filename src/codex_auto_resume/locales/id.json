@@ -1257,6 +1257,8 @@
   "settings.save_failed": "Tidak dapat menyimpan.",
   "settings.saved": "Disimpan. Pemantau menggunakannya mulai pemeriksaan berikutnya.",
   "settings.startup_unchecked": "Tersimpan, kecuali \"Jalankan saat masuk ke Windows\": apa yang tercatat di Windows tidak dapat dibaca, jadi dibiarkan seperti semula. Simpan lagi sebentar lagi.",
+  "settings.watcher_start_failed": "Tersimpan, kecuali pemantau tidak dapat dimulai. Simpan lagi sebentar lagi.",
+  "settings.watcher_stop_failed": "Tersimpan, kecuali pemantau tidak dapat dihentikan. Simpan lagi sebentar lagi.",
   "settings.watcher_unchecked": "Tersimpan, kecuali sakelar pemantau: status pemantau tidak dapat dibaca, jadi dibiarkan seperti semula. Simpan lagi sebentar lagi.",
   "start.exited": "Pemantau dimulai lalu berhenti lagi. Lihat log di folder instalasi.",
   "start.failed": "Tidak dapat memulai pemantau.",

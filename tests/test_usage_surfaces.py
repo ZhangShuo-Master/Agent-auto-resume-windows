@@ -146,5 +146,86 @@ class WatcherNoticeTests(unittest.TestCase):
                              "near_limit")
 
 
+class AntigravityMeterSurfaceTests(unittest.TestCase):
+    def setUp(self):
+        before = l10n.preference()
+        l10n.set_preference("en")
+        self.addCleanup(l10n.set_preference, before)
+
+    def test_tray_rows_and_near_limit_notice_label_antigravity_windows_clearly(self):
+        single = {"waiting": 0, EXTRA: {"meter": {
+            "read_at": NOW - 30,
+            "notices": [],
+            "windows": [{"bucket": "premium", "window_minutes": 300, "used_percent": 95.0,
+                         "reset_at": NOW + 1800, "band": "warn", "provider": "antigravity"}],
+        }}}
+        rows_single = words.meter_rows(single, {})
+        self.assertEqual([r["label"] for r in rows_single], ["Antigravity 5-hour"])
+        self.assertEqual(rows_single[0]["text"], "Antigravity 5-hour 5% left")
+
+        dual = {"waiting": 0, EXTRA: {"meter": {
+            "read_at": NOW - 30,
+            "notices": [],
+            "windows": [
+                {"bucket": "premium", "window_minutes": 300, "used_percent": 95.0,
+                 "reset_at": NOW + 1800, "band": "warn", "provider": "antigravity"},
+                {"bucket": "other", "window_minutes": 10080, "used_percent": 20.0,
+                 "reset_at": NOW + 86400, "band": "none", "provider": "antigravity"},
+            ],
+        }}}
+        rows_dual = words.meter_rows(dual, {})
+        self.assertEqual([r["label"] for r in rows_dual], ["Antigravity Gemini 5-hour", "Antigravity 3P weekly"])
+
+        notice = notifier.build("near_limit", {
+            "minutes": 300, "percent": 95.0, "reset_at": NOW + 1800,
+            "provider": "antigravity", "bucket": "premium",
+        })
+        self.assertEqual(notice.kind, "near_limit")
+        self.assertIn("Antigravity Gemini 5-hour 5% left", notice.origin)
+
+    def test_newest_reading_handles_codex_and_antigravity_overlapping_buckets(self):
+        mixed = {"meter": {
+            "read_at": NOW,
+            "windows": [
+                {"bucket": "codex", "window_minutes": 300, "used_percent": 10.0, "reset_at": NOW + 1000, "band": "none"},
+                {"bucket": "premium", "window_minutes": 300, "used_percent": 40.0, "reset_at": NOW + 2000, "band": "none"},
+                {"bucket": "premium", "window_minutes": 300, "used_percent": 95.0, "reset_at": NOW + 1800,
+                 "band": "warn", "provider": "antigravity"},
+                {"bucket": "other", "window_minutes": 10080, "used_percent": 25.0, "reset_at": NOW + 86400,
+                 "band": "none", "provider": "antigravity"},
+            ],
+        }}
+        newest = model.newest_reading({"watcher": {"usage": None}, EXTRA: mixed})
+        self.assertIsNotNone(newest)
+        self.assertEqual(newest["read_at"], NOW)
+        by_key = {(w["bucket"], w["window_minutes"]): w["used_percent"] for w in newest["windows"]}
+        self.assertEqual(by_key[("codex", 300)], 10.0)
+        self.assertEqual(by_key[("premium", 300)], 40.0)
+        self.assertEqual(by_key[("other", 10080)], 25.0)
+
+    def test_watcher_near_limit_forwards_antigravity_provider_and_bucket(self):
+        from codex_auto_resume.runtime.app import App
+
+        class Watcher:
+            def __init__(self):
+                self.shown = []
+
+            def _watcher_notice(self, event, detail):
+                self.shown.append((event, detail))
+
+        watcher = Watcher()
+        App._near_limit(watcher, {"meter": dict(METER, notices=[{
+            "key": "antigravity:premium:300:1",
+            "window_minutes": 300,
+            "used_percent": 92,
+            "reset_at": NOW + 3600,
+            "provider": "antigravity",
+            "bucket": "premium",
+        }])})
+        self.assertEqual(len(watcher.shown), 1)
+        self.assertEqual(watcher.shown[0][1]["provider"], "antigravity")
+        self.assertEqual(watcher.shown[0][1]["bucket"], "premium")
+
+
 if __name__ == "__main__":
     unittest.main()

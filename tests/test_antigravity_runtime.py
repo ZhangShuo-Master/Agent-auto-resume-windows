@@ -353,6 +353,15 @@ class AntigravityRuntimeTests(unittest.TestCase):
             self.assertEqual(live_ag["server_state"], "matched")
             self.assertEqual(live_ag["engine_state"], "checked")
             self.assertEqual(live_ag["overall"], "CHECKED")
+            self.assertEqual(live_ag["capabilities"]["ag_usage_probe"]["state"], "CHECKED")
+
+            # Live check without paired daemon but with agy.exe -> CHECKED with reason="cli_usage"
+            with patch("codex_auto_resume.antigravity.compat.pairing.pair_home", return_value=None), \
+                 patch.object(ag_compat.subprocess, "run", return_value=completed):
+                cli_live = controlcli.dispatch(ctrl, "antigravity-status", {"live": True})["antigravity"]
+            self.assertEqual(cli_live["server_state"], "offline_cli")
+            self.assertEqual(cli_live["capabilities"]["ag_usage_probe"]["state"], "CHECKED")
+            self.assertEqual(cli_live["capabilities"]["ag_usage_probe"]["reason"], "cli_usage")
 
             ctrl.update_settings({"antigravity_enabled": False})
             off_reply = controlcli.dispatch(ctrl, "antigravity-status", {"live": False})
@@ -361,6 +370,52 @@ class AntigravityRuntimeTests(unittest.TestCase):
             self.assertEqual(off_ag["engine_state"], "disabled")
             self.assertEqual(off_ag["server_state"], "disabled")
             self.assertEqual([h["state"] for h in off_ag["homes"]], ["disabled", "disabled"])
+
+    def test_antigravity_only_watcher_ticks_plug_errand_without_codex_engine(self):
+        from codex_auto_resume.domain.plug import DEFER, Point
+
+        class FakeErrand:
+            def __init__(self, ran):
+                self.ran = ran
+
+            def run(self, guard):
+                with guard():
+                    self.ran.append("errand")
+
+        class FakePlug:
+            null = False
+
+            def __init__(self):
+                self.calls = []
+                self.ran = []
+
+            def wants(self, point):
+                return point == Point.RESIDENT
+
+            def tick(self, view):
+                self.calls.append(("tick", bool(view.now)))
+                return FakeErrand(self.ran)
+
+            def resident(self, view):
+                self.calls.append(("resident", bool(view.now)))
+                return DEFER
+
+        with patch.dict(os.environ, {
+            "LOCALAPPDATA": str(self.base / "no-codex"),
+            "CODEX_HOME": str(self.codex),
+            "CODEX_AR_ANTIGRAVITY_ROOT": str(self.ag_root),
+        }):
+            app = App(self.paths, codex_home=self.codex, antigravity_root=self.ag_root, enable_logging=False)
+            fake_plug = FakePlug()
+            app._plug = fake_plug
+            with Store(self.paths.state_dir, migrate=False, check=True) as store:
+                app._tick_plug_without_codex(store)
+                self.assertEqual(fake_plug.calls, [("tick", True)])
+                self.assertEqual(fake_plug.ran, ["errand"])
+
+                store.set_enabled(False, BASE)
+                app._tick_plug_without_codex(store)
+                self.assertEqual(fake_plug.calls[-1], ("resident", True))
 
 
 if __name__ == "__main__":

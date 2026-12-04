@@ -167,7 +167,7 @@ LAYER = {_q(name): layer for layer, names in {
                  # v0.6.26: the Codex app's process layout counted by role, and the watcher's look when it changes.
                  "codex.layout",
                  # Antigravity read-only SQLite/protobuf/pairing/loopback/transport/compat adapter modules.
-                 "antigravity", "antigravity.compat", "antigravity.failures", "antigravity.history",
+                 "antigravity", "antigravity.cli_delivery", "antigravity.compat", "antigravity.failures", "antigravity.history",
                  "antigravity.loopback", "antigravity.pairing", "antigravity.paths", "antigravity.protobuf_lite",
                  "antigravity.trajectory", "antigravity.transport", "antigravity.usage"),
     "engine": ("engine", "engine.announce", "engine.detect", "engine.dispatch",

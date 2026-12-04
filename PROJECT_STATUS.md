@@ -8,6 +8,14 @@
 
 ---
 
+## 1.1.0 单一发行包（2026-12-04）
+
+Agent Auto Resume **1.1.0** 补齐 Google Antigravity CLI/ACP 全链路自动续跑与主动用量监控：
+
+1. **Antigravity CLI / ACP 自动续跑**：新增 `src/codex_auto_resume/antigravity/cli_delivery.py` 与 `AntigravityBackend` CLI/ACP 安全回退链路，使 `%USERPROFILE%\.gemini\antigravity-cli`（例如通过 Orca 运行 `agy.exe acp` 或 `agy` CLI 且无 `daemon/hub_*.json` 时）在通过存在锁、无排队输入、`inProgress` 检查与 `launch_guard` 同意门禁后，非阻塞通过 `agy.exe --resume=<uuid> --disable-slash-commands --output-format=json --print=...` 续跑并追踪收敛至 `recovered`。
+2. **Usage Meter 主动监测 Antigravity 配额**：新增 `advanced/src/codex_auto_resume_advanced/state/agmeter.py`（严格 B10 纯数值允许列表 sidecar `antigravity-meter.json`，与 Codex `advanced.sqlite` v9 隔离），扩展 `UsageMeter` / `surfaces.meter_view` / 托盘文案与 `near_limit` 通知，并支持在 Codex 关闭或 `codex_enabled=false` 时仍独立通过 `WatchLoop._tick_plug_without_codex` 定时轮询并提醒，互不误触 Codex 停机/收尾规则。
+3. **验证与 1.1.0 发布构建门禁**：核心与不变量测试 272 项全通过，高级用例 139 项全通过，`scripts/test_parts.py --check` / `build/l10n.py check` / `git diff --check` 全通过；重新执行 `make_gui.ps1`、`make_release.py --output build/dist/1.1.0` 及全部 4 项发布门禁。
+
 ## 1.0.0 单一发行包（2026-12-04）
 
 Agent Auto Resume 的第一个独立版本为 **1.0.0**。每个版本只构建一次，同时包含 Codex、Antigravity 和可选高级功能。全新安装时所有高级功能默认关闭，可在“高级功能”页逐项启用。同一安装的后续更新保留用户选择。

@@ -44,7 +44,8 @@ class PlugNotices:
         for notice in _unshown(self, added, "meter", "_near_limit_shown"):
             # v0.6.16-beta.4: `kind` is what the forced stop says, a closed word, else a warning.
             self._watcher_notice("near_limit", {"minutes": notice.get("window_minutes"), "percent": notice.get(
-                "used_percent"), "reset_at": notice.get("reset_at"), "kind": notice.get("kind")})
+                "used_percent"), "reset_at": notice.get("reset_at"), "kind": notice.get("kind"),
+                "provider": notice.get("provider"), "bucket": notice.get("bucket")})
 
 
 # How many notice keys a watcher remembers per part. The plug repeats a notice in every snapshot while it holds (the

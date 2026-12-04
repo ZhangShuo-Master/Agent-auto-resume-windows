@@ -9,6 +9,7 @@ import time
 
 from .. import antigravity_homes
 from ..domain.vocabulary import HomeState
+from ..win.kernel import NO_WINDOW
 from ..windows import AdapterError, HomeLock
 from . import pairing
 from .paths import discover_agy_exe, discover_homes
@@ -31,7 +32,6 @@ def _probe_cli_version(agy_exe: Path | None) -> str | None:
     """Run windowless `agy --version` only on an explicit live check."""
     if agy_exe is None:
         return None
-    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
     try:
         completed = subprocess.run(
             [str(agy_exe), "--version"],
@@ -41,7 +41,7 @@ def _probe_cli_version(agy_exe: Path | None) -> str | None:
             errors="replace",
             timeout=5.0,
             stdin=subprocess.DEVNULL,
-            creationflags=flags,
+            creationflags=NO_WINDOW,
             check=False,
         )
     except (OSError, subprocess.SubprocessError):
@@ -159,7 +159,7 @@ def status_view(settings: dict | None, *, live: bool = False, watcher_running: b
     home_cap = ready_word if has_home else "UNKNOWN"
     delivery_cap = ready_word if (has_home and has_delivery) else ("COMPATIBLE" if cli_found else "UNKNOWN")
     pairing_cap = ("CHECKED" if paired_count > 0 else (ready_word if has_home else "UNKNOWN"))
-    probe_cap = ("CHECKED" if paired_count > 0 else ("COMPATIBLE" if has_home else "UNKNOWN"))
+    probe_cap = ("CHECKED" if paired_count > 0 else (ready_word if (has_home and cli_found) else ("COMPATIBLE" if has_home else "UNKNOWN")))
 
     capabilities = {
         "ag_home_history": _cap(home_cap, "required", source_word,
@@ -171,7 +171,7 @@ def status_view(settings: dict | None, *, live: bool = False, watcher_running: b
         "ag_usage_limit_detection": _cap(home_cap, "required", source_word,
                                          "trajectory_errors" if has_home else "no_home"),
         "ag_usage_probe": _cap(probe_cap, "optional", source_word,
-                               "rpc_live" if paired_count > 0 else "rpc_when_open"),
+                               "rpc_live" if paired_count > 0 else ("cli_usage" if cli_found else "rpc_when_open")),
         "ag_server_pairing": _cap(pairing_cap, "optional", source_word,
                                   "server_paired" if paired_count > 0 else "daemon_discovery"),
         "ag_loaded_state_detection": _cap(home_cap, "required", source_word,

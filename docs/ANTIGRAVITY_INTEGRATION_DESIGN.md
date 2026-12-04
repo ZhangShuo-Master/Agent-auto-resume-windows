@@ -59,7 +59,8 @@ Verified directly against local installation (`agy.exe v1.5.22`, `%USERPROFILE%\
 | `loopback.py` | Client-only `http.client.HTTPConnection` locked to `127.0.0.1` + closed 5-RPC allowlist (`GetStatus`, `RetrieveUserQuotaSummary`, `GetAllCascadeTrajectories`, `SendUserCascadeMessage`, `DeleteQueuedUserInputStep`), no redirects, <= 2 MB read cap, pre-connect vs post-write error distinction |
 | `pairing.py` | Reads `daemon/hub_*.json` & `presence/<uuid>.lock`; binds PID, process creation time, official binary check, Win32 `GetExtendedTcpTable` listener PID (`win/kernel.py:tcp_listener_pid`), and live `GetStatus` verification; fails closed on ambiguous hubs or unreadable locks |
 | `usage.py` | Parses `RetrieveUserQuotaSummary` RPC and `agy.exe usage --json` (`NO_WINDOW`, `ANTIGRAVITY_DISABLE_TELEMETRY=1`) into `bucket in {"premium", "other"}`, `window in {"primary", "secondary"}` (`300`, `10080`) with fail-closed reset/fraction checks |
-| `transport.py` | `Backend`: implements `engine_checks`, `last_checks`, `app_identity`, `loaded`, `holder`, `usage`, `send(..., launch_guard=...)`, and `delete_queue` |
+| `cli_delivery.py` | Windowless (`NO_WINDOW`), telemetry-disabled (`ANTIGRAVITY_DISABLE_TELEMETRY=1`) non-interactive exact-UUID launcher (`agy.exe --resume=<uuid> --disable-slash-commands --output-format=json --print=<prompt>`) for CLI/ACP conversations |
+| `transport.py` | `Backend`: implements `engine_checks`, `last_checks`, `app_identity`, `loaded`, `holder`, `usage`, `send(..., launch_guard=...)`, and `delete_queue`, plus guarded CLI/ACP fallback for `kind == "cli"` homes without `daemon/hub_*.json` |
 
 ---
 
@@ -67,7 +68,7 @@ Verified directly against local installation (`agy.exe v1.5.22`, `%USERPROFILE%\
 
 1. **`app_identity()` and `loaded(thread_id, app)` Gate Alignment (`engine/dispatch.py`, `engine/routes.py`, `engine/reconcile.py`)**:
    - Upstream `DispatchMixin._attempt` and `RoutesMixin._still_where` require **`app_identity() != None`** and **`loaded() == "loaded"`** for standard-edition dispatch.
-   - `app_identity()` returns a stable `{"pid", "created", "port"}` dict ONLY when a single verified live `language_server` is paired (`app_look = "matched"`), else `None` (`"closed"`). Offline recovery stays disabled cleanly in `waiting_for_app` rather than faking a running app or reaching the unreachable secondary-home P16 route.
+   - `app_identity()` returns a stable `{"pid", "created", "port"}` dict ONLY when a single verified live `language_server` is paired (`app_look = "matched"`). Offline recovery stays disabled cleanly in `waiting_for_app` for Desktop IDE homes without a paired server; for `kind == "cli"` (`antigravity-cli`) homes with an official/configured `agy.exe` and matching CLI home, `app_identity()` reports `mode="cli"` when unpaired so CLI / ACP sessions (`agy.exe acp`) without `daemon/hub_*.json` can still safely recover once idle and unlocked (`cli_delivery.launch_cli_resume`, non-blocking `Popen`, `cli_procs` in-flight guard).
    - When paired with `app`:
      - `"unknown"` if pairing changed, `presence/<thread_id>.lock` is unreadable, or `GetAllCascadeTrajectories` RPC fails;
      - `"notLoaded"` if `conversations/<thread_id>.db` is absent;
@@ -98,4 +99,4 @@ Verified directly against local installation (`agy.exe v1.5.22`, `%USERPROFILE%\
   - `control/records.py` resolves Antigravity home readers & badges through `source.extra_home(home_key)` injected by `controlcli._labels()`, tray, `rescan.sources_for`, and `checkup.sources_for`—never importing `antigravity` or `engine` inside `control/`.
   - Localizes all new and updated dual-agent UI strings across all 22 `locales/*.json` + 21 `build/l10n/*.basis.json`.
 - **Verification & Release Packaging**:
-  - Dedicated hermetic suites (`tests/antigravitysim.py`, `test_antigravity_source.py`, `test_antigravity_pairing.py`, `test_antigravity_usage.py`, `test_antigravity_engine_e2e.py`, `test_antigravity_runtime.py`), upstream invariant/golden/GUI/L10n/control suites, layout & visual screenshot checks on the rebuilt bundle (`build/dist/AgentAutoResume/AgentAutoResumeSettings.exe`, custom icon `assets/agent-auto-resume.ico`, `AgentAutoResume-v1.0.0-win-x64.zip`, `AgentAutoResume-Setup-v1.0.0.exe`), and Desktop shortcut (`C:\Users\zs\Desktop\Agent Auto Resume.lnk`).
+  - Dedicated hermetic suites (`tests/antigravitysim.py`, `test_antigravity_source.py`, `test_antigravity_pairing.py`, `test_antigravity_usage.py`, `test_antigravity_engine_e2e.py`, `test_antigravity_runtime.py`, `advanced/tests/test_advanced_antigravity_meter.py`), upstream invariant/golden/GUI/L10n/control suites, layout & visual screenshot checks, and proactive `usage_meter` Antigravity quota polling (`advanced/src/codex_auto_resume_advanced/state/agmeter.py` atomic B10-allowlisted sidecar, independent of `codex_enabled` and `UsageWrapUp`/`UsagePause`).

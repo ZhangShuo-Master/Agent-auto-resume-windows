@@ -39,8 +39,12 @@ free text, since a reply is part of what Codex sends on.
 """
 from __future__ import annotations
 
-from codex_auto_resume import l10n
+from pathlib import Path
+
+from codex_auto_resume import l10n, settings
 from codex_auto_resume.domain.plug import DEFER, Edition, Surface
+
+from .state import agmeter
 
 from .vocabulary import (Actor, ArmingState, BridgeCommand, McpTool, Measurement, NoteCode,
                          OffReason, Refusal, Verdict)
@@ -286,6 +290,17 @@ def status(runtime) -> dict:
     return shown
 
 
+def _antigravity_meter_disabled(paths) -> bool:
+    settings_file = getattr(paths, "settings_file", None)
+    if not isinstance(settings_file, Path) or not settings_file.is_file():
+        return False
+    try:
+        loaded = settings.load(settings_file)
+        return isinstance(loaded, dict) and loaded.get("antigravity_enabled") is False
+    except Exception:
+        return False
+
+
 def meter_view(runtime) -> dict:
     """The usage meter's last reading, for the tooltip and the popup (v0.6.16-beta.3, issue #29) - only while the
     meter is on, and {} otherwise, so with it off nothing here changes: {"meter": {"read_at", "windows": [each
@@ -298,12 +313,18 @@ def meter_view(runtime) -> dict:
         if states.get(usage.METER) != ArmingState.ARMED:
             return {}
         rows = runtime.state.meter()
+        state_dir = getattr(getattr(runtime, "paths", None), "state_dir", None)
+        ag_rows = (
+            agmeter.load(state_dir)
+            if isinstance(state_dir, Path) and not _antigravity_meter_disabled(runtime.paths)
+            else {}
+        )
         now = runtime.clock()
         options = {capability: runtime.state.options(capability)
                    for capability in (usage.METER, usage.WRAP_UP, usage.PAUSE)}
     except Exception:
         return {}
-    if not rows:
+    if not rows and not ag_rows:
         return {}
     shown, notices = [], []
     # v0.6.16 final: each stage by the windows its own switches leave on.
@@ -330,6 +351,22 @@ def meter_view(runtime) -> dict:
                 and row["warned_reset_at"] == row["reset_at"] and row["reset_at"] is not None):
             notices.append({"key": "%s:%d:%d" % (bucket, minutes, row["reset_at"]), "window_minutes": minutes,
                             "used_percent": row["used_percent"], "reset_at": row["reset_at"], "kind": "warn"})
+    for (bucket, minutes), row in sorted(ag_rows.items()):
+        band = (
+            "warn"
+            if minutes in on[usage.METER]
+            and usage.reached(row, usage.percent(options[usage.METER], usage.METER, minutes), now)
+            else "none"
+        )
+        shown.append({"bucket": bucket, "window_minutes": minutes, "used_percent": row["used_percent"],
+                      "reset_at": row["reset_at"], "band": band, "provider": "antigravity"})
+        warned = row["warned_at"]
+        if (warned is not None and 0 <= now - warned < usage.NOTICE_FOR
+                and row["warned_reset_at"] == row["reset_at"] and row["reset_at"] is not None):
+            notices.append({"key": "antigravity:%s:%d:%d" % (bucket, minutes, row["reset_at"]),
+                            "window_minutes": minutes, "used_percent": row["used_percent"],
+                            "reset_at": row["reset_at"], "kind": "warn",
+                            "provider": "antigravity", "bucket": bucket})
     # v0.6.16-beta.4 (h): what the forced stop has to say - a turn it could not stop, a queue to Resume in Codex, a
     # conversation it could not continue after the reset.
     if states.get(usage.PAUSE) == ArmingState.ARMED:
@@ -339,8 +376,9 @@ def meter_view(runtime) -> dict:
             said = []
         for notice in said:
             notices.append(dict(notice, used_percent=None))
-    return {"meter": {"read_at": max(row["read_at"] for row in rows.values()), "windows": shown,
-                      "notices": notices}}
+    all_rows = [*rows.values(), *ag_rows.values()]
+    return {"meter": {"read_at": max((row["read_at"] for row in all_rows if row.get("read_at") is not None), default=now),
+                      "windows": shown, "notices": notices}}
 
 
 def notice_view(runtime) -> dict:

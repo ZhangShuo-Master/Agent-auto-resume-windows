@@ -102,14 +102,33 @@ def meter_windows(found, reading) -> list | None:
     window of a bucket its primary and the longer its secondary, as Codex reports them."""
     if not isinstance(found, list):
         return None
+    if not all(isinstance(window, dict) for window in found):
+        return None
+    if any(window.get("provider") is not None for window in found):
+        prioritized = sorted(
+            found,
+            key=lambda w: (
+                1 if w.get("provider") == "antigravity" else 0,
+                0 if w.get("window_minutes") in (300, 10080) else 1,
+            ),
+        )
+        deduped = []
+        seen_pairs = set()
+        for window in prioritized:
+            pair = (window.get("bucket"), window.get("window_minutes"))
+            if pair in seen_pairs:
+                continue
+            seen_pairs.add(pair)
+            deduped.append(window)
+            if len(deduped) >= MAX_WINDOWS:
+                break
+        found = deduped
     known = {}
     for window in (reading.get("windows") if isinstance(reading, dict) else None) or ():
         if isinstance(window, dict):
             known[(window.get("bucket"), window.get("window_minutes"))] = window.get("window")
     lengths = {}
     for window in found:
-        if not isinstance(window, dict):
-            return None
         lengths.setdefault(window.get("bucket"), []).append(window.get("window_minutes"))
     shaped = []
     for window in found:

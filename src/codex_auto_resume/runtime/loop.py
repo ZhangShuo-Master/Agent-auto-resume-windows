@@ -25,7 +25,9 @@ from ..codex.pairing import app_running_now
 from ..codex import layout as codex_layout
 from ..codex.paths import DB_KINDS, newest_generation
 from ..domain import public
+from ..domain.plug import DEFER, Point
 from ..engine import impossible
+from ..engine.storeview import StoreView
 from ..win.inventory import resource_users
 from ..settings import Unreadable
 from ..logbook import EngineLog
@@ -426,6 +428,8 @@ class WatchLoop:
                         engine.tick()
                         ok = True
                     self._other_homes(store)
+                    if engine is None and self._homes.has_active_antigravity():
+                        self._tick_plug_without_codex(store)
                     if engine is None and (not codex_on or self._homes.has_active_antigravity()):
                         ok = True
                 except (StateFromNewerVersion, RecordSchemaMismatch):
@@ -628,6 +632,25 @@ class WatchLoop:
             matched=look == "matched" and identity is not None, server=server, reasons=reasons,
             lock_holders=lock_holders, database_holders=held, locks_folder=locks.is_dir(), older_holders=older))
         return runs, facts
+
+    def _tick_plug_without_codex(self, store) -> None:
+        """Drive plug tick/resident errands (e.g. proactive Antigravity usage meter) when Codex engine is absent."""
+        if self.plug.null:
+            return
+        try:
+            paused = not store.settings()["enabled"] or self.managed.disable_auto_resume
+            view = StoreView(store, time.time(), None, home_key="")
+            if paused:
+                if self.plug.wants(Point.RESIDENT):
+                    errand = self.plug.resident(view)
+                    if errand is not DEFER:
+                        errand.run(lambda: store.errand_guard())
+                return
+            errand = self.plug.tick(view)
+            if errand is not DEFER:
+                errand.run(lambda: store.errand_guard())
+        except Exception:
+            self._record_failure("plug tick")
 
     def _other_homes(self, store):
         """v0.6.15-beta: the other Codex homes' tick, after the default home's. What fails there costs that

@@ -25,6 +25,7 @@ from __future__ import annotations
 from ..registry import GLOBAL_HOURLY
 from ..vocabulary import (KEPT_NOTICES, Actor, ArmingState, ArmingWarning, JournalCode, KeepOn,
                           OffReason, Refusal)
+from . import agmeter
 from .choices import Refused
 from .continuations import end_pending as end_continuations
 from .prompts import end_pending as end_prompts
@@ -166,7 +167,10 @@ class ArmingMixin:
                                          else JournalCode.RESET if actor in (Actor.EDITION_ENTRY, Actor.ENGINE_CHANGE)
                                          else JournalCode.DISARMED)
             self._note(connection, now, code, capability=capability, reason=reason, actor=actor)
-            return True, current + 1
+            result = True, current + 1
+        if capability == METER and state != ArmingState.ARMED:
+            agmeter.clear(getattr(getattr(self, "paths", None), "state_dir", None))
+        return result
 
     def move_set(self, moves, *, actor, generation, at=None, keep=()) -> tuple:
         """Turn on a capability and the requirements it carries, all in one transaction (v0.6.16-beta.3,
@@ -246,7 +250,9 @@ class ArmingMixin:
             connection.execute("UPDATE meta SET generation = generation + 1")
             self._note(connection, now, JournalCode.RESET if actor == Actor.EDITION_ENTRY
                        else JournalCode.ALL_OFF, reason=reason, actor=actor)
-            return on, current + 1
+            result = on, current + 1
+        agmeter.clear(getattr(getattr(self, "paths", None), "state_dir", None))
+        return result
 
     def set_keep_on(self, capability, on, *, send_again=False, actor, generation=None, at=None) -> int:
         """Keep `capability` on - with Send again or without (v0.6.14) - or let it turn itself off again

@@ -493,7 +493,7 @@ def memory_content(event, used, limit) -> dict:
 NEAR_LIMIT_KINDS = ("not_stopped", "press_resume", "not_continued")
 
 
-def near_limit_content(minutes, percent, reset_at, kind=None) -> dict:
+def near_limit_content(minutes, percent, reset_at, kind=None, *, provider=None, bucket=None) -> dict:
     """The advanced edition's usage meter at a warning (v0.6.16-beta.3, issue #29): which window, how much is left of it
     (v0.6.24 final; how full it was before) and when it resets - in the words the popup's usage line uses - and one
     button that opens the Dashboard. About no
@@ -521,6 +521,13 @@ def near_limit_content(minutes, percent, reset_at, kind=None) -> dict:
         window = say("usage.days", n=minutes // 1440)
     else:
         window = say("usage.hours", n=minutes // 60) if minutes % 60 == 0 else say("usage.minutes", n=minutes)
+    if provider == "antigravity":
+        prefix = (
+            "Antigravity Gemini " if bucket == "premium"
+            else "Antigravity 3P " if bucket == "other"
+            else "Antigravity "
+        )
+        window = prefix + window
     if share is None:
         body = window
     else:

@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 from contextlib import nullcontext
+import os
 from pathlib import Path
 import re
 
 from ..domain import ids
 from ..win import kernel as win_kernel
-from . import loopback, pairing, paths, usage as ag_usage
+from . import cli_delivery, loopback, pairing, paths, usage as ag_usage
 
 _PROMPT_MARKER_RE = re.compile(re.escape(ids.MARKER_PREFIX) + r"[0-9a-f]{16,64}\]")
 _BUSY_TRAJECTORY_STATUSES = frozenset({
@@ -31,19 +32,54 @@ class AntigravityBackend:
     def __init__(self, home: str | Path, *, source=None, agy_exe: str | Path | None = None,
                  proc_id=win_kernel.process_identity, tcp_owner=win_kernel.tcp_listener_pid,
                  rpc_call=loopback.request_rpc, usage_runner=ag_usage.run_agy_usage,
+                 cli_runner=cli_delivery.launch_cli_resume,
                  extra_prefixes: tuple[str, ...] = ()):
         self.home = Path(home)
         self.source = source
+        self._explicit_agy_exe = agy_exe is not None
         self.agy_exe = Path(agy_exe) if agy_exe else paths.discover_agy_exe()
         self.kind = paths.home_kind(self.home)
         self._proc_id = proc_id
         self._tcp_owner = tcp_owner
         self._rpc_call = rpc_call
         self._usage_runner = usage_runner
+        self._cli_runner = cli_runner
+        self._cli_procs: dict[str, object] = {}
         self._extra_prefixes = tuple(extra_prefixes)
         self._last_checks: dict | None = None
         self.app_look: str | None = None
         self.served_elsewhere = frozenset()
+
+    def _reap_cli_procs(self) -> None:
+        for thread_id, proc in list(self._cli_procs.items()):
+            try:
+                if proc is None or proc.poll() is not None:
+                    self._cli_procs.pop(thread_id, None)
+            except Exception:
+                self._cli_procs.pop(thread_id, None)
+
+    def _has_active_cli_proc(self, thread_id: str) -> bool:
+        self._reap_cli_procs()
+        return thread_id in self._cli_procs
+
+    def _cli_home_matches_default(self) -> bool:
+        if self._cli_runner is not cli_delivery.launch_cli_resume or self._extra_prefixes:
+            return True
+        profile = (os.environ.get("USERPROFILE") or "").strip()
+        base = Path(profile) if profile else Path.home()
+        default_cli = base / ".gemini" / paths.ANTIGRAVITY_CLI_SUBDIR
+        return paths._norm_resolved(self.home) == paths._norm_resolved(default_cli)
+
+    def _cli_ready(self) -> bool:
+        if self.kind != "cli" or not self.agy_exe:
+            return False
+        exe = Path(self.agy_exe)
+        if not exe.is_file() or exe.name.lower() != "agy.exe":
+            return False
+        if not (self._explicit_agy_exe
+                or paths.official_server_binary(str(exe), extra_prefixes=self._extra_prefixes)):
+            return False
+        return self._cli_home_matches_default()
 
     def _pair(self) -> dict | None:
         return pairing.pair_home(
@@ -98,21 +134,55 @@ class AntigravityBackend:
 
     def app_identity(self) -> dict | None:
         paired = self._pair()
-        if paired is None:
-            self.app_look = "closed"
-            return None
-        self.app_look = "matched"
-        return {
-            "provider": "antigravity",
-            "kind": self.kind,
-            "pid": paired["pid"],
-            "created": paired["created"],
-            "port": paired["port"],
-        }
+        if paired is not None:
+            self.app_look = "matched"
+            return {
+                "provider": "antigravity",
+                "kind": self.kind,
+                "pid": paired["pid"],
+                "created": paired["created"],
+                "port": paired["port"],
+            }
+        if self._cli_ready():
+            self.app_look = "matched"
+            return {
+                "provider": "antigravity",
+                "kind": "cli",
+                "mode": "cli",
+                "exe": str(self.agy_exe),
+            }
+        self.app_look = "closed"
+        return None
 
     def loaded(self, thread_id: str, app_identity) -> str:
         if not app_identity or not ids.is_uuid(thread_id):
             return "unknown"
+        if app_identity.get("mode") == "cli":
+            if self._pair() is not None:
+                return "unknown"
+            if not self._cli_ready() or app_identity.get("exe") != str(self.agy_exe):
+                return "unknown"
+            lock_state = pairing.presence_holder(
+                self.home, thread_id, paired_pid=None, proc_id=self._proc_id
+            )
+            if lock_state == "unknown":
+                return "unknown"
+            if lock_state == "foreign":
+                return "elsewhere"
+            if not (self.home / "conversations" / f"{thread_id}.db").is_file():
+                return "notLoaded"
+            if self._has_active_cli_proc(thread_id):
+                return "elsewhere"
+            if self.source is not None:
+                try:
+                    turns, queued, _h, _m, _tm = self.source._load_steps_and_turns(thread_id)
+                except Exception:
+                    return "unknown"
+                if turns and turns[-1].get("status") == "inProgress":
+                    return "elsewhere"
+                if queued:
+                    return "elsewhere"
+            return "loaded"
         paired = self._pair()
         if paired is None:
             return "unknown"
@@ -190,12 +260,47 @@ class AntigravityBackend:
         pool = self.source.latest_model_pool(thread_id)
         return ag_usage.scope_reading(reading, pool) if pool is not None else reading
 
+    def _send_via_cli(self, thread_id: str, prompt: str, *, launch_guard=None) -> dict:
+        if self._has_active_cli_proc(thread_id):
+            return {"outcome": "not_started", "error_code": "cli_turn_in_flight"}
+        if pairing.presence_holder(self.home, thread_id, paired_pid=None, proc_id=self._proc_id) != "none":
+            return {"outcome": "not_started", "error_code": "session_held_elsewhere"}
+        if not (self.home / "conversations" / f"{thread_id}.db").is_file():
+            return {"outcome": "not_started", "error_code": "conversation_not_found"}
+        if self.source is not None:
+            try:
+                turns, queued, _h, _m, _tm = self.source._load_steps_and_turns(thread_id)
+                if queued:
+                    return {"outcome": "not_started", "error_code": "foreign_input_queued"}
+                if turns and turns[-1].get("status") == "inProgress":
+                    return {"outcome": "not_started", "error_code": "trajectory_not_idle"}
+            except Exception:
+                return {"outcome": "not_started", "error_code": "source_unreadable"}
+
+        guard = launch_guard if launch_guard is not None else nullcontext(True)
+        try:
+            with guard as permitted:
+                if not permitted:
+                    return {"outcome": "not_started", "error_code": "queue_consent_refused"}
+                if pairing.presence_holder(self.home, thread_id, paired_pid=None, proc_id=self._proc_id) != "none":
+                    return {"outcome": "not_started", "error_code": "session_held_elsewhere"}
+                proc = self._cli_runner(Path(self.agy_exe), thread_id, prompt)
+        except (OSError, ValueError):
+            return {"outcome": "not_started", "error_code": "cli_launch_failed"}
+        except Exception:
+            return {"outcome": "unknown", "error_code": "queue_response_unconfirmed",
+                    "receipt_detail": "unrecognized_stdout"}
+        self._cli_procs[thread_id] = proc
+        return {"outcome": "accepted", "queue_id": None}
+
     def send(self, thread_id: str, prompt: str, *, launch_guard=None, client_id=None) -> dict:
         if not ids.is_uuid(thread_id) or not isinstance(prompt, str) or not prompt:
             return {"outcome": "not_started", "error_code": "invalid_request"}
 
         paired = self._pair()
         if paired is None:
+            if self._cli_ready():
+                return self._send_via_cli(thread_id, prompt, launch_guard=launch_guard)
             return {"outcome": "not_started", "error_code": "app_not_paired"}
         err = self._verify_target(paired, thread_id)
         if err is not None:

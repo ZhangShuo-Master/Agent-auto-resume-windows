@@ -32,10 +32,14 @@ reads each window on its own percentage.
 """
 from __future__ import annotations
 
+import os
+from pathlib import Path
+
 from codex_auto_resume.domain.plug import DEFER, Alternative
 from codex_auto_resume.domain.plughands import RECORDS_LIMIT, Widening
 
-from codex_auto_resume import continuation, settings
+from codex_auto_resume import antigravity_homes, continuation, settings
+from codex_auto_resume.antigravity import loopback, pairing, paths as ag_paths, usage as ag_usage
 
 from .. import statement
 
@@ -240,13 +244,15 @@ def _acting(scoped) -> frozenset:
 
 
 class _Errand:
-    __slots__ = ("code",)
+    __slots__ = ("code", "codex_due", "ag_due")
 
-    def __init__(self, code):
+    def __init__(self, code, codex_due=None, ag_due=None):
         self.code = code
+        self.codex_due = codex_due
+        self.ag_due = ag_due
 
     def run(self, guard):
-        return self.code.look()
+        return self.code.look(codex_due=self.codex_due, ag_due=self.ag_due)
 
 
 # ---------------------------------------------------------------------------- the meter
@@ -262,21 +268,144 @@ SKIP_WAIT = 60
 
 class UsageMeter:
     """usage_meter's code: its P8 errand. `session` and `app_running` are seams a test fills."""
-    __slots__ = ("paths", "_scoped", "_session", "_app_running", "_looked", "_why", "_said", "_skipped_at", "_held")
+    __slots__ = ("paths", "_scoped", "_session", "_app_running", "_antigravity_reader",
+                 "_looked", "_why", "_said", "_skipped_at", "_held", "_ag_looked", "_ag_skipped_at")
 
-    def __init__(self, paths, *, session=None, app_running=None):
+    def __init__(self, paths, *, session=None, app_running=None, antigravity_reader=None):
         self.paths = paths
         self._scoped = None
         self._session = session
         self._app_running = app_running
+        self._antigravity_reader = antigravity_reader
         self._looked = None
         self._why = None              # why the last look did not read (SKIPS), or None
         self._said = None             # the last such word journalled: once for each change, again after a read
         self._skipped_at = None       # when the last look that did not read was made (SKIP_WAIT), or None
         self._held = None             # (the told codex.exe and home, its checked backend), kept until told another
+        self._ag_looked = None
+        self._ag_skipped_at = None
 
     def bind(self, scoped):
         self._scoped = scoped
+
+    def _settings(self) -> dict | None:
+        settings_file = getattr(self.paths, "settings_file", None)
+        if not isinstance(settings_file, Path) or not settings_file.is_file():
+            return None
+        try:
+            loaded = settings.load(settings_file)
+            return loaded if isinstance(loaded, dict) else None
+        except Exception:
+            return None
+
+    def _codex_enabled(self) -> bool:
+        if self._session is not None or self._app_running is not None:
+            return True
+        cfg = self._settings()
+        return bool(cfg.get("codex_enabled", True)) if isinstance(cfg, dict) else True
+
+    def _antigravity_discovery_env(self) -> dict:
+        env = dict(os.environ)
+        told = inuse.told(self.paths)
+        if told and told[1] is not None:
+            env["CODEX_HOME"] = str(told[1])
+        return env
+
+    def _antigravity_targets(self) -> tuple[list[Path], Path | None]:
+        cfg = self._settings() or {}
+        homes: list[Path] = []
+        seen: set[str] = set()
+        if bool(cfg.get(antigravity_homes.AUTO_DISCOVER, True)):
+            for path, _alias in ag_paths.discover_homes(env=self._antigravity_discovery_env()):
+                norm = ag_paths._norm_resolved(path)
+                if norm not in seen:
+                    seen.add(norm)
+                    homes.append(path)
+        for entry in antigravity_homes.coerce(cfg.get(antigravity_homes.FIELD, []), []):
+            candidate = Path(entry["path"])
+            if ag_paths._looks_like_home(candidate):
+                norm = ag_paths._norm_resolved(candidate)
+                if norm not in seen:
+                    seen.add(norm)
+                    homes.append(candidate)
+        raw_agy = cfg.get("agy_exe")
+        explicit_agy = isinstance(raw_agy, str) and bool(raw_agy.strip())
+        agy_exe = ag_paths.discover_agy_exe(raw_agy) if (homes or explicit_agy) else None
+        return homes, agy_exe
+
+    def _antigravity_enabled(self) -> bool:
+        if self._antigravity_reader is not None:
+            cfg = self._settings()
+            return bool(cfg.get("antigravity_enabled", True)) if isinstance(cfg, dict) else True
+        if self._session is not None or self._app_running is not None:
+            return False
+        if not isinstance(getattr(self.paths, "state_dir", None), Path):
+            return False
+        cfg = self._settings() or {}
+        if not bool(cfg.get("antigravity_enabled", True)):
+            return False
+        homes, agy_exe = self._antigravity_targets()
+        return bool(homes) or agy_exe is not None
+
+    def _codex_due(self, scoped, spacing, now) -> bool:
+        try:
+            read = [row["read_at"] for row in scoped.meter.rows().values()]
+        except Exception:
+            return False
+        skipped = self._skipped_at
+        if skipped is not None and 0 <= now - skipped < SKIP_WAIT:
+            return False
+        last = max([*read, self._looked or 0]) if (read or self._looked) else None
+        return not (last is not None and 0 <= now - last < spacing and not self._changed_since(last))
+
+    def _antigravity_due(self, spacing, now) -> bool:
+        from ..state import agmeter
+
+        state_dir = getattr(self.paths, "state_dir", None)
+        if not isinstance(state_dir, Path):
+            return False
+        skipped = self._ag_skipped_at
+        if skipped is not None and 0 <= now - skipped < SKIP_WAIT:
+            return False
+        ag_rows = agmeter.load(state_dir)
+        read = [row["read_at"] for row in ag_rows.values() if row.get("read_at") is not None]
+        last = max([*read, self._ag_looked or 0]) if (read or self._ag_looked) else None
+        return last is None or not (0 <= now - last < spacing)
+
+    def _read_antigravity(self) -> list[dict] | None:
+        if self._antigravity_reader is not None:
+            reading = self._antigravity_reader()
+            if isinstance(reading, list):
+                return reading or None
+            if isinstance(reading, dict):
+                windows = reading.get("windows")
+                return windows if isinstance(windows, list) and windows else None
+            return None
+        homes, agy_exe = self._antigravity_targets()
+        for home in homes:
+            try:
+                paired = pairing.pair_home(home)
+                if paired is not None:
+                    kwargs = {"timeout": 4.0}
+                    if paired.get("scheme") == "https":
+                        kwargs["scheme"] = "https"
+                    raw = loopback.request_rpc(
+                        paired["port"], paired["csrf_token"], loopback.RPC_RETRIEVE_QUOTA, {}, **kwargs
+                    )
+                    parsed = ag_usage.parse_usage(raw)
+                    if parsed.get("available") is not None and parsed.get("windows"):
+                        return parsed["windows"]
+            except Exception:
+                continue
+        if agy_exe is not None and agy_exe.is_file():
+            try:
+                raw = ag_usage.run_agy_usage(agy_exe, timeout=8.0)
+                parsed = ag_usage.parse_usage(raw)
+                if parsed.get("available") is not None and parsed.get("windows"):
+                    return parsed["windows"]
+            except Exception:
+                return None
+        return None
 
     def tick(self, view):
         scoped = self._scoped
@@ -285,16 +414,13 @@ class UsageMeter:
         try:
             spacing = scoped.options().get(OptionKey.POLL_MINUTES, DEFAULT_POLL) * 60
             now = scoped.now()
-            read = [row["read_at"] for row in scoped.meter.rows().values()]
+            codex_due = self._codex_enabled() and self._codex_due(scoped, spacing, now)
+            ag_due = self._antigravity_enabled() and self._antigravity_due(spacing, now)
         except Exception:
             return DEFER
-        skipped = self._skipped_at
-        if skipped is not None and 0 <= now - skipped < SKIP_WAIT:
+        if not codex_due and not ag_due:
             return DEFER
-        last = max([*read, self._looked or 0]) if (read or self._looked) else None
-        if last is not None and 0 <= now - last < spacing and not self._changed_since(last):
-            return DEFER
-        return _Errand(self)
+        return _Errand(self, codex_due=codex_due, ag_due=ag_due)
 
     def _changed_since(self, last) -> bool:
         """Whether the Codex account changed after the meter last read or looked (v0.6.23 second round B1): every row it
@@ -356,38 +482,76 @@ class UsageMeter:
         with opened as session:
             return credits.parse(session.call(credits.READ, {}))["windows"]
 
-    def look(self):
+    def look(self, *, codex_due=None, ag_due=None):
+        from ..state import agmeter
+
         scoped = self._scoped
         handle = scoped.meter
         if not handle.on():
             return None
         now = scoped.now()
-        if not self._running():
-            self._skipped_at = now
-            self._skipped()
-            return None
-        self._skipped_at = None
-        self._said = None
-        self._looked = now
         try:
-            found = self._read()
+            options = scoped.options()
         except Exception:
-            found = None
-        if found is None:
-            self._count("unreadable")
-            return None
-        handle.save(found)
-        self._count("read")
-        # v0.6.20: while usage_analytics stands on too, each reading is also kept as a sample for its pace.
-        self._sample(found)
-        options = scoped.options()
+            options = {}
         on = acting(options)
-        for row in of_account(handle.rows(), self.paths, _stamped_of(scoped)):
-            if row["minutes"] not in on:
-                continue                                   # (e) a window switched off for it: shown, never warned of
-            if reached(row, percent(options, METER, row["minutes"]), now) and row["warned_reset_at"] != row["reset_at"]:
-                if handle.mark(row["bucket"], row["minutes"], warned_reset_at=row["reset_at"]):
-                    self._count("warned")
+        codex_on = self._codex_enabled()
+        do_codex = codex_on if codex_due is None else (codex_on and bool(codex_due))
+        do_ag = self._antigravity_enabled() if ag_due is None else (self._antigravity_enabled() and bool(ag_due))
+        codex_read = False
+        if do_codex:
+            if not self._running():
+                self._skipped_at = now
+                self._skipped()
+            else:
+                self._skipped_at = None
+                self._said = None
+                self._looked = now
+                try:
+                    found = self._read()
+                except Exception:
+                    found = None
+                if found is None:
+                    self._count("unreadable")
+                else:
+                    codex_read = True
+                    handle.save(found)
+                    self._count("read")
+                    # v0.6.20: while usage_analytics stands on too, each reading is also kept as a sample for its pace.
+                    self._sample(found)
+                    for row in of_account(handle.rows(), self.paths, _stamped_of(scoped)):
+                        if row["minutes"] not in on:
+                            continue                                   # (e) a window switched off for it: shown, never warned of
+                        if reached(row, percent(options, METER, row["minutes"]), now) and row["warned_reset_at"] != row["reset_at"]:
+                            if handle.mark(row["bucket"], row["minutes"], warned_reset_at=row["reset_at"]):
+                                self._count("warned")
+
+        state_dir = getattr(self.paths, "state_dir", None)
+        cfg = self._settings()
+        if isinstance(state_dir, Path) and isinstance(cfg, dict) and cfg.get("antigravity_enabled") is False:
+            agmeter.clear(state_dir)
+        elif do_ag:
+            try:
+                ag_found = self._read_antigravity()
+            except Exception:
+                ag_found = None
+            if not ag_found:
+                self._ag_skipped_at = now
+                if not codex_on:
+                    self._count("unreadable")
+            else:
+                self._ag_skipped_at = None
+                self._ag_looked = now
+                agmeter.save(state_dir, ag_found, at=now)
+                if not codex_read:
+                    self._count("read")
+                for row in agmeter.load(state_dir).values():
+                    if row["minutes"] not in on:
+                        continue
+                    if (reached(row, percent(options, METER, row["minutes"]), now)
+                            and row["warned_reset_at"] != row["reset_at"]
+                            and agmeter.mark_warned(state_dir, row["bucket"], row["minutes"], row["reset_at"], at=now)):
+                        self._count("warned")
         return None
 
     def _sample(self, found) -> None:

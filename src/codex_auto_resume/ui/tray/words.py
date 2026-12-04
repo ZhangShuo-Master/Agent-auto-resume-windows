@@ -117,11 +117,27 @@ def meter_rows(snapshot, strings) -> list:
         for name, value in fields.items():
             text = text.replace("{%s}" % name, str(value))
         return text
+    ag_buckets = {
+        w.get("bucket") for w in windows
+        if isinstance(w, dict) and w.get("provider") == "antigravity"
+    }
     rows = []
     for window in windows:
         if not isinstance(window, dict) or type(window.get("used_percent")) not in (int, float):
             continue
-        label, percent = window_name(window.get("window_minutes"), say), left(window)
+        base = window_name(window.get("window_minutes"), say)
+        if window.get("provider") == "antigravity":
+            if len(ag_buckets) > 1:
+                bucket = window.get("bucket")
+                prefix = ("Antigravity Gemini " if bucket == "premium"
+                          else "Antigravity 3P " if bucket == "other"
+                          else "Antigravity ")
+            else:
+                prefix = "Antigravity "
+            label = prefix + base
+        else:
+            label = base
+        percent = left(window)
         # The share left in the catalog's own words - "13% left", "13 % übrig", "%13 kaldı": its sentence with the name
         # taken out.
         alone = say("usage.window", window=_NAME_HELD, percent=percent).replace(_NAME_HELD, "").strip(_ROUND_THE_NAME)

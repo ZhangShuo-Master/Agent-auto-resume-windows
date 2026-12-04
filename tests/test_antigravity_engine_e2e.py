@@ -327,6 +327,197 @@ class AntigravityEngineE2ETests(unittest.TestCase):
             srv.delete_handler = remove_then_empty_ack
             self.assertTrue(backend.delete_queue(T1, qid))
 
+    def test_cli_home_without_daemon_dispatches_correlates_and_recovers(self):
+        from unittest import mock
+
+        cli_dir = Path(self.tmp.name) / "antigravity-cli"
+        cli_ag = AntigravityHome(cli_dir, kind="cli")
+        cli_ag.add_conversation(T1, project_id="ag-cli-demo")
+        cli_ag.add_user_step(T1, 0, "work", created_at=BASE, execution_id=E1)
+        cli_ag.add_error_step(T1, 1, error_code=429, rpc_error_details=tuple(quota_error_info(RESET)), created_at=BASE + 2)
+        cli_source = LocalSource(cli_dir, kind="cli")
+        fake_agy = self.bin_dir / "agy.exe"
+        fake_agy.write_bytes(b"MZ")
+
+        # Paired server absent, CLI ready -> app_identity reports mode="cli"
+        spawned_calls = []
+
+        class FakeProc:
+            def __init__(self, code=0):
+                self._code = code
+
+            def poll(self):
+                return self._code
+
+        def fake_cli_runner(exe_path, thread_id, prompt):
+            from codex_auto_resume.antigravity import cli_delivery
+
+            argv = cli_delivery.build_cli_argv(exe_path, thread_id, prompt)
+            spawned_calls.append((exe_path, thread_id, prompt, argv))
+            # Simulated agy --print execution starts our turn in SQLite immediately after spawn
+            cli_ag.add_user_step(T1, 2, prompt, status=pb.STEP_STATUS_DONE, created_at=self.now[0] + 1, execution_id=E2)
+            cli_ag.add_progress_step(T1, 3, status=pb.STEP_STATUS_RUNNING, created_at=self.now[0] + 2, execution_id=E2)
+            return FakeProc(code=None)
+
+        backend = AntigravityBackend(
+            cli_dir,
+            source=cli_source,
+            agy_exe=fake_agy,
+            cli_runner=fake_cli_runner,
+            extra_prefixes=(str(self.bin_dir),),
+        )
+        # Stub usage runner so quota check passes after reset
+        backend._usage_runner = lambda *_a, **_kw: {
+            "groups": [{"label": "Gemini", "buckets": [{"id": "gemini-5h", "window": "5h", "remainingFraction": 1.0}]}]
+        }
+
+        ident = backend.app_identity()
+        self.assertIsNotNone(ident)
+        self.assertEqual(ident["mode"], "cli")
+        self.assertEqual(ident["kind"], "cli")
+
+        # Verify Popen helper builds exact non-interactive windowless flags (no --last / --continue)
+        with mock.patch("codex_auto_resume.antigravity.cli_delivery.subprocess.Popen") as popen_mock:
+            from codex_auto_resume.antigravity import cli_delivery
+
+            cli_delivery.launch_cli_resume(fake_agy, T1, "continue work")
+            popen_argv = popen_mock.call_args.args[0]
+            self.assertEqual(popen_argv[0], str(fake_agy))
+            self.assertEqual(popen_argv[1], f"--resume={T1}")
+            self.assertIn("--disable-slash-commands", popen_argv)
+            self.assertIn("--output-format=json", popen_argv)
+            self.assertEqual(popen_argv[-1], "--print=continue work")
+            self.assertFalse(any(tok in ("--last", "-c", "--continue") for tok in popen_argv))
+
+        eng = Engine(self.store, cli_source, backend, plug=None, clock=lambda: self.now[0], home_lock=lambda: True)
+        eng.tick()
+        rows = self.store.all_records()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["state"], "waiting_reset")
+
+        self.now[0] = RESET + 100
+        eng.tick()
+        self.assertEqual(len(spawned_calls), 1)
+        self.assertEqual(spawned_calls[0][1], T1)
+        self.assertIn(ids.MARKER_PREFIX, spawned_calls[0][2])
+
+        # Dispatched record enters queued immediately, then correlates to turn_started -> turn_completed -> recovered
+        row = self.store.get(rows[0]["interruption_id"])
+        self.assertEqual(row["state"], "queued")
+        self.now[0] += 3
+        eng.tick()
+        self.assertEqual(self.store.get(row["interruption_id"])["state"], "turn_started")
+        cli_ag.add_progress_step(T1, 3, status=pb.STEP_STATUS_DONE, created_at=self.now[0] + 4, execution_id=E2)
+        self.now[0] += 10
+        eng.tick()
+        self.assertEqual(self.store.get(row["interruption_id"])["state"], "turn_completed")
+        self.now[0] += 60
+        eng.tick()
+        self.assertEqual(self.store.get(row["interruption_id"])["state"], "recovered")
+
+    def test_cli_home_safety_guards_block_busy_locked_inflight_and_consent_refusal(self):
+        from contextlib import contextmanager
+
+        cli_dir = Path(self.tmp.name) / "antigravity-cli"
+        cli_ag = AntigravityHome(cli_dir, kind="cli")
+        cli_ag.add_conversation(T1, project_id="ag-cli-safe")
+        cli_ag.add_user_step(T1, 0, "work", status=pb.STEP_STATUS_DONE, created_at=BASE, execution_id=E1)
+        cli_source = LocalSource(cli_dir, kind="cli")
+        fake_agy = self.bin_dir / "agy.exe"
+        fake_agy.write_bytes(b"MZ")
+
+        # Desktop home NEVER falls back to CLI even if agy.exe exists
+        desktop_backend = AntigravityBackend(
+            self.ag_dir,
+            source=self.source,
+            agy_exe=fake_agy,
+            extra_prefixes=(str(self.bin_dir),),
+        )
+        self.assertIsNone(desktop_backend.app_identity())
+
+        # Paired server on CLI home still takes precedence over CLI mode
+        with FakeLanguageServer(csrf_token="tok") as srv:
+            hub_path = cli_ag.write_hub(srv.port, 4242, csrf_token="tok")
+            paired_cli = AntigravityBackend(
+                cli_dir,
+                source=cli_source,
+                agy_exe=fake_agy,
+                proc_id=lambda p: {"pid": p, "created": 777, "path": self.exe_path},
+                tcp_owner=lambda _port: 4242,
+                extra_prefixes=(str(self.bin_dir),),
+            )
+            paired_ident = paired_cli.app_identity()
+            self.assertIsNotNone(paired_ident)
+            self.assertNotIn("mode", paired_ident)
+
+        # CLI fallback checks
+        hub_path.unlink()
+        calls = []
+
+        class LiveProc:
+            def __init__(self, alive=True):
+                self.alive = alive
+
+            def poll(self):
+                return None if self.alive else 0
+
+        proc_obj = LiveProc(alive=True)
+
+        def ok_runner(exe, tid, prompt):
+            calls.append((exe, tid, prompt))
+            return proc_obj
+
+        backend = AntigravityBackend(
+            cli_dir,
+            source=cli_source,
+            agy_exe=fake_agy,
+            proc_id=lambda p: {"pid": p, "created": 777, "path": self.exe_path},
+            cli_runner=ok_runner,
+            extra_prefixes=(str(self.bin_dir),),
+        )
+        cli_ident = backend.app_identity()
+        self.assertEqual(cli_ident["mode"], "cli")
+        self.assertEqual(backend.loaded(T1, cli_ident), "loaded")
+
+        # In-progress turn -> loaded returns "elsewhere" and send refuses
+        cli_ag.add_progress_step(T1, 1, status=pb.STEP_STATUS_RUNNING, created_at=BASE + 2, execution_id=E1)
+        self.assertEqual(backend.loaded(T1, cli_ident), "elsewhere")
+        self.assertEqual(backend.send(T1, "go")["error_code"], "trajectory_not_idle")
+
+        # Return to idle, add foreign presence lock -> "elsewhere" & refused
+        cli_ag.add_progress_step(T1, 1, status=pb.STEP_STATUS_DONE, created_at=BASE + 3, execution_id=E1)
+        cli_ag.write_presence_lock(T1, 9999, created=777)
+        self.assertEqual(backend.loaded(T1, cli_ident), "elsewhere")
+        self.assertEqual(backend.send(T1, "go")["error_code"], "session_held_elsewhere")
+        (cli_dir / "presence" / f"{T1}.lock").unlink()
+
+        # Missing DB -> "notLoaded" & refused
+        missing_id = "33333333-3333-7333-8333-333333333333"
+        self.assertEqual(backend.loaded(missing_id, cli_ident), "notLoaded")
+        self.assertEqual(backend.send(missing_id, "go")["error_code"], "conversation_not_found")
+
+        # launch_guard refusal -> not_started, never spawns
+        @contextmanager
+        def refuse():
+            yield False
+
+        self.assertEqual(backend.send(T1, "go", launch_guard=refuse())["error_code"], "queue_consent_refused")
+        self.assertEqual(calls, [])
+
+        # OSError from runner -> cli_launch_failed (not_started)
+        backend._cli_runner = mock_err = lambda *_a: (_ for _ in ()).throw(OSError("spawn failed"))
+        self.assertIsNotNone(mock_err)
+        self.assertEqual(backend.send(T1, "go")["error_code"], "cli_launch_failed")
+
+        # Successful non-blocking launch marks active child -> second send blocked until process exits
+        backend._cli_runner = ok_runner
+        out = backend.send(T1, f"go {ids.short_marker('a' * 64)}")
+        self.assertEqual(out, {"outcome": "accepted", "queue_id": None})
+        self.assertEqual(backend.loaded(T1, cli_ident), "elsewhere")
+        self.assertEqual(backend.send(T1, "again")["error_code"], "cli_turn_in_flight")
+        proc_obj.alive = False
+        self.assertEqual(backend.loaded(T1, cli_ident), "loaded")
+
 
 if __name__ == "__main__":
     unittest.main()

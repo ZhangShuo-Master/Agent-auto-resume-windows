@@ -63,7 +63,8 @@
   "release_pages": "https://api.github.com/repos/ZhangShuo-Master/Agent-auto-resume-windows/releases?per_page=30&page={page}",
   "archive": "AgentAutoResume-v{version}-win-x64.zip",
   "sha256": {
-    "1.0.0": "6469a49c532570eaaa2ddbaf459e1a44d64744fc2bdef0417b75b8d3fa2ad150"
+    "1.0.0": "6469a49c532570eaaa2ddbaf459e1a44d64744fc2bdef0417b75b8d3fa2ad150",
+    "1.1.0": "f23da702c4f8306375edd8fe60b2ec76fd358648183f1106036bb29ca29697df"
   },
   "prerelease": []
 }

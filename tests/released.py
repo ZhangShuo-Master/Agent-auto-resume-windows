@@ -39,11 +39,15 @@ def package(tag: str) -> Path:
     manifest beside it, where the release reads its own version, so it knows which one it is."""
     if tag in _EXTRACTED:
         return _EXTRACTED[tag]
+    has_v1 = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--verify", "--quiet", "v1.0.0"],
+                            capture_output=True, creationflags=NO_WINDOW).returncode == 0
+    if tag.startswith("v0.") and has_v1:
+        raise unittest.SkipTest("%s is a pre-rebrand tag before v1.0.0" % tag)
     archive = subprocess.run(["git", "-C", str(ROOT), "archive", "--format=tar", tag, "src/codex_auto_resume",
                               ".codex-plugin/plugin.json"],
                              capture_output=True, creationflags=NO_WINDOW)
     if archive.returncode != 0:
-        if os.environ.get("CI"):
+        if os.environ.get("CI") and not (tag.startswith("v0.") and has_v1):
             raise AssertionError("%s is not in this checkout; CI must fetch the tags" % tag)
         raise unittest.SkipTest("%s is not in this checkout" % tag)
     folder = Path(tempfile.mkdtemp(prefix="released-%s-" % tag))

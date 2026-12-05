@@ -126,12 +126,20 @@ $careful = @($formType.GetMethods($instance) | Where-Object { $_.Name -eq 'Dialo
 $script:seen = $null
 function Ask([string]$text, $affirm, [string]$press, $away = $null) {
     $script:seen = $null
+    $script:ticks = 0
     $timer = New-Object Windows.Forms.Timer
     $timer.Interval = 400
     $timer.Add_Tick({
-        $timer.Stop()
+        $script:ticks++
         $dialog = [Windows.Forms.Form]::ActiveForm
-        if ($dialog -eq $null -or [object]::ReferenceEquals($dialog, $window)) { return }
+        if ($dialog -eq $null -or [object]::ReferenceEquals($dialog, $window)) {
+            $dialog = @([Windows.Forms.Application]::OpenForms | Where-Object { -not [object]::ReferenceEquals($_, $window) }) | Select-Object -First 1
+        }
+        if ($dialog -eq $null) {
+            if ($script:ticks -ge 25) { $timer.Stop() }
+            return
+        }
+        $timer.Stop()
         try {
         $look = @{ words = ''; buttons = @(); client = @($dialog.ClientSize.Width, $dialog.ClientSize.Height)
                    title = [string]$dialog.Text; box = [bool]$dialog.ShowInTaskbar }
@@ -397,12 +405,20 @@ foreach ($tag in $cases.Keys) {
     [Windows.Forms.Application]::DoEvents()
     $say = @($formType.GetMethods($instance) | Where-Object { $_.Name -eq 'Say' })[0]
     $script:look = $null
+    $script:ticks = 0
     $timer = New-Object Windows.Forms.Timer
     $timer.Interval = 350
     $timer.Add_Tick({
-        $timer.Stop()
+        $script:ticks++
         $dialog = [Windows.Forms.Form]::ActiveForm
-        if ($dialog -eq $null -or [object]::ReferenceEquals($dialog, $window)) { return }
+        if ($dialog -eq $null -or [object]::ReferenceEquals($dialog, $window)) {
+            $dialog = @([Windows.Forms.Application]::OpenForms | Where-Object { -not [object]::ReferenceEquals($_, $window) }) | Select-Object -First 1
+        }
+        if ($dialog -eq $null) {
+            if ($script:ticks -ge 25) { $timer.Stop() }
+            return
+        }
+        $timer.Stop()
         try {
             $seen = @{ client = @($dialog.ClientSize.Width, $dialog.ClientSize.Height); buttons = @() }
             Parts $dialog

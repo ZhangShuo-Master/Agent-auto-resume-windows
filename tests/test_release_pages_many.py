@@ -40,7 +40,7 @@ BELOW = ["0.6.1", "0.6.0", "0.5.9", "0.5.8", "0.5.7", "0.5.6", "0.5.5", "0.5.4",
 
 def published(above):
     """The whole list, newest first: `above` releases above the floor, then the ten below it."""
-    return ["0.7.%d" % number for number in range(above, 0, -1)] + BELOW
+    return ["1.1.%d" % number for number in range(above, 0, -1)] + BELOW
 
 
 def paged(versions):
@@ -164,19 +164,19 @@ class ManyReleasesRunTests(PickerRun):
 
     def test_the_151st_release_above_the_floor_is_listed(self):
         self.installation(INSTALLED)
-        versions = ["0.6.12-beta.%d" % number for number in range(151, 1, -1)] + [INSTALLED, "0.6.2"] + BELOW
+        versions = ["1.0.12-beta.%d" % number for number in range(151, 1, -1)] + [INSTALLED, "1.0.0"] + BELOW
         self.serve(*paged(versions))
         code, output, asked = self.run_it(Versions=True)
         self.assertEqual(code, 0, output[-2000:])
         self.assertEqual(len(self.answer_lines(output, "versions: listed ")), 1, output[-2000:])
         shown = {line.split()[1] for line in self.answer_lines(output, "version: ")}
-        self.assertTrue({"0.6.12-beta.151", "0.6.12-beta.2", "0.6.2"} <= shown, sorted(shown)[:5])
+        self.assertTrue({"1.0.12-beta.151", "1.0.12-beta.2", "1.0.0"} <= shown, sorted(shown)[:5])
         self.assertEqual([request[1] for request in asked if request[0] == "Get"],
                          [PAGES.replace("{page}", str(page)) for page in range(1, 7)])
 
     def test_a_list_past_the_twentieth_page_lists_nothing(self):
         self.installation(INSTALLED)
-        self.serve(*paged(["0.6.12-beta.%d" % number for number in range(700, 1, -1)]))
+        self.serve(*paged(["1.0.12-beta.%d" % number for number in range(700, 1, -1)]))
         code, output, asked = self.run_it(Versions=True)
         self.assertEqual(code, 12, output[-2000:])
         self.assertEqual(self.answer_lines(output, "versions: "), ["versions: unavailable"])

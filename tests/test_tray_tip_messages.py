@@ -151,7 +151,11 @@ class ShowTests(IconCase):
         parts, snapshot, strings = made[0].content()
         tip = words.tooltip(snapshot, strings, time.time(), "advanced")
         self.assertTrue(words.tooltip_joined(parts).startswith(tip))
-        self.assertEqual(parts["edition"], "Advanced")
+        self.assertIsNone(parts["edition"])
+        self.assertEqual(
+            words.tooltip_parts(snapshot, strings, time.time(), "advanced_not_loaded")["edition"],
+            strings["edition.advanced_not_loaded"],
+        )
         self.assertIs(made[0].held.__func__, tray.Tray._popup_held)
         # v0.6.24-beta.3 (W2): it shows the day only as the icon does - the watcher's own (`days`).
         self.assertEqual(made[0].days, self.icon.days)

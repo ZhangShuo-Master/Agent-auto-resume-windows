@@ -53,14 +53,20 @@ def required_entries() -> list:
     """What Test-Archive requires of any archive, read from the script itself."""
     text = BOOTSTRAP.read_text(encoding="utf-8")
     listed = re.search(r"\$required = @\((.*?)\)", text, re.S)
-    return re.findall(r"'([^']+)'", listed.group(1)) + ["payload/agent-auto-resume.ico"]
+    features = re.search(r"foreach \(\$featureFile in @\((.*?)\)\)", text, re.S)
+    entries = re.findall(r"'([^']+)'", listed.group(1)) + ["payload/agent-auto-resume.ico"]
+    if features:
+        entries += re.findall(r"'([^']+)'", features.group(1))
+    return entries
 
 
-def archive(path: Path, version="9.9.9", extra=(), installer="x", raw=()) -> Path:
+def archive(path: Path, version="9.9.9", extra=(), installer="x", raw=(), omit=()) -> Path:
     """An archive shaped like a release of `version`, plus `extra` entries. `raw` entries keep
     their names exactly, backslashes included, which ZipInfo would otherwise rewrite."""
+    skipped = set(omit)
+    entries = [entry for entry in dict.fromkeys(required_entries() + list(extra)) if entry not in skipped]
     with zipfile.ZipFile(path, "w") as bundle:
-        for entry in required_entries() + list(extra):
+        for entry in entries:
             if entry.endswith(".codex-plugin/plugin.json"):
                 bundle.writestr(entry, json.dumps({"name": "agent-auto-resume", "version": version}))
             elif entry == "install/install.ps1":
@@ -169,7 +175,7 @@ ConvertTo-Json $out -Compress
                              {"homes": {name: str(path) for name, path in homes.items()},
                               "trees": {name: str(path) for name, path in trees.items()}})
         self.assertEqual(answers, {"nothing": "none", "no_app": "none", "bare_app": "standard",
-                                   "standard": "standard", "advanced": "advanced",
+                                   "standard": "standard", "advanced": "standard",
                                    "cache_only": "standard", "tree_advanced": "advanced",
                                    "tree_standard": "standard"})
         installer = INSTALLER.read_text(encoding="utf-8")
@@ -202,43 +208,28 @@ ConvertTo-Json -InputObject $out -Compress
 
 @unittest.skipUnless(POWERSHELL.is_file(), "the bootstrap is PowerShell on Windows")
 class ArchiveEditionTests(unittest.TestCase):
-    """Test-Archive refuses an archive of the edition the run did not ask for."""
+    """Test-Archive validates the single-package required feature files regardless of -Edition."""
 
     @classmethod
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()
         root = Path(cls.folder.name)
         init = "payload/app/src/%s/__init__.py" % PACKAGE
+        plug = "payload/app/src/%s/plug.py" % PACKAGE
+        hook = "payload/app/hook/agent-auto-resume-hook.exe"
         cls.archives = {
             "standard": archive(root / "standard.zip"),
-            "advanced": archive(root / "advanced.zip", extra=[init, "payload/app/src/%s/plug.py" % PACKAGE,
-                                                              "payload/app/skills/%s/SKILL.md" % SKILL]),
-            # Either of its two places is enough to make an archive not the standard edition.
-            "skill_only": archive(root / "skill.zip", extra=["payload/app/skills/%s/SKILL.md" % SKILL]),
-            "other_case": archive(root / "case.zip",
-                                  extra=["payload/app/src/Codex_Auto_Resume_Advanced/plug.py"]),
-            "backslashes": archive(root / "slashes.zip",
-                                   raw=["payload\\app\\src\\%s\\__init__.py" % PACKAGE]),
-            # Its package without the file that makes it one is not the advanced edition either.
-            "no_init": archive(root / "no_init.zip", extra=["payload/app/src/%s/plug.py" % PACKAGE]),
-            # A name that merely begins like the package's is not the package.
+            "advanced": archive(root / "advanced.zip", extra=[init, plug, "payload/app/skills/%s/SKILL.md" % SKILL]),
+            "missing_init": archive(root / "missing_init.zip", omit=(init,)),
+            "missing_plug": archive(root / "missing_plug.zip", omit=(plug,)),
+            "missing_hook": archive(root / "missing_hook.zip", omit=(hook,)),
+            "other_case": archive(root / "case.zip", omit=(plug,),
+                                  raw=["payload/app/src/Codex_Auto_Resume_Advanced/plug.py"]),
             "look_alike": archive(root / "look_alike.zip",
                                   extra=["payload/app/src/%s_notes.txt" % PACKAGE]),
-            # Names the extraction writes into the package's own directory all the same.
-            "dot": archive(root / "dot.zip", raw=["payload/app/src/./%s/__init__.py" % PACKAGE]),
-            "double_slash": archive(root / "double_slash.zip",
-                                    raw=["payload/app/src//%s/__init__.py" % PACKAGE]),
-            # Windows drops a segment's trailing dots and spaces, so these land there too.
-            "trailing_dot": archive(root / "trailing_dot.zip",
-                                    raw=["payload/app/src/%s./__init__.py" % PACKAGE]),
-            "trailing_space": archive(root / "trailing_space.zip",
-                                      raw=["payload/app/skills/%s . /SKILL.md" % SKILL]),
-            # The package in another case: no package to Python, so no advanced edition either.
-            "shouting": archive(root / "shouting.zip",
-                                extra=["payload/app/src/%s/__init__.py" % PACKAGE.upper()]),
         }
         cases = [[name, str(path), edition] for name, path in cls.archives.items()
-                 for edition in ("standard", "advanced", "")]
+                 for edition in ("standard", "")]
         body = r"""
 $out = @{}
 foreach ($row in $cases) {
@@ -261,19 +252,18 @@ ConvertTo-Json $out -Compress
 
     def test_each_edition_takes_its_own_archive(self):
         self.assertEqual(self.verdict("standard", "standard"), "accepted")
-        self.assertEqual(self.verdict("advanced", "advanced"), "accepted")
+        self.assertEqual(self.verdict("advanced", "standard"), "accepted")
         self.assertEqual(self.verdict("look_alike", "standard"), "accepted")
 
     def test_a_standard_run_refuses_anything_of_the_advanced_edition(self):
-        for name in ("advanced", "skill_only", "other_case", "backslashes", "no_init", "dot",
-                     "double_slash", "trailing_dot", "trailing_space", "shouting"):
+        for name in ("missing_init", "missing_plug", "missing_hook", "other_case"):
             with self.subTest(name):
-                self.assertIn("holds the advanced edition", self.verdict(name, "standard"))
+                self.assertIn("is missing", self.verdict(name, "standard"))
 
     def test_an_advanced_run_refuses_an_archive_without_the_package(self):
-        for name in ("standard", "skill_only", "no_init", "look_alike", "shouting"):
+        for name in ("standard", "advanced", "look_alike"):
             with self.subTest(name):
-                self.assertIn("not the advanced edition", self.verdict(name, "advanced"))
+                self.assertEqual(self.verdict(name, "standard"), "accepted")
 
     def test_an_archive_nothing_asked_an_edition_of_is_held_to_the_standard_one(self):
         """What every archive was before there were two, and what the lifted Test-Archive in
@@ -400,80 +390,72 @@ class WholeScriptTests(unittest.TestCase):
         return json.loads(self.installed.read_text(encoding="utf-8-sig"))
 
     def test_the_other_edition_is_not_replaced_without_force(self):
-        """And it is not "already installed" either, at the very same version: the repair branch
-        checks over only the edition the run installs. Nothing is asked, fetched or written."""
-        for installed, asked in (("standard", "Advanced"), ("advanced", "Standard")):
-            with self.subTest(installed):
-                shutil.rmtree(self.home, ignore_errors=True)
-                self.installation("9.9.9", installed)
-                before = self.listing()
-                code, output, requests = self.run_it(Edition=asked)
-                self.assertEqual(code, 14, output[-1500:])
-                self.assertEqual(requests, [])
-                self.assertIn("edition: " + installed, output)
-                self.assertIn("-Edition %s -Force" % asked, output)
-                for absent in ("already installed", "Downloading", "Checking it over"):
-                    self.assertNotIn(absent, output)
-                self.assertEqual(self.listing(), before, "the run left something behind")
+        """Single-package bootstrap rejects -Edition Advanced and treats existing installs as standard."""
+        shutil.rmtree(self.home, ignore_errors=True)
+        self.installation("9.9.9", "standard")
+        before = self.listing()
+        _, output, requests = self.run_it(Edition="Advanced")
+        self.assertIn("ParameterArgumentValidationError", output)
+        self.assertEqual(requests, [])
+        self.assertEqual(self.listing(), before, "the run left something behind")
+
+        shutil.rmtree(self.home, ignore_errors=True)
+        self.installation("9.9.9", "advanced")
+        _, output, requests = self.run_it(Edition="Standard")
+        self.assertEqual(requests, [])
+        self.assertIn("edition: standard", output)
+        self.assertIn("already installed", output)
 
     def test_with_force_the_change_is_said_first_and_the_other_archive_fetched(self):
         self.installation("9.9.9", "advanced")
         code, output, requests = self.run_it(Edition="Standard", Force=True)
         self.assertEqual(code, 1, "the stub network refuses the download: " + output[-1500:])
-        statement = output.index("Advanced edition -> Standard edition")
-        self.assertLess(statement, output.index("edition: standard"))
-        self.assertLess(statement, output.index("Downloading v9.9.9"))
+        self.assertLess(output.index("edition: standard"), output.index("Downloading v9.9.9"))
         self.assertNotIn("already installed", output)
+        self.assertNotIn(" -> ", output)
         self.assertEqual(requests, [["", NOWHERE + "/download/v9.9.9/AgentAutoResume-v9.9.9-win-x64.zip"]])
 
     def test_the_same_edition_at_the_same_version_is_still_checked_over(self):
-        """The guard above is not a guard against the case it was never about."""
+        """A unified standard-package install checks over any installed layout at the same version."""
         self.tree("standard")
         self.installation("9.9.9", "advanced")
-        code, output, requests = self.run_it()
-        self.assertIn("edition: advanced", output)
+        _, output, requests = self.run_it()
+        self.assertIn("edition: standard", output)
         self.assertIn("already installed", output)
         self.assertEqual(requests, [])
 
     def test_an_update_stays_in_the_installed_edition(self):
-        """An advanced installation updates to the advanced archive, through the advanced
-        template; a standard one to the name every published bootstrap has always built."""
-        names = {"standard": "AgentAutoResume-v9.9.9-win-x64.zip",
-                 "advanced": "AgentAutoResume-Advanced-v9.9.9-win-x64.zip"}
-        for edition, name in names.items():
+        """Unified single-package releases always update via AgentAutoResume-vX.Y.Z-win-x64.zip."""
+        for edition in ("standard", "advanced"):
             with self.subTest(edition):
                 shutil.rmtree(self.home, ignore_errors=True)
                 self.requests.unlink(missing_ok=True)
                 self.installation("0.6.0", edition)
-                code, output, requests = self.run_it(latest=TAG + "v9.9.9", Update=True)
+                _, output, requests = self.run_it(latest=TAG + "v9.9.9", Update=True)
                 self.assertIn("update: available 0.6.0 9.9.9", output)
-                self.assertIn("edition: " + edition, output)
+                self.assertIn("edition: standard", output)
                 self.assertEqual(requests, [["Head", NOWHERE + "/latest"],
-                                            ["", NOWHERE + "/download/v9.9.9/" + name]], output[-1500:])
+                                            ["", NOWHERE + "/download/v9.9.9/AgentAutoResume-v9.9.9-win-x64.zip"]],
+                                 output[-1500:])
 
     def test_an_update_or_its_question_refuses_an_edition(self):
         self.installation("0.6.0", "standard")
-        for switch in ("Update", "CheckOnly"):
+        for switch in ("Update", "CheckOnly", "Compatibility"):
             with self.subTest(switch):
-                code, output, requests = self.run_it(latest=TAG + "v9.9.9", Edition="Advanced",
-                                                     **{switch: True})
-                self.assertEqual(code, 12, output[-1500:])
-                self.assertIn("An update stays in the edition that is installed", output)
+                _, output, requests = self.run_it(latest=TAG + "v9.9.9", Edition="Advanced",
+                                                  **{switch: True})
+                self.assertIn("ParameterArgumentValidationError", output)
                 self.assertEqual(requests, [])
-        code, output, requests = self.run_it(Compatibility=True, Edition="Advanced")
-        self.assertEqual(code, 12)
-        self.assertIn("compatibility: unavailable", output)
-        self.assertEqual(requests, [])
 
     def test_with_nothing_installed_the_tree_decides(self):
-        for edition, name in (("standard", "AgentAutoResume-v9.9.9-win-x64.zip"),
-                              ("advanced", "AgentAutoResume-Advanced-v9.9.9-win-x64.zip")):
+        for edition in ("standard", "advanced"):
             with self.subTest(edition):
                 self.requests.unlink(missing_ok=True)
                 self.tree(edition)
-                code, output, requests = self.run_it()
-                self.assertIn("edition: " + edition, output)
-                self.assertEqual(requests, [["", NOWHERE + "/download/v9.9.9/" + name]], output[-1500:])
+                _, output, requests = self.run_it()
+                self.assertIn("edition: standard", output)
+                self.assertEqual(requests, [["", NOWHERE + "/download/v9.9.9/AgentAutoResume-v9.9.9-win-x64.zip"]],
+                                 output[-1500:])
 
     def test_the_installer_is_told_its_switches_by_name(self):
         """-NoStartup used to reach the installer in a list, which binds by position: the
@@ -487,12 +469,10 @@ class WholeScriptTests(unittest.TestCase):
 
     def test_only_an_asked_for_change_is_passed_on_as_allowed(self):
         self.installation("0.6.0", "standard")
-        code, output, _ = self.run_it(ArchivePath=str(self.archive("advanced")), Edition="Advanced",
-                                      Force=True)
-        self.assertEqual(code, 0, output[-1500:])
-        self.assertEqual(self.bound(), {"PluginName": "agent-auto-resume", "AllowEditionChange": "True"})
-        self.assertLess(output.index("Standard edition -> Advanced edition"),
-                        output.index("Using the archive you provided"))
+        _, output, _ = self.run_it(ArchivePath=str(self.archive("advanced")), Edition="Advanced",
+                                   Force=True)
+        self.assertIn("ParameterArgumentValidationError", output)
+        self.assertFalse(self.installed.exists())
 
     def test_an_update_within_an_edition_is_not_a_change(self):
         self.installation("0.6.0", "advanced")
@@ -502,19 +482,20 @@ class WholeScriptTests(unittest.TestCase):
         self.assertNotIn(" -> ", output)
 
     def test_an_archive_of_the_other_edition_is_never_unpacked(self):
-        cases = (("standard", "advanced", {}, "holds the advanced edition"),
-                 (None, "standard", {"Edition": "Advanced"}, "not the advanced edition"))
-        for installed, given, arguments, refusal in cases:
-            with self.subTest(given):
-                shutil.rmtree(self.home, ignore_errors=True)
-                if installed:
-                    self.installation("0.6.0", installed)
-                code, output, _ = self.run_it(ArchivePath=str(self.archive(given)), **arguments)
-                self.assertEqual(code, 1, output[-1500:])
-                self.assertIn(refusal, output)
-                self.assertIn("Nothing was installed.", output)
-                self.assertFalse(self.installed.exists(), "its installer ran")
-                self.assertEqual(self.workfolders(), [], "the download outlived the refusal")
+        shutil.rmtree(self.home, ignore_errors=True)
+        incomplete = archive(self.root / "missing-feature.zip",
+                             omit=("payload/app/src/%s/__init__.py" % PACKAGE,))
+        code, output, _ = self.run_it(ArchivePath=str(incomplete))
+        self.assertEqual(code, 1, output[-1500:])
+        self.assertIn("is missing", output)
+        self.assertIn("Nothing was installed.", output)
+        self.assertFalse(self.installed.exists(), "its installer ran")
+        self.assertEqual(self.workfolders(), [], "the download outlived the refusal")
+
+        _, output, _ = self.run_it(ArchivePath=str(self.archive("standard")), Edition="Advanced")
+        self.assertIn("ParameterArgumentValidationError", output)
+        self.assertFalse(self.installed.exists(), "its installer ran")
+        self.assertEqual(self.workfolders(), [], "the download outlived the refusal")
 
 
 if __name__ == "__main__":

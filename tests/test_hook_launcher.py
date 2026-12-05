@@ -119,7 +119,7 @@ class CompiledTests(unittest.TestCase):
             (home / "runtime").mkdir()
             (home / "app" / "src").mkdir(parents=True)
             (home / "app/.codex-plugin").mkdir()
-            (home / "app/.codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}')
+            (home / "app/.codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}', encoding="utf-8")
             shutil.copyfile(self.interpreter, home / "runtime" / "python.exe")
             (home / "runtime" / "mode.txt").write_text(mode, encoding="utf-8")
         return home
@@ -135,7 +135,7 @@ class CompiledTests(unittest.TestCase):
 
     def test_foreign_home_never_starts_its_interpreter(self):
         home = self.home("block")
-        (home / "app/.codex-plugin/plugin.json").write_text('{"name":"codex-auto-resume"}')
+        (home / "app/.codex-plugin/plugin.json").write_text('{"name":"codex-auto-resume"}', encoding="utf-8")
         done, _ = self.run_launcher(home)
         self.assertEqual((done.returncode, done.stdout, done.stderr), (0, b"", b""))
         self.assertFalse((home / "runtime/seen.txt").exists())
@@ -147,7 +147,7 @@ class CompiledTests(unittest.TestCase):
             if content is None:
                 manifest.unlink()
             else:
-                manifest.write_text(content)
+                manifest.write_text(content, encoding="utf-8")
             done, _ = self.run_launcher(home, executable=self.mcp)
             self.assertEqual((done.returncode, done.stdout), (1, b""))
             self.assertFalse((home / "runtime/seen.txt").exists())

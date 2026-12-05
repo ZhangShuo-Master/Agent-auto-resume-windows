@@ -79,7 +79,7 @@ def write_rpc(conn: http.client.HTTPConnection, csrf_token: str, rpc_path: str,
     if not isinstance(payload, dict):
         raise LoopbackError("invalid_payload", before_send=True)
 
-    body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
     headers = {
         "Content-Type": "application/json",
         "Connect-Protocol-Version": "1",

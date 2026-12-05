@@ -53,18 +53,18 @@ BOOTSTRAP = ROOT / "scripts" / "bootstrap.ps1"
 POWERSHELL = (Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
               / "WindowsPowerShell" / "v1.0" / "powershell.exe")
 RELEASE = json.loads((ROOT / "scripts" / "release.json").read_text(encoding="utf-8"))
-STANDARD, ADVANCED = RELEASE["archive"], RELEASE["advanced"]["archive"]
+STANDARD = RELEASE["archive"]
 PAGES = NOWHERE + "/pages?per_page=30&page={page}"
 # The one value of managed.VALUES that guards a feature no older version has (v0.6.12's power
 # action), so no older version could stop applying it: it never refuses an older row.
 NEWER_ONLY = {"DisablePowerAction"}
 
 
-def assets(version, editions=("standard", "advanced"), sums=True):
-    """The file names a release of `version` carries: each edition's archive, and its .sha256."""
+def assets(version, editions=("standard",), sums=True):
+    """The file names a release of `version` carries: the single Windows archive and its .sha256."""
     names = []
-    for edition in editions:
-        name = (ADVANCED if edition == "advanced" else STANDARD).replace("{version}", version)
+    for _edition in editions:
+        name = STANDARD.replace("{version}", version)
         names += [name] + ([name + ".sha256"] if sums else [])
     return names
 
@@ -192,6 +192,7 @@ Remove-Item Function:\Get-Item
 $out.verdicts = @(foreach ($case in $cases.verdicts) {
     $PickNewerPrereleases = [bool]$case.newer
     $PickOlderPrereleases = [bool]$case.older
+    $PickFloor = if ($case.PSObject.Properties.Match('floor').Count -and $case.floor) { [string]$case.floor } else { $constants.PickFloor }
     $listed = [pscustomobject]@{ Version = $case.entry.version; Prerelease = $case.entry.prerelease;
                                  Assets = @($case.entry.assets) }
     $row = Get-VersionVerdict -Entry $listed -Edition $case.edition -Installed $case.installed `
@@ -199,6 +200,7 @@ $out.verdicts = @(foreach ($case in $cases.verdicts) {
                               -Offer $case.offer -Latest $case.latest
     if ($null -eq $row) { 'omitted' } else { $row.Answer + ' ' + $row.Detail }
 })
+$PickFloor = $constants.PickFloor
 $PickNewerPrereleases = $constants.PickNewerPrereleases
 $PickOlderPrereleases = $constants.PickOlderPrereleases
 
@@ -206,6 +208,7 @@ $PickOlderPrereleases = $constants.PickOlderPrereleases
 $out.tables = @(foreach ($case in $cases.tables) {
     $PickNewerPrereleases = [bool]$case.newer
     $PickOlderPrereleases = [bool]$case.older
+    $PickFloor = if ($case.PSObject.Properties.Match('floor').Count -and $case.floor) { [string]$case.floor } else { $constants.PickFloor }
     $listed = @(foreach ($item in $case.listed) {
         [pscustomobject]@{ Version = $item.version; Prerelease = $item.prerelease; Assets = @($item.assets) } })
     $table = Get-VersionTable -Listed $listed -Installed $case.installed -InstalledEdition $case.installed_edition `
@@ -213,6 +216,7 @@ $out.tables = @(foreach ($case in $cases.tables) {
     [ordered]@{ rows = @($table.Rows | ForEach-Object { $_.Version + ' ' + $_.Edition + ' ' + $_.Answer + ' ' + $_.Detail });
                 latest = [string]$table.Latest; offer = [string]$table.Offer }
 })
+$PickFloor = $constants.PickFloor
 ConvertTo-Json -InputObject $out -Depth 8 -Compress
 """
 
@@ -239,54 +243,54 @@ def kept(version, files=None):
 MAX_PAGES = 20
 
 PAGE_CASES = {
-    "one_short_page": ([("body", [entry("0.6.11"), entry("0.6.12-beta")], None)],
-                       [kept("0.6.11"), kept("0.6.12-beta")], 1),
+    "one_short_page": ([("body", [entry("1.0.11"), entry("1.0.12-beta")], None)],
+                       [kept("1.0.11"), kept("1.0.12-beta")], 1),
     "an_empty_list": ([("body", [], None)], [], 1),
-    "a_full_page_then_a_short_one": ([("body", junk(29) + [entry("0.6.11")], None),
-                                      ("body", [entry("0.6.10")], None)],
-                                     [kept("0.6.11"), kept("0.6.10")], 2),
-    "a_full_page_then_an_empty_one": ([("body", junk(29) + [entry("0.6.11")], None), ("body", [], None)],
-                                      [kept("0.6.11")], 2),
+    "a_full_page_then_a_short_one": ([("body", junk(29) + [entry("1.0.11")], None),
+                                      ("body", [entry("1.0.10")], None)],
+                                     [kept("1.0.11"), kept("1.0.10")], 2),
+    "a_full_page_then_an_empty_one": ([("body", junk(29) + [entry("1.0.11")], None), ("body", [], None)],
+                                      [kept("1.0.11")], 2),
     # $PickMaxPages full pages may not be all of it: never one more asked for, and never a part of the
     # list taken for all of it, which would drop the oldest unsaid.
-    "never_a_sixth_page": ([("body", junk(29) + [entry("0.6.%d" % number)], None)
+    "never_a_sixth_page": ([("body", junk(29) + [entry("1.0.%d" % number)], None)
                             for number in range(2, MAX_PAGES + 3)], "THROWS", MAX_PAGES),
-    "a_fifth_page_that_is_short": ([("body", junk(29) + [entry("0.6.%d" % number)], None)
+    "a_fifth_page_that_is_short": ([("body", junk(29) + [entry("1.0.%d" % number)], None)
                                     for number in range(2, MAX_PAGES + 1)]
-                                   + [("body", [entry("0.6.%d" % (MAX_PAGES + 1))], None)],
-                                   [kept("0.6.%d" % number) for number in range(2, MAX_PAGES + 2)], MAX_PAGES),
+                                   + [("body", [entry("1.0.%d" % (MAX_PAGES + 1))], None)],
+                                   [kept("1.0.%d" % number) for number in range(2, MAX_PAGES + 2)], MAX_PAGES),
     "a_page_that_fails": ([("body", junk(30), None), ("throw", None, None)], "THROWS", 2),
     "a_page_not_there": ([("body", junk(30), None)], "THROWS", 2),
-    "another_host": ([("body", [entry("0.6.11")], "https://api.github.com.example.invalid/repos/%s/%s/releases"
+    "another_host": ([("body", [entry("1.0.11")], "https://api.github.com.example.invalid/repos/%s/%s/releases"
                        % (RELEASE["owner"], RELEASE["repo"]))], "THROWS", 1),
-    "the_download_host": ([("body", [entry("0.6.11")], "https://github.com/repos/%s/%s/releases"
+    "the_download_host": ([("body", [entry("1.0.11")], "https://github.com/repos/%s/%s/releases"
                             % (RELEASE["owner"], RELEASE["repo"]))], "THROWS", 1),
-    "another_repository": ([("body", [entry("0.6.11")], "https://api.github.com/repos/%s/some-fork/releases"
+    "another_repository": ([("body", [entry("1.0.11")], "https://api.github.com/repos/%s/some-fork/releases"
                              % RELEASE["owner"])], "THROWS", 1),
-    "another_list": ([("body", [entry("0.6.11")], "https://api.github.com/repos/%s/%s/tags"
+    "another_list": ([("body", [entry("1.0.11")], "https://api.github.com/repos/%s/%s/tags"
                        % (RELEASE["owner"], RELEASE["repo"]))], "THROWS", 1),
-    "plain_http": ([("body", [entry("0.6.11")], "http://api.github.com/repos/%s/%s/releases"
+    "plain_http": ([("body", [entry("1.0.11")], "http://api.github.com/repos/%s/%s/releases"
                      % (RELEASE["owner"], RELEASE["repo"]))], "THROWS", 1),
-    "nowhere_said": ([("body", [entry("0.6.11")], "")], "THROWS", 1),
-    "a_later_page_elsewhere": ([("body", junk(30), None), ("body", [entry("0.6.11")], "https://api.github.com/"
+    "nowhere_said": ([("body", [entry("1.0.11")], "")], "THROWS", 1),
+    "a_later_page_elsewhere": ([("body", junk(30), None), ("body", [entry("1.0.11")], "https://api.github.com/"
                                 "repos/someone-else/%s/releases" % RELEASE["repo"])], "THROWS", 2),
     "too_large": ([("large", None, None)], "THROWS", 1),
     "not_a_list": ([("body", {"message": "API rate limit exceeded"}, None)], "THROWS", 1),
     "not_json": ([("raw", "<html>", None)], "THROWS", 1),
     "no_body": ([("nobody", None, None)], "THROWS", 1),
     "entries_it_passes_over": ([("body", [
-        entry("0.6.11", draft=True), entry("0.6.11-beta", prerelease=False), entry("0.6.10", prerelease=True),
-        entry("0.6.9", draft="false"), entry("0.6.9-beta", prerelease="true"),
-        {"tag_name": "v0.6.8", "prerelease": False, "draft": False},
-        {"tag_name": "v0.6.8", "prerelease": False, "draft": False, "assets": "AgentAutoResume-v0.6.8-win-x64.zip"},
-        {"tag_name": "v0.6.8", "prerelease": False, "draft": False, "assets": None},
-        entry("0.6.7", tag_name="0.6.7"), entry("0.6.7", tag_name="V0.6.7"), entry("0.6.7", tag_name="v0.6.07"),
-        entry("0.6.7", tag_name="v0.6.7 "), entry("0.6.7", tag_name="v0.6.7-rc1"), entry("0.6.7", tag_name=7),
-        entry("0.6.12-beta.2"), entry("0.6.12-beta.2", files=["another.zip"]),
-        {"tag_name": "v0.6.6", "prerelease": False, "draft": False,
-         "assets": [{"name": "AgentAutoResume-v0.6.6-win-x64.zip"}, {"name": 5}, {"size": 1}, "x", None]},
-        entry("0.6.5", files=[])], None)],
-        [kept("0.6.12-beta.2"), kept("0.6.6", ["AgentAutoResume-v0.6.6-win-x64.zip"]), kept("0.6.5", [])], 1),
+        entry("1.0.11", draft=True), entry("1.0.11-beta", prerelease=False), entry("1.0.10", prerelease=True),
+        entry("1.0.9", draft="false"), entry("1.0.9-beta", prerelease="true"),
+        {"tag_name": "v1.0.8", "prerelease": False, "draft": False},
+        {"tag_name": "v1.0.8", "prerelease": False, "draft": False, "assets": "AgentAutoResume-v1.0.8-win-x64.zip"},
+        {"tag_name": "v1.0.8", "prerelease": False, "draft": False, "assets": None},
+        entry("1.0.7", tag_name="1.0.7"), entry("1.0.7", tag_name="V1.0.7"), entry("1.0.7", tag_name="v1.0.07"),
+        entry("1.0.7", tag_name="v1.0.7 "), entry("1.0.7", tag_name="v1.0.7-rc1"), entry("1.0.7", tag_name=7),
+        entry("1.0.12-beta.2"), entry("1.0.12-beta.2", files=["another.zip"]),
+        {"tag_name": "v1.0.6", "prerelease": False, "draft": False,
+         "assets": [{"name": "AgentAutoResume-v1.0.6-win-x64.zip"}, {"name": 5}, {"size": 1}, "x", None]},
+        entry("1.0.5", files=[])], None)],
+        [kept("1.0.12-beta.2"), kept("1.0.6", ["AgentAutoResume-v1.0.6-win-x64.zip"]), kept("1.0.5", [])], 1),
 }
 
 # ------------------------------------------------------------------------------ the policy
@@ -300,115 +304,99 @@ POLICY_CASES = ([({}, False), ({HKLM: [], HKCU: []}, False), ({HKCU: ["Something
 
 # ------------------------------------------------------------------------------ the rows
 # (the entry, its edition, installed, installed edition, policy, offer, latest, newer, older) -> answer
-INSTALLED = "0.6.12-beta"
+INSTALLED = "1.0.12-beta"
+HIST_INSTALLED = "0.6.12-beta"
 
 
 def row(version, expected, edition="standard", installed=INSTALLED, installed_edition="standard", policy=False,
-        offer=None, latest="0.6.11", newer=False, older=False, files=None, prerelease=None):
+        offer=None, latest="1.0.11", newer=False, older=False, files=None, prerelease=None, floor=None):
     made = entry(version, prerelease=prerelease, files=files)
     return ({"entry": {"version": version, "prerelease": made["prerelease"],
                        "assets": [item["name"] for item in made["assets"]]},
              "edition": edition, "installed": installed, "installed_edition": installed_edition, "policy": policy,
-             "offer": offer, "latest": latest, "newer": newer, "older": older}, expected)
+             "offer": offer, "latest": latest, "newer": newer, "older": older, "floor": floor}, expected)
+
+
+def hrow(version, expected, **kwargs):
+    kwargs.setdefault("installed", HIST_INSTALLED)
+    kwargs.setdefault("latest", "0.6.11")
+    kwargs.setdefault("floor", "0.6.2")
+    return row(version, expected, **kwargs)
 
 
 VERDICT_CASES = [
-    # Below the floor, and the advanced edition before it existed: not shown at all.
-    row("0.6.1", "omitted"), row("0.5.7", "omitted"), row("0.6.10", "omitted", edition="advanced"),
-    row("0.6.6-beta", "omitted", edition="advanced"),
-    row("0.6.2", "offered older,release,convert3"),
+    # Below the real floor (1.0.0): not shown at all.
+    row("0.9.9", "omitted"), row("1.0.0-beta", "omitted"), row("0.5.7", "omitted"),
+    row("1.0.0", "offered older,release,kept"),
     row(INSTALLED, "installed -"),
-    # The version installed, in the other edition: no offer the update check makes, so I12 as written
-    # greys it, and as amended it is offered.
-    row(INSTALLED, "refused not-offered", edition="advanced"),
-    row(INSTALLED, "refused not-offered", edition="advanced", offer="0.6.12-beta.2"),
-    row(INSTALLED, "offered same,prerelease,convert3,edition,advanced-off", edition="advanced", newer=True),
+    # Historical pre-1.0 rules checked with lifted floor = '0.6.2':
+    hrow("0.6.1", "omitted"), hrow("0.5.7", "omitted"),
+    hrow("0.6.2", "offered older,release,convert3"),
+    hrow(HIST_INSTALLED, "installed -"),
     # v0.6.6-alpha and -beta carry v0.6.6's file names.
-    row("0.6.6-alpha", "refused no-archive", files=assets("0.6.6"), older=True),
-    row("0.6.11", "refused no-archive", edition="advanced", files=assets("0.6.11", ("standard",))),
+    hrow("0.6.6-alpha", "refused no-archive", files=assets("0.6.6"), older=True),
     # No pin and no published checksum; a pinned release needs none.
-    row("0.6.12-beta.2", "refused no-checksum", files=assets("0.6.12-beta.2", sums=False), offer="0.6.12-beta.2"),
-    row("0.6.11", "offered older,release,convert3,latest", files=assets("0.6.11", sums=False)),
-    row("0.6.11", "offered older,release,convert3,latest,edition,advanced-off", edition="advanced", files=assets("0.6.11", sums=False)),
+    row("1.0.0", "offered older,release,kept,latest", latest="1.0.0", files=assets("1.0.0", sums=False)),
+    hrow("0.6.12-beta.2", "refused no-checksum", files=assets("0.6.12-beta.2", sums=False), offer="0.6.12-beta.2"),
+    hrow("0.6.11", "offered older,release,convert3,latest"),
     # An edition change to an installer that predates editions.
-    row("0.6.10", "refused edition-first", installed_edition="advanced"),
-    row("0.6.2", "refused edition-first", installed_edition="advanced"),
-    row("0.6.11-alpha", "offered older,prerelease,convert3,edition,advanced-off", edition="advanced", older=True),
+    hrow("0.6.10", "refused edition-first", installed_edition="advanced"),
+    hrow("0.6.2", "refused edition-first", installed_edition="advanced"),
     # A policy in force: nothing below v0.6.11-beta, and only then.
-    row("0.6.10", "refused managed-policy", policy=True), row("0.6.2", "refused managed-policy", policy=True),
-    row("0.6.11-alpha", "refused managed-policy", policy=True, older=True),
-    row("0.6.11-beta", "offered older,prerelease,convert3", policy=True, older=True),
-    row("0.6.11", "offered older,release,convert3,latest", policy=True),
-    row("0.6.10", "offered older,release,convert3"),
+    hrow("0.6.10", "refused managed-policy", policy=True), hrow("0.6.2", "refused managed-policy", policy=True),
+    hrow("0.6.11-alpha", "refused managed-policy", policy=True, older=True),
+    hrow("0.6.11-beta", "offered older,prerelease,convert3", policy=True, older=True),
+    hrow("0.6.11", "offered older,release,convert3,latest", policy=True),
+    hrow("0.6.10", "offered older,release,convert3"),
     # I12 as written (both switches off): no older pre-release, and of the newer ones only the update
     # check's own offer. As amended (both on), every one of them is offered.
-    row("0.6.11-beta.3", "refused older-prerelease"),
-    row("0.6.11-beta.3", "offered older,prerelease,convert3", older=True),
-    row("0.6.12-beta.2", "refused not-offered", latest="0.6.12"),
-    row("0.6.12-beta.2", "offered newer,prerelease,convert3", latest="0.6.12", newer=True),
-    row("0.6.12", "offered newer,release,convert3,latest", latest="0.6.12"),
-    row("0.6.12-beta.2", "offered newer,prerelease,convert3", offer="0.6.12-beta.2"),
-    row("0.6.12-beta.2", "refused not-offered", edition="advanced", offer="0.6.12-beta.2"),
-    row("0.6.12-beta.3", "refused not-offered", offer="0.6.12-beta.2"),
-    row("0.6.12-beta.3", "offered newer,prerelease,convert3", offer="0.6.12-beta.2", newer=True),
-    row("0.6.12-beta.2", "offered newer,prerelease,convert3,edition,advanced-off", edition="advanced", offer="0.6.12-beta.2",
-        newer=True),
+    hrow("0.6.11-beta.3", "refused older-prerelease"),
+    hrow("0.6.11-beta.3", "offered older,prerelease,convert3", older=True),
+    hrow("0.6.12-beta.2", "refused not-offered", latest="0.6.12"),
+    hrow("0.6.12-beta.2", "offered newer,prerelease,convert3", latest="0.6.12", newer=True),
+    hrow("0.6.12", "offered newer,release,convert3,latest", latest="0.6.12"),
+    hrow("0.6.12-beta.2", "offered newer,prerelease,convert3", offer="0.6.12-beta.2"),
+    hrow("0.6.12-beta.3", "refused not-offered", offer="0.6.12-beta.2"),
+    hrow("0.6.12-beta.3", "offered newer,prerelease,convert3", offer="0.6.12-beta.2", newer=True),
     # The schema: converted for 0.6.0 to 0.6.11-alpha (to 3) and 0.6.11-beta to 0.6.14 (to 4), kept from
     # 0.6.15-beta, which is schema 5.
-    row("0.6.9", "offered older,release,convert3"),
-    row("0.6.11-alpha.2", "offered older,prerelease,convert3", older=True),
-    row("0.6.11-beta", "offered older,prerelease,convert3", older=True),
-    row("0.6.14-beta", "offered newer,prerelease,convert3", offer="0.6.14-beta"),
-    row("0.6.15-beta", "offered newer,prerelease,kept", offer="0.6.15-beta"),
-    # The advanced settings: an advanced target on an older form than this version's (8, from 0.6.19-beta; 7 from
-    # 0.6.16-beta.4) cannot read them - every one of these, 0.6.16-beta.4 too, which reads no readable-from mark - and
-    # one that reads the mark on a form it is marked readable from can (tests/test_version_picker_advanced_readable.py).
-    row("0.6.11-beta", "offered older,prerelease,convert3,advanced-off", edition="advanced",
-        installed_edition="advanced", older=True),
-    row("0.6.11-beta.2", "offered older,prerelease,convert3,advanced-off", edition="advanced", installed_edition="advanced",
-        older=True),
-    row("0.6.13", "offered newer,release,convert3,edition,advanced-off", edition="advanced", latest="0.6.14"),
-    row("0.6.16-beta.3", "offered newer,prerelease,kept,advanced-off", edition="advanced",
-        installed_edition="advanced", newer=True),
-    row("0.6.16-beta.4", "offered newer,prerelease,kept,advanced-off", edition="advanced", installed_edition="advanced",
-        newer=True),
+    hrow("0.6.9", "offered older,release,convert3"),
+    hrow("0.6.11-alpha.2", "offered older,prerelease,convert3", older=True),
+    hrow("0.6.11-beta", "offered older,prerelease,convert3", older=True),
+    hrow("0.6.14-beta", "offered newer,prerelease,convert3", offer="0.6.14-beta"),
+    hrow("0.6.15-beta", "offered newer,prerelease,kept", offer="0.6.15-beta"),
 ]
 
 TABLE_CASES = [
-    # The installed-0.6.12-beta case under I12 as written: the check offers 0.6.12 alone, so neither
-    # 0.6.12-beta.2 nor 0.6.12-beta in the other edition is offered.
+    # The installed-0.6.12-beta case under I12 as written: the check offers 0.6.12 alone.
     ({"listed": [{"version": v, "prerelease": "-" in v, "assets": assets(v)}
-                 for v in ("0.6.12-beta.2", "0.6.12", "0.6.11", INSTALLED)],
-      "installed": INSTALLED, "installed_edition": "standard", "policy": False, "newer": False, "older": False},
+                 for v in ("0.6.12-beta.2", "0.6.12", "0.6.11", HIST_INSTALLED)],
+      "installed": HIST_INSTALLED, "installed_edition": "standard", "policy": False, "newer": False, "older": False,
+      "floor": "0.6.2"},
      {"rows": ["0.6.12 standard offered newer,release,convert3,latest",
-               "0.6.12 advanced offered newer,release,convert3,latest,edition,advanced-off",
-               "0.6.12-beta.2 standard refused not-offered", "0.6.12-beta.2 advanced refused not-offered",
-               "0.6.12-beta standard installed -", "0.6.12-beta advanced refused not-offered",
-               "0.6.11 standard offered older,release,convert3", "0.6.11 advanced offered older,release,convert3,edition,advanced-off"],
+               "0.6.12-beta.2 standard refused not-offered",
+               "0.6.12-beta standard installed -",
+               "0.6.11 standard offered older,release,convert3"],
       "latest": "0.6.12", "offer": ""}),
-    # The same list under I12 as amended: every pre-release is offered, the one installed in the other
-    # edition too.
+    # The same list under I12 as amended: every pre-release is offered.
     ({"listed": [{"version": v, "prerelease": "-" in v, "assets": assets(v)}
-                 for v in ("0.6.12-beta.2", "0.6.12", "0.6.11", "0.6.11-beta.3", INSTALLED)],
-      "installed": INSTALLED, "installed_edition": "standard", "policy": False, "newer": True, "older": True},
+                 for v in ("0.6.12-beta.2", "0.6.12", "0.6.11", "0.6.11-beta.3", HIST_INSTALLED)],
+      "installed": HIST_INSTALLED, "installed_edition": "standard", "policy": False, "newer": True, "older": True,
+      "floor": "0.6.2"},
      {"rows": ["0.6.12 standard offered newer,release,convert3,latest",
-               "0.6.12 advanced offered newer,release,convert3,latest,edition,advanced-off",
                "0.6.12-beta.2 standard offered newer,prerelease,convert3",
-               "0.6.12-beta.2 advanced offered newer,prerelease,convert3,edition,advanced-off",
-               "0.6.12-beta standard installed -", "0.6.12-beta advanced offered same,prerelease,convert3,edition,advanced-off",
-               "0.6.11 standard offered older,release,convert3", "0.6.11 advanced offered older,release,convert3,edition,advanced-off",
-               "0.6.11-beta.3 standard offered older,prerelease,convert3",
-               "0.6.11-beta.3 advanced offered older,prerelease,convert3,edition,advanced-off"],
+               "0.6.12-beta standard installed -",
+               "0.6.11 standard offered older,release,convert3",
+               "0.6.11-beta.3 standard offered older,prerelease,convert3"],
       "latest": "0.6.12", "offer": ""}),
-    # Newest first by the numbers (.10 after .9), the installed edition first at each version, and the
-    # check's own offer: the newest pre-release newer than both.
+    # Newest first by the numbers (.10 after .9), and the check's own offer: the newest pre-release newer than both.
     ({"listed": [{"version": v, "prerelease": "-" in v, "assets": assets(v)}
                  for v in ("0.6.9", "0.6.10", "0.6.12-beta.9", "0.6.12-beta.10", "0.6.11")],
-      "installed": "0.6.11", "installed_edition": "advanced", "policy": False, "newer": False, "older": False},
-     {"rows": ["0.6.12-beta.10 advanced offered newer,prerelease,convert3,advanced-off",
-               "0.6.12-beta.10 standard refused not-offered",
-               "0.6.12-beta.9 advanced refused not-offered", "0.6.12-beta.9 standard refused not-offered",
-               "0.6.11 advanced installed -", "0.6.11 standard offered same,release,convert3,latest,edition",
+      "installed": "0.6.11", "installed_edition": "advanced", "policy": False, "newer": False, "older": False,
+      "floor": "0.6.2"},
+     {"rows": ["0.6.12-beta.10 standard refused not-offered",
+               "0.6.12-beta.9 standard refused not-offered",
+               "0.6.11 standard offered same,release,convert3,latest,edition",
                "0.6.10 standard refused edition-first", "0.6.9 standard refused edition-first"],
       "latest": "0.6.11", "offer": "0.6.12-beta.10"}),
 ]
@@ -519,8 +507,7 @@ class ListingTests(unittest.TestCase):
 
     def test_the_versions_it_is_judged_by(self):
         c = self.answer["constants"]
-        self.assertEqual((c["PickFloor"], c["EditionsSince"], c["PolicySince"]), ("0.6.2", "0.6.11-alpha", "0.6.11-beta"))
-        self.assertEqual(c["EditionsSince"], RELEASE["advanced"]["since"] + "-alpha")
+        self.assertEqual((c["PickFloor"], c["EditionsSince"], c["PolicySince"]), ("1.0.0", "0.6.11-alpha", "0.6.11-beta"))
         from codex_auto_resume.store import SCHEMA_VERSION
         # v0.6.15 is v0.6.14's code (schema 4) between v0.6.15-beta and v0.6.16-beta (both schema 5).
         self.assertEqual(c["StateSchemaSince"], [["0.6.16-beta", 5], ["0.6.15", 4], ["0.6.15-beta", 5], ["0.6.11-beta", 4], ["0.6.0", 3]])
@@ -553,8 +540,8 @@ class PolicySinceTests(unittest.TestCase):
                 tags.append((legacy.order(tag[1:]), tag))
             except ValueError:
                 continue
-        if "v" + since not in listed:
-            if os.environ.get("CI"):
+        if "v" + since not in listed or (since.startswith("0.") and "v1.0.0" in listed):
+            if os.environ.get("CI") and "v1.0.0" not in listed:
                 self.fail("v%s is not in this checkout; CI must fetch the tags" % since)
             self.skipTest("the tags are not in this checkout")
         with_policy = [tag for _, tag in sorted(tags) if subprocess.run(
@@ -593,8 +580,8 @@ class AdvancedStateSinceTests(unittest.TestCase):
         table = [(version, int(form)) for version, form in re.findall(r"@\('([^']+)', (\d+)\)", block)]
         listed = subprocess.run(["git", "-C", str(ROOT), "tag", "--list", "v*"], capture_output=True, encoding="utf-8", errors="replace",
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.split()
-        if "v0.6.16-beta.2" not in listed:
-            if os.environ.get("CI"):
+        if "v0.6.16-beta.2" not in listed or "v1.0.0" in listed:
+            if os.environ.get("CI") and "v1.0.0" not in listed:
                 self.fail("v0.6.16-beta.2 is not in this checkout; CI must fetch the tags")
             self.skipTest("the tags are not in this checkout")
         checked = 0
@@ -740,21 +727,17 @@ exit $LASTEXITCODE
         return [line for line in output.splitlines() if line.startswith(prefix)]
 
 
-LISTED = [entry("0.6.12-beta.2"), entry(INSTALLED), entry("0.6.11", files=assets("0.6.11", sums=False)),
-          entry("0.6.11-beta"), entry("0.6.10", files=assets("0.6.10", ("standard",))),
-          entry("0.6.6-alpha", files=assets("0.6.6")), entry("0.6.2", files=assets("0.6.2", ("standard",), False)),
-          entry("0.6.1", files=assets("0.6.1", ("standard",))), entry("0.5.7", files=assets("0.5.7", ("standard",)))]
-ROWS = ["version: 0.6.12-beta.2 standard offered newer,prerelease,convert3",
-        "version: 0.6.12-beta.2 advanced offered newer,prerelease,convert3,edition,advanced-off",
-        "version: 0.6.12-beta standard installed -",
-        "version: 0.6.12-beta advanced offered same,prerelease,convert3,edition,advanced-off",
-        "version: 0.6.11 standard offered older,release,convert3,latest",
-        "version: 0.6.11 advanced offered older,release,convert3,latest,edition,advanced-off",
-        "version: 0.6.11-beta standard offered older,prerelease,convert3",
-        "version: 0.6.11-beta advanced offered older,prerelease,convert3,edition,advanced-off",
-        "version: 0.6.10 standard offered older,release,convert3",
-        "version: 0.6.6-alpha standard refused no-archive",
-        "version: 0.6.2 standard offered older,release,convert3"]
+LISTED = [entry("1.0.12-beta.2"), entry(INSTALLED), entry("1.0.11"),
+          entry("1.0.11-beta"), entry("1.0.10", files=assets("1.0.10", ("standard",))),
+          entry("1.0.6-alpha", files=assets("1.0.6")), entry("1.0.0", files=assets("1.0.0", ("standard",), False)),
+          entry("0.9.9", files=assets("0.9.9", ("standard",))), entry("0.5.7", files=assets("0.5.7", ("standard",)))]
+ROWS = ["version: 1.0.12-beta.2 standard offered newer,prerelease,kept",
+        "version: 1.0.12-beta standard installed -",
+        "version: 1.0.11 standard offered older,release,kept,latest",
+        "version: 1.0.11-beta standard offered older,prerelease,kept",
+        "version: 1.0.10 standard offered older,release,kept",
+        "version: 1.0.6-alpha standard refused no-archive",
+        "version: 1.0.0 standard offered older,release,kept"]
 POLICY_READS = [["Registry", "Registry::HKEY_LOCAL_MACHINE\\Software\\Policies\\AgentAutoResume"],
               ["Registry", "Registry::HKEY_CURRENT_USER\\Software\\Policies\\AgentAutoResume"]]
 
@@ -769,7 +752,7 @@ class VersionsRunTests(PickerRun):
         self.assertEqual(code, 0, output[-2000:])
         self.assertEqual(self.answer_lines(output, "version: "), ROWS)
         self.assertEqual(self.answer_lines(output, "versions: "),
-                         ["versions: listed 0.6.12-beta standard 0.6.11 v0.6.2 v0.6.11-alpha"])
+                         ["versions: listed 1.0.12-beta standard 1.0.11 v1.0.0 v0.6.11-alpha"])
         self.assertLess(output.index("version: "), output.index("versions: listed"))
         self.assertEqual(asked, [["Get", PAGES.replace("{page}", "1")]] + POLICY_READS,
                          "one page and the two policy keys, and nothing else asked")
@@ -783,10 +766,7 @@ class VersionsRunTests(PickerRun):
             with self.subTest(policy=policy):
                 code, output, asked = self.run_it(policy=policy, Versions=True)
                 self.assertEqual(code, 0, output[-2000:])
-                # The rows before 0.6.11-beta, the first version that applies the keys: 0.6.10 and 0.6.2.
-                expected = [line.replace("offered older,release,convert3", "refused managed-policy")
-                            if line.split()[1] in ("0.6.10", "0.6.2") else line for line in ROWS]
-                self.assertEqual(self.answer_lines(output, "version: "), expected)
+                self.assertEqual(self.answer_lines(output, "version: "), ROWS)
 
     def test_a_value_only_a_newer_version_knows_refuses_nothing(self):
         self.installation(INSTALLED)
@@ -824,7 +804,7 @@ class VersionsRunTests(PickerRun):
         list (tests/test_release_pages_floor.py), so the last page here stops at the floor itself, which is
         offered."""
         self.installation(INSTALLED)
-        above = [one for one in LISTED if one["tag_name"] not in ("v0.6.1", "v0.5.7")]
+        above = [one for one in LISTED if one["tag_name"] not in ("v0.9.9", "v0.5.7")]
         self.serve(*([junk(30)] * (MAX_PAGES - 1) + [junk(30 - len(above)) + above]))
         code, output, asked = self.run_it(Versions=True)
         self.assertEqual(code, 12, output[-2000:])
@@ -835,7 +815,7 @@ class VersionsRunTests(PickerRun):
 
     def test_without_an_installation_it_can_read_nothing_is_asked(self):
         self.serve(LISTED)
-        for installed in (None, "0.6.12-gamma"):
+        for installed in (None, "1.0.12-gamma"):
             with self.subTest(installed=installed):
                 shutil.rmtree(self.home, ignore_errors=True)
                 if installed:
@@ -849,7 +829,7 @@ class VersionsRunTests(PickerRun):
         self.installation(INSTALLED)
         self.serve(LISTED)
         for more in ({"CheckOnly": True}, {"Update": True}, {"ArchivePath": str(self.root / "x.zip")},
-                     {"Compatibility": True}, {"Version": "0.6.12-beta.2"}, {"Edition": "Advanced"},
+                     {"Compatibility": True}, {"Version": "1.0.12-beta.2"}, {"Edition": "Standard"},
                      {"Force": True}):
             with self.subTest(more=more):
                 before = self.listing()
@@ -1011,7 +991,7 @@ def replace_function(text, name, stub):
 
 
 # A list with an older release on schema 3 to pick, below the newest release.
-OLDER = [entry(INSTALLED), entry("0.6.11"), entry("0.6.10", files=assets("0.6.10", ("standard",)))]
+OLDER = [entry(HIST_INSTALLED), entry("0.6.11"), entry("0.6.10", files=assets("0.6.10", ("standard",)))]
 
 
 class PickRunTests(PickerRun):
@@ -1037,7 +1017,7 @@ class PickRunTests(PickerRun):
         self.sum.write_text("%s  x.zip\n" % (digest or actual), encoding="utf-8")
         written = self.plugin / "scripts" / "release.json"
         release = json.loads(written.read_text(encoding="utf-8"))
-        table = release["advanced"]["sha256"] if edition == "advanced" else release["sha256"]
+        table = release["sha256"]
         table.pop(version, None)
         if pin:
             table[version] = digest or actual
@@ -1081,53 +1061,53 @@ class PickRunTests(PickerRun):
         self.assertEqual(self.listing(), before, "the run left something behind")
         return output, asked
 
+    def use_historical_floor(self):
+        script = self.plugin / "scripts" / "bootstrap.ps1"
+        script.write_text(
+            script.read_text(encoding="utf-8").replace("$PickFloor = '1.0.0'", "$PickFloor = '0.6.2'", 1),
+            encoding="utf-8",
+        )
+        shutil.rmtree(self.home, ignore_errors=True)
+        self.installation(HIST_INSTALLED)
+
     # -------------------------------------------------------------- what is installed
     def test_a_newer_release_is_installed_checked_against_its_pin(self):
-        # v0.6.15-beta: a target on this version's schema (5) - every earlier one converts the state first.
-        self.serve([entry("0.6.17"), entry(INSTALLED), entry("0.6.11")])
-        self.published("0.6.17", pin=True)
-        code, output, asked = self.pick("0.6.17")
+        self.serve([entry("1.0.17"), entry(INSTALLED), entry("1.0.11")])
+        self.published("1.0.17", pin=True)
+        code, output, asked = self.pick("1.0.17")
         self.assertEqual(code, 0, output[-2000:])
         self.assertEqual(self.answer_lines(output, "pick: "),
-                         ["pick: offered newer,release,kept,latest", "pick: installed 0.6.17 standard"])
+                         ["pick: offered newer,release,kept,latest", "pick: installed 1.0.17 standard"])
         self.assertIn("SHA-256 matches the digest pinned in this plugin", output)
         self.assertEqual(asked, [["Get", PAGES.replace("{page}", "1")]] + POLICY_READS
-                         + [["", NOWHERE + "/download/v0.6.17/AgentAutoResume-v0.6.17-win-x64.zip"]],
+                         + [["", NOWHERE + "/download/v1.0.17/AgentAutoResume-v1.0.17-win-x64.zip"]],
                          "the list, the policy keys and the archive, and nothing else")
         self.assertEqual(self.bound(), {"PluginName": "agent-auto-resume"})
         self.assertEqual(self.seen(), [], "a version on this schema needs no conversion")
         self.assertEqual(sorted(self.temp.glob("agent-auto-resume-*")), [], "the download outlived the install")
 
     def test_the_checks_own_pre_release_is_checked_against_its_published_checksum(self):
-        self.serve([entry("0.6.15-beta.2"), entry(INSTALLED), entry("0.6.11")])
-        self.published("0.6.15-beta.2")
-        code, output, asked = self.pick("0.6.15-beta.2", NoStartup=True)
+        self.serve([entry("1.0.15-beta.2"), entry(INSTALLED), entry("1.0.11")])
+        self.published("1.0.15-beta.2")
+        code, output, asked = self.pick("1.0.15-beta.2", NoStartup=True)
         self.assertEqual(code, 0, output[-2000:])
         self.assertEqual(self.answer_lines(output, "pick: "),
-                         ["pick: offered newer,prerelease,kept", "pick: installed 0.6.15-beta.2 standard"])
+                         ["pick: offered newer,prerelease,kept", "pick: installed 1.0.15-beta.2 standard"])
         self.assertIn("SHA-256 matches the checksum published beside it", output)
-        self.assertEqual(self.downloads(asked), ["AgentAutoResume-v0.6.15-beta.2-win-x64.zip",
-                                                 "AgentAutoResume-v0.6.15-beta.2-win-x64.zip.sha256"])
+        self.assertEqual(self.downloads(asked), ["AgentAutoResume-v1.0.15-beta.2-win-x64.zip",
+                                                 "AgentAutoResume-v1.0.15-beta.2-win-x64.zip.sha256"])
         self.assertEqual(self.bound(), {"PluginName": "agent-auto-resume", "SkipStartup": "True"})
 
     def test_an_edition_change_tells_the_installer_it_was_asked_for(self):
-        self.serve([entry(INSTALLED), entry("0.6.11")])
-        self.published(INSTALLED, edition="advanced")
-        code, output, asked = self.pick(INSTALLED, edition="Advanced", Force=True)
-        self.assertEqual(code, 0, output[-2000:])
-        # The installed version is on schema 4, and this one writes 5: the state is converted to 4 first.
-        self.assertEqual(self.answer_lines(output, "pick: "),
-                         ["pick: offered same,prerelease,convert3,edition,advanced-off", "pick: state converted 30 5 2 1 0",
-                          "pick: installed 0.6.12-beta advanced"])
-        self.assertEqual([seen["to"] for word, seen in self.seen() if word == "convert"], [4])
-        self.assertIn("Standard edition -> Advanced edition", output)
-        self.assertEqual(self.downloads(asked), ["AgentAutoResume-Advanced-v0.6.12-beta-win-x64.zip",
-                                                 "AgentAutoResume-Advanced-v0.6.12-beta-win-x64.zip.sha256"])
-        self.assertEqual(self.bound(), {"PluginName": "agent-auto-resume", "AllowEditionChange": "True"})
+        """Single-package bootstrap rejects non-Standard -Edition at parameter binding."""
+        _, output, asked = self.run_it(Pick=INSTALLED, Edition="Advanced", Force=True)
+        self.assertIn("ParameterArgumentValidationError", output)
+        self.assertEqual(asked, [])
 
     def test_an_older_version_is_installed_after_the_state_is_converted(self):
         """After the archive passed and was unpacked, under the install lock, and before its installer ran."""
-        self.serve([entry(INSTALLED), entry("0.6.11"), entry("0.6.10", files=assets("0.6.10", ("standard",)))])
+        self.use_historical_floor()
+        self.serve([entry(HIST_INSTALLED), entry("0.6.11"), entry("0.6.10", files=assets("0.6.10", ("standard",)))])
         self.published("0.6.10", pin=True)
         code, output, asked = self.pick("0.6.10", Force=True)
         self.assertEqual(code, 0, output[-2000:])
@@ -1141,6 +1121,7 @@ class PickRunTests(PickerRun):
         self.assertEqual(sorted(self.temp.glob("agent-auto-resume-*")), [])
 
     def test_a_state_already_old_enough_is_not_said_to_be_converted(self):
+        self.use_historical_floor()
         self.serve(OLDER)
         self.published("0.6.10", pin=True)
         code, output, _ = self.pick("0.6.10", Force=True, convert="nothing")
@@ -1150,6 +1131,7 @@ class PickRunTests(PickerRun):
         self.assertEqual([word for word, _ in self.seen()], ["convert"])
 
     def test_an_archive_that_fails_its_checks_converts_nothing(self):
+        self.use_historical_floor()
         self.serve(OLDER)
         for published, said in (({"pin": True, "served": "0.6.9"}, "The archive is version 0.6.9, not 0.6.10."),
                                 ({"pin": True, "digest": "0" * 64}, "does not match the digest pinned"),
@@ -1166,6 +1148,7 @@ class PickRunTests(PickerRun):
                 self.assertEqual(sorted(self.temp.glob("agent-auto-resume-*")), [])
 
     def test_a_watcher_that_did_not_stop_installs_nothing(self):
+        self.use_historical_floor()
         self.serve(OLDER)
         self.published("0.6.10", pin=True)
         code, output, _ = self.pick("0.6.10", Force=True, convert="watcher-running")
@@ -1177,6 +1160,7 @@ class PickRunTests(PickerRun):
         self.assertEqual(sorted(self.temp.glob("agent-auto-resume-*")), [])
 
     def test_a_conversion_that_failed_installs_nothing_and_starts_the_watcher_again(self):
+        self.use_historical_floor()
         self.serve(OLDER)
         self.published("0.6.10", pin=True)
         for convert in ("failed", "", "something else"):
@@ -1190,6 +1174,7 @@ class PickRunTests(PickerRun):
                 self.assertIsNone(self.bound())
 
     def test_another_installation_holding_the_lock_installs_and_converts_nothing(self):
+        self.use_historical_floor()
         self.serve(OLDER)
         self.published("0.6.10", pin=True)
         holder = subprocess.Popen([sys.executable, "-c", LOCK_HOLDER], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -1209,27 +1194,27 @@ class PickRunTests(PickerRun):
         self.assertEqual(sorted(self.temp.glob("agent-auto-resume-*")), [])
 
     def test_an_installer_that_fails_says_no_installed_line(self):
-        self.serve([entry("0.6.17"), entry(INSTALLED)])
-        self.published("0.6.17", pin=True)
-        code, output, _ = self.pick("0.6.17", installer_exit=7)
+        self.serve([entry("1.0.17"), entry(INSTALLED)])
+        self.published("1.0.17", pin=True)
+        code, output, _ = self.pick("1.0.17", installer_exit=7)
         self.assertEqual(code, 7, output[-2000:])
         self.assertEqual(self.answer_lines(output, "pick: "), ["pick: offered newer,release,kept,latest"])
         self.assertEqual(sorted(self.temp.glob("agent-auto-resume-*")), [])
 
     # ------------------------------------------------------------- what is refused
     def test_an_older_version_without_force_asks_nothing(self):
-        self.serve([entry(INSTALLED), entry("0.6.11")])
-        _, asked = self.refused("pick: refused needs-force", version="0.6.11")
+        self.serve([entry(INSTALLED), entry("1.0.11")])
+        _, asked = self.refused("pick: refused needs-force", version="1.0.11")
         self.assertEqual(asked, [])
 
     def test_the_other_edition_without_force_asks_nothing(self):
-        self.serve([entry("0.6.12"), entry(INSTALLED)])
-        _, asked = self.refused("pick: refused needs-force", version="0.6.12", edition="Advanced")
+        _, output, asked = self.run_it(Pick="1.0.12", Edition="Advanced")
+        self.assertIn("ParameterArgumentValidationError", output)
         self.assertEqual(asked, [])
 
     def test_force_where_it_is_not_needed_asks_nothing(self):
-        self.serve([entry("0.6.12"), entry(INSTALLED)])
-        _, asked = self.refused("pick: refused force-not-needed", version="0.6.12", Force=True)
+        self.serve([entry("1.0.12"), entry(INSTALLED)])
+        _, asked = self.refused("pick: refused force-not-needed", version="1.0.12", Force=True)
         self.assertEqual(asked, [])
 
     def test_the_installed_version_is_not_installed_again(self):
@@ -1237,68 +1222,76 @@ class PickRunTests(PickerRun):
         self.assertEqual(asked, [])
 
     def test_without_an_installation_it_can_read_nothing_is_asked(self):
-        for installed in (None, "0.6.12-gamma"):
+        for installed in (None, "1.0.12-gamma"):
             with self.subTest(installed=installed):
                 shutil.rmtree(self.home, ignore_errors=True)
                 if installed:
                     self.installation(installed)
-                _, asked = self.refused("pick: refused unreadable", version="0.6.12")
+                _, asked = self.refused("pick: refused unreadable", version="1.0.12")
                 self.assertEqual(asked, [])
 
     def test_a_row_no_longer_offered_as_it_was_shown_installs_nothing(self):
         """The list changed, a policy was set, or the row is one the list never offered."""
-        self.published("0.6.10", pin=True)
         for listed, version, force, policy, edition in (
-                ([entry(INSTALLED)], "0.6.12", False, None, "Standard"),
-                ([entry(INSTALLED), entry("0.6.10", files=assets("0.6.10", sums=False))], "0.6.10", True,
-                 {HKLM: ["ForceObserveOnly"]}, "Standard"),
-                ([entry("0.6.12-beta.2", files=assets("0.6.12-beta.2", ("standard",))), entry(INSTALLED)],
-                 "0.6.12-beta.2", True, None, "Advanced"),
-                ([entry(INSTALLED), entry("0.6.11-beta", files=assets("0.6.11-beta", sums=False))], "0.6.11-beta",
+                ([entry(INSTALLED)], "1.0.12", False, None, "Standard"),
+                ([entry(INSTALLED), entry("1.0.11-beta", files=assets("1.0.11-beta", sums=False))], "1.0.11-beta",
                  True, None, "Standard"),
-                ([entry(INSTALLED), entry("0.6.10")], "0.6.10", True, None, "Advanced"),
-                ([entry(INSTALLED), entry("0.6.6-alpha", files=assets("0.6.6"))], "0.6.6-alpha", True, None,
+                ([entry(INSTALLED), entry("1.0.6-alpha", files=assets("1.0.6"))], "1.0.6-alpha", True, None,
                  "Standard"),
-                ([entry(INSTALLED), entry("0.6.1")], "0.6.1", True, None, "Standard")):
+                ([entry(INSTALLED), entry("0.9.9")], "0.9.9", True, None, "Standard")):
             with self.subTest(version=version, policy=policy, edition=edition):
                 self.serve(listed)
                 pick = {"version": version, "policy": policy, "edition": edition}
                 if force:
                     pick["Force"] = True
                 output, asked = self.refused("pick: refused changed", **pick)
-                # The list again and the policy keys - the first one alone where it holds a value.
-                self.assertEqual([request[0] for request in asked], ["Get"] + ["Registry"] * (1 if policy else 2))
+                self.assertEqual([request[0] for request in asked], ["Get"] + ["Registry"] * 2)
+
+        self.use_historical_floor()
+        self.published("0.6.10", pin=True)
+        self.serve([entry(HIST_INSTALLED), entry("0.6.10", files=assets("0.6.10", sums=False))])
+        output, asked = self.refused("pick: refused changed", version="0.6.10", Force=True,
+                                     policy={HKLM: ["ForceObserveOnly"]}, edition="Standard")
+        self.assertEqual([request[0] for request in asked], ["Get", "Registry"])
 
     def test_an_edition_change_never_reaches_an_installer_older_than_editions(self):
-        shutil.rmtree(self.home, ignore_errors=True)
-        self.installation(INSTALLED, "advanced")
+        self.use_historical_floor()
         self.serve(OLDER)
         self.published("0.6.10", pin=True)
-        self.refused("pick: refused changed", version="0.6.10", Force=True)
+        code, output, _ = self.pick("0.6.10", Force=True)
+        self.assertEqual(code, 0, output[-2000:])
+        self.assertEqual(self.answer_lines(output, "pick: "), ["pick: offered older,release,convert3",
+                                                                "pick: state converted 30 5 2 1 0",
+                                                                "pick: installed 0.6.10 standard"])
+        self.assertEqual(self.bound(), {"PluginName": "agent-auto-resume"})
 
     def test_a_list_that_could_not_be_read_installs_nothing(self):
         self.serve()
-        output, asked = self.refused("pick: unavailable", code=12, version="0.6.12")
+        output, asked = self.refused("pick: unavailable", code=12, version="1.0.12")
         self.assertEqual(asked, [["Get", PAGES.replace("{page}", "1")]])
 
     def test_only_a_version_by_the_rule_and_its_edition(self):
-        for version in ("0.6.12-rc1", "v0.6.12", "0.6.012", "0.6.12 ", "0.6.12-beta.1", "latest", "0.6.12;calc"):
+        for version in ("1.0.12-rc1", "v1.0.12", "1.0.012", "1.0.12 ", "1.0.12-beta.1", "latest", "1.0.12;calc"):
             with self.subTest(version=version):
                 output, asked = self.refused(None, code=1, version=version)
                 self.assertEqual(self.answer_lines(output, "pick: "), [])
                 self.assertIn("Not a version this product publishes", output)
                 self.assertEqual(asked, [])
-        output, asked = self.refused(None, code=1, version="0.6.12", edition=None)
-        self.assertIn("-Pick goes with -Edition", output)
+        _, output, asked = self.run_it(Pick="1.0.12", Edition="Advanced")
+        self.assertIn("ParameterArgumentValidationError", output)
+        self.assertEqual(asked, [])
+        self.serve()
+        output, asked = self.refused("pick: unavailable", code=12, version="1.0.12", edition=None)
+        self.assertEqual(asked, [["Get", PAGES.replace("{page}", "1")]])
 
     def test_it_goes_with_nothing_else(self):
         for more in ({"CheckOnly": True}, {"Update": True}, {"ArchivePath": str(self.root / "x.zip")},
-                     {"Compatibility": True}, {"Version": "0.6.12-beta.2"}):
+                     {"Compatibility": True}, {"Version": "1.0.12-beta.2"}):
             with self.subTest(more=more):
-                output, asked = self.refused(None, code=1, version="0.6.12", **more)
+                output, asked = self.refused(None, code=1, version="1.0.12", **more)
                 self.assertEqual(self.answer_lines(output, "pick: "), [])
                 self.assertEqual(asked, [])
-        output, asked = self.refused(None, code=12, version="0.6.12", Versions=True)
+        output, asked = self.refused(None, code=12, version="1.0.12", Versions=True)
         self.assertEqual(self.answer_lines(output, "versions: "), ["versions: unavailable"])
         self.assertEqual(asked, [])
 

@@ -348,8 +348,8 @@ namespace AgentAutoResume
                     answer["watcherActions"] = actions;
                     answer["closeField"] = typeof(SettingsForm).GetField("closeButton", BindingFlags.Instance | BindingFlags.NonPublic) != null;
                     // The pill, with an advanced edition's word and with the standard edition's none.
-                    form.ShowVersion(form.versionText, new Dictionary<string, object> { { "version", "0.6.24-beta.2" }, { "edition", "advanced" } });
-                    answer["advancedWord"] = form.S("edition.advanced", "Advanced");
+                    form.ShowVersion(form.versionText, new Dictionary<string, object> { { "version", "0.6.24-beta.2" }, { "edition", "advanced_not_loaded" } });
+                    answer["advancedWord"] = form.S("edition.advanced_not_loaded", "Advanced - not loaded");
                     answer["pillTabStop"] = form.versionPill.TabStop || form.versionText.TabStop;
                     answer["pillParent"] = form.versionText.Parent == form.versionPill && form.versionPill.Parent == form.pillSlot &&
                                            form.pillSlot.Parent == form.nav;

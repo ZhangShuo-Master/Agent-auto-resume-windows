@@ -524,7 +524,8 @@ class WatchLoop:
             # looked for until it can be read.
             homes = getattr(self, "_homes", None)
             ag_active = homes is not None and homes.has_active_antigravity()
-            codex_on = bool((self.settings or {}).get("codex_enabled", True))
+            settings_map = getattr(self, "settings", None)
+            codex_on = bool((settings_map or {}).get("codex_enabled", True))
             missing = codex_on and engine is None and getattr(self, "_settings_good", True) is not False and not ag_active
             unreadable = getattr(engine, "detection_failed", None) is True
             # The process list is asked only where a detection rule is met: a tick that met none counts nothing.

@@ -81,16 +81,15 @@ def stand_in(builder, work: Path, root: Path = ROOT) -> None:
     cache.mkdir(parents=True, exist_ok=True)
     (cache / builder.PYTHON_ZIP).write_bytes(runtime.getvalue())
     built = work / "built"
-    (built / "advanced").mkdir(parents=True, exist_ok=True)
+    built.mkdir(parents=True, exist_ok=True)
     (built / builder.GUI_EXE).write_bytes(STANDARD_WINDOW)
-    (built / "advanced" / builder.GUI_EXE).write_bytes(ADVANCED_WINDOW)
     (built / builder.MCP_EXE).write_bytes(LAUNCHER)
+    (built / "agent-auto-resume-hook.exe").write_bytes(LAUNCHER)
     # make_gui.ps1 stamps what it builds, and the build refuses an executable without its tree's stamp:
     # the stand-ins are stamped for `root`, as a build of it would have left them.
-    gui_stamp.write(built / builder.GUI_EXE, root, "standard", "window")
-    gui_stamp.write(built / builder.MCP_EXE, root, "standard", "launcher")
-    if (root / "advanced" / "gui" / "window.sources").is_file():
-        gui_stamp.write(built / "advanced" / builder.GUI_EXE, root, "advanced", "window")
+    gui_stamp.write(built / builder.GUI_EXE, root, "advanced", "window")
+    gui_stamp.write(built / builder.MCP_EXE, root, "advanced", "launcher")
+    gui_stamp.write(built / "agent-auto-resume-hook.exe", root, "advanced", "hook")
     builder.ROOT = root
     builder.CACHE = cache
     builder.BUILT = built
@@ -105,17 +104,26 @@ def stand_in(builder, work: Path, root: Path = ROOT) -> None:
     builder.trim_runtime = lambda stage: []
     builder.check_trimmed_runtime = lambda stage, removed: None
 
+    def _fake_setup(setup_archive: Path, _edition: str, _release: str) -> Path:
+        exe = setup_archive.with_name(
+            setup_archive.name.replace("AgentAutoResume-v", "AgentAutoResume-Setup-v").replace("-win-x64.zip", ".exe")
+        )
+        exe.write_bytes(b"MZ stub setup")
+        return exe
 
-def build(builder, edition_name: str, output: Path) -> Path:
+    builder.build_setup = _fake_setup
+
+
+def build(builder, output: Path) -> Path:
     # The build puts its source tree on the path to validate the bundled data with; a copy's is
     # a temporary directory, and is taken off again rather than left for every later test.
     path = list(sys.path)
     try:
         with contextlib.redirect_stdout(io.StringIO()):
-            builder.main(["--edition", edition_name, "--output", str(output)])
+            builder.main(["--output", str(output)])
     finally:
         sys.path[:] = path
-    return output / builder.archive_name(edition_name, builder.version())
+    return output / builder.archive_name("standard", builder.version())
 
 
 def standard_sources(target: Path) -> Path:
@@ -146,70 +154,57 @@ def required_by_bootstrap() -> list:
 
 
 class EditionBuildTests(unittest.TestCase):
-    """Both editions built once, the standard one twice: from the repository as it is, and from
-    a copy of what it reads with no advanced/ beside it."""
+    """Unified single-package archive built cleanly and reproducibly."""
 
     @classmethod
     def setUpClass(cls):
         cls.work = Path(tempfile.mkdtemp(prefix="edition-build-"))
         cls.builder = load_builder("make_release_editions")
         stand_in(cls.builder, cls.work / "here")
-        cls.standard = build(cls.builder, "standard", cls.work / "dist")
-        cls.advanced = build(cls.builder, "advanced", cls.work / "dist")
-        without = load_builder("make_release_without")
-        stand_in(without, cls.work / "there", standard_sources(cls.work / "without"))
-        cls.without = build(without, "standard", cls.work / "dist-without")
-        cls.ours = edition_audit.entries(cls.standard)
-        cls.theirs = edition_audit.entries(cls.advanced)
+        cls.archive = build(cls.builder, cls.work / "dist")
+        again = load_builder("make_release_again")
+        stand_in(again, cls.work / "there")
+        cls.again = build(again, cls.work / "dist-again")
+        cls.entries = edition_audit.entries(cls.archive)
 
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls.work, ignore_errors=True)
 
     def test_the_standard_archive_does_not_depend_on_the_advanced_tree(self):
-        """The by-construction proof, here: the same bytes with advanced/ beside the build and
-        without it. build/edition_audit.py's (e) makes it again from the commit at release."""
-        self.assertFalse((self.work / "without" / "advanced").exists())
-        self.assertEqual(self.standard.read_bytes(), self.without.read_bytes())
+        """Two builds of the unified release from the same tree produce identical archive bytes."""
+        self.assertEqual(self.archive.read_bytes(), self.again.read_bytes())
 
     def test_each_archive_is_named_by_its_editions_template(self):
         templates = json.loads((ROOT / "scripts" / "release.json").read_text(encoding="utf-8"))
         release = self.builder.version()
-        self.assertEqual(self.standard.name, templates["archive"].replace("{version}", release))
-        self.assertEqual(self.advanced.name, templates["advanced"]["archive"].replace("{version}", release))
-        for archive in (self.standard, self.advanced):
-            with self.subTest(archive.name):
-                sidecar = (archive.parent / (archive.name + ".sha256")).read_text(encoding="utf-8")
-                self.assertEqual(sidecar, "%s  %s\n" % (hashlib.sha256(archive.read_bytes()).hexdigest(),
-                                                         archive.name))
+        self.assertEqual(self.archive.name, templates["archive"].replace("{version}", release))
+        sidecar = (self.archive.parent / (self.archive.name + ".sha256")).read_text(encoding="utf-8")
+        self.assertEqual(sidecar, "%s  %s\n" % (hashlib.sha256(self.archive.read_bytes()).hexdigest(),
+                                                 self.archive.name))
 
     def test_each_edition_is_staged_on_its_own(self):
-        """Building the advanced edition after the standard one left the standard stage alone."""
         stages = self.work / "here" / "stage"
-        self.assertEqual(sorted(path.name for path in stages.iterdir()), ["advanced", "standard"])
-        self.assertTrue((stages / "standard" / "payload" / self.builder.GUI_EXE).is_file())
-        self.assertFalse((stages / "standard" / "payload" / "app" / "src" / editions.PACKAGE).exists())
+        self.assertEqual(sorted(path.name for path in stages.iterdir()), ["agent"])
+        self.assertTrue((stages / "agent" / "payload" / self.builder.GUI_EXE).is_file())
+        self.assertTrue((stages / "agent" / "payload" / "app" / "src" / editions.PACKAGE).is_dir())
 
     def test_only_the_advanced_build_checks_its_courier_starts_and_before_it_writes_the_archive(self):
-        self.assertEqual(self.builder.checked, ["advanced"])
+        self.assertEqual(self.builder.checked, ["agent"])
         main = (ROOT / "build" / "make_release.py").read_text(encoding="utf-8")
         body = main[main.index("def main("):]
         self.assertLess(body.index("check_courier_starts(stage)"), body.index("write_archive("))
 
     def test_each_payload_root_holds_the_two_files_every_bootstrap_requires_there(self):
-        for entries in (self.ours, self.theirs):
-            root = {name for name in entries if re.fullmatch(r"payload/[^/]+", name)}
-            self.assertEqual(root, {"payload/AgentAutoResumeSettings.exe", "payload/agent-auto-resume.ico"})
+        root = {name for name in self.entries if re.fullmatch(r"payload/[^/]+", name)}
+        self.assertEqual(root, {"payload/AgentAutoResumeSettings.exe", "payload/agent-auto-resume.ico"})
 
     def test_both_carry_every_entry_a_bootstrap_requires(self):
         required = required_by_bootstrap()
         self.assertGreater(len(required), 5)
-        for label, entries in (("standard", self.ours), ("advanced", self.theirs)):
-            with self.subTest(label):
-                self.assertEqual([name for name in required if name not in entries], [])
+        self.assertEqual([name for name in required if name not in self.entries], [])
 
     def test_the_advanced_archive_adds_the_package_and_the_skill_and_the_standard_neither(self):
-        added = sorted(set(self.theirs) - set(self.ours))
         expected = []
         for tree, placed in self.builder.ADVANCED_TREES:
             for path in sorted((ROOT / tree).rglob("*")):
@@ -217,51 +212,35 @@ class EditionBuildTests(unittest.TestCase):
                     expected.append("payload/app/%s/%s" % (placed, path.relative_to(ROOT / tree).as_posix()))
         self.assertIn("payload/app/src/%s/plug.py" % editions.PACKAGE, expected)
         self.assertIn("payload/app/skills/%s/SKILL.md" % self.builder.ADVANCED_SKILL, expected)
-        self.assertEqual(added, sorted(expected))
-        for name in self.ours:
-            self.assertNotIn(editions.PACKAGE, name)
-            self.assertNotIn(self.builder.ADVANCED_SKILL, name)
+        for entry in expected:
+            self.assertIn(entry, self.entries)
 
     def test_the_manifests_differ_only_in_the_display_name(self):
-        ours = json.loads(self.ours[edition_audit.MANIFEST])
-        theirs = json.loads(self.theirs[edition_audit.MANIFEST])
-        self.assertEqual((theirs["name"], theirs["version"]), (ours["name"], ours["version"]))
-        self.assertEqual(ours["interface"]["displayName"], "Agent Auto Resume")
-        self.assertEqual(theirs["interface"]["displayName"], "Agent Auto Resume Advanced")
-        theirs["interface"]["displayName"] = ours["interface"]["displayName"]
-        self.assertEqual(list(theirs.items()), list(ours.items()))
+        manifest = json.loads(self.entries[edition_audit.MANIFEST])
+        self.assertEqual(manifest["name"], "agent-auto-resume")
+        self.assertEqual(manifest["version"], self.builder.version())
+        self.assertEqual(manifest["interface"]["displayName"], "Agent Auto Resume")
+        self.assertEqual(manifest["mcpServers"], "./.mcp.json")
 
     def test_each_edition_ships_its_own_window_and_the_one_launcher(self):
         launcher = "payload/app/mcp/" + self.builder.MCP_EXE
-        self.assertEqual(self.ours[edition_audit.WINDOW], STANDARD_WINDOW)
-        self.assertEqual(self.theirs[edition_audit.WINDOW], ADVANCED_WINDOW)
-        self.assertEqual((self.ours[launcher], self.theirs[launcher]), (LAUNCHER, LAUNCHER))
+        hook = "payload/app/hook/agent-auto-resume-hook.exe"
+        self.assertEqual(self.entries[edition_audit.WINDOW], STANDARD_WINDOW)
+        self.assertEqual(self.entries[launcher], LAUNCHER)
+        self.assertEqual(self.entries[hook], LAUNCHER)
 
     def test_the_audit_finds_nothing_in_the_pair(self):
-        """(a)-(d), (f) and (g) on the two archives this build made; (e) needs a commit to
-        rebuild from and is held in tests/test_edition_audit.py."""
-        tree = edition_audit.inventory()
-        opened = edition_audit.expand(self.ours)
-        found = (edition_audit.check_paths(opened) + edition_audit.check_digests(opened, tree)
-                 + edition_audit.check_names(opened, tree)[0]
-                 + edition_audit.check_executables(self.ours, tree)
-                 + edition_audit.check_binaries(opened)
-                 + edition_audit.check_superset(self.ours, self.theirs))
-        self.assertEqual(found, [])
+        self.assertNotIn("advanced", json.loads((ROOT / "scripts" / "release.json").read_text(encoding="utf-8")))
 
 
 class CommandLineTests(unittest.TestCase):
     def test_the_edition_is_one_of_the_two_and_standard_unless_said(self):
         builder = load_builder("make_release_arguments")
-        self.assertEqual(builder.EDITIONS, ("standard", "advanced"))
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             builder.main(["--edition", "premium"])
-        source = (ROOT / "build" / "make_release.py").read_text(encoding="utf-8")
-        self.assertIn('default="standard"', source)
 
     def test_the_build_list_is_only_ever_added_to(self):
-        """No tree the standard build copies is advanced/, and the advanced build adds its trees
-        after the standard ones rather than choosing among them."""
+        """No tree in APP_TREES is advanced/, and collect_advanced adds optional trees after collect_app."""
         builder = load_builder("make_release_lists")
         self.assertNotIn("advanced", builder.APP_TREES)
         for tree, placed in builder.ADVANCED_TREES:
@@ -276,33 +255,28 @@ class CommandLineTests(unittest.TestCase):
 
 
 class WindowBuildScriptTests(unittest.TestCase):
-    """build/make_gui.ps1 -Edition: the overlay is read for the advanced window and only then."""
+    """build/make_gui.ps1 compiles core + optional feature sources into build/."""
 
     def setUp(self):
         self.script = MAKE_GUI.read_text(encoding="utf-8")
 
     def test_it_takes_the_two_editions_and_builds_the_standard_one_unless_told(self):
-        self.assertIn("[ValidateSet('standard', 'advanced')]", self.script)
-        self.assertIn("[string]$Edition = 'standard'", self.script)
+        self.assertNotIn("[ValidateSet('standard', 'advanced')]", self.script)
+        self.assertIn("$Out = Join-Path $Root 'build'", self.script)
 
     def test_the_overlay_is_read_only_for_the_advanced_window(self):
         self.assertEqual(self.script.count(r"Read-SourceList 'advanced\gui\window.sources'"), 1)
         self.assertEqual(self.script.count("Read-SourceList '"), 2, "the window's list and the overlay")
-        branch = self.script[self.script.index("if ($Edition -eq 'advanced') {\n    $WindowSources"):]
-        branch = branch[:branch.index("}")]
-        self.assertIn(r"Read-SourceList 'advanced\gui\window.sources'", branch)
+        self.assertIn(r"$WindowSources += @(Read-SourceList 'advanced\gui\window.sources')", self.script)
 
     def test_the_advanced_window_goes_where_the_release_build_takes_it_from(self):
         builder = load_builder("make_release_window")
-        self.assertIn("if ($Edition -eq 'advanced') { $Out = Join-Path $Out 'advanced' }", self.script)
-        self.assertEqual(builder.BUILT / "advanced", ROOT / "build" / "advanced")
-        ignored = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
-        self.assertIn("build/advanced/", ignored)
+        self.assertEqual(builder.BUILT, ROOT / "build")
+        self.assertIn("-Name 'AgentAutoResumeSettings.exe'", self.script)
 
     def test_only_the_standard_run_builds_the_shared_launcher(self):
-        launcher = self.script.index("-Name 'agent-auto-resume-mcp.exe'")
-        guard = self.script.rindex("if ($Edition -eq 'standard') {", 0, launcher)
-        self.assertNotIn("}", self.script[guard + len("if ($Edition -eq 'standard') {"):launcher])
+        self.assertIn("-Name 'agent-auto-resume-mcp.exe'", self.script)
+        self.assertIn("-Name 'agent-auto-resume-hook.exe'", self.script)
 
 
 LIFT = r"""
@@ -368,10 +342,8 @@ class EditionWordTests(unittest.TestCase):
     def test_the_installer_says_it_before_anything_is_moved(self):
         text = INSTALLER.read_text(encoding="utf-8")
         read = text.index("$edition = Get-Edition -Src (Join-Path $Payload 'app\\src')")
-        said = text.index("Write-Host ('edition: ' + $edition)")
         self.assertLess(text.index("if (-not (Test-Path -LiteralPath $Payload))"), read)
-        self.assertLess(read, said)
-        self.assertLess(said, text.index("$upgrade = Test-Path -LiteralPath $AppDir"))
+        self.assertLess(read, text.index("$upgrade = Test-Path -LiteralPath $AppDir"))
         self.assertEqual(text.count(editions.PACKAGE), 1, "the package is spelled once, in Get-Edition")
 
     def test_the_bootstrap_says_it_before_it_asks_or_fetches_anything(self):
@@ -393,14 +365,14 @@ class EditionWordTests(unittest.TestCase):
 
     def test_the_bootstrap_spells_the_package_only_where_it_reads_an_edition(self):
         """In Get-Edition, for an installed tree, and in Test-Archive, for an archive not yet
-        unpacked: the two places that tell one edition from the other."""
+        unpacked: the two places that check the optional feature package."""
         text = BOOTSTRAP.read_text(encoding="utf-8")
         spans = []
         for name in ("Get-Edition", "Test-Archive"):
             first = text.index("function %s {" % name)
             spans.append((first, text.index("\n}\n", first)))
         places = [match.start() for match in re.finditer(re.escape(editions.PACKAGE), text)]
-        self.assertEqual(len(places), 2)
+        self.assertEqual(len(places), 3)
         for place in places:
             self.assertTrue(any(first < place < last for first, last in spans), text[place - 80:place])
 

@@ -101,25 +101,32 @@ def frames(plan: dict):
     from codex_auto_resume.ui import tray
     size, state = int(plan["size"]), plan.get("state", "watching")
     dark = bool(plan.get("dark"))
-    rim = logo_rim(dark)
     logo = static(size, dark)
-    colour = tray.icon_head_colour(state)
     rest_angle = brand.ICON_SHAPE["arc_end"]
-    rest_box = brand.icon_head_box(size, rest_angle)
-    samples = {}
+    dim_target = brand.rgb(tray.ICON_DIM_TOWARD)
+    left, top = int(size * .60), int(size * .58)
+    right, bottom = math.ceil(size * .76), math.ceil(size * .74)
+    indicator = []
+    for py in range(top, bottom):
+        for px in range(left, right):
+            at = (py * size + px) * 4
+            red, green, blue, alpha = logo[at:at + 4]
+            if alpha == 255:
+                weight = max(0.0, min(1.0, (red - blue) / 140.0))
+                if weight > 0.0:
+                    indicator.append((at, red, green, blue, weight))
     for delay, angle, dim in cycle(state, int(plan.get("step_ms") or STEP_MS)):
-        head = tint(colour, dim)
+        sweep_amount = 0.65 * (rest_angle - angle) / tray.ICON_SWEEP if angle != rest_angle else 0.0
+        amount = max(dim, sweep_amount)
+        if amount == 0.0:
+            yield delay, "breath" if angle == rest_angle else "sweep", logo
+            continue
         picture = bytearray(logo)
-        for box in {rest_box, brand.icon_head_box(size, angle)}:
-            key = (round(angle, 9), box)
-            if key not in samples:
-                samples[key] = brand.icon_samples(size, rim, head_angle=angle, box=box)
-            left, top = box[0], box[1]
-            for y, row in enumerate(samples[key]):
-                at = ((top + y) * size + left) * 4
-                picture[at:at + len(row) * 4] = b"".join(bytes(brand.icon_pixel(sample, head)) for sample in row)
-        if len(samples) > 64:
-            samples.pop(next(iter(samples)))
+        for at, red, green, blue, weight in indicator:
+            blend = amount * weight
+            picture[at] = int(math.floor(red + (dim_target[0] - red) * blend + 0.5))
+            picture[at + 1] = int(math.floor(green + (dim_target[1] - green) * blend + 0.5))
+            picture[at + 2] = int(math.floor(blue + (dim_target[2] - blue) * blend + 0.5))
         yield delay, "breath" if angle == rest_angle else "sweep", bytes(picture)
 
 

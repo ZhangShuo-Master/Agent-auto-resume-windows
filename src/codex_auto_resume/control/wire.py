@@ -386,6 +386,7 @@ class HomeSuggestion(TypedDict):
 class StatusSnapshot(TypedDict):
     """`status`, and the part of `dashboard` every page opens with."""
     enabled: bool
+    agents_enabled: NotRequired[bool]
     # v0.6.11: nothing will be sent - the state's switch or the setting it is written from.
     observe_only: bool
     pending: int

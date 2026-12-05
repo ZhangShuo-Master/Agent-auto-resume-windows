@@ -337,8 +337,8 @@ class ReachTests(unittest.TestCase):
         # Nor check.held, a conversation's alias and a reason (v0.6.16-beta.3).
         # Nor installer.update.heading, two version numbers and an arrow between them (v0.6.16).
         # Nor ownreport.sha, a digest's name and the digest (v0.6.19).
-        self.assertEqual(sorted(same), ["check.held", "group.windows", "installer.update.heading", "ownreport.sha",
-                                        "tray.title"],
+        self.assertEqual(sorted(same), ["check.held", "compat.ag.cli", "engines.paths.agy", "engines.paths.codex",
+                                        "group.windows", "installer.update.heading", "ownreport.sha", "tray.title"],
                          "these are identical in both languages")
 
 

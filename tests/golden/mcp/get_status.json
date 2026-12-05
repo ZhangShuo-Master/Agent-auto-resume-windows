@@ -18,6 +18,7 @@
             "version": "<version>",
             "edition": "standard",
             "enabled": true,
+            "agents_enabled": true,
             "observe_only": false,
             "watcher_running": true,
             "watcher": {
@@ -242,6 +243,7 @@
             "version": "<version>",
             "edition": "standard",
             "enabled": true,
+            "agents_enabled": true,
             "observe_only": true,
             "watcher_running": true,
             "watcher": {

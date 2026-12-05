@@ -684,12 +684,9 @@ namespace AgentAutoResume
             for (int channel = 0; channel < 3; channel++) frame[at + channel] = (byte)((frame[at + channel] * (255 - a) + mark[at + channel] * a) / 255);
         }
 
-        /// The window's icon of `size` as the day's: its pixels turned, the head left, the mark on.
+        /// The window's icon of `size` as the day's: its pixels kept, the mark on.
         internal static IntPtr From(Icon icon, int size, string look)
         {
-            string name, top, bottom;
-            Brand.DayGround(look, out name, out top, out bottom);
-            Color from = ColorTranslator.FromHtml(top), to = ColorTranslator.FromHtml(bottom);
             byte[] mark = Mark(look, size);
             using (var sized = new Icon(icon, size, size))
             using (Bitmap bitmap = sized.ToBitmap())
@@ -700,11 +697,11 @@ namespace AgentAutoResume
                     for (int x = 0; x < side; x++)
                     {
                         Color c = bitmap.GetPixel(x, y);
-                        int r = c.R, g = c.G, b = c.B, at = (y * size + x) * 4;
-                        bool body = c.A != 0 && Turn(size, y, from, to, ref r, ref g, ref b);
-                        pixels[at] = (byte)b;
-                        pixels[at + 1] = (byte)g;
-                        pixels[at + 2] = (byte)r;
+                        int at = (y * size + x) * 4;
+                        bool body = c.A != 0;
+                        pixels[at] = c.B;
+                        pixels[at + 1] = c.G;
+                        pixels[at + 2] = c.R;
                         pixels[at + 3] = c.A;
                         if (body) Lay(pixels, at, mark);
                     }

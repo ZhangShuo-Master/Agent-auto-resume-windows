@@ -27,7 +27,7 @@ namespace AgentAutoResume
             agHomesCard.Controls[0].Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
             agHomesCard.Controls.Add(HelpText(S("ag_homes.help",
                 "Standard Antigravity Desktop and CLI homes under your user profile are discovered automatically when enabled below. Add up to three additional Antigravity home folders. Changes apply at once; Save does not change them.")));
-            agHomesRows = new TableLayoutPanel();
+            agHomesRows = new SoftStack();
             agHomesRows.AutoSize = true;
             agHomesRows.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             agHomesRows.ColumnCount = 1;
@@ -289,14 +289,14 @@ namespace AgentAutoResume
 
         private void PickEnginePath(string settingName, string fileName, string title)
         {
-            using (var dialog = new OpenFileDialog())
+            using (var picker = new OpenFileDialog())
             {
-                dialog.Title = title;
-                dialog.Filter = fileName + "|" + fileName + "|All files (*.*)|*.*";
-                dialog.CheckFileExists = true;
-                dialog.Multiselect = false;
-                if (dialog.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(dialog.FileName)) return;
-                WriteEnginePath(settingName, dialog.FileName);
+                picker.Title = title;
+                picker.Filter = fileName + "|" + fileName + "|All files (*.*)|*.*";
+                picker.CheckFileExists = true;
+                picker.Multiselect = false;
+                if (picker.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(picker.FileName)) return;
+                WriteEnginePath(settingName, picker.FileName);
             }
         }
 

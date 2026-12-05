@@ -32,8 +32,8 @@ class AntigravityPairingTests(unittest.TestCase):
         return {"pid": pid, "created": created, "path": self.exe_path}
 
     def test_valid_hub_pairs_only_when_pid_binary_port_and_csrf_all_match(self):
-        with FakeLanguageServer(csrf_token="good-tok") as srv:
-            self.ag.write_hub(srv.port, os.getpid(), csrf_token="good-tok")
+        with FakeLanguageServer(csrf_token="<good-tok>") as srv:
+            self.ag.write_hub(srv.port, os.getpid(), csrf_token="<good-tok>")
             paired = pairing.pair_home(
                 self.home,
                 proc_id=lambda pid: self._proc_ok(pid, 555),
@@ -46,7 +46,7 @@ class AntigravityPairingTests(unittest.TestCase):
             self.assertEqual(paired["created"], 555)
 
             # Wrong token fails RPC GetStatus -> fail closed
-            self.ag.write_hub(srv.port, os.getpid(), csrf_token="bad-tok")
+            self.ag.write_hub(srv.port, os.getpid(), csrf_token="<bad-tok>")
             self.assertIsNone(pairing.pair_home(
                 self.home,
                 proc_id=lambda pid: self._proc_ok(pid, 555),

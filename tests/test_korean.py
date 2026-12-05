@@ -201,6 +201,7 @@ class MappingTests(unittest.TestCase):
         It is exactly how ko came to promise Korean readers that the tool made no network
         request, for three releases after it started making one.
         """
+        skip_unless_korean_sources()
         import ko_sync
         stale = ko_sync.stale_translations(ROOT)
         self.assertEqual(stale, [],
@@ -367,20 +368,6 @@ class LinkRuleTests(unittest.TestCase):
         out = ko_sync.relink("[e](GUIDE.md#y) <a href=\"GUIDE.md\">E</a>", "docs/GUIDE.md", "https://m/")
         self.assertIn("(https://m/docs/GUIDE.md#y)", out)
         self.assertIn('href="https://m/docs/GUIDE.md"', out)
-
-    def test_the_workflow_builds_from_the_tested_commit(self):
-        """`github.sha` on a workflow_run event is main's head, not what was tested."""
-        text = (ROOT / ".github" / "workflows" / "sync-ko.yml").read_text(encoding="utf-8")
-        self.assertIn("--bring-korean", text,
-                      "main is English only; the sync must bring the Korean sources from dev")
-        self.assertIn("github.event.workflow_run.head_sha", text)
-        self.assertIn("workflow_run.conclusion == 'success'", text)
-        self.assertIn("head_branch == 'main'", text)
-        self.assertIn("head_repository.full_name == github.repository", text,
-                      "a fork's run must not be able to publish this branch")
-        self.assertIn("concurrency:", text)
-        self.assertNotIn("cancel-in-progress: true", text,
-                         "a cancelled force-push can leave ko half-written")
 
 
 class ClaimTests(unittest.TestCase):

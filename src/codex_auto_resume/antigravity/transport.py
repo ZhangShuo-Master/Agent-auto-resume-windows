@@ -30,9 +30,7 @@ class AntigravityBackend:
     """Engine-compatible backend for one Antigravity Desktop or CLI home."""
 
     def __init__(self, home: str | Path, *, source=None, agy_exe: str | Path | None = None,
-                 proc_id=win_kernel.process_identity, tcp_owner=win_kernel.tcp_listener_pid,
-                 rpc_call=loopback.request_rpc, usage_runner=ag_usage.run_agy_usage,
-                 cli_runner=cli_delivery.launch_cli_resume,
+                 proc_id=None, tcp_owner=None, rpc_call=None, usage_runner=None, cli_runner=None,
                  extra_prefixes: tuple[str, ...] = ()):
         self.home = Path(home)
         self.source = source
@@ -63,7 +61,8 @@ class AntigravityBackend:
         return thread_id in self._cli_procs
 
     def _cli_home_matches_default(self) -> bool:
-        if self._cli_runner is not cli_delivery.launch_cli_resume or self._extra_prefixes:
+        runner = self._cli_runner or cli_delivery.launch_cli_resume
+        if runner is not cli_delivery.launch_cli_resume or self._extra_prefixes:
             return True
         profile = (os.environ.get("USERPROFILE") or "").strip()
         base = Path(profile) if profile else Path.home()
@@ -94,7 +93,8 @@ class AntigravityBackend:
         kwargs = {"timeout": timeout}
         if paired.get("scheme") == "https":
             kwargs["scheme"] = "https"
-        return self._rpc_call(paired["port"], paired["csrf_token"], rpc_path, payload, **kwargs)
+        rpc_call = self._rpc_call or loopback.request_rpc
+        return rpc_call(paired["port"], paired["csrf_token"], rpc_path, payload, **kwargs)
 
     def _trajectories(self, paired: dict) -> dict | None:
         try:
@@ -241,7 +241,8 @@ class AntigravityBackend:
                 pass
         if self.agy_exe and Path(self.agy_exe).is_file():
             try:
-                raw = self._usage_runner(Path(self.agy_exe), timeout=8.0)
+                usage_runner = self._usage_runner or ag_usage.run_agy_usage
+                raw = usage_runner(Path(self.agy_exe), timeout=8.0)
                 return ag_usage.parse_usage(raw, pool=pool)
             except Exception:
                 pass
@@ -284,7 +285,8 @@ class AntigravityBackend:
                     return {"outcome": "not_started", "error_code": "queue_consent_refused"}
                 if pairing.presence_holder(self.home, thread_id, paired_pid=None, proc_id=self._proc_id) != "none":
                     return {"outcome": "not_started", "error_code": "session_held_elsewhere"}
-                proc = self._cli_runner(Path(self.agy_exe), thread_id, prompt)
+                cli_runner = self._cli_runner or cli_delivery.launch_cli_resume
+                proc = cli_runner(Path(self.agy_exe), thread_id, prompt)
         except (OSError, ValueError):
             return {"outcome": "not_started", "error_code": "cli_launch_failed"}
         except Exception:
@@ -332,7 +334,7 @@ class AntigravityBackend:
         }
         guard = launch_guard if launch_guard is not None else nullcontext(True)
         conn = None
-        if self._rpc_call is loopback.request_rpc:
+        if (self._rpc_call or loopback.request_rpc) is loopback.request_rpc:
             try:
                 # Open the loopback socket before taking the SQLite consent write transaction (P2 #2).
                 conn = loopback.connect_rpc(
@@ -427,7 +429,7 @@ class AntigravityBackend:
             return False
 
         payload = {"cascadeId": thread_id, "stepIndex": step_idx}
-        if self._rpc_call is loopback.request_rpc:
+        if (self._rpc_call or loopback.request_rpc) is loopback.request_rpc:
             try:
                 conn = loopback.connect_rpc(
                     paired["port"], scheme=paired.get("scheme", "http"), timeout=4.0

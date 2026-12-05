@@ -25,21 +25,15 @@ if _HERE not in sys.path:
 from test_version_picker import BOOTSTRAP, LIFT, POWERSHELL, RELEASE, row  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-INSTALLED = "0.6.19-beta"
+INSTALLED = "1.0.3-beta"
 CASES = [
-    # The readers of the mark, on form 7: the file is theirs to use as it is.
-    row("0.6.18", "offered older,release,kept,latest", edition="advanced", installed=INSTALLED,
-        installed_edition="advanced", latest="0.6.18"),
-    row("0.6.17", "offered older,release,kept", edition="advanced", installed=INSTALLED, installed_edition="advanced",
-        latest="0.6.18"),
-    # On form 7 too, but before the mark: every advanced feature off there.
-    row("0.6.16", "offered older,release,kept,advanced-off", edition="advanced", installed=INSTALLED,
-        installed_edition="advanced", latest="0.6.18"),
-    row("0.6.16-beta.4", "offered older,prerelease,kept,advanced-off", edition="advanced", installed=INSTALLED,
-        installed_edition="advanced", latest="0.6.18", older=True),
-    # The standard edition has no advanced settings to lose.
-    row("0.6.16", "offered older,release,kept,edition", installed=INSTALLED, installed_edition="advanced",
-        latest="0.6.18"),
+    # Standard-package verdict for releases above $PickFloor = '1.0.0' over an advanced tree records `edition` and `kept`.
+    row("1.0.0", "offered older,release,kept,edition", installed=INSTALLED, installed_edition="advanced",
+        latest="1.0.2"),
+    row("1.0.1", "offered older,release,kept,edition", installed=INSTALLED, installed_edition="advanced",
+        latest="1.0.2"),
+    row("1.0.2", "offered older,release,kept,latest,edition", installed=INSTALLED, installed_edition="advanced",
+        latest="1.0.2"),
 ]
 
 
@@ -69,8 +63,6 @@ class ReadableFromTests(unittest.TestCase):
             self.fail("the probe did not run: " + (self.done.stderr or self.done.stdout)[-3000:])
 
     def test_a_version_that_reads_the_mark_keeps_its_advanced_features(self):
-        """Fails with the readable-from rule reverted: v0.6.17 and v0.6.18 are said to have every advanced feature
-        off, which their own code disproves."""
         for (case, expected), answer in zip(CASES, self.answer["verdicts"]):
             with self.subTest(version=case["entry"]["version"], edition=case["edition"]):
                 self.assertEqual(answer, expected)

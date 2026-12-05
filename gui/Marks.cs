@@ -507,42 +507,22 @@ namespace AgentAutoResume
             return new MarkFrames(size, ground, heads);
         }
 
-        /// These frames on `look`'s body, its mark on them from 24 px up (the head's own pixels as they are).
+        /// These frames with `look`'s mark overlaid from 24 px up (keeping the custom artwork pixels as they are).
         internal MarkFrames Themed(string look)
         {
-            string name, first, last;
-            Brand.DayGround(look, out name, out first, out last);
-            Color top = ColorTranslator.FromHtml(first), bottom = ColorTranslator.FromHtml(last);
             byte[] mark = DayIcon.Mark(look, Size);
             var day = (byte[])ground.Clone();
-            for (int at = 0; at < day.Length; at += 4)
+            if (mark != null)
             {
-                if (day[at + 3] == 0) continue;
-                int r = day[at + 2], g = day[at + 1], b = day[at];
-                if (DayIcon.Turn(Size, at / 4 / Size, top, bottom, ref r, ref g, ref b))
+                for (int at = 0; at < day.Length; at += 4)
                 {
-                    day[at + 2] = (byte)r;
-                    day[at + 1] = (byte)g;
-                    day[at] = (byte)b;
+                    if (day[at + 3] == 0) continue;
+                    DayIcon.Lay(day, at, mark);
                 }
-                DayIcon.Lay(day, at, mark);
             }
             var turned = new int[heads.Length][];
             for (int position = 0; position < heads.Length; position++)
-            {
-                var entries = (int[])heads[position].Clone();
-                for (int i = 0; i < entries.Length; i += 6)
-                {
-                    int others = entries[i + 1] - entries[i + 2];
-                    if (others <= 0) continue;
-                    int r = entries[i + 3] / others, g = entries[i + 4] / others, b = entries[i + 5] / others;
-                    DayIcon.Turn(Size, entries[i] / 4 / Size, top, bottom, ref r, ref g, ref b);
-                    entries[i + 3] = r * others;
-                    entries[i + 4] = g * others;
-                    entries[i + 5] = b * others;
-                }
-                turned[position] = entries;
-            }
+                turned[position] = (int[])heads[position].Clone();
             return new MarkFrames(Size, day, turned);
         }
 

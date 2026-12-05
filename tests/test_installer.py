@@ -124,8 +124,11 @@ class SafetyTests(unittest.TestCase):
         self.assertIn("src = 'runtime'", install_section)
         # Settings, state and logs are only ever removed under an explicit -Purge.
         purge = self.text.index("if ($Purge)")
-        first = self.text.index("'logs'")
-        self.assertGreater(first, purge, "'logs' must only be removed under -Purge")
+        for found in re.finditer(re.escape("'logs'"), self.text[:purge]):
+            line = self.text[self.text.rindex("\n", 0, found.start()) + 1:self.text.index("\n", found.start())]
+            with self.subTest(line=line.strip()):
+                self.assertRegex(line, r"Join-Path \(?(?:\$InstallHome|\$OwnedHome) 'logs'\)?")
+                self.assertNotIn("Remove-", line)
         # Before the purge, config is named only as the folder where an open Dashboard leaves its answer to an update
         # (Test-DashboardAnswered, Close-OwnedDashboard: reopen-after-update-*.txt, update-unsaved-*.txt), and is
         # never the thing removed.
@@ -1016,6 +1019,9 @@ class ArchiveContentsTests(unittest.TestCase):
                "payload/app/.mcp.json",
                "payload/app/.codex-plugin/plugin.json",
                "payload/app/scripts/plugin_setup.py",
+               "payload/app/src/codex_auto_resume_advanced/__init__.py",
+               "payload/app/src/codex_auto_resume_advanced/plug.py",
+               "payload/app/hook/agent-auto-resume-hook.exe",
                "payload/AgentAutoResumeSettings.exe",
                "payload/agent-auto-resume.ico",
                "install/install.ps1",

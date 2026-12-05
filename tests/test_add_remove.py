@@ -89,11 +89,11 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual((code, runs), (0, ["ran: "]))
         self.assertIn(self.PAUSE, out)
         code, out, runs = Launcher(self, "Install.cmd").run(code=14)
-        self.assertEqual(code, 14, "an answer of no leaves the exit code as it was")
-        self.assertIn(self.ASK, out)
-        self.assertIn("Nothing was changed.", out)
+        self.assertEqual(code, 14, "single-package Install.cmd forwards the installer's exit code")
+        self.assertNotIn(self.ASK, out)
+        self.assertIn("Installation did not finish", out)
         self.assertIn(self.PAUSE, out)
-        self.assertEqual(runs, ["ran: "], "no answer is no, and the installer is not run again")
+        self.assertEqual(runs, ["ran: "], "single-package Install.cmd does not re-run the installer")
 
     def test_install_cmd_with_the_switch_asks_nothing_and_waits_for_no_key(self):
         for exit_code in (0, 1, 14, 3):
@@ -1038,7 +1038,7 @@ class WiringTests(Entry):
 
     def test_the_bridges_setup_registers_only_through_this_module(self):
         text = (ROOT / "scripts" / "plugin_setup.py").read_text(encoding="utf-8")
-        self.assertIn("addremove.register(home, edition.name().value, config.version(),", text)
+        self.assertIn('addremove.register(home, "standard", config.version(),', text)
         self.assertIn("addremove.display_name(config.PROJECT_ROOT / config.PLUGIN_MANIFEST))", text)
         setup = text[text.index("def cmd_setup"):text.index("def cmd_enable")]
         self.assertEqual(setup.count("addremove."), 2)

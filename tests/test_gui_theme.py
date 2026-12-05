@@ -960,7 +960,7 @@ class WindowThemeTests(unittest.TestCase):
              "retry_now_requests": 0}), encoding="utf-8")
         probe = work / "probe.ps1"
         probe.write_text(PROBE, encoding="utf-8")
-        cls.booleans = [entry["name"] for entry in settings.describe() if entry["type"] == "boolean"] + ["__startup"]
+        cls.booleans = [entry["name"] for entry in settings.describe() if entry["type"] == "boolean"] + ["__startup", "__watcher"]
         resolve = [[preference, mode, contrast] for preference in PREFERENCES for mode in APP_MODES
                    for contrast in (False, True)]
         cls.resolve_cases = resolve
@@ -1231,7 +1231,7 @@ class WindowThemeTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(self.answer["kinds"][name], expected)
         # Switches: what runs, on or off.
-        for name in ("notifications", "show_tray", "reduce_motion", "__startup"):
+        for name in ("notifications", "show_tray", "reduce_motion", "__startup", "__watcher"):
             self.assertFalse(self.answer["kinds"][name], name)
 
     def test_the_built_window_draws_each_setting_as_its_kind_with_the_glyph_on_the_left(self):

@@ -48,6 +48,13 @@ namespace AgentAutoResume
             get { return Mirror.Display(this, base.DisplayRectangle); }
         }
 
+        // v0.6.20: a capped line at its cell's right in a mirrored window (Mirror.Caps).
+        protected override void OnLayout(LayoutEventArgs levent)
+        {
+            base.OnLayout(levent);
+            Mirror.Caps(this);
+        }
+
         protected override void OnPaintBackground(PaintEventArgs e)
         {
             Ground.Paint(this, e);

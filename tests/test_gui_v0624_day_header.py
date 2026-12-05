@@ -91,6 +91,18 @@ namespace AgentAutoResume
             return form;
         }
 
+        private static void DayHeaderFinishPrepare(SettingsForm form)
+        {
+            var wait = System.Diagnostics.Stopwatch.StartNew();
+            while ((form.prepareQueued || form.bridge.InFlight > 0) && wait.ElapsedMilliseconds < 20000)
+            {
+                Application.DoEvents();
+                Application.RaiseIdle(EventArgs.Empty);
+                System.Threading.Thread.Sleep(5);
+            }
+            Application.DoEvents();
+        }
+
         private static List<object> DayHeaderBox(Rectangle r)
         {
             return new List<object> { (double)r.Left, (double)r.Top, (double)r.Width, (double)r.Height };
@@ -186,8 +198,6 @@ namespace AgentAutoResume
                     foreach (Control child in c.Controls) walk.Push(child);
                 }
                 if (page != null) said["pageCard"] = DayHeaderBox(Rectangle.Inflate(DayHeaderIn(page, form), -Soft.Px(20), -Soft.Px(20)));
-                said["groundWords"] = DayHeaderGroundWords(form);
-                said["tinted"] = (double)DayHeaderTinted(form, Palette.Canvas);
                 // A frame of the day: what the header's band costs to draw, as its timer draws it thirty times a second.
                 if (Soft.OwnVisible(form.dayScene) && form.dayScene.Width > 0)
                     using (var frame = new Bitmap(form.dayScene.Width, form.dayScene.Height))
@@ -235,7 +245,11 @@ namespace AgentAutoResume
                             said["buttonFilled"] = (double)DayArt.Filled;
                         }
                     }
-                return form.RenderPicture(new Dictionary<string, object>(), writer);
+                Bitmap picture = form.RenderPicture(new Dictionary<string, object>(), writer);
+                DayHeaderFinishPrepare(form);
+                said["groundWords"] = DayHeaderGroundWords(form);
+                said["tinted"] = (double)DayHeaderTinted(form, Palette.Canvas);
+                return picture;
             }
             finally
             {
@@ -319,6 +333,7 @@ namespace AgentAutoResume
             SettingsForm form = DayHeaderOpen(writer);
             try
             {
+                DayHeaderFinishPrepare(form);
                 form.FollowDayScene();
                 Color before = Palette.Canvas;
                 said["lookBefore"] = form.dayLook;

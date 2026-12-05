@@ -117,11 +117,12 @@ class PartsTests(unittest.TestCase):
 
 class PlanTests(unittest.TestCase):
     def test_the_edition_chip_is_there_only_in_the_advanced_edition(self):
-        for edition, chips in ((None, 0), ("standard", 0), ("advanced", 1)):
+        for edition, expected in ((None, []), ("standard", []), ("advanced", []),
+                                  ("advanced_not_loaded", [EN["edition.advanced_not_loaded"]])):
             with self.subTest(edition):
                 _, plan = plan_for("waiting", edition)
-                self.assertEqual(sum(item["kind"] == "chip" for item in plan["items"]), chips)
-                self.assertEqual([item["text"] for item in texts(plan, "chip")], ["Advanced"] * chips)
+                self.assertEqual(sum(item["kind"] == "chip" for item in plan["items"]), len(expected))
+                self.assertEqual([item["text"] for item in texts(plan, "chip")], expected)
 
     def test_the_accent_is_exactly_the_countdown(self):
         _, plan = plan_for("waiting")
@@ -172,7 +173,8 @@ class PlanTests(unittest.TestCase):
         for name in FIXTURES:
             with self.subTest(name):
                 parts, plan = plan_for(name, "advanced")
-                said = [parts["title"], parts["edition"]] + [text for text, _ in parts["line"]]
+                said = [parts["title"]] + ([parts["edition"]] if parts["edition"] else []) + [
+                    text for text, _ in parts["line"]]
                 for row in parts["meter"]:
                     said += [row["label"], row["percent"]]
                 drawn = [item["text"] for item in texts(plan) if item["text"] != tipplan.TIP_JOIN]

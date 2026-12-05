@@ -479,7 +479,7 @@ class FlowTests(unittest.TestCase):
                                       "looks": looks, "phases": _phase_cases()}),
                           encoding="utf-8")
         cls.result = _powershell(PROBE, cls.work, 600, CAR_EXE=str(exe), CAR_INPUT=str(source),
-                                 CAR_CHANGELOG=str(ROOT / "docs" / "CHANGELOG.md"), CAR_DOCS=str(docs))
+                                 CAR_CHANGELOG=str(ROOT / "docs" / "UPSTREAM_CHANGELOG.md"), CAR_DOCS=str(docs))
         cls.docs = docs
         cls.answer = json.loads(cls.result.stdout) if cls.result.returncode == 0 and cls.result.stdout.strip() else {}
 
@@ -610,7 +610,7 @@ class FlowTests(unittest.TestCase):
         notes = self.answer["notes"]
         # The section's own heading, as the changelog read here spells it: English on dev and main, Korean on the
         # generated ko branch, whose docs/CHANGELOG.md is the Korean one.
-        heading = next(line[3:] for line in (ROOT / "docs" / "CHANGELOG.md").read_text(encoding="utf-8").splitlines()
+        heading = next(line[3:] for line in (ROOT / "docs" / "UPSTREAM_CHANGELOG.md").read_text(encoding="utf-8").splitlines()
                        if line.startswith("## v0.6.16-beta.3 "))
         self.assertTrue(notes["0.6.16-beta.3"].startswith(heading), notes["0.6.16-beta.3"][:80])
         self.assertNotIn("## v0.6.16-beta.2", notes["0.6.16-beta.3"], "it ends where the next version begins")

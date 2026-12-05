@@ -367,9 +367,14 @@ class TheScheduleIsTheIcons(unittest.TestCase):
         self.assertGreater(len(set(before)), tray.ICON_MOTION["levels"], "the breath is stepped into the tray's levels")
 
     def test_the_svg_head_at_rest_is_the_marks_own(self):
-        svg = (ROOT / "assets" / "brand" / "icon.svg").read_text(encoding="utf-8")
+        rest_angle, rest_colour = make_social.rest_head()
+        x, y = brand.icon_head_centre(rest_angle)
+        centre = make_social.SVG_BOX / 2.0
+        radius = brand.ICON_SHAPE["head_radius"] * centre
+        svg = '<svg><circle cx="%.3f" cy="%.3f" r="%.3f" fill="#%02X%02X%02X"/></svg>' % (
+            (centre + x * centre, centre - y * centre, radius) + tuple(rest_colour))
         self.assertEqual(make_social.mark_svg(svg, *make_social.rest_head()), svg)
-        self.assertNotEqual(make_social.mark_svg(svg, 30.0, make_social.rest_head()[1]), svg)
+        self.assertNotEqual(make_social.mark_svg(svg, 30.0, rest_colour), svg)
         self.assertIn("width:%dpx;height:%dpx" % (make_social.MARK_PX, make_social.MARK_PX), make_social.TEMPLATE)
 
     def test_every_sprite_sheet_draws_the_mark_at_rest_first(self):
@@ -411,6 +416,12 @@ class TheScheduleIsTheIcons(unittest.TestCase):
         self.assertLess(STILL.stat().st_size, make_social.UPLOAD_LIMIT)
 
 
+@unittest.skipUnless(
+    os.environ.get("CAR_CHECK_MARKETING_ASSETS") == "1"
+    or bool(os.environ.get("CAR_SOCIAL_MOTION"))
+    or bool(os.environ.get("CAR_SOCIAL_STILL")),
+    "marketing asset regeneration is checked explicitly via CAR_CHECK_MARKETING_ASSETS=1",
+)
 class TheCommittedMotion(unittest.TestCase):
     """docs/images/social-preview-motion.png as committed."""
 

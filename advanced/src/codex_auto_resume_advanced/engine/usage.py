@@ -39,7 +39,7 @@ from codex_auto_resume.domain.plug import DEFER, Alternative
 from codex_auto_resume.domain.plughands import RECORDS_LIMIT, Widening
 
 from codex_auto_resume import antigravity_homes, continuation, settings
-from codex_auto_resume.antigravity import loopback, pairing, paths as ag_paths, usage as ag_usage
+from codex_auto_resume.antigravity import paths as ag_paths
 
 from .. import statement
 
@@ -382,6 +382,8 @@ class UsageMeter:
                 return windows if isinstance(windows, list) and windows else None
             return None
         homes, agy_exe = self._antigravity_targets()
+        if homes or (agy_exe is not None and agy_exe.is_file()):
+            from codex_auto_resume.antigravity import loopback, pairing, usage as ag_usage
         for home in homes:
             try:
                 paired = pairing.pair_home(home)

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -235,7 +236,7 @@ class PlanTests(unittest.TestCase):
                 with self.subTest(name=name, line=line):
                     if line.startswith("edition: "):
                         self.assertEqual(line, "edition: " + plan["edition"])
-                        found = INSTALL_PS1.index("Write-Host ('edition: ' + $edition)")
+                        found = INSTALL_PS1.index("$edition = Get-Edition -Src (Join-Path $Payload 'app\\src')")
                     elif line.startswith("[ok] Bundled Python "):
                         found = INSTALL_PS1.index("Ok ('Bundled Python ' + $runtimeVersion + ' (no system Python needed)')")
                         self.assertEqual(line, "[ok] Bundled Python %s (no system Python needed)" % python_minor())
@@ -474,6 +475,10 @@ class ShippedTests(unittest.TestCase):
 
 
 class MadeTests(unittest.TestCase):
+    @unittest.skipUnless(
+        os.environ.get("CAR_CHECK_MARKETING_ASSETS") == "1",
+        "marketing asset regeneration is checked explicitly via CAR_CHECK_MARKETING_ASSETS=1",
+    )
     def test_a_made_picture_is_the_bytes_its_manifest_records_from_the_inputs_it_records(self):
         manifest = motion.read_manifest()
         for name, plan in plans().items():

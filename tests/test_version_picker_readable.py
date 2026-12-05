@@ -51,6 +51,7 @@ foreach ($name in @('$PickFloor', '$EditionsSince', '$PolicySince', '$StateSchem
 }
 $cases = Get-Content -LiteralPath $env:CAR_CASES -Raw -Encoding UTF8 | ConvertFrom-Json
 $Release = Get-Content -LiteralPath $env:CAR_RELEASE -Raw -Encoding UTF8 | ConvertFrom-Json
+$PickFloor = '0.6.2'
 $today = $StateSchemaSince
 $verdicts = @(foreach ($case in $cases) {
     # A later version's own table, newest row first, played over this one's.
@@ -118,6 +119,7 @@ class ReadableFromTests(unittest.TestCase):
 
     def test_the_mark_the_picker_reads_is_the_stores(self):
         c = self.answer["constants"]
+        self.assertEqual(c["PickFloor"], "1.0.0")
         self.assertEqual(c["StateReadableFrom"], READABLE_FROM)
         self.assertLessEqual(c["StateReadableFrom"], SCHEMA_VERSION)
         self.assertEqual(c["StateSchemaSince"][0][1], SCHEMA_VERSION)

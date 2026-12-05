@@ -56,7 +56,7 @@ class AntigravityRuntimeTests(unittest.TestCase):
         srv = Server(ctrl)
         with self.assertRaises(ControlError):
             srv._tool_update_settings({"antigravity_enabled": False})
-        ctrl.update_settings({"agy_exe": r"C:\Users\alice\agy\bin\agy.exe"})
+        ctrl.update_settings({"agy_exe": r"C:\Users\ExampleUser\agy\bin\agy.exe"})
         status = srv._tool_get_status({})
         self.assertEqual(status["structuredContent"]["settings"]["agy_exe"], "<set>")
 
@@ -164,13 +164,13 @@ class AntigravityRuntimeTests(unittest.TestCase):
     def test_diagnostics_masks_agy_exe_and_afterwork_and_disabled_gating(self):
         from codex_auto_resume import checkup
 
-        secret_exe = r"C:\Users\alice-secret\agy\bin\agy.exe"
+        secret_exe = r"C:\Users\ExampleUser\agy\bin\agy.exe"
         ctrl = control.Control(self.paths)
         ctrl.update_settings({"agy_exe": secret_exe})
         with patch.dict(os.environ, {"LOCALAPPDATA": str(self.base / "no-codex"), "CODEX_HOME": str(self.codex)}):
             bundle = diagnostics.collect(ctrl)
         self.assertEqual(bundle["settings"]["agy_exe"], "<set>")
-        self.assertNotIn("alice-secret", json.dumps(bundle))
+        self.assertNotIn("ExampleUser", json.dumps(bundle))
 
         # Busy CLI home + idle Desktop home must report running=1 via afterwork_engine()
         self.c_home.add_conversation(T1, project_id="proj-cli")

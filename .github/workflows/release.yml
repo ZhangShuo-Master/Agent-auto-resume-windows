@@ -91,6 +91,9 @@ jobs:
         with:
           python-version: "3.14.10"
 
+      - name: Install test dependencies for workflow checks and artwork regeneration
+        run: python -m pip install PyYAML==6.0.3 Pillow
+
       # A tag is not a reason to skip the tests; it is the last moment they still help.
       #
       # The release lane (scripts/test_parts.py LANES): the core suite as the standard edition, and
@@ -157,6 +160,9 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14.10"
+
+      - name: Install test dependencies for workflow checks and artwork regeneration
+        run: python -m pip install PyYAML==6.0.3 Pillow
 
       - name: Work out the version
         id: version

@@ -48,7 +48,7 @@ namespace AgentAutoResume
             homesCard.Controls[0].Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
             homesCard.Controls.Add(HelpText(S("homes.help",
                 "Your default Codex home is always watched. Add up to three more; a conversation in one is resumed only while the Codex app was started on that home (CODEX_HOME set before it starts). It applies at once; Save does not change it.")));
-            homesRows = new TableLayoutPanel();
+            homesRows = new SoftStack();
             homesRows.AutoSize = true;
             homesRows.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             homesRows.ColumnCount = 1;

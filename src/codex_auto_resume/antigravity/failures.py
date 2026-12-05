@@ -194,25 +194,25 @@ def synthetic_error_json(category: str | None, *, retry_after: int | None = None
     if not category:
         return None
     if category == core_failures.USAGE_LIMIT:
-        return json.dumps({"codexErrorInfo": "usageLimitExceeded"})
+        return json.dumps({"codexErrorInfo": "usageLimitExceeded"}, allow_nan=False)
     if category == "rate_limit_transient":
         if type(retry_after) is int and 0 < retry_after <= core_failures.MAX_RETRY_AFTER:
-            return json.dumps({"codexErrorInfo": {"type": "rateLimitExceeded", "retryAfterSeconds": retry_after}})
-        return json.dumps({"codexErrorInfo": "rateLimitExceeded"})
+            return json.dumps({"codexErrorInfo": {"type": "rateLimitExceeded", "retryAfterSeconds": retry_after}}, allow_nan=False)
+        return json.dumps({"codexErrorInfo": "rateLimitExceeded"}, allow_nan=False)
     if category == "server_5xx":
-        return json.dumps({"codexErrorInfo": "serverOverloaded"})
+        return json.dumps({"codexErrorInfo": "serverOverloaded"}, allow_nan=False)
     if category == "timeout":
-        return json.dumps({"codexErrorInfo": {"httpStatusCode": 408}})
+        return json.dumps({"codexErrorInfo": {"httpStatusCode": 408}}, allow_nan=False)
     if category == "network_transient":
-        return json.dumps({"codexErrorInfo": "httpConnectionFailed"})
+        return json.dumps({"codexErrorInfo": "httpConnectionFailed"}, allow_nan=False)
     if category == "stream_interrupted":
-        return json.dumps({"codexErrorInfo": "responseStreamDisconnected"})
+        return json.dumps({"codexErrorInfo": "responseStreamDisconnected"}, allow_nan=False)
     if category == "terminal_auth":
-        return json.dumps({"codexErrorInfo": "unauthorized"})
+        return json.dumps({"codexErrorInfo": "unauthorized"}, allow_nan=False)
     if category == "terminal_invalid":
-        return json.dumps({"codexErrorInfo": "badRequest"})
+        return json.dumps({"codexErrorInfo": "badRequest"}, allow_nan=False)
     if category == "terminal_policy":
-        return json.dumps({"codexErrorInfo": "cyberPolicy"})
+        return json.dumps({"codexErrorInfo": "cyberPolicy"}, allow_nan=False)
     if category == "terminal_failure":
-        return json.dumps({"codexErrorInfo": "responseTooManyFailedAttempts"})
-    return json.dumps({"codexErrorInfo": "antigravityUnknownError"})
+        return json.dumps({"codexErrorInfo": "responseTooManyFailedAttempts"}, allow_nan=False)
+    return json.dumps({"codexErrorInfo": "antigravityUnknownError"}, allow_nan=False)

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
+from ..domain.states import EPOCH_USAGE, epoch
+
 MAX_BLOB_BYTES = 262144
 MAX_DEPTH = 4
 
@@ -134,7 +136,7 @@ def decode_timestamp(blob: bytes | None) -> float | None:
     nano_vals = fields.get(2)
     if nano_vals and nano_vals[0][0] == 0:
         nanos = int(nano_vals[0][1])
-    if seconds <= 0 or seconds > 4_102_444_800:  # ignore sentinel year-0001 or implausible dates
+    if not epoch(seconds, *EPOCH_USAGE, integer=True):  # ignore sentinel year-0001 or implausible dates
         return None
     if not 0 <= nanos < 1_000_000_000:
         nanos = 0
@@ -155,7 +157,7 @@ def parse_iso_timestamp(value: str | None) -> float | None:
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     ts = dt.timestamp()
-    if ts <= 0 or ts > 4_102_444_800:
+    if not epoch(ts, *EPOCH_USAGE):
         return None
     return round(ts, 6)
 

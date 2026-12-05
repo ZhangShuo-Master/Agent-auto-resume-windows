@@ -33,8 +33,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 # Every workflow, named: a new one is looked at here before anything else.
-KNOWN = ["community-file.yml", "community-report.yml", "durations.yml", "ko-watch.yml", "release.yml",
-         "rerun-once.yml", "sync-ko.yml", "test.yml"]
+KNOWN = ["community-file.yml", "community-report.yml", "durations.yml", "release.yml",
+         "rerun-once.yml", "test.yml"]
 
 
 def text(name):
@@ -163,8 +163,8 @@ class ReleaseAttestationTests(unittest.TestCase):
     other unattested with every check green. The setup programs (build/make_setup.py) are two more.
     """
 
-    ARCHIVES = ("STANDARD_ZIP", "ADVANCED_ZIP")
-    SETUPS = ("STANDARD_SETUP", "ADVANCED_SETUP")
+    ARCHIVES = ("STANDARD_ZIP",)
+    SETUPS = ("STANDARD_SETUP",)
     FILES = ARCHIVES + SETUPS
 
     def setUp(self):
@@ -206,7 +206,7 @@ class ReleaseAttestationTests(unittest.TestCase):
 
     def test_it_attests_after_every_check_and_before_the_release_exists(self):
         order = [self.publish.index("- name: %s\n" % name) for name in (
-            "Check it again, here", "Check each archive is its own edition",
+            "Check it again, here", "Verify the runtime and optional features are included",
             "Refuse to republish a version that already has assets", "Attest the archives",
             "Publish the GitHub release")]
         self.assertEqual(order, sorted(order))
@@ -219,89 +219,8 @@ class ReleaseAttestationTests(unittest.TestCase):
                          [form % ("$" + name) for name in self.FILES for form in ("%s", "%s.sha256")])
 
     def test_every_file_is_checked_again_here(self):
-        self.assertIn('for file in "$STANDARD_ZIP" "$ADVANCED_ZIP" "$STANDARD_SETUP" "$ADVANCED_SETUP"; do',
+        self.assertIn('for file in "$STANDARD_ZIP" "$STANDARD_SETUP"; do',
                       self.step("Check it again, here"))
-
-
-class KoSyncPrivilegeTests(unittest.TestCase):
-    def setUp(self):
-        self.source = text("sync-ko.yml")
-
-    def test_a_commit_that_is_not_on_main_is_refused(self):
-        self.assertIn("git merge-base --is-ancestor HEAD FETCH_HEAD", self.source)
-        refuse = self.source.index("Refuse anything that is not on main")
-        first_code = self.source.index("python scripts/ko_sync.py")
-        self.assertLess(refuse, first_code, "the check must run before the tree's own code")
-
-    def test_only_the_push_step_holds_the_token(self):
-        self.assertEqual(self.source.count("secrets.GITHUB_TOKEN"), 1)
-        push = self.source[self.source.index("- name: Publish the branch"):]
-        self.assertIn("secrets.GITHUB_TOKEN", push)
-
-    def test_the_part_that_runs_the_trees_code_can_only_read(self):
-        self.assertRegex(self.source, r"(?m)^permissions: \{\}\s*$")
-        test, publish = job(self.source, "test"), job(self.source, "publish")
-        self.assertIn("contents: read", test)
-        self.assertEqual(re.findall(r"(?m)^\s+[a-z-]+: write\s*$", test), [])
-        self.assertNotIn("secrets.", test)
-        self.assertIn("contents: write", publish)
-        self.assertNotIn("unittest", publish, "the job that can write runs none of the tree's tests")
-
-    def test_every_part_of_the_suite_runs(self):
-        """The matrix and PARTS are one number written twice; a part dropped is tests never run."""
-        test = job(self.source, "test")
-        parts = re.search(r"(?m)^\s*part: \[([0-9, ]+)\]\s*$", test)
-        count = re.search(r'(?m)^\s*PARTS: "(\d+)"\s*$', test)
-        self.assertTrue(parts and count)
-        self.assertEqual([int(x) for x in parts.group(1).split(",")], list(range(1, int(count.group(1)) + 1)))
-        self.assertIn('shard, shards = int(os.environ["PART"]) - 1, int(os.environ["PARTS"])', test)
-        self.assertIn("index % shards == shard", test)
-        self.assertIn("fail-fast: false", test)
-
-    def test_the_old_split_is_exactly_the_discovered_suite_as_the_runner_is(self):
-        """A main commit from before scripts/test_parts.py is split the old way: what those parts load,
-        together, is what `unittest discover -s tests` finds - no more, no less - which is what
-        tests/test_split_runs.py proves of the runner's parts, so the two ways run the same tests.
-
-        In a fresh interpreter: loading every test module into this one would run the other files'
-        import-time code inside whichever part of a split run holds this test."""
-        shards = int(re.search(r'(?m)^\s*PARTS: "(\d+)"\s*$', job(self.source, "test")).group(1))
-        code = textwrap.dedent("""
-            import json, sys, unittest
-            from pathlib import Path
-            def ids(suite):
-                for item in suite:
-                    yield from (ids(item) if isinstance(item, unittest.TestSuite) else [item.id()])
-            shards = int(sys.argv[1])
-            names = sorted(path.stem for path in Path("tests").glob("test_*.py"))
-            sys.path.insert(0, "tests")
-            parts = [list(ids(unittest.TestLoader().loadTestsFromNames(
-                [n for i, n in enumerate(names) if i % shards == k]))) for k in range(shards)]
-            found = list(ids(unittest.TestLoader().discover("tests", top_level_dir="tests")))
-            print(json.dumps({"names": names, "parts": parts, "found": found}))
-            """)
-        env = dict(os.environ, PYTHONPATH="src")
-        done = subprocess.run([sys.executable, "-c", code, str(shards)], cwd=str(ROOT), env=env, capture_output=True,
-                              stdin=subprocess.DEVNULL, timeout=600,
-                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        self.assertEqual(done.returncode, 0, done.stderr.decode("utf-8", "replace")[-2000:])
-        answer = json.loads(done.stdout.decode("utf-8").strip().splitlines()[-1])
-        together = [x for part in answer["parts"] for x in part]
-        self.assertEqual(sorted(together), sorted(answer["found"]))
-        self.assertEqual(len(set(together)), len(together))
-        # The same files the runner deals, by the rule discover uses.
-        spec = importlib.util.spec_from_file_location("test_parts_for_the_old_split", ROOT / "scripts" / "test_parts.py")
-        runner = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(runner)
-        self.assertEqual(answer["names"], [name[:-3] for name in runner.suite_files("tests")])
-
-    def test_only_the_tested_tree_is_published(self):
-        test, publish = job(self.source, "test"), job(self.source, "publish")
-        self.assertIn('echo "tree=$(git write-tree)" >> "$GITHUB_OUTPUT"', test)
-        self.assertIn("needs: test", publish)
-        self.assertIn("TESTED_TREE: ${{ needs.test.outputs.tree }}", publish)
-        self.assertIn('[ "$built" != "$TESTED_TREE" ]', publish)
-        self.assertLess(publish.index("TESTED_TREE"), publish.index("- name: Publish the branch"))
 
 
 class RerunOnceTests(unittest.TestCase):
@@ -336,30 +255,6 @@ class RerunOnceTests(unittest.TestCase):
         self.assertEqual(re.findall(r"(?m)^\s+run: (.*)$", self.jobs),
                          ['gh run rerun "$RUN_ID" --failed --repo "$REPO"'])
         self.assertIn("timeout-minutes: 5", self.jobs)
-
-
-class KoWatchTests(unittest.TestCase):
-    """ko-watch.yml reads two things through the API and fails when ko has fallen behind."""
-
-    def setUp(self):
-        self.source = text("ko-watch.yml")
-
-    def test_it_reads_and_runs_nothing_of_ours(self):
-        self.assertRegex(self.source, r"(?m)^permissions: \{\}\s*$")
-        grants = re.findall(r"(?m)^      ([a-z-]+): (read|write|none)\s*$", self.source)
-        self.assertEqual(sorted(grants), [("actions", "read"), ("contents", "read")])
-        for forbidden in ("actions/checkout", "python", "git push", ": write"):
-            self.assertNotIn(forbidden, self.source.split("\njobs:", 1)[1])
-
-    def test_it_runs_on_a_schedule_and_is_bounded(self):
-        self.assertIn("schedule:", self.source)
-        self.assertIn("timeout-minutes: 5", self.source)
-        self.assertIn("runs-on: ubuntu-latest", self.source)
-
-    def test_it_knows_what_a_sync_commit_says(self):
-        """The message it parses is the one sync-ko.yml writes."""
-        self.assertIn('git commit -m "Generate ko from main@${source_sha}"', text("sync-ko.yml"))
-        self.assertIn(r"s/^Generate ko from main@\([0-9a-f]\{40\}\).*/\1/p", self.source)
 
 
 class CommunityReportPrivilegeTests(unittest.TestCase):
@@ -649,7 +544,7 @@ class TagsAreFetchedWhereTheSuiteRunsTests(unittest.TestCase):
 
     def test_the_set_of_workflows_that_run_the_suite_is_known(self):
         self.assertEqual([name for name, _ in self.workflows_that_run_the_suite()],
-                         ["release.yml", "sync-ko.yml", "test.yml"])
+                         ["release.yml", "test.yml"])
 
     def test_each_of_them_checks_out_the_tags(self):
         for name, text in self.workflows_that_run_the_suite():
@@ -674,7 +569,7 @@ class TagsAreFetchedWhereTheSuiteRunsTests(unittest.TestCase):
                     self.assertGreater(checkouts, 0)
                     self.assertEqual(body.count("fetch-depth: 0"), checkouts)
                     self.assertEqual(body.count("persist-credentials: false"), checkouts)
-        self.assertGreaterEqual(running, 3, "release.yml's test job, sync-ko.yml's and test.yml's")
+        self.assertGreaterEqual(running, 2, "release.yml's test job and test.yml's")
 
     def test_fetching_the_history_does_not_come_with_a_token_on_disk(self):
         """The two options sit together, and only one of them is about privilege."""

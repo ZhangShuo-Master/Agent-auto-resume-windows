@@ -72,7 +72,7 @@ namespace AgentAutoResume
             Font defaultBefore = Control.DefaultFont;
             foreach (string theme in new[] { "light", "dark" })
                 foreach (double scale in new[] { 1.0, 1.5, 2.0 })
-                    foreach (string edition in new[] { "advanced", "standard" })
+                    foreach (string edition in new[] { "advanced_not_loaded", "advanced", "standard" })
                     {
                         Palette.Adopt(theme);
                         AdoptDisplayScale(scale);
@@ -183,7 +183,7 @@ class VersionOnlyTests(unittest.TestCase):
                 self.assertEqual(at["fit"], "whole")
                 # The owner, 2026-11-19 ("버전 표시에 v 빼고 버전 숫자만 넣자"): the number alone, no "v".
                 self.assertEqual(at["text"], "0.6.24", "the version's number alone, never the edition's word")
-                if where.endswith("advanced"):
+                if (where.endswith("advanced_not_loaded")):
                     self.assertEqual(at["name"], "0.6.24 " + at["edition"], "a screen reader is told both")
                 else:
                     self.assertEqual(at["name"], "0.6.24")
@@ -192,14 +192,14 @@ class VersionOnlyTests(unittest.TestCase):
         for where, at in self.answer.items():
             theme = where.split()[0]
             with self.subTest(where):
-                if where.endswith("advanced"):
+                if where.endswith("advanced_not_loaded"):
                     self.assertEqual(at["ink"], colour(tokens.EDITION_INK[theme]))
                 else:
                     self.assertEqual(at["ink"], at["secondary"], "the standard edition keeps the secondary ink")
                 self.assertEqual(at["back"], at["raised"], "the standard fill")
         for theme in ("light", "dark"):
             for scale in ("1.0", "1.5", "2.0"):
-                advanced, standard = self.answer["%s %s advanced" % (theme, scale)], self.answer["%s %s standard" % (theme, scale)]
+                advanced, standard = self.answer["%s %s advanced_not_loaded" % (theme, scale)], self.answer["%s %s standard" % (theme, scale)]
                 with self.subTest(theme=theme, scale=scale):
                     self.assertEqual(advanced["edgeTop"], standard["edgeTop"], "the standard edge")
 

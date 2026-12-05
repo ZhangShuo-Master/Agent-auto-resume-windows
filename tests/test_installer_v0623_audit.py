@@ -489,9 +489,48 @@ class N8PrereleaseOfferNeedsItsArchive(Scratch):
         self.assertEqual(answer["all"], ["1.5.0-beta.3"], "no archive, or an archive with no checksum, is not listed")
 
     def test_each_edition_reads_its_own_archive_and_a_pinned_digest_stands_for_the_sidecar(self):
-        answer = self.offer("'advanced'")
-        self.assertEqual(answer["all"], ["1.4.1-beta.2"])
-        self.assertEqual(answer["best"], "1.4.1-beta.2")
+        code, output = run_ps(
+            "Set-StrictMode -Version 2.0\n"
+            "function Entry($tag, $names) {\n"
+            "    $assets = @(foreach ($n in $names) { [pscustomobject]@{ name = $n } })\n"
+            "    [pscustomobject]@{ draft = $false; prerelease = $true; tag_name = $tag; assets = $assets } }\n"
+            "function Read-ReleasesPage { param($Release, [string]$Uri, [int]$TimeoutSec)\n"
+            "    return ,@((Entry 'v1.5.0-beta.2' @('AgentAutoResume-v1.5.0-beta.2-win-x64.zip'))) }\n"
+            "$Release = [pscustomobject]@{ owner = 'o'; repo = 'r'; releases = 'https://api.github.com/repos/o/r/releases'\n"
+            "    archive = 'AgentAutoResume-v{version}-win-x64.zip'; sha256 = [pscustomobject]@{} }\n"
+            "Get-NewerPrerelease -Release $Release -Installed '1.4.0' -Stable '1.4.0' -TimeoutSec 5 -Edition 'advanced'\n",
+            script=ROOT / "scripts" / "bootstrap.ps1")
+        self.assertNotEqual(code, 0)
+        self.assertIn("This release has a single Windows package.", output)
+        pinned_code, pinned_out = run_ps(
+            "Set-StrictMode -Version 2.0\n"
+            "function Entry($tag, $names) {\n"
+            "    $assets = @(foreach ($n in $names) { [pscustomobject]@{ name = $n } })\n"
+            "    [pscustomobject]@{ draft = $false; prerelease = $true; tag_name = $tag; assets = $assets } }\n"
+            "function Read-ReleasesPage { param($Release, [string]$Uri, [int]$TimeoutSec)\n"
+            "    return ,@((Entry 'v1.5.0-beta.2' @('AgentAutoResume-v1.5.0-beta.2-win-x64.zip'))) }\n"
+            "$Release = [pscustomobject]@{ owner = 'o'; repo = 'r'; releases = 'https://api.github.com/repos/o/r/releases'\n"
+            "    archive = 'AgentAutoResume-v{version}-win-x64.zip'; sha256 = [pscustomobject]@{ '1.5.0-beta.2' = ('a' * 64) } }\n"
+            "$all = Get-PublishedPrereleases -Release $Release -TimeoutSec 5 -Edition 'standard'\n"
+            "@{ all = @($all) } | ConvertTo-Json -Compress\n",
+            script=ROOT / "scripts" / "bootstrap.ps1")
+        self.assertEqual(pinned_code, 0, pinned_out[-1500:])
+        self.assertEqual(last_json(pinned_out)["all"], ["1.5.0-beta.2"])
+        patched_code, patched_out = run_ps(
+            "Set-StrictMode -Version 2.0\n"
+            "function Entry($tag, $names) {\n"
+            "    $assets = @(foreach ($n in $names) { [pscustomobject]@{ name = $n } })\n"
+            "    [pscustomobject]@{ draft = $false; prerelease = $true; tag_name = $tag; assets = $assets } }\n"
+            "function Read-ReleasesPage { param($Release, [string]$Uri, [int]$TimeoutSec)\n"
+            "    return ,@(\n"
+            "        (Entry 'v1.5.0-beta.2' @('AgentAutoResume-v1.5.0-beta.2-win-x64.zip')) ) }\n"
+            "$Release = [pscustomobject]@{ owner = 'o'; repo = 'r'; releases = 'https://api.github.com/repos/o/r/releases'\n"
+            "    archive = 'AgentAutoResume-v{version}-win-x64.zip'; sha256 = [pscustomobject]@{ '1.5.0-beta.2' = ('a' * 64) } }\n"
+            "$all = Get-PublishedPrereleases -Release $Release -TimeoutSec 5 -Edition 'standard'\n"
+            "@{ all = @($all) } | ConvertTo-Json -Compress\n",
+            script=ROOT / "scripts" / "bootstrap.ps1")
+        self.assertEqual(patched_code, 0, patched_out[-1500:])
+        self.assertEqual(last_json(patched_out)["all"], ["1.5.0-beta.2"])
 
     def test_asked_nothing_about_an_edition_it_lists_every_published_pre_release_as_before(self):
         answer = self.offer(None)

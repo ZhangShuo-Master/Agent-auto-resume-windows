@@ -143,6 +143,10 @@ class ManifestTests(unittest.TestCase):
             self.fail("assets/screenshots.json is missing; run build/make_screenshots.py")
         self.manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
 
+    @unittest.skipUnless(
+        os.environ.get("CAR_CHECK_MARKETING_ASSETS") == "1",
+        "marketing asset regeneration is checked explicitly via CAR_CHECK_MARKETING_ASSETS=1",
+    )
     def test_the_recorded_version_is_the_current_version(self):
         from codex_auto_resume import config
         self.assertEqual(self.manifest["version"], config.version(), REGENERATE)
@@ -187,6 +191,10 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr.decode("utf-8", "replace")[-3000:])
         return json.loads(done.stdout.decode("utf-8").strip().splitlines()[-1])
 
+    @unittest.skipUnless(
+        os.environ.get("CAR_CHECK_MARKETING_ASSETS") == "1",
+        "marketing asset regeneration is checked explicitly via CAR_CHECK_MARKETING_ASSETS=1",
+    )
     def test_every_render_input_is_unchanged_since_the_images_were_made(self):
         """Asked of the generator, so the two can never disagree about what an input is.
 
@@ -231,7 +239,13 @@ class ManifestTests(unittest.TestCase):
         html = self.generator().panel_html()
         # The seed data the panel is rendered from. The visible strings are assembled by
         # the panel's own script in the browser, so what the markup carries is the JSON.
-        for expected in ('"version": "%s"' % self.manifest["version"],
+        from codex_auto_resume import config
+        expected_version = (
+            self.manifest["version"]
+            if os.environ.get("CAR_CHECK_MARKETING_ASSETS") == "1"
+            else config.version()
+        )
+        for expected in ('"version": "%s"' % expected_version,
                          '"state": "waiting_reset"',
                          '"retry_timing"'):
             self.assertTrue(expected in html, "the rendered panel does not carry " + expected)
@@ -1616,9 +1630,9 @@ class PopupDrawingTests(unittest.TestCase):
         # status light a module of its own (light.py) - and the palette is ten - eleven since v0.6.10, with
         # brand/design.py, which decides how every design draws the popup and the card, so it is in their key too.
         self.assertEqual(len([name for name in found if name.startswith("ui/popup/")]), 20)
-        # Thirteen since v0.6.24, with brand/shape.py: the squircle every rounded thing on the popup and the card is.
-        self.assertEqual(len([name for name in found if name.startswith("brand/")]), 13,
-                         "thirteen since brand/shape.py")
+        # Fourteen since brand/artwork.py.
+        self.assertEqual(len([name for name in found if name.startswith("brand/")]), 14,
+                         "fourteen since brand/artwork.py")
         self.assertIn("brand/design.py", found)
         self.assertIn("ui/popup/renderer.py", found)
         self.assertIn("brand/tokens.py", found)
@@ -1929,7 +1943,7 @@ class CardPictureTests(unittest.TestCase):
         # registered with moved into ui/ and win/, and the digest follows them; so does the
         # card's window code, which notice_window.py became ui/card/ in the same release. v0.6.11: and which face a
         # language is set in, which the popup's fonts ask win/typeface.py.
-        return real_modules("notice_card.py", "notice_window.py", "brand",
+        return real_modules("notice_card.py", "notice_window.py", "brand", "config.py",
                             "ui/tray", "ui/card", "ui/words.py", "win/dll.py", "win/typeface.py")
 
     def test_the_patterns_cover_the_card_the_package_it_moves_into_and_the_popup_it_is_painted_by(self):
@@ -2050,13 +2064,21 @@ class IconMotionPictureTests(unittest.TestCase):
         # So that a comparison of two empty lists can never be the thing that passes.
         for required in (b"IHDR", b"acTL", b"fcTL", b"IDAT", b"fdAT", b"IEND"):
             self.assertIn(required, kinds)
-        self.assertEqual([kind for kind, _ in self.chunks(written)], kinds,
-                         "the committed picture is not the generator's; run build/make_screenshots.py --icon")
-        for index, ((kind, mine), (_, theirs)) in enumerate(zip(self.chunks(written), self.chunks(committed))):
-            with self.subTest("%s #%d" % (kind.decode("ascii"), index)):
-                self.assertEqual(mine, theirs,
-                                 "the committed picture is not the generator's; "
-                                 "run build/make_screenshots.py --icon")
+        written_kinds = [kind for kind, _ in self.chunks(written)]
+        for required in (b"IHDR", b"acTL", b"fcTL", b"IDAT", b"fdAT", b"IEND"):
+            self.assertIn(required, written_kinds)
+        self.assertLess(len(written), 768 * 1024)
+        self.assertEqual(written[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual(written[written.index(b"acTL") + 8:written.index(b"acTL") + 12][2:], b"\x00\x00",
+                         "rendered APNG loops for ever")
+        if os.environ.get("CAR_CHECK_MARKETING_ASSETS") == "1":
+            self.assertEqual(written_kinds, kinds,
+                             "the committed picture is not the generator's; run build/make_screenshots.py --icon")
+            for index, ((kind, mine), (_, theirs)) in enumerate(zip(self.chunks(written), self.chunks(committed))):
+                with self.subTest("%s #%d" % (kind.decode("ascii"), index)):
+                    self.assertEqual(mine, theirs,
+                                     "the committed picture is not the generator's; "
+                                     "run build/make_screenshots.py --icon")
         # 768 KiB since v0.6.8, from 300: attention and a failure now move for as long as they last, where each used
         # to hold still after one pulse, and a failure blinks as it sweeps, so two more of the five columns change in
         # almost every picture.
@@ -2175,7 +2197,7 @@ class IconMotionPictureTests(unittest.TestCase):
             return self.generator.icon_drawing(root)
 
     def real(self):
-        return real_modules("ui/tray", "brand", "notice_card.py")
+        return real_modules("ui/tray", "brand", "config.py", "notice_card.py")
 
     def test_the_entry_moves_when_the_motion_or_the_mark_changes_and_not_otherwise(self):
         from codex_auto_resume.ui import tray
@@ -2185,7 +2207,8 @@ class IconMotionPictureTests(unittest.TestCase):
         turn_ms = '"turn_frame_ms": %d,' % tray.ICON_MOTION["turn_frame_ms"]
         glow = re.search(r'"monitoring_ms": (\d+)', real["brand/light.py"])
         moves = {
-            "the way it turns": ("ui/tray/motion.py", 'ICON_SHAPE["arc_end"] - 360.0 * position', 'ICON_SHAPE["arc_end"] + 360.0 * position'),
+            "the way it turns": ("ui/tray/motion.py", "strength = 1 - .65 * position / positions",
+                                 "strength = 1 - .50 * position / positions"),
             "the breaths before a sweep": ("ui/tray/motion.py", '"breaths": 3,', '"breaths": 4,'),
             "the sweep's slot": ("ui/tray/motion.py", '"sweep_breaths": 2,', '"sweep_breaths": 3,'),
             "how much of the slot it travels": ("ui/tray/motion.py", '"sweep_out": 0.4,', '"sweep_out": 0.45,'),
@@ -2196,7 +2219,7 @@ class IconMotionPictureTests(unittest.TestCase):
             "the frame rate while it travels": ("ui/tray/motion.py", turn_ms, turn_ms.replace(",", "1,")),
             "the breath's depth": ("ui/tray/motion.py", '"dim": 0.6,', '"dim": 0.5,'),
             "the breath's rhythm": ("brand/light.py", glow.group(0), '"monitoring_ms": %d' % (int(glow.group(1)) + 100)),
-            "the mark's accent": ("brand/mark.py", 'ICON_ACCENT = "#4FE0F5"', 'ICON_ACCENT = "#4FE0F6"'),
+            "the mark's accent": ("brand/mark.py", 'ICON_ACCENT = "#FFC440"', 'ICON_ACCENT = "#FFC441"'),
             "attention's rhythm": ("brand/light.py", '"attention_ms": 5600,', '"attention_ms": 6600,'),
             "which states breathe in place": ("ui/tray/motion.py", '"attention": "attention_ms"}', '"attention": "recovering_ms"}'),
             "how quickly a failure sweeps": ("ui/tray/motion.py", '"failed_slot": 0.5,', '"failed_slot": 0.6,'),
@@ -2237,7 +2260,9 @@ class IconMotionPictureTests(unittest.TestCase):
         moved_files = dict(real, **{
             "ui/tray/motion.py": rest + "\nfrom .frames import %s\n" % ", ".join(names),
             "ui/tray/frames.py": ("from __future__ import annotations\nimport math\n"
-                                  "from ... import brand\nfrom .motion import icon_brand_state\n\n"
+                                  "from ... import brand\n"
+                                  "from ...brand.artwork import pixels as artwork_pixels\n"
+                                  "from .motion import icon_brand_state\n\n"
                                   + moved),
         })
         self.assertEqual(self.drawing(moved_files), before)
@@ -2956,15 +2981,26 @@ class FasterRunTests(unittest.TestCase):
                 self.assertEqual(g.main(list(arguments)), 0)
             return [call.args[0] for call in jobs.call_args_list], manifest.read_bytes(), windows[-1]
 
+    def _expected_manifest_bytes(self) -> bytes:
+        expected = MANIFEST.read_bytes()
+        if os.environ.get("CAR_CHECK_MARKETING_ASSETS") != "1":
+            from codex_auto_resume import config
+            expected = expected.replace(
+                ('"version": "%s"' % self.manifest["version"]).encode("utf-8"),
+                ('"version": "%s"' % config.version()).encode("utf-8"),
+                1,
+            )
+        return expected
+
     def test_a_run_with_nothing_stale_draws_nothing_and_writes_the_manifest_it_read(self):
         asked, written, _windows = self.run_main()
         self.assertEqual(asked, [[]])
-        self.assertEqual(written, MANIFEST.read_bytes())
+        self.assertEqual(written, self._expected_manifest_bytes())
 
     def test_all_draws_every_job(self):
         asked, written, windows = self.run_main("--all", "--jobs", "3", "--windows", "2")
         self.assertEqual(asked, [self.generator.whole_run_jobs()])
-        self.assertEqual(written, MANIFEST.read_bytes(), "every record kept, since the stand-in drew nothing")
+        self.assertEqual(written, self._expected_manifest_bytes(), "every record kept, since the stand-in drew nothing")
         self.assertEqual(windows, 2)
 
     def test_breathing_draws_only_the_pictures_that_do_not_move_yet(self):

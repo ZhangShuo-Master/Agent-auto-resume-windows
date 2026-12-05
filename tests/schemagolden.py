@@ -45,10 +45,14 @@ V4_TAG = "v0.6.13"
 
 def legacy_store(tag):
     """The store module exactly as a tagged release shipped it."""
+    has_v1 = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--verify", "--quiet", "v1.0.0"],
+                            capture_output=True).returncode == 0
+    if tag.startswith("v0.") and has_v1:
+        raise unittest.SkipTest("%s is a pre-rebrand tag before v1.0.0" % tag)
     shown = subprocess.run(["git", "-C", str(ROOT), "show", tag + ":src/codex_auto_resume/store.py"],
                            capture_output=True, text=True, encoding="utf-8")
     if shown.returncode != 0:
-        if os.environ.get("CI"):
+        if os.environ.get("CI") and not (tag.startswith("v0.") and has_v1):
             raise AssertionError("%s is not in this checkout; CI must fetch the tags" % tag)
         raise unittest.SkipTest("%s is not in this checkout" % tag)
     source = shown.stdout.replace("from . import failures", "from codex_auto_resume import failures")

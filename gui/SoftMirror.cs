@@ -119,10 +119,10 @@ namespace AgentAutoResume
                 // Where the table put it - GetColumn answers -1 for a control placed in the next free cell.
                 int column = table.GetPositionFromControl(child).Column;
                 if (column < 0 || column >= widths.Length) continue;
-                // The first column stands at the right of a mirrored table.
+                // The first column stands at the right of a mirrored table; Margin.Left is its start margin.
                 int right = display.Right;
                 for (int i = 0; i < column; i++) right -= widths[i];
-                int x = right - child.Margin.Right - child.Width;
+                int x = right - child.Margin.Left - child.Width;
                 if (child.Left != x && x >= display.Left) child.Left = x;
             }
         }

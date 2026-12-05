@@ -38,7 +38,7 @@ POWERSHELL = (Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
 READ_VERSION = r"""
 $ErrorActionPreference = 'Stop'
 $out = @{}
-foreach ($name in @('AgentAutoResumeSettings.exe', 'agent-auto-resume-mcp.exe')) {
+foreach ($name in @('AgentAutoResumeSettings.exe', 'agent-auto-resume-mcp.exe', 'agent-auto-resume-hook.exe')) {
     $path = Join-Path $env:CAR_BUILD $name
     $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($path)
     $out[$name] = @{
@@ -216,30 +216,27 @@ class BuildScriptTests(unittest.TestCase):
                           "AssemblyInformationalVersion", "AssemblyCopyright"):
             self.assertIn(attribute, script)
         self.assertIn(r".codex-plugin\plugin.json", script)
-        # Both executables are described; the window by edition, since each edition has its own.
-        self.assertEqual(script.count("-Description "), 2, "both executables are described")
-        self.assertIn("-Description ('Agent Auto Resume settings (' + $EditionWord + ' edition)')", script)
+        # All three executables are described; single package uses unified window description.
+        self.assertEqual(script.count("-Description "), 3, "all three executables are described")
+        self.assertIn("-Description 'Agent Auto Resume settings'", script)
 
     def test_the_release_build_proves_it_twice(self):
         workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
         self.assertIn("Check the executables are reproducible", workflow)
-        build = workflow.index("Build each edition's settings window and the MCP launcher")
+        build = workflow.index("Build the Dashboard and launchers")
         check = workflow.index("Check the executables are reproducible")
         archive = workflow.index("Build the release archive")
         self.assertLess(build, check)
         self.assertLess(check, archive)
 
     def test_the_release_build_proves_both_editions_executables_twice(self):
-        """Each edition builds its own window, so each is built twice and compared: three
-        executables, known by folder as well as name, since the two windows share one."""
+        """The release workflow builds all three executables twice and compares their hashes."""
         workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-        start = workflow.index("- name: Build each edition's settings window and the MCP launcher")
+        start = workflow.index("- name: Build the Dashboard and launchers")
         steps = workflow[start:workflow.index("- name: Build the release archive")]
-        self.assertEqual(steps.count("./build/make_gui.ps1 -Edition advanced"), 2, "built once, then again")
-        self.assertEqual(len(re.findall(r"\./build/make_gui\.ps1(?! -Edition)", steps)), 2)
-        self.assertIn("Get-ChildItem build/advanced -Filter *.exe", steps)
-        self.assertIn("if ($first.Count -ne 3)", steps)
-        self.assertIn('"$($exe.Directory.Name)/$($exe.Name)"', steps)
+        self.assertEqual(len(re.findall(r"\./build/make_gui\.ps1\b", steps)), 2, "built once, then again")
+        for exe_name in ("AgentAutoResumeSettings.exe", "agent-auto-resume-mcp.exe", "agent-auto-resume-hook.exe"):
+            self.assertIn(exe_name, steps)
 
 
 @unittest.skipUnless(CSC.is_file() and POWERSHELL.is_file(),
@@ -291,7 +288,8 @@ class VersionResourceTests(unittest.TestCase):
             self.fail("the version resource could not be read: " + getattr(self, "read", self.build).stderr[-2000:])
 
     def test_both_executables_were_built(self):
-        self.assertEqual(sorted(self.fields), ["AgentAutoResumeSettings.exe", "agent-auto-resume-mcp.exe"])
+        self.assertEqual(sorted(self.fields), ["AgentAutoResumeSettings.exe", "agent-auto-resume-hook.exe",
+                                               "agent-auto-resume-mcp.exe"])
 
     def test_every_field_a_person_reads_comes_from_the_manifest(self):
         for name, found in sorted(self.fields.items()):
@@ -315,19 +313,21 @@ class VersionResourceTests(unittest.TestCase):
         reads the advanced window's."""
         descriptions = {name: found["FileDescription"] for name, found in self.fields.items()}
         self.assertEqual(descriptions, {
-            "AgentAutoResumeSettings.exe": "Agent Auto Resume settings (Standard edition)",
+            "AgentAutoResumeSettings.exe": "Agent Auto Resume settings",
             "agent-auto-resume-mcp.exe": "Agent Auto Resume MCP launcher",
+            "agent-auto-resume-hook.exe": "Agent Auto Resume optional Stop hook launcher",
         })
 
     def test_each_executable_is_stamped_for_this_tree(self):
         """What make_release.collect_gui asks of every executable it packs: a stamp beside it that
         build/gui_stamp.py gives this tree. Read from the real script's own output."""
-        for name, kind in (("AgentAutoResumeSettings.exe", "window"), ("agent-auto-resume-mcp.exe", "launcher")):
+        for name, kind in (("AgentAutoResumeSettings.exe", "window"), ("agent-auto-resume-mcp.exe", "launcher"),
+                           ("agent-auto-resume-hook.exe", "hook")):
             with self.subTest(name):
                 self.assertTrue(gui_stamp.stamp_path(self.folder / name).is_file(), name + " has no stamp")
-                gui_stamp.check(self.folder / name, ROOT, "standard", kind)
+                gui_stamp.check(self.folder / name, ROOT, "advanced", kind)
                 self.assertEqual(json.loads(gui_stamp.stamp_path(self.folder / name).read_text(encoding="utf-8")),
-                                 gui_stamp.describe(ROOT, "standard", kind))
+                                 gui_stamp.describe(ROOT, "advanced", kind))
 
     def test_nothing_reports_the_zero_version_that_made_this_worth_doing(self):
         for name, found in sorted(self.fields.items()):

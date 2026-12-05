@@ -272,7 +272,7 @@ class LauncherResolutionTests(unittest.TestCase):
         (root / "src" / "auto_resume.py").write_text("", encoding="utf-8")
         (root / "src" / "codex_auto_resume" / "cli.py").write_text("", encoding="utf-8")
         (root / ".codex-plugin").mkdir(exist_ok=True)
-        (root / ".codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}')
+        (root / ".codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}', encoding="utf-8")
         return root
 
     def config(self, **overrides) -> dict:

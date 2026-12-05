@@ -161,7 +161,7 @@ class BoundedTableTests(unittest.TestCase):
         answer = self.answer["nineteen_full_pages"]
         self.assertEqual(answer["found"], "LISTED", answer)
         self.assertEqual(answer["listed"], 19 * 30)
-        self.assertEqual(answer["rows"], 2 * 19 * 30, "each release in both editions")
+        self.assertEqual(answer["rows"], 19 * 30, "one row per release in the single package")
         self.assertLess(answer["seconds"], 120, "the rows are kept without copying them at each one")
 
     def test_the_versions_and_pick_runs_make_the_table_inside_their_try_on_the_same_clock(self):

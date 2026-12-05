@@ -136,7 +136,7 @@ ITEM = {_q(name): item for item, names in {
                # v0.6.12: when the power action after usage-limit recoveries may act, which a person arms.
                "poweraction",
                # v0.6.15-beta: the Codex homes a watcher is set to watch, as Settings keep them.
-               "homes",
+               "homes", "antigravity_homes",
                # v0.6.18: and a Codex home this PC's Codex uses that is not watched yet, offered in the Dashboard.
                "homefind",
                # v0.6.16: the kinds of notice a person can keep on screen until clicked, and an edition's.
@@ -180,7 +180,11 @@ ITEM = {_q(name): item for item, names in {
               # v0.6.16-beta.4: which kinds of conversation are taken up (P18), pure.
               "codex.eligibility",
               # v0.6.26: the Codex app's process layout counted by role, and the watcher's look when it changes.
-              "codex.layout"),
+              "codex.layout",
+              "antigravity", "antigravity.cli_delivery", "antigravity.compat", "antigravity.failures",
+              "antigravity.history", "antigravity.loopback", "antigravity.pairing", "antigravity.paths",
+              "antigravity.protobuf_lite", "antigravity.trajectory", "antigravity.transport",
+              "antigravity.usage"),
     "control": ("control", "control.actions", "control.codexstart", "control.errors",
                 "control.layer", "control.policy", "control.preview", "control.records",
                 "control.seen", "control.state", "control.watcher", "control.wire",
@@ -220,7 +224,7 @@ ITEM = {_q(name): item for item, names in {
                       "codex_link",
                       "ui.card", "ui.card.win32", "ui.card.surfaces", "ui.card.card", "ui.card.stack"),
     "words": ("l10n", "messages", "interface", "ui.words"),
-    "brand": ("brand", "brand.checkbox", "brand.colour", "brand.css", "brand.design", "brand.elevation",
+    "brand": ("brand", "brand.artwork", "brand.checkbox", "brand.colour", "brand.css", "brand.design", "brand.elevation",
               "brand.days", "brand.light", "brand.mark", "brand.motion", "brand.scale", "brand.shape", "brand.tokens"),
     "platform": ("win", "win.dll", "win.homelock", "win.inventory", "win.kernel", "win.sync",
                  # v0.6.11: the administrator's policy keys, read from the registry.
@@ -370,6 +374,9 @@ EDGES = {
     ("platform", "machine"),
 
     ("config", "machine"), ("config", "policy"),
+
+    # brand/artwork.py reads PROJECT_ROOT to locate assets/agent-auto-resume.ico
+    ("brand", "config"),
 }
 
 # The edges above that the port must not carry across, and what each one is. An edge that is

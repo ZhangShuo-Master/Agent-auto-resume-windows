@@ -152,7 +152,7 @@ def official_server_binary(path_str: str | None, *, extra_prefixes: tuple[str, .
     """Return True if ``path_str`` points to an expected Antigravity server binary location."""
     if not isinstance(path_str, str) or not path_str.strip():
         return False
-    norm = os.path.normcase(os.path.abspath(path_str.strip()))
+    norm = _norm_resolved(Path(path_str.strip()))
     if Path(norm).name not in _OFFICIAL_SERVER_NAMES:
         return False
     environ = os.environ if env is None else env

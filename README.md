@@ -22,15 +22,15 @@
 <details>
 <summary><b>中文简介 (Chinese Overview)</b></summary>
 
-**Agent Auto Resume 1.1.3** 是一款独立运行的 Windows 桌面应用，用于同时监控并在配额重置或临时故障恢复后自动续跑 **OpenAI Codex**（桌面端 / CLI）与 **Google Antigravity**（桌面 IDE `%USERPROFILE%\.gemini\antigravity` 与 `agy` CLI / ACP `%USERPROFILE%\.gemini\antigravity-cli`）任务。
+**Agent Auto Resume 1.1.4** 是一款独立运行的 Windows 桌面应用，用于同时监控并在配额重置或临时故障恢复后自动续跑 **OpenAI Codex**（桌面端 / CLI）与 **Google Antigravity**（桌面 IDE `%USERPROFILE%\.gemini\antigravity` 与 `agy` CLI / ACP `%USERPROFILE%\.gemini\antigravity-cli`）任务。
 
 - **双引擎监控与安全续跑**：
   - **Codex**：只读读取本地状态，按 Codex 自身报告的重置时间等待，确认会话已加载且安全后，按精确会话 UUID 通过官方 `codex queue` 续跑（绝不猜 `--last`，绝不模拟键盘点击）。
   - **Google Antigravity**：自动发现桌面端与 CLI / ACP 数据目录（另支持最多 3 个自定义目录）；只读读取 WAL 安全模式的 `conversation_summaries.db`、`conversations/<uuid>.db`（受限 protobuf 解析，绝不读取用户提示词文本）与 `transcript.jsonl`；桌面端严格校验并配对本地 `127.0.0.1` 回环 `language_server`（`daemon/hub_*.json`、`presence/<uuid>.lock`、进程创建时间、官方二进制签名与 Win32 TCP 监听 PID 归属）后发送或撤销续跑；CLI / ACP 会话（无本地 `daemon/hub_*.json` 配对时）在确认无占用锁、无运行中 turn 且无排队输入后，通过无窗口 `agy.exe --resume=<uuid> --print=...` 非交互安全续跑。
-- **双引擎仪表盘、主动用量监控与 1.1.3 单一发行包**：
+- **双引擎仪表盘、主动用量监控与 1.1.4 单一发行包**：
   - **概览（Overview）**独立展示 `Codex engine` 与 `Antigravity engine` 状态，并在“当前”卡片直接提供 **暂停/继续恢复** 与 **停止监视程序**（未运行时切换为 **启动监视程序**）；当两个受监控代理均关闭时，头部、任务栏、托盘与 MCP 面板统一显示明确的暂停/未启用代理提示。**诊断（Diagnostics）**提供 Codex 兼容性与 8 项 Antigravity 兼容性检测卡片（`antigravity-status`）；**设置（Settings → 自动恢复 → 受监控代理）**顶部提供优先级高于单代理开关的 **监视程序** 总开关（关闭总开关会禁用下方 Codex / Antigravity 开关并在保存时停止后台监视程序），并支持 **Codex / Antigravity 主目录**与 **引擎可执行文件**（`codex.exe` / `agy.exe`）配置。
   - **主动用量计（Usage meter，可选高级功能）**支持定时主动轮询 Google Antigravity 5 小时与每周剩余配额（即使 Codex 关闭或被禁用时也可独立工作），并在托盘提示、弹窗与接近限额警告通知中清晰区分 Antigravity Gemini / 3P 配额，互不干扰 Codex 自身的停止/收尾动作。
-  - 50 余项高级功能已全部整合进 **1.1.3 单一安装包**（全新安装默认关闭，可在 **Advanced features** 页按需逐项开启）。
+  - 50 余项高级功能已全部整合进 **1.1.4 单一安装包**（全新安装默认关闭，可在 **Advanced features** 页按需逐项开启）。
 - **独立应用身份与安全共存**：独立安装至 `%USERPROFILE%\.agent-auto-resume`（主程序 `AgentAutoResumeSettings.exe`），拥有自定义图标与状态指示灯、独立 Windows 通知/启动项/卸载注册信息，并通过共享 `%LOCALAPPDATA%\codex-auto-resume\homes` 目录锁与原版 Codex Auto Resume 安全共存而不重复发送。详情见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
 - **隐私承诺**：本地守护进程无遥测、无分析上报、无自动联网更新；Codex 用量与续跑流量经 Codex 发往 OpenAI，Antigravity IPC 严格限于本机 `127.0.0.1` 回环通信。
 
@@ -72,7 +72,7 @@ once recovery is genuinely safe.
   failures untouched, waits when unsure, and never resends a message that may already have been
   delivered.
 
-## What's in Agent Auto Resume 1.1.3
+## What's in Agent Auto Resume 1.1.4
 
 - **Dual-Agent Dashboard (`AgentAutoResumeSettings.exe`, 22 languages)**:
   - **Overview**: separate live status cards for **Codex engine** and **Antigravity engine**, a direct **Stop watcher** control beside **Pause / Resume recovery** (swapping to **Start watcher** while stopped), consistent paused/no-agents status when both agents are off, waiting recovery count, next check countdown, 7-day statistics, and recent recoveries.
@@ -84,7 +84,7 @@ once recovery is genuinely safe.
     WAL readability, `agy usage --json`, loopback server pairing, presence locks, quota RPC, and
     loopback send/cancel paths.
   - **Settings**: top-level **Watcher** master switch under **Monitored agents** (prioritized above `Codex` and `Antigravity` toggles; disabling the watcher grays out the agent switches and stops the background watcher on Save, while enabling lets them monitor; Dashboard-only and excluded from MCP writes), **Codex homes** & **Antigravity homes** (auto-discovery plus up to 3 custom folders each), and **Engine executables** (`codex.exe` and `agy.exe` custom path or auto-detect, masked in diagnostics).
-- **Single-Package 1.1.3 Distribution**: every release builds once with both engines and over 50
+- **Single-Package 1.1.4 Distribution**: every release builds once with both engines and over 50
   optional capabilities bundled in the same installer (proactive usage meter for both Codex and
   Antigravity 5-hour / weekly quotas, offline turn execution, mobile/Telegram/webhook/email
   notifications, loopback web view, scheduled sends, wake timer, sleep/shutdown after work
@@ -127,7 +127,7 @@ setting, the notification, the command line, the safety model and privacy in ful
 
 **Windows 10/11 (x64). No Python needed. No administrator rights.**
 
-Agent Auto Resume 1.1.3 includes Codex and Antigravity recovery in a single package. Optional
+Agent Auto Resume 1.1.4 includes Codex and Antigravity recovery in a single package. Optional
 capabilities are included in the same installation and start off. Review and enable them
 individually on the Dashboard’s **Advanced features** page ([Optional features](docs/EDITIONS.md)).
 
@@ -188,12 +188,12 @@ keeps both your settings and anything already waiting to resume.
 ### Build from source (Windows)
 
 To compile the C# Dashboard & MCP executables (using Windows' built-in .NET Framework 4 `csc.exe`)
-and build the `1.1.3` release archive + setup installer from a source checkout (with `Python 3.13`
+and build the `1.1.4` release archive + setup installer from a source checkout (with `Python 3.13`
 or newer):
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build\make_gui.ps1
-python build/make_release.py --output build/dist/1.1.3
+python build/make_release.py --output build/dist/1.1.4
 ```
 
 See [PROJECT_STATUS.md](PROJECT_STATUS.md) and [docs/VERIFY.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/VERIFY.md)
@@ -317,14 +317,14 @@ Auto Resume).
 | | |
 | --- | --- |
 | **[The full guide](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/GUIDE.md)** | Everything above in full, and every setting, the notification, the command line, the safety model, privacy and testing. |
-| [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.1.3 single-package build instructions, coexistence verification, and dual-agent implementation milestones. |
+| [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.1.4 single-package build instructions, coexistence verification, and dual-agent implementation milestones. |
 | [docs/ANTIGRAVITY_INTEGRATION_DESIGN.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/ANTIGRAVITY_INTEGRATION_DESIGN.md) | Antigravity SQLite/protobuf schema, loopback pairing, quota resolution, and readiness contracts. |
 | [docs/VERIFY.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/VERIFY.md) | How to check a downloaded archive is the one this project published, and how to rebuild a release. |
 | [docs/FEATURE_MATRIX.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/FEATURE_MATRIX.md) | Every capability this product claims, beside the evidence it has actually earned. |
 | [docs/PLUGIN.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/PLUGIN.md) | The Codex plugin layer: what setup fetches and checks, updates and removal. |
 | [docs/COMPARISON.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/COMPARISON.md) | Other projects in this space, and what each does better than this one. |
 | [docs/ROADMAP.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/ROADMAP.md) | Where the project is heading, release by release: a planned direction, not a promise. |
-| [docs/EDITIONS.md](docs/EDITIONS.md) | Optional capabilities bundled in 1.1.3, their effects, and how to enable and disable them. |
+| [docs/EDITIONS.md](docs/EDITIONS.md) | Optional capabilities bundled in 1.1.4, their effects, and how to enable and disable them. |
 | [docs/STANDARDS.md](https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/docs/STANDARDS.md) | Every rule the product keeps, by id, with how each is held and the tests that hold it. |
 | [PRIVACY.md](docs/PRIVACY.md) | What is read, what is stored, and what is sent anywhere. |
 | [SECURITY.md](docs/SECURITY.md) | The threat model and how to report a vulnerability. |

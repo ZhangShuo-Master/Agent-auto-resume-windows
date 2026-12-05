@@ -99,7 +99,7 @@ def release(version, number):
             "discussion_url": "https://github.com/%s/%s/discussions/%d" % (OWNER, REPO, number)}
 
 
-VERSIONS = ["0.7.%d" % number for number in range(SIZE, 0, -1)]
+VERSIONS = ["1.7.%d" % number for number in range(SIZE, 0, -1)]
 
 
 def theoretical_page():

@@ -1754,7 +1754,12 @@ namespace AgentAutoResume
             // W2: the window's ground follows the date too - every ground in the old day's colour takes the new one.
             Color was = Palette.Canvas;
             DayGround.Adopt(dayLook, this);
-            if (Palette.Canvas.ToArgb() != was.ToArgb()) DayGround.Repaint(this, was, Palette.Canvas);
+            if (Palette.Canvas.ToArgb() != was.ToArgb())
+            {
+                DayGround.Repaint(this, was, Palette.Canvas);
+                foreach (PageBuild build in pageBuilds.Values)
+                    if (build.Page != null) DayGround.Repaint(build.Page, was, Palette.Canvas);
+            }
             if (dayLook == null)
             {
                 dayScene.Place(false, null, 0, 0, 0, 0, 0, 0);

@@ -92,8 +92,6 @@ class JobTimeoutTests(unittest.TestCase):
         ("release.yml", "test"): 150,
         ("release.yml", "build"): 150,
         ("release.yml", "publish"): 15,
-        ("sync-ko.yml", "test"): 90,
-        ("sync-ko.yml", "publish"): 15,
     }
 
     def test_each_job_has_its_limit(self):
@@ -121,24 +119,6 @@ class TagOnMainTests(unittest.TestCase):
         self.assertLess(self.build.index("Refuse a tag that is not on main"),
                         self.build.index("make_release.py"))
         self.assertIn("fetch-depth: 0", self.build[:self.build.index("Refuse a tag that is not on main")])
-
-
-class ForkGuardTests(unittest.TestCase):
-    GUARD = "github.repository == 'ZhangShuo-Master/Agent-auto-resume-windows'"
-
-    def _condition(self, workflow: str, name: str) -> str:
-        found = re.search(r"^    if: (>-\n(?:      .*\n)+|.*\n)", _job(workflow, name), re.M)
-        self.assertIsNotNone(found, "%s's %s has no if" % (workflow, name))
-        return " ".join(found.group(1).replace(">-", "").split())
-
-    def test_sync_ko_runs_only_here_whatever_the_trigger(self):
-        condition = self._condition("sync-ko.yml", "test")
-        self.assertTrue(condition.startswith(self.GUARD + " && ("), condition)
-        self.assertTrue(condition.endswith(")"), condition)
-        self.assertIn("needs: test", _job("sync-ko.yml", "publish"))
-
-    def test_ko_watch_runs_only_here(self):
-        self.assertEqual(self._condition("ko-watch.yml", "watch"), self.GUARD)
 
 
 class PayloadFolderTests(unittest.TestCase):
@@ -225,14 +205,14 @@ class LauncherCacheRaceTests(unittest.TestCase):
                 (copy / name).parent.mkdir(parents=True, exist_ok=True)
                 (copy / name).write_text("", encoding="utf-8")
             (copy / ".codex-plugin").mkdir()
-            (copy / ".codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}')
+            (copy / ".codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}', encoding="utf-8")
             os.utime(copy, (stamp, stamp))
         self.recorded = self.scratch / "recorded"
         for name in ("src/auto_resume.py", "src/codex_auto_resume/cli.py"):
             (self.recorded / name).parent.mkdir(parents=True, exist_ok=True)
             (self.recorded / name).write_text("", encoding="utf-8")
         (self.recorded / ".codex-plugin").mkdir()
-        (self.recorded / ".codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}')
+        (self.recorded / ".codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}', encoding="utf-8")
         patcher = mock.patch.dict(os.environ, {"CODEX_HOME": str(self.scratch / "codex")})
         patcher.start()
         self.addCleanup(patcher.stop)

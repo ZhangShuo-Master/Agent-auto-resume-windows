@@ -1,11 +1,12 @@
 ---
 name: agent-auto-resume-advanced
-description: Explain Agent Auto Resume's optional capabilities and how the user can enable them individually in the Dashboard.
+description: Explain agent-auto-resume's optional capabilities and how the user can enable them individually in the Dashboard.
 ---
+<!-- ADVANCED-EDITION-CODE -->
 
 # Agent Auto Resume optional features
 
-These features are included in every Windows installation. A fresh installation has all of them off. If the feature module fails to load, use the repair path described in the agent-auto-resume skill.
+These features are included in every Windows installation. A fresh installation has all of them off. If the feature module fails to load (shown as `Advanced - not loaded`), use the repair path described in the agent-auto-resume skill.
 
 ## What it can do
 

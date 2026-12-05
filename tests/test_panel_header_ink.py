@@ -52,7 +52,7 @@ WIDTHS = (900, 480)
 
 def measure(scale, theme, width):
     data = snapshot()
-    data["status"]["edition"] = "advanced"
+    data["status"]["edition"] = "advanced_not_loaded"
     with unittest.mock.patch.object(l10n, "preference", lambda: "en"), \
             unittest.mock.patch("codex_auto_resume.interface.language", lambda: "en"):
         page = mcpui.settings_page(data, theme=theme, design="soft", text=1)
@@ -89,7 +89,7 @@ class PanelHeaderTests(unittest.TestCase):
     def test_the_editions_word_is_on_the_versions_baseline(self):
         for (scale, theme, width), found in self.found.items():
             with self.subTest(scale=scale, theme=theme, width=width):
-                self.assertIsNotNone(found["edition"], "the advanced edition's word is in the heading")
+                self.assertIsNotNone(found["edition"], "the not-loaded edition's word is in the heading")
                 self.assertLess(abs(found["edition"] - found["eyebrow"]) * found["dpr"], 1.0)
 
 

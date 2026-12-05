@@ -146,8 +146,7 @@ def counts_used() -> list[int]:
     one part."""
     tests = workflow("test.yml")
     return sorted({1, *edition_parts(job(tests, "test")).values(), declared_parts(job(tests, "main-tree")),
-                   declared_parts(job(workflow("release.yml"), "test")),
-                   declared_parts(job(workflow("sync-ko.yml"), "test"))} | documented_counts())
+                   declared_parts(job(workflow("release.yml"), "test"))} | documented_counts())
 
 
 class DiscoveredSuiteTests(unittest.TestCase):
@@ -349,7 +348,7 @@ class LaneDurationsTests(unittest.TestCase):
         """At every count a workflow deals a lane into, by the lane's own seconds."""
         tests = workflow("test.yml")
         editions = edition_parts(job(tests, "test"))
-        counts = {"standard": sorted({editions["standard"], declared_parts(job(workflow("sync-ko.yml"), "test"))}),
+        counts = {"standard": [editions["standard"]],
                   "advanced": [editions["advanced"]],
                   "release": sorted({declared_parts(job(tests, "main-tree")),
                                      declared_parts(job(workflow("release.yml"), "test"))})}
@@ -822,13 +821,6 @@ class WorkflowPartsTests(unittest.TestCase):
         self.assertNotIn("unittest", build, "the suite runs in the test job, once")
         self.assertNotIn("test_parts.py", build)
         self.assertLess(release.index("\n  test:"), release.index("\n  build:"))
-
-    def test_the_ko_sync_splits_with_the_runner_when_the_commit_has_it(self):
-        test = job(workflow("sync-ko.yml"), "test")
-        self.assertGreater(declared_parts(test), 1)
-        self.assertIn('if [ -f scripts/test_parts.py ]; then\n'
-                      '            exec python scripts/test_parts.py --lane standard --part "$PART/$PARTS"\n'
-                      '          fi', test)
 
 
 class MainTreeTests(unittest.TestCase):

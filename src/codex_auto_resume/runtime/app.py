@@ -585,14 +585,11 @@ class App(WatchLoop, PlugNotices):
 
     def antigravity_engine(self, store: Store, source, backend, key, held) -> Engine:
         """Build an Engine for a discovered Antigravity home with its own health check & non-Codex notifier."""
-        engine = Engine(
-            store, source, backend, plug=None, dispatch_lock=self.dispatch_lock, home_key=key,
-            log=EngineLog(self.logger), notify=Toasts(self._notifier(source, is_codex=False), self.logger),
-            language=l10n.current(),
-            engine_state=lambda: "healthy" if backend.engine_checks().get("official_location") == "PASS" else "unavailable",
-            home_lock=held, options=Engine.WATCHER_OPTIONS, connectivity=network.internet,
-            once_words=oncewords.OnceWords.of(self.paths),
-        )
+        engine = Engine(store, source, backend, plug=None, dispatch_lock=self.dispatch_lock, home_key=key,
+                        log=EngineLog(self.logger), notify=Toasts(self._notifier(source, is_codex=False), self.logger),
+                        language=l10n.current(), options=Engine.WATCHER_OPTIONS, connectivity=network.internet,
+                        engine_state=lambda: "healthy" if backend.engine_checks().get("official_location") == "PASS" else "unavailable",
+                        home_lock=held, once_words=oncewords.OnceWords.of(self.paths))
         engine.apply_policy(self._stored, self.managed)
         return engine
 
@@ -621,7 +618,6 @@ class App(WatchLoop, PlugNotices):
         except OSError:
             pass
 
-
     def _start_tray(self, stop):
         """The icon, if the user wants one. A tray that cannot start costs the icon only."""
         if os.name != "nt" or not self.settings.get("show_tray", True):
@@ -643,12 +639,10 @@ class App(WatchLoop, PlugNotices):
             names = self.source()
         except Exception:
             names = None
-        if self.settings.get("antigravity_enabled", True):
+        if (getattr(self, "settings", None) or {}).get("antigravity_enabled", True):
             names = ag_history.attach_labels(
                 names, explicit_root=getattr(self, "_antigravity_root", None),
-                codex_home_overridden=getattr(self, "_explicit_codex_home", False),
-                settings=self.settings,
-            )
+                codex_home_overridden=getattr(self, "_explicit_codex_home", False), settings=self.settings)
         # The notification card lives on the icon's thread too (notice_window.CardStack): the
         # icon attaches the inbox once it hosts the card, a button on a card comes back to
         # `_notice_action` on a worker thread, and every notice the card took is ended once by
@@ -683,9 +677,8 @@ class App(WatchLoop, PlugNotices):
             # v0.6.26: and whether the watcher's own judge found that recovery cannot work here (WatchLoop._self_check),
             # after the plug was asked, so it sees what it always saw.
             snapshot["blocked"] = (getattr(self, "_self_check_written", None) or {}).get("blocked") is not None
-            snapshot["agents_enabled"] = bool(
-                self.settings.get("codex_enabled", True) or self.settings.get("antigravity_enabled", True)
-            )
+            cfg = getattr(self, "settings", None) or {}
+            snapshot["agents_enabled"] = bool(cfg.get("codex_enabled", True) or cfg.get("antigravity_enabled", True))
             icon_tray.update(snapshot)
         except Exception:
             pass

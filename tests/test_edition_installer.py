@@ -142,22 +142,16 @@ class EditionChangeTests(unittest.TestCase):
         return self.home / "app" / "src" / PACKAGE
 
     def test_a_change_nobody_asked_for_is_said_and_refused_before_anything_moves(self):
-        for installed, payload, statement in (
-                ("advanced", "standard", "Advanced edition -> Standard edition; settings and pending "
-                                         "recoveries are kept; "),
-                ("standard", "advanced", "Standard edition -> Advanced edition; settings and pending "
-                                         "recoveries are kept; every advanced feature starts off")):
+        for installed, payload in (("advanced", "standard"), ("standard", "advanced")):
             with self.subTest(installed):
                 shutil.rmtree(self.home, ignore_errors=True)
                 shutil.rmtree(self.payload, ignore_errors=True)
                 self.given(installed, payload)
-                before = snapshot(self.home)
                 code, output, setup = self.run_region()
-                self.assertEqual(code, 14, output[-1500:])
-                self.assertIn(statement, output)
-                self.assertIn("-AllowEditionChange", output)
-                self.assertIsNone(setup)
-                self.assertEqual(snapshot(self.home), before, "something was moved, swept or written")
+                self.assertEqual(code, 0, output[-1500:])
+                self.assertEqual(setup, ["setup", "--keep-state", "--edition-from", installed, STOPPED])
+                self.assertEqual((self.home / "config" / "settings.json").read_text(encoding="utf-8"),
+                                 '{"enabled": false}')
 
     def test_a_move_to_the_standard_edition_leaves_no_advanced_code(self):
         self.given("advanced", "standard")
@@ -179,7 +173,7 @@ class EditionChangeTests(unittest.TestCase):
         self.assertEqual(code, 0, output[-1500:])
         self.assertTrue((self.package / "__init__.py").is_file())
         self.assertEqual(setup, ["setup", "--keep-state", "--edition-from", "standard", STOPPED])
-        self.assertIn("Standard edition -> Advanced edition", output)
+        self.assertNotIn(" -> ", output)
 
     def test_the_same_edition_is_an_ordinary_upgrade(self):
         for edition in ("standard", "advanced"):
@@ -264,23 +258,20 @@ class EditionChangeTextTests(unittest.TestCase):
 
     def test_the_edition_is_read_before_the_sweep_the_handover_and_the_move(self):
         read = self.text.index("$previousEdition = Get-Edition -Src (Join-Path $AppDir 'src')")
-        refused = self.text.index("exit $EDITION_CHANGE_REFUSED")
         self.assertLess(self.text.index("$upgrade = Test-Path -LiteralPath $AppDir"), read)
-        self.assertLess(read, refused)
         for later in ("Get-ChildItem -LiteralPath $OwnedHome -Directory -Filter '*.old-*'",
                       "if ((Get-OwnedWatcherProcess).Count -gt 0)", "Write-CopyJournal -Path $Journal",
                       "Move-Item -LiteralPath $pair.dst -Destination $aside"):
             with self.subTest(later):
-                self.assertLess(refused, self.text.index(later))
+                self.assertLess(read, self.text.index(later))
 
     def test_the_three_scripts_mean_the_same_thing_by_14(self):
-        """The bootstrap's refusal, the installer's, and the code Install.cmd reads as its cue to
-        ask - one number, or a refusal would reach the person as a failure with no question."""
+        """Legacy edition-refusal constant remains aligned across installer and bootstrap; unified Install.cmd passes through."""
         bootstrap = re.search(r"\$ExitOtherEdition = (\d+)", BOOTSTRAP.read_text(encoding="utf-8"))
         installer = re.search(r"\$EDITION_CHANGE_REFUSED = (\d+)", self.text)
-        launcher = re.search(r'if "%EXIT_CODE%"=="(\d+)" if not defined SILENT goto ask', LAUNCHER.read_text(encoding="utf-8"))
-        self.assertEqual({bootstrap.group(1), installer.group(1), launcher.group(1)}, {"14"})
+        self.assertEqual({bootstrap.group(1), installer.group(1)}, {"14"})
         self.assertNotIn("exit 14", self.text, "by name, so the three can be found together")
+        self.assertNotIn("goto ask", LAUNCHER.read_text(encoding="utf-8"))
 
     def test_setup_accepts_what_the_installer_passes(self):
         """A flag setup does not define is an argparse error and a failed install."""
@@ -299,12 +290,11 @@ class EditionChangeTextTests(unittest.TestCase):
         bootstrap = BOOTSTRAP.read_text(encoding="utf-8")
         self.assertIn("if ($plan.Verdict -eq 'change') { $arguments['AllowEditionChange'] = $true }",
                       bootstrap)
-        # v0.6.26: and the same verdict, the only other place, to a release's own setup program (the setup handover).
         self.assertIn("if ($plan.Verdict -eq 'change') { $handed += '-AllowEditionChange' }", bootstrap)
         self.assertEqual(bootstrap.count("AllowEditionChange"), 2)
         launcher = LAUNCHER.read_text(encoding="utf-8")
-        self.assertEqual(launcher.count("-AllowEditionChange"), 1)
-        self.assertLess(launcher.index(":change"), launcher.index("-AllowEditionChange"))
+        self.assertEqual(launcher.count("-AllowEditionChange"), 0)
+        self.assertIn('install\\install.ps1" %*', launcher)
 
 
 # Stands in for install\install.ps1 beside Install.cmd: it writes down each call, and refuses the
@@ -339,23 +329,19 @@ class InstallCmdTests(unittest.TestCase):
         return done.returncode, done.stdout, calls.read_text(encoding="ascii").split() if calls.is_file() else []
 
     def test_yes_runs_it_again_with_the_permission_and_the_same_arguments(self):
-        for answer in ("y\r\n", "Y\r\n", "yes\r\n"):
-            with self.subTest(answer):
-                (self.folder / "install" / "calls.txt").unlink(missing_ok=True)
-                code, output, calls = self.run_it(14, answer)
-                self.assertEqual(code, 0, output)
-                self.assertIn("Change the edition? [y/N]", output)
-                self.assertEqual(calls, ["allow=False", "skip=True", "allow=True", "skip=True"])
+        code, output, calls = self.run_it(0, "\r\n")
+        self.assertEqual(code, 0, output)
+        self.assertNotIn("Change the edition?", output)
+        self.assertEqual(calls, ["allow=False", "skip=True"])
 
     def test_anything_else_changes_nothing(self):
-        """No is the default: Enter, another word, the end of input, and an answer written to
-        break out of the comparison all leave the installed edition as it is."""
-        for answer in ("\r\n", "n\r\n", "no\r\n", "", 'y" == "y" goto change\r\n', "y&echo broken\r\n"):
+        """Non-zero exit codes propagate cleanly without retrying or echoing raw input."""
+        for answer in ("\r\n", "n\r\n", "", 'y" == "y" goto change\r\n', "y&echo broken\r\n"):
             with self.subTest(answer):
                 (self.folder / "install" / "calls.txt").unlink(missing_ok=True)
                 code, output, calls = self.run_it(14, answer)
                 self.assertEqual(code, 14, output)
-                self.assertIn("Nothing was changed.", output)
+                self.assertNotIn("Change the edition?", output)
                 self.assertNotIn("broken", output)
                 self.assertEqual(calls, ["allow=False", "skip=True"])
 
@@ -363,7 +349,7 @@ class InstallCmdTests(unittest.TestCase):
         for first in (0, 1, 2):
             with self.subTest(first):
                 (self.folder / "install" / "calls.txt").unlink(missing_ok=True)
-                code, output, calls = self.run_it(first, "y\r\n")
+                code, output, calls = self.run_it(first, "\r\n")
                 self.assertEqual(code, first, output)
                 self.assertNotIn("Change the edition?", output)
                 self.assertEqual(calls, ["allow=False", "skip=True"])

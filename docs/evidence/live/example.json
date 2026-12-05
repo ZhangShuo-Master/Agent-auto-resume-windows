@@ -1,5 +1,5 @@
 {
-  "format": "codex-auto-resume-live-acceptance/1",
+  "format": "agent-auto-resume-live-acceptance/1",
   "step": "install-verify",
   "verdict": "pass",
   "recorded_at": "2026-01-01",

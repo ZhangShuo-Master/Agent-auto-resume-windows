@@ -128,9 +128,12 @@ _RECEIVERS = {
         "watcherPart": [("bridge:host-app", "result.watcher")],
         "windowPart": [("bridge:host-app", "result.bridge")],
         "hostPart": [("bridge:host-app", "result.watcher"), ("bridge:host-app", "result.bridge")],
+        "cfg": SETTINGS,
     },
     "gui/SettingsApp.cs": {
         "reply": [("@", ""), REFUSAL],
+        "snapStatus": [("bridge:status", "status"), ("bridge:dashboard", "status")],
+        "stopped": [("bridge:stop-watcher", ""), REFUSAL],
         "result": [("@", "result")],
         "response": [("bridge:start-watcher", ""), REFUSAL],
         "described": [("bridge:describe", "")],
@@ -333,7 +336,7 @@ _TYPED = {
         "made": wire.DemoRow, "pending": wire.DemoRow, "demoHistory": wire.DemoRow, "line": wire.LogLine,
     },
     "gui/SettingsApp.cs": {
-        "status": wire.StatusSnapshot,
+        "status": wire.StatusSnapshot, "snapStatus": wire.StatusSnapshot,
         "field": wire.SchemaField, "styleField": wire.SchemaField, "custom": wire.OwnValue,
     },
     "gui/SettingsPower.cs": {

@@ -406,6 +406,8 @@ LAZY_IMPORTS = {(_q(importer), _q(imported)): (kind, reason) for (importer, impo
     ("codex.appserver", "config"): ("cost", "the product version for the App Server's clientInfo, "
                                             "when a Protocol opens"),
     ("brand.mark", "brand.artwork"): ("cost", "loads PNG icon pixels only when a mark raster is drawn"),
+    ("antigravity", "antigravity.compat"): ("cost", "resolved on demand via __getattr__ so importing antigravity skips compat helpers"),
+    ("antigravity", "antigravity.transport"): ("cost", "resolved on demand via __getattr__ so read-only callers do not load transport"),
 }.items()}
 
 

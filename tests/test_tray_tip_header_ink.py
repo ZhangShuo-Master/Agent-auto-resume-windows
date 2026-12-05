@@ -55,7 +55,7 @@ class HeaderInkTests(unittest.TestCase):
         from codex_auto_resume.ui.popup import fonts
         from codex_auto_resume.ui.tray import tipcard
         cls.cards = {}
-        parts = words.tooltip_parts(SNAPSHOT, interface.STRINGS["en"], NOW, "advanced")
+        parts = words.tooltip_parts(SNAPSHOT, interface.STRINGS["en"], NOW, "advanced_not_loaded")
         xs = dict(parts, title="x" * len(parts["title"]))
         for face in FACES:
             with mock.patch.object(fonts, "message_face", (lambda: face) if face else fonts.message_face):
@@ -109,13 +109,16 @@ class HeaderInkTests(unittest.TestCase):
             with self.subTest(face=face, scale=scale):
                 (plan, pixels), (xplan, xpixels) = self.cards[face, scale]
                 _, title, chip, words_ = self.header(plan)
+                # Measure baseline from `xs` ("x" * len(title)) since "Agent" contains a descender (`g`).
+                baseline = self.ink(xplan, xpixels, self.header(xplan)[1]["rect"])[1]
                 name_bottom = self.ink(plan, pixels, title["rect"])[1]
                 accent = brand.rgb(brand.palette("light", brand.DEFAULT_DESIGN)["accent"])
                 pill_bottom = self.ink(plan, pixels, chip["rect"], accent)[1]
-                self.assertEqual(pill_bottom, name_bottom, "the pill's words end at row %d, the name at %d"
-                                 % (pill_bottom, name_bottom))
-                self.assertEqual(self.ink(xplan, xpixels, self.header(xplan)[1]["rect"])[1], name_bottom,
-                                 "the x's stand where the name stands")
+                self.assertEqual(pill_bottom, baseline, "the pill's words end at row %d, the baseline at %d"
+                                 % (pill_bottom, baseline))
+                self.assertGreaterEqual(name_bottom, baseline, "the name stands at or below the baseline")
+                self.assertLessEqual(name_bottom - baseline, int(round(4 * scale)),
+                                     "only the descender of 'g' extends below the baseline")
 
     def test_the_pill_is_centred_on_the_same_middle(self):
         for face, scale in self.cards:

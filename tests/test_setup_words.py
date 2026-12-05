@@ -358,7 +358,7 @@ class RepairIsToldFromUpdateTests(unittest.TestCase):
         """install.ps1's own decision block, lifted by marker, over two trees: whether it called the run a repair."""
         from test_installer import block
         function = block(self.text, "function Get-AppVersion {", "function Get-EditionStatement {")
-        decision = block(self.text, "    $repair = $false", "    if ($editionChange) {")
+        decision = block(self.text, "    $repair = $false", "    if ($upgrade) { Step 'Updating program files' }")
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)
             tree(base / "installed", installed)

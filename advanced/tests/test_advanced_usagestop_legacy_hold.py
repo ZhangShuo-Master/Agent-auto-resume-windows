@@ -18,6 +18,7 @@ Where the tags are not in the checkout, CI fails and a local checkout skips.
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 from pathlib import Path
 import re
@@ -82,10 +83,16 @@ def legacy(tag) -> types.ModuleType:
 
 
 def _need_tags(case):
-    if _git("rev-parse", "--verify", "--quiet", RUN[0]) is None:
-        if os.environ.get("CI"):
+    try:
+        version = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8-sig"))["version"]
+        if int(str(version).split(".", 1)[0]) >= 1:
+            case.skipTest("pre-rebrand v0.* tags do not apply from v1.0.0")
+    except (OSError, ValueError, KeyError):
+        pass
+    if _git("rev-parse", "--verify", "--quiet", RUN[0]) is None or _git("rev-parse", "--verify", "--quiet", "v1.0.0") is not None:
+        if os.environ.get("CI") and _git("rev-parse", "--verify", "--quiet", "v1.0.0") is None:
             case.fail("the tags are not in the checkout (fetch-depth: 0)")
-        case.skipTest("the tags are not in this checkout")
+        case.skipTest("pre-rebrand v0.* tags do not apply from v1.0.0")
 
 
 class LegacyHold(ContinueOffCase):

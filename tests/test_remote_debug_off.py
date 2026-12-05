@@ -248,6 +248,9 @@ class RuntimeTests(unittest.TestCase):
         (engine / "auto_resume.py").write_text("# stand-in\n", encoding="utf-8")
         (engine / "codex_auto_resume" / "__init__.py").write_text("", encoding="utf-8")
         (engine / "codex_auto_resume" / "cli.py").write_text(FAKE_CLI, encoding="utf-8")
+        plugin = self.home / "app" / ".codex-plugin"
+        plugin.mkdir(parents=True)
+        (plugin / "plugin.json").write_text('{"name": "agent-auto-resume"}\n', encoding="utf-8")
         (self.home / "runtime.json").write_text(json.dumps({"mode": "local", "home": str(self.home)}),
                                                 encoding="utf-8")
         shutil.copyfile(ROOT / "scripts" / "watcher_launcher.py", self.home / "watcher-launcher.py")

@@ -96,8 +96,8 @@ class EngineMovedTests(unittest.TestCase):
     def test_the_watcher_asks_before_every_tick_but_its_first(self):
         source = Path(loop.__file__).read_text(encoding="utf-8")
         self.assertIn("if engine is not None and self.engine_moved():\n"
-                      "                        engine = None\n"
-                      "                    if engine is None:", source)
+                      "                            engine = None\n"
+                      "                        if engine is None:", source)
 
 
 class TwoBuildsCase(unittest.TestCase):

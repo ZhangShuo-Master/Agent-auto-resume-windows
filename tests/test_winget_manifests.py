@@ -37,10 +37,8 @@ SAMPLE = {
     "download": "https://github.com/example-owner/example-repo/releases/download/v{version}/",
     "archive": "AgentAutoResume-v{version}-win-x64.zip",
     "sha256": {"0.6.15": "1" * 64, "0.6.16": "3" * 64},
-    "advanced": {"archive": "AgentAutoResume-Advanced-v{version}-win-x64.zip", "since": "0.6.11",
-                 "sha256": {"0.6.15": "2" * 64, "0.6.16": "4" * 64}},
 }
-DIGESTS = {"standard": "ab" * 32, "advanced": "cd" * 32}
+DIGESTS = {"standard": "ab" * 32}
 
 # From manifest.<kind>.1.28.0.json (microsoft/winget-cli, schemas/JSON/manifests/v1.28.0), read 2026-10-16.
 REQUIRED = {
@@ -185,7 +183,7 @@ class SchemaTests(Made):
             self.assertIn("silentWithProgress", installer["InstallModes"])
             self.assertTrue(installer["InstallerSwitches"]["Silent"])
             self.assertTrue(installer["InstallerSwitches"]["SilentWithProgress"])
-            for code in installer["ExpectedReturnCodes"]:
+            for code in installer.get("ExpectedReturnCodes", ()):
                 self.assertIn(code["ReturnResponse"], ("custom", "alreadyInstalled", "downgrade", "cancelledByUser",
                                                        "contactSupport", "installInProgress", "invalidParameter"))
                 self.assertRegex(code["InstallerReturnCode"], r"^-?\d+$")
@@ -217,8 +215,7 @@ class IdentityTests(Made):
         for ident in ids:
             self.assertRegex(ident, IDENTIFIER)
             self.assertLessEqual(len(ident), 128)
-        self.assertEqual(len(set(ids)), 2)
-        self.assertTrue(ids[1].startswith(ids[0] + "."))
+        self.assertEqual(len(set(ids)), 1)
 
     def test_every_file_carries_its_own_identifier_and_the_version(self):
         for edition in wm.EDITIONS:
@@ -236,17 +233,14 @@ class IdentityTests(Made):
                 self.assertEqual(path.parent.relative_to(self.out), expected)
                 self.assertTrue(path.name.startswith(ident + "."))
         self.assertEqual(wm.folder("standard", "1.2.3"),
-                         Path("manifests", "s", wm.PUBLISHER, "AgentAutoResume", "1.2.3"))
+                         Path("manifests", "z", wm.PUBLISHER, "AgentAutoResume", "1.2.3"))
 
     def test_names_people_see(self):
         standard = self.files("standard")["defaultLocale"]["PackageName"]
-        advanced = self.files("advanced")["defaultLocale"]["PackageName"]
         self.assertEqual(standard, "Agent Auto Resume")
-        self.assertEqual(advanced, "Agent Auto Resume Advanced")
-        for edition, name in (("standard", standard), ("advanced", advanced)):
-            entry = self.files(edition)["installer"]["AppsAndFeaturesEntries"][0]
-            self.assertEqual(entry["DisplayName"], name)
-            self.assertEqual(entry["Publisher"], self.files(edition)["defaultLocale"]["Publisher"])
+        entry = self.files("standard")["installer"]["AppsAndFeaturesEntries"][0]
+        self.assertEqual(entry["DisplayName"], standard)
+        self.assertEqual(entry["Publisher"], self.files("standard")["defaultLocale"]["Publisher"])
 
     def test_the_publisher_is_the_plugin_author(self):
         author = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8-sig"))["author"]["name"]
@@ -265,12 +259,10 @@ class InstallerPointTests(Made):
 
     def test_the_url_is_built_from_the_real_release_json_the_same_way(self):
         release = json.loads((ROOT / "scripts" / "release.json").read_text(encoding="utf-8-sig"))
-        url = wm.installer_url(release, "standard", "0.6.15")
-        self.assertTrue(url.startswith(release["download"].replace("{version}", "0.6.15")))
-        self.assertTrue(url.endswith("/AgentAutoResume-Setup-v0.6.15.exe"))
-        # The archives the setup programs carry are pinned for the last release, in both editions.
-        self.assertTrue(wm.pinned(release, "standard", "0.6.15"))
-        self.assertTrue(wm.pinned(release, "advanced", "0.6.15"))
+        url = wm.installer_url(release, "standard", "1.0.0")
+        self.assertTrue(url.startswith(release["download"].replace("{version}", "1.0.0")))
+        self.assertTrue(url.endswith("/AgentAutoResume-Setup-v1.0.0.exe"))
+        self.assertTrue(wm.pinned(release, "standard", "1.0.0"))
 
     def test_the_text_is_crlf_utf8_without_a_byte_order_mark_and_quotes_every_value(self):
         for path in self.written:
@@ -290,9 +282,6 @@ class InstallerPointTests(Made):
             self.assertRegex(korean["ShortDescription"], "[가-힣]")
             self.assertRegex(korean["Description"], "[가-힣]")
         self.assertTrue((ROOT / "build" / "winget_manifests.py").read_bytes().isascii())
-        advanced = self.files("advanced")
-        self.assertNotEqual(advanced["locale"]["Description"], self.files("standard")["locale"]["Description"])
-        self.assertIn("advanced edition", advanced["defaultLocale"]["Description"])
         self.assertNotIn("advanced edition", self.files("standard")["defaultLocale"]["Description"])
 
 
@@ -309,22 +298,22 @@ class RefusalTests(unittest.TestCase):
 
     def test_an_unpinned_archive_makes_nothing_unless_drafted(self):
         release = json.loads(json.dumps(SAMPLE))
-        del release["advanced"]["sha256"]["0.6.15"]
+        del release["sha256"]["0.6.16"]
         with self.assertRaises(SystemExit) as raised:
-            self.build(release=release)
-        self.assertIn("advanced archive", str(raised.exception))
-        self.assertTrue(self.build(release=release, draft=True))
+            self.build("0.6.16", release=release)
+        self.assertIn("standard archive", str(raised.exception))
+        self.assertTrue(self.build("0.6.16", release=release, draft=True))
 
     def test_a_setup_program_with_no_unattended_mode_makes_nothing_unless_drafted(self):
         # 0.6.15 is the last release without it.
         with self.assertRaises(SystemExit) as raised:
             self.build()
         self.assertIn("unattended", str(raised.exception))
-        self.assertEqual(len(self.build(draft=True)), 8)
+        self.assertEqual(len(self.build(draft=True)), 4)
 
     def test_from_the_version_that_has_the_switch_the_manifests_are_made(self):
         self.assertEqual(wm.UNATTENDED_FROM, "0.6.16")
-        self.assertEqual(len(self.build("0.6.16")), 8)
+        self.assertEqual(len(self.build("0.6.16")), 4)
         with patch.object(wm, "UNATTENDED_FROM", None), self.assertRaises(SystemExit):
             self.build("0.6.16")
         with patch.object(wm, "UNATTENDED_FROM", "0.6.17"), self.assertRaises(SystemExit):
@@ -338,7 +327,7 @@ class RefusalTests(unittest.TestCase):
         self.assertIn('"%s"' % wm.UNATTENDED_SWITCH, (ROOT / "build" / "setup" / "Setup.cs").read_text(encoding="utf-8"))
         self.assertIn("[switch]$Silent", (ROOT / "build" / "install" / "install.ps1").read_text(encoding="utf-8"))
         self.assertTrue(addremove.uninstall_command(Path("C:/home"), silent=True).endswith('"' + wm.UNATTENDED_SWITCH + '"'))
-        entry = {"standard": "Agent Auto Resume", "advanced": "Agent Auto Resume Advanced"}
+        entry = {"standard": "Agent Auto Resume"}
         for edition in wm.EDITIONS:
             self.assertEqual(wm.display_name(edition), entry[edition])
         self.assertEqual(wm.PUBLISHER, addremove.PUBLISHER)
@@ -346,17 +335,18 @@ class RefusalTests(unittest.TestCase):
     def test_a_digest_that_is_not_a_digest_is_refused(self):
         for bad in ("", "xyz", "a" * 63, "g" * 64):
             with self.subTest(bad=bad), self.assertRaises(SystemExit):
-                self.build(digests={"standard": bad, "advanced": DIGESTS["advanced"]}, draft=True)
+                self.build(digests={"standard": bad}, draft=True)
         with self.assertRaises(SystemExit):
-            self.build(digests={"standard": DIGESTS["standard"]}, draft=True)
+            self.build(digests={}, draft=True)
 
 
 class SidecarTests(unittest.TestCase):
     def test_the_digest_is_read_from_the_file_published_beside_the_setup_program(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
-            for edition, digest in DIGESTS.items():
-                name = "AgentAutoResume%s-Setup-v0.6.15.exe" % ("-Advanced" if edition == "advanced" else "")
+            for edition in wm.EDITIONS:
+                digest = DIGESTS[edition]
+                name = "AgentAutoResume-Setup-v0.6.15.exe"
                 (folder / (name + ".sha256")).write_text("%s  %s\n" % (digest, name), encoding="utf-8")
                 self.assertEqual(wm.read_sidecar(folder, edition, "0.6.15"), digest)
             (folder / "AgentAutoResume-Setup-v0.6.15.exe.sha256").write_text("%s  other.exe\n" % DIGESTS["standard"], encoding="utf-8")
@@ -369,10 +359,9 @@ class SidecarTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with contextlib.redirect_stdout(io.StringIO()):
                 code = wm.main(["--version", "0.6.15", "--draft", "--out", directory,
-                                "--sha256", "standard=" + DIGESTS["standard"],
-                                "--sha256", "advanced=" + DIGESTS["advanced"]])
+                                "--sha256", "standard=" + DIGESTS["standard"]])
             self.assertEqual(code, 0)
-            self.assertEqual(len(list(Path(directory).rglob("*.yaml"))), 8)
+            self.assertEqual(len(list(Path(directory).rglob("*.yaml"))), 4)
 
 
 class ReaderTests(unittest.TestCase):

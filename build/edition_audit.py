@@ -50,6 +50,8 @@ EXECUTABLES = (WINDOW, "payload/app/mcp/" + make_release.MCP_EXE)
 ALLOWED = {
     ("payload/app/src/codex_auto_resume/edition.py", PACKAGE):
         "the one module of core that looks for the package, by its name (tests/test_edition.py)",
+    ("payload/app/src/codex_auto_resume/config.py", SKILL):
+        "recognises the unified and legacy plugin identity names",
     ("payload/app/scripts/bootstrap.ps1", PACKAGE):
         "tells which edition a tree is by whether the package is in it, as edition.py does, and "
         "which edition an archive is before it unpacks it (Test-Archive)",
@@ -58,6 +60,8 @@ ALLOWED = {
         "the plugin tree (Test-Archive)",
     ("install/install.ps1", PACKAGE):
         "tells which edition the payload it installs is, the same way",
+    ("install/install.ps1", SKILL):
+        "recognises the unified and legacy plugin identity names",
 }
 # The same for our executables (d) and the setup programs (h), outside the archive they carry: the installer window
 # (gui/InstallerFlow.cs, v0.6.16) is in both, and tells which edition is installed - and in a setup program which one

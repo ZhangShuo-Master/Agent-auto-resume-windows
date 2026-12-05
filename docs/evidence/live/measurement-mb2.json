@@ -1,5 +1,5 @@
 {
-  "format": "codex-auto-resume-measurement/1",
+  "format": "agent-auto-resume-measurement/1",
   "step": "mb2",
   "verdict": "fail",
   "recorded_at": "2026-11-07T16:15Z",

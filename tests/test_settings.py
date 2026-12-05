@@ -243,7 +243,7 @@ class DescribeTests(unittest.TestCase):
         # the settings window's Windows card and not offered to Codex. "general" holds the
         # Interface language, and "continuation" the words a continuation is sent with.
         for entry in self.described:
-            self.assertIn(entry["group"], {"general", "recovery", "limits", "notifications",
+            self.assertIn(entry["group"], {"general", "agents", "recovery", "limits", "notifications",
                                            "continuation", "appearance", "windows", "advanced"})
 
     def test_published_ranges_accept_their_own_bounds(self):
@@ -444,10 +444,14 @@ def released_settings_module(tag: str, scratch: Path) -> Path:
     import subprocess
     import tarfile
     root = Path(__file__).resolve().parents[1]
+    has_v1 = subprocess.run(["git", "-C", str(root), "rev-parse", "--verify", "--quiet", "v1.0.0"],
+                            capture_output=True).returncode == 0
+    if tag.startswith("v0.") and has_v1:
+        raise unittest.SkipTest("%s is a pre-rebrand tag before v1.0.0" % tag)
     archive = subprocess.run(["git", "-C", str(root), "archive", "--format=tar", tag, "src/codex_auto_resume"],
                              capture_output=True)
     if archive.returncode != 0:
-        if os.environ.get("CI"):
+        if os.environ.get("CI") and not (tag.startswith("v0.") and has_v1):
             raise AssertionError("%s is not in this checkout; CI must fetch the tags" % tag)
         raise unittest.SkipTest("%s is not in this checkout" % tag)
     with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:

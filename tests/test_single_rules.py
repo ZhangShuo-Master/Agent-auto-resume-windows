@@ -698,7 +698,8 @@ RULES = {
     # Step 3: every identifier is read in domain/ids.py.
     "parsing a UUID": (
         calls("UUID"),
-        {"domain/ids.py": "uuid_problem"}),
+        # antigravity/trajectory.py holds two fixed UUIDv5 namespace constants at module level.
+        {"domain/ids.py": "uuid_problem", "antigravity/trajectory.py": ""}),
     "a UUID's pattern": (
         lambda node: spells("{8}-")(node) or (isinstance(node, ast.Tuple)
                                               and [getattr(e, "value", None) for e in node.elts] == [8, 4, 4, 4, 12]),

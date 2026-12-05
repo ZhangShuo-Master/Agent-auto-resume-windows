@@ -178,9 +178,9 @@ Build -Name 'AgentAutoResumeSettings.exe' -Target 'winexe' -Kind 'window' -WithM
 Build -Name 'agent-auto-resume-mcp.exe' -Target 'exe' -Kind 'launcher' `
       -Description 'Agent Auto Resume MCP launcher' `
       -Sources @((Join-Path $Root 'gui\McpLauncher.cs'), (Join-Path $Root 'gui\RuntimeChoice.cs'), (Join-Path $Root 'gui\ProductIdentity.cs')) `
-      -References @('System.dll', 'System.Web.Extensions.dll')
+      -References @('System.dll')
 
 Build -Name 'agent-auto-resume-hook.exe' -Target 'exe' -Kind 'hook' `
       -Description 'Agent Auto Resume optional Stop hook launcher' `
       -Sources @((Join-Path $Root 'gui\HookLauncher.cs'), (Join-Path $Root 'gui\RuntimeChoice.cs'), (Join-Path $Root 'gui\ProductIdentity.cs')) `
-      -References @('System.dll', 'System.Web.Extensions.dll')
+      -References @('System.dll')

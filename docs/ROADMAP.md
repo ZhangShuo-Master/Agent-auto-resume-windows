@@ -1728,6 +1728,31 @@ The third round: every audit once more over the finished code, the optical audit
 
         ↓
 
+v1.0.0  ✅ Released
+First independent single-package release for Windows: Codex and Antigravity recovery with optional features toggled individually in Advanced features.
+
+        ↓
+
+v1.1.0  ✅ Released
+Antigravity CLI/ACP auto-resume via `agy.exe` and proactive Antigravity quota polling in the Usage Meter.
+
+        ↓
+
+v1.1.1  ✅ Released
+Watcher master switch in Settings -> Monitored agents, Start/Stop watcher action on Overview, and paused no-agents state reporting.
+
+        ↓
+
+v1.1.2  ✅ Released
+Fixed Settings watcher save intent, polling sync, partial-save feedback, no-agents attention priority, and Overview RTL button spacing.
+
+        ↓
+
+v1.1.3  ✅ Released
+Aligned paused-state tray icon and tooltip attention priority with Desktop Dashboard and header indicators.
+
+        ↓
+
 v0.6.27-alpha → v0.6.27
 Complete Rust core replacement, in a pre-release
 + Rust-native restructuring and optimization, in the final

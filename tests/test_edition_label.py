@@ -42,8 +42,8 @@ import guiscan  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 CODES = ("standard", "advanced", edition.NOT_LOADED)
-# The codes whose word a surface shows beside the version (v0.6.14): an advanced installation's, loaded or not.
-NAMED = ("advanced", edition.NOT_LOADED)
+# The codes whose word a surface shows beside the version: in unified single-package builds, only `advanced_not_loaded`.
+NAMED = (edition.NOT_LOADED,)
 CSC = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Microsoft.NET" / "Framework64" / "v4.0.30319" / "csc.exe"
 POWERSHELL = (Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
               / "WindowsPowerShell" / "v1.0" / "powershell.exe")
@@ -101,12 +101,14 @@ class TooltipTests(unittest.TestCase):
     def test_the_title_names_the_edition_in_the_readers_word(self):
         english, korean = interface.STRINGS["en"], interface.STRINGS["ko"]
         paused = {"enabled": False}
-        self.assertEqual(tray.tooltip(paused, english, 0, "advanced"), "Agent Auto Resume · Advanced\nPaused")
+        self.assertEqual(tray.tooltip(paused, english, 0, "advanced"), "Agent Auto Resume\nPaused")
         self.assertEqual(tray.tooltip(paused, korean, 0, "advanced"),
-                         "Agent Auto Resume · 고급판\n" + korean["tray.paused"])
+                         "Agent Auto Resume\n" + korean["tray.paused"])
         self.assertEqual(tray.tooltip(paused, english, 0, edition.NOT_LOADED),
                          "Agent Auto Resume · Advanced - not loaded\nPaused")
-        self.assertEqual(tray.tooltip({}, english, 0, "advanced"), "Agent Auto Resume · Advanced")
+        self.assertEqual(tray.tooltip({}, english, 0, "advanced"), "Agent Auto Resume")
+        self.assertEqual(tray.tooltip({}, english, 0, edition.NOT_LOADED),
+                         "Agent Auto Resume · Advanced - not loaded")
         # With no edition handed to it, the tooltip is what it was - and since v0.6.14 so is the standard edition's,
         # whose word is named in no language's title.
         self.assertEqual(tray.tooltip(paused, english, 0), "Agent Auto Resume\nPaused")
@@ -159,8 +161,8 @@ class PanelTests(unittest.TestCase):
         heading = script[script.index("function renderHero("):]
         heading = heading[:heading.index("var line = ")]
         self.assertIn("'Agent Auto Resume · ' + (status.version || '?')", heading)
-        # v0.6.14: an advanced edition's word only - the standard edition is named nowhere beside the version.
-        self.assertIn("var named = status.edition && status.edition !== '%s';" % tray.UNNAMED_EDITION, heading)
+        # Unified single-package: only `advanced_not_loaded` is named beside the version.
+        self.assertIn("var named = status.edition === '%s';" % edition.NOT_LOADED, heading)
         self.assertIn("if (named) eyebrow.appendChild(element('span', 'edition', "
                       "t('edition.' + status.edition, status.edition)));", heading)
         _names, prefixes = panel.panel_keys()
@@ -251,10 +253,9 @@ class WindowTests(unittest.TestCase):
         self.assertIn('string number = Convert.ToString(Get(status, "version"), CultureInfo.InvariantCulture);', method)
         self.assertIn('label.Set(label == versionText ? number : "v" + number,', method)
         self.assertIn('S("edition." + edition, edition)', method)
-        # v0.6.14: an advanced edition's word only (QuietEditionTests.test_the_window_names_no_standard_edition runs it).
-        self.assertIn("bool named = !string.IsNullOrEmpty(edition) && edition != UnnamedEdition;", method)
+        # Unified single-package: only `advanced_not_loaded` is named beside the version.
+        self.assertIn('bool named = edition == "%s";' % edition.NOT_LOADED, method)
         self.assertIn('named ? S("edition." + edition, edition) : null', method)
-        self.assertIn('private const string UnnamedEdition = "%s";' % tray.UNNAMED_EDITION, window)
         self.assertNotIn("u00B7", method)
         self.assertNotIn("·", method)
         self.assertEqual(re.findall(r"ShowVersion\((\w+), status\);", window), ["versionText", "diagVersion"])
@@ -535,11 +536,12 @@ class QuietEditionTests(unittest.TestCase):
         shows the standard edition's version alone, exactly as a status with no edition, and an advanced one's word."""
         shown = {case["code"]: case for case in self.answer["shown"]}
         self.assertEqual(set(shown), set(CODES) | {""})
-        for code in ("standard", ""):
+        for code in ("standard", "advanced", ""):
             with self.subTest(code=code):
                 self.assertEqual(shown[code]["text"], QUIET_VERSION)
                 self.assertFalse(shown[code]["split"])
                 self.assertNotIn("Standard", shown[code]["text"])
+                self.assertNotIn("Advanced", shown[code]["text"])
         for code, word in zip(CODES, QUIET_WORDS):
             if code in NAMED:
                 with self.subTest(code=code):

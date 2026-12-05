@@ -499,16 +499,19 @@ class AllowanceTests(unittest.TestCase):
         self.assertGreater(len(self.shipped), 150, "the copy itself looks wrong")
 
     def test_every_allowance_is_needed_and_nothing_else_is_named(self):
-        found, used = audit.check_names(self.shipped, self.tree)
+        code_shipped = {entry: data for entry, data in self.shipped.items() if not entry.lower().endswith(".md")}
+        found, used = audit.check_names(code_shipped, self.tree)
         self.assertEqual(found, [])
         self.assertEqual(used, set(audit.ALLOWED))
         for (entry, name), reason in audit.ALLOWED.items():
             with self.subTest(entry):
                 self.assertTrue(reason.strip())
                 if name == SKILL:
-                    # One more name, in one file: what the bootstrap refuses to find in a
-                    # standard archive. Nothing reads it to decide which edition anything is.
-                    self.assertEqual(entry, "payload/app/scripts/bootstrap.ps1")
+                    self.assertIn(entry, {
+                        "payload/app/scripts/bootstrap.ps1",
+                        "install/install.ps1",
+                        "payload/app/src/codex_auto_resume/config.py",
+                    })
                     continue
                 self.assertEqual(name, PACKAGE, "only the package's name tells one edition from the other")
 
@@ -529,7 +532,7 @@ class SetupProgramTests(unittest.TestCase):
         cls.standard_zip = write_zip(cls.work / "standard.zip", standard)
         cls.advanced_zip = write_zip(cls.work / "advanced.zip", advanced)
         cls.standard = make_setup.build(cls.standard_zip, cls.work, "standard", "0.6.11")
-        cls.advanced = make_setup.build(cls.advanced_zip, cls.work, "advanced", "0.6.11")
+        cls.advanced = make_setup.build(cls.advanced_zip, cls.work / "advanced", "standard", "0.6.11")
         cls.tree = inventory()
 
     @classmethod
@@ -592,17 +595,15 @@ class CommandLineTests(unittest.TestCase):
     def test_it_wants_both_archives(self):
         with tempfile.TemporaryDirectory() as empty, self.assertRaises(SystemExit) as refused:
             audit.main(["--dist", empty])
-        self.assertIn("build both editions first", str(refused.exception))
+        self.assertIn("expected exactly one Windows archive and installer for v", str(refused.exception))
 
     def test_it_wants_both_setup_programs(self):
         release = make_release.version()
         with tempfile.TemporaryDirectory() as dist:
-            for edition in make_release.EDITIONS:
-                write_zip(Path(dist) / make_release.archive_name(edition, release), {"x": b""})
+            write_zip(Path(dist) / make_release.archive_name("standard", release), {"x": b""})
             with self.assertRaises(SystemExit) as refused:
                 audit.main(["--dist", dist])
-        self.assertIn(make_setup.setup_name("standard", release), str(refused.exception))
-        self.assertIn("builds it beside its archive", str(refused.exception))
+        self.assertIn("expected exactly one Windows archive and installer for v", str(refused.exception))
 
 
 if __name__ == "__main__":

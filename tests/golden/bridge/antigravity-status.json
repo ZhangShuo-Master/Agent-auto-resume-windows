@@ -125,10 +125,10 @@
               "reason": "trajectory_errors"
             },
             "ag_usage_probe": {
-              "state": "COMPATIBLE",
+              "state": "CHECKED",
               "tier": "optional",
               "source": "live",
-              "reason": "rpc_when_open"
+              "reason": "cli_usage"
             },
             "ag_server_pairing": {
               "state": "CHECKED",

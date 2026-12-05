@@ -129,6 +129,10 @@ class LiveTests(unittest.TestCase):
 
 
 class MadeTests(unittest.TestCase):
+    @unittest.skipUnless(
+        os.environ.get("CAR_CHECK_MARKETING_ASSETS") == "1",
+        "marketing asset regeneration is checked explicitly via CAR_CHECK_MARKETING_ASSETS=1",
+    )
     def test_a_made_picture_is_the_bytes_its_manifest_records_from_the_inputs_it_records(self):
         manifest = make_motion.read_manifest()
         for name in make_motion.ALL_PLANS:

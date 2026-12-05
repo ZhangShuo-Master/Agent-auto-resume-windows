@@ -55,12 +55,15 @@ def _hub_fields(data: dict) -> tuple[int, int, str, str] | None:
     return pid, port, token, scheme
 
 
-def verify_paired(paired: dict, *, proc_id=win_kernel.process_identity,
-                  tcp_owner=win_kernel.tcp_listener_pid,
+def verify_paired(paired: dict, *, proc_id=None, tcp_owner=None,
                   extra_prefixes: tuple[str, ...] = ()) -> bool:
     """Re-verify live listener PID ownership, process creation time, and binary path."""
     if not isinstance(paired, dict):
         return False
+    if proc_id is None:
+        proc_id = win_kernel.process_identity
+    if tcp_owner is None:
+        tcp_owner = win_kernel.tcp_listener_pid
     pid = paired.get("pid")
     port = paired.get("port")
     created = paired.get("created")
@@ -77,8 +80,8 @@ def verify_paired(paired: dict, *, proc_id=win_kernel.process_identity,
     return official_server_binary(proc.get("path"), extra_prefixes=extra_prefixes)
 
 
-def pair_home(home: str | Path, *, proc_id=win_kernel.process_identity,
-              tcp_owner=win_kernel.tcp_listener_pid, rpc_call=loopback.request_rpc,
+def pair_home(home: str | Path, *, proc_id=None,
+              tcp_owner=None, rpc_call=None,
               extra_prefixes: tuple[str, ...] = ()) -> dict | None:
     """Identify the single verified live ``language_server`` serving ``home``.
 
@@ -91,6 +94,12 @@ def pair_home(home: str | Path, *, proc_id=win_kernel.process_identity,
 
     Returns ``None`` on absent, stale, conflicting (> 1), or unreadable hubs.
     """
+    if proc_id is None:
+        proc_id = win_kernel.process_identity
+    if tcp_owner is None:
+        tcp_owner = win_kernel.tcp_listener_pid
+    if rpc_call is None:
+        rpc_call = loopback.request_rpc
     daemon_dir = Path(home) / "daemon"
     try:
         if not daemon_dir.is_dir():
@@ -152,10 +161,12 @@ def pair_home(home: str | Path, *, proc_id=win_kernel.process_identity,
 
 
 def presence_holder(home: str | Path, thread_id: str, *, paired_pid: int | None = None,
-                    proc_id=win_kernel.process_identity) -> str:
+                    proc_id=None) -> str:
     """Inspect ``presence/<thread_id>.lock`` and return ``'none'|'paired'|'foreign'|'unknown'``."""
     if not ids.is_uuid(thread_id):
         return "unknown"
+    if proc_id is None:
+        proc_id = win_kernel.process_identity
     lock_path = Path(home) / "presence" / f"{thread_id}.lock"
     try:
         exists = lock_path.exists()

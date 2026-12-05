@@ -29,8 +29,8 @@ for entry in (str(Path(_HERE).parent / "src"), _HERE):
     if entry not in sys.path:
         sys.path.insert(0, entry)
 
-from codex_auto_resume import (config, continuation, homefind, homes, managed, notice_kinds, ownvalues,  # noqa: E402
-                               projects, settings)
+from codex_auto_resume import (antigravity_homes, config, continuation, homefind, homes, managed, notice_kinds,  # noqa: E402
+                               ownvalues, projects, settings)
 from codex_auto_resume.control import Control, ControlError, policy  # noqa: E402
 
 # A character of each kind a value may hold, the costliest last in each written form: ASCII (1 byte), a quote (2: \"),
@@ -73,12 +73,16 @@ def maximal(ascii_only: bool = False) -> dict:
                                    name, ascii_only)
         elif settings.is_custom_text(name):
             values[name] = _widest(lambda c: c * text, name, ascii_only)
-        elif name == "codex_exe":
+        elif name in ("codex_exe", "agy_exe"):
             values[name] = _widest(lambda c: "C:\\" + c * (settings.CODEX_EXE_MAX - 3), name, ascii_only)
         elif name == homes.FIELD:
             values[name] = _widest(lambda c: [{"path": "C:\\%d" % n + c * (homes.PATH_MAX - 4),
                                                "alias": "%d" % n + c * (homes.ALIAS_MAX - 1)}
                                               for n in range(homes.MAX_EXTRA)], name, ascii_only)
+        elif name == antigravity_homes.FIELD:
+            values[name] = _widest(lambda c: [{"path": "C:\\%d" % n + c * (antigravity_homes.PATH_MAX - 4),
+                                               "alias": "%d" % n + c * (antigravity_homes.ALIAS_MAX - 1)}
+                                              for n in range(antigravity_homes.MAX_EXTRA)], name, ascii_only)
         elif name == homefind.DISMISSED:
             values[name] = _widest(lambda c: ["C:\\%02d" % n + c * (homes.PATH_MAX - 5)
                                               for n in range(homefind.DISMISSED_MAX)], name, ascii_only)

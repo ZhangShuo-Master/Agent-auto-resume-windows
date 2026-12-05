@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from codex_auto_resume import config, control, diagnostics
+from codex_auto_resume import config, control, diagnostics, l10n
 from codex_auto_resume.store import Store
 
 THREAD = "0a1b2c3d-0001-7000-8000-000000000001"
@@ -120,7 +120,7 @@ class DiagnosticsTests(unittest.TestCase):
             self.assertIs(found[name], False, name)
         for name in ("startup_entry", "protocol_handler", "notification_identity"):
             self.assertIn(found[name], ("ours", "another", "absent", "unreadable"), name)
-        self.assertIn(found["language"], ("en", "ko"))
+        self.assertIn(found["language"], l10n.LOCALES)
 
     def test_the_language_is_what_the_settings_choose_not_what_this_process_adopted(self):
         self.control.update_settings({"interface_language": "ja"})

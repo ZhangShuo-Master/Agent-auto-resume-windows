@@ -130,7 +130,7 @@ class WorkflowAgreementTests(unittest.TestCase):
         asked = re.findall(r"(?m)^\s+check-latest: (.+?)\s*$", text)
         self.assertEqual(asked, ["true"])
         self.assertIn("python-version: ${{ matrix.python-version }}", text)
-        for name in ("release.yml", "sync-ko.yml", "community-report.yml"):
+        for name in ("release.yml", "community-report.yml"):
             with self.subTest(name):
                 self.assertNotIn("check-latest", workflow(name), "a release's Python is a pin, not the newest")
 
@@ -163,7 +163,7 @@ class WorkflowAgreementTests(unittest.TestCase):
 
     def test_the_workflows_that_pin_one_version_pin_a_supported_one(self):
         """release.yml, sync-ko.yml and community-report.yml each choose a single interpreter."""
-        for name in ("release.yml", "sync-ko.yml", "community-report.yml"):
+        for name in ("release.yml", "community-report.yml"):
             with self.subTest(name):
                 pinned = re.findall(r'python-version:\s*"(3\.\d+)(?:\.\d+)?"', workflow(name))
                 self.assertTrue(pinned, "%s pins no Python" % name)

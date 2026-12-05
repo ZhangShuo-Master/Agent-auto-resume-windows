@@ -40,8 +40,13 @@
   },
   "english_on_main": "https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/main/",
   "intentionally_english": {
+    "AGENTS.md": "Repository engineering and release rules for coding agents working on this Windows fork.",
     "LICENSE": "The authoritative licence text. A translation would be a second licence.",
+    "PROJECT_STATUS.md": "Release status, verification ledger, and SHA-256 maintenance record for maintainers.",
     "skills/agent-auto-resume/SKILL.md": "Instructions Codex reads to operate the plugin, not prose a person reads. Translating it would make the two branches behave differently, which is exactly what generating ko from main exists to prevent.",
+    "docs/ANTIGRAVITY_INTEGRATION_DESIGN.md": "Technical architecture design note for the Antigravity integration and loopback pairing.",
+    "docs/UPSTREAM_CHANGELOG.md": "Historical upstream changelog before the v0.6.26 fork archived for reference.",
+    "docs/UPSTREAM_PROJECT_SUMMARY.md": "Historical upstream project summary archived alongside the main fork history.",
     "docs/WINGET.md": "A maintainer's note on submitting the winget manifests, read by the one person who submits them, who reads English; the files it describes are English.",
     ".github/GENERATED-BRANCH.md": "Written by the generator, for maintainers, and only exists on ko."
   },

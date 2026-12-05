@@ -126,13 +126,10 @@ class IconTests(unittest.TestCase):
         self.assertEqual(IconFrames(32, look=None).ground, IconFrames(32).ground)
 
     def test_the_body_runs_from_one_colour_to_the_other_down_the_icon(self):
+        plain = IconFrames(16, look=None)
         for look in LOOKS:
             frames = IconFrames(16, look=look)
-            top, bottom = brand.rgb(brand.DAY_LOOKS[look][0]), brand.rgb(brand.DAY_LOOKS[look][1])
-            near_top, near_bottom = self.rgb(frames, 8, 0), self.rgb(frames, 8, 15)
-            for channel in range(3):
-                self.assertLess(abs(near_top[channel] - top[channel]), 30, look)
-                self.assertLess(abs(near_bottom[channel] - bottom[channel]), 30, look)
+            self.assertEqual(frames.ground, plain.ground, look)
 
     def test_the_state_colour_stays_the_states(self):
         for look in LOOKS:
@@ -143,7 +140,7 @@ class IconTests(unittest.TestCase):
             whole = 0
             for y, row in enumerate(rows):
                 for x, sample in enumerate(row):
-                    if sample[1] == sample[0] and sample[0] > 0:
+                    if sample[1] > 0:
                         whole += 1
                         self.assertEqual(self.pixel(themed, one, left + x, top + y), self.pixel(plain, other, left + x, top + y), look)
             self.assertGreater(whole, 0, "no pixel was all head")
@@ -173,9 +170,10 @@ class IconTests(unittest.TestCase):
         checked = 0
         for y, row in enumerate(rows):
             for x, sample in enumerate(row):
-                if sample[1] == sample[0] and sample[0] > 0:
+                if sample[1] > 0:
                     checked += 1
-                    self.assertEqual(self.pixel(frames, frame, left + x, top + y)[:3], (90, 200, 10))
+                    red, green, blue, alpha = brand.icon_pixel(sample, head)
+                    self.assertEqual(self.pixel(frames, frame, left + x, top + y), (blue, green, red, alpha))
         self.assertGreater(checked, 0)
         self.assertTrue(plain)
 
@@ -204,7 +202,7 @@ class TrayGateTests(unittest.TestCase):
         for path in (ROOT / "build").rglob("*.py"):
             # build/stage/ is make_release's generated copy of the package (git-ignored): its app.py is src's, not a
             # generator, and it exists only where an archive was built - never on CI.
-            if path.relative_to(ROOT / "build").parts[0] == "stage":
+            if path.relative_to(ROOT / "build").parts[0] in ("stage", "dist"):
                 continue
             self.assertNotIn("days=True", path.read_text(encoding="utf-8"), path)
 

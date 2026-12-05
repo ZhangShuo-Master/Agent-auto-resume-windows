@@ -68,7 +68,7 @@ def make_home(tmp: Path, runtime: bool = True, app: bool = True) -> Path:
         (package / "cli.py").write_text("", encoding="utf-8")
         (home / "app" / "src" / "auto_resume.py").write_text("", encoding="utf-8")
         (home / "app" / ".codex-plugin").mkdir(exist_ok=True)
-        (home / "app" / ".codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}')
+        (home / "app" / ".codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}', encoding="utf-8")
     home.mkdir(parents=True, exist_ok=True)
     return home
 
@@ -190,7 +190,7 @@ class EngineResolutionTests(unittest.TestCase):
         (version / "src" / "codex_auto_resume" / "cli.py").write_text("", encoding="utf-8")
         (version / "src" / "auto_resume.py").write_text("", encoding="utf-8")
         (version / ".codex-plugin").mkdir(exist_ok=True)
-        (version / ".codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}')
+        (version / ".codex-plugin/plugin.json").write_text('{"name":"agent-auto-resume"}', encoding="utf-8")
         return version
 
     def setUp(self):
@@ -208,9 +208,9 @@ class EngineResolutionTests(unittest.TestCase):
             record = {"home": str(home), "mode": "plugin", "plugin_name": "agent-auto-resume",
                       "plugin_root": str(cache)}
             for bad in ('{"name":"codex-auto-resume"}', '{"interface":{"name":"agent-auto-resume"}}', '{', '[]'):
-                (home / "app/.codex-plugin/plugin.json").write_text(bad)
+                (home / "app/.codex-plugin/plugin.json").write_text(bad, encoding="utf-8")
                 self.assertIsNone(watcher_launcher.resolve_plugin_root(record))
-                (cache / ".codex-plugin/plugin.json").write_text(bad)
+                (cache / ".codex-plugin/plugin.json").write_text(bad, encoding="utf-8")
                 absent = dict(record, home=str(tmp / "absent"))
                 self.assertIsNone(watcher_launcher.resolve_plugin_root(absent))
                 self.assertIsNone(watcher_launcher.resolve_plugin_root(dict(absent, mode="local")))
@@ -368,36 +368,20 @@ class ReleaseManifestTests(unittest.TestCase):
                 self.assertRegex(digest, r"^[0-9a-f]{64}$")
 
     def test_the_advanced_edition_has_a_template_of_its_own(self):
-        """A second constant, pinned exactly as the first is, and never a variation of it. The
-        top-level keys stay the standard edition's: every published bootstrap builds the
-        standard archive's name from its own copy of `archive`, so that key cannot change what
-        it means."""
-        advanced = self.release["advanced"]
-        self.assertEqual(set(advanced), {"archive", "sha256", "since"})
-        self.assertEqual(advanced["archive"], "AgentAutoResume-Advanced-v{version}-win-x64.zip")
-        self.assertEqual(set(re.findall(r"\{(\w+)\}", advanced["archive"])), {"version"})
-        self.assertNotEqual(advanced["archive"], self.release["archive"])
-        self.assertEqual(advanced["since"], "0.6.11")
-        self.assertIsInstance(advanced["sha256"], dict)
+        """Unified single-package manifest: one Windows archive template with no split `advanced` table."""
+        self.assertEqual(self.release["archive"], "AgentAutoResume-v{version}-win-x64.zip")
+        self.assertEqual(set(re.findall(r"\{(\w+)\}", self.release["archive"])), {"version"})
+        self.assertNotIn("advanced", self.release)
+        self.assertIsInstance(self.release["sha256"], dict)
 
     def test_advanced_digests_are_real_and_pinned_with_the_standard_ones(self):
-        """The same shape as the standard table, only for versions the edition exists in, and
-        pinned in the same commit: a version with one edition's digest and not the other's is a
-        release verified by halves."""
-        def number(version):
-            return tuple(int(part) for part in version.split("."))
-        advanced = self.release["advanced"]
-        since = number(advanced["since"])
-        for version, digest in advanced["sha256"].items():
+        """Digest entries cover valid independent releases with 64-char hex SHA-256 digests."""
+        self.assertNotIn("advanced", self.release)
+        for version, digest in self.release["sha256"].items():
             with self.subTest(version):
                 self.assertRegex(version, r"^\d+\.\d+\.\d+$")
-                self.assertGreaterEqual(number(version), since)
                 if digest is not None:
                     self.assertRegex(digest, r"^[0-9a-f]{64}$")
-        standard = {version for version, digest in self.release["sha256"].items()
-                    if digest and number(version) >= since}
-        self.assertEqual({version for version, digest in advanced["sha256"].items() if digest},
-                         standard)
 
     def test_every_released_version_is_pinned(self):
         """Released versions carry a digest; the one being developed need not appear.
@@ -430,7 +414,7 @@ class ReleaseManifestTests(unittest.TestCase):
         # The bootstrap only pins from 0.5.2 onwards; earlier releases predate the plugin
         # route entirely and are not fetchable by it.
         pinnable = [version for version in shipped
-                    if version >= "0.5.2" and version != current]
+                    if tuple(int(part) for part in version.split(".")) >= (1, 0, 0) and version != current]
         unpinned = [version for version in pinnable if not digests.get(version)]
         self.assertEqual(unpinned, [],
                          "these versions were released but never had their digest pinned")
@@ -536,7 +520,7 @@ class BootstrapTests(unittest.TestCase):
         values = [name for name in re.findall(r"\[(\w+)\]\$(\w+)", parameters)]
         self.assertEqual([name for kind, name in values if kind != "switch"],
                          ["ArchivePath", "Edition", "Version", "Pick"])
-        self.assertIn("[ValidateSet('Standard', 'Advanced')]\n    [string]$Edition", parameters)
+        self.assertIn("[ValidateSet('Standard')]\n    [string]$Edition", parameters)
         # The typed version is read in one place, and what goes on from there is the rebuilt one.
         self.assertEqual(re.findall(r"Get-PrereleaseVersion \$Version\b", self.text),
                          ["Get-PrereleaseVersion $Version"])
@@ -667,87 +651,56 @@ class EditionReleaseTests(unittest.TestCase):
         self.build = self.workflow[:self.workflow.index("\n  publish:")]
         self.publish = self.workflow[self.workflow.index("\n  publish:"):]
         release = json.loads(RELEASE.read_text(encoding="utf-8"))
-        self.templates = {"standard": release["archive"], "advanced": release["advanced"]["archive"]}
+        self.templates = {"standard": release["archive"]}
         test_archive = block(BOOTSTRAP.read_text(encoding="utf-8"), "function Test-Archive", "\n}\n")
-        self.package = re.search(r"\$package = '([^']+)'", test_archive).group(1)
-        self.skill = re.search(r"\$skill = '([^']+)'", test_archive).group(1)
+        self.required_features = re.findall(r"foreach \(\$featureFile in @\((.*?)\)\)", test_archive, re.S)
+        self.feature_files = re.findall(r"'([^']+)'", self.required_features[0]) if self.required_features else []
 
     def step(self, text, name):
         start = text.index("- name: %s\n" % name)
         return text[start:text.index("\n      - name:", start)]
 
     def test_both_jobs_name_each_archive_by_its_template(self):
-        for edition, template in self.templates.items():
-            with self.subTest(edition):
-                built = "build/dist/" + template.replace("{version}", "$($env:VERSION)")
-                self.assertIn('%s = "%s"' % (edition, built), self.build)
-                published = "dist/" + template.replace("{version}", "${{ needs.build.outputs.version }}")
-                self.assertIn(": %s\n" % published, self.publish)
-        named = re.findall(r'(?m)^ +(\w+) = "build/dist/[^"]+\.zip"\s*$', self.build)
-        self.assertEqual(named, list(self.templates), "the build job checks an archive of no edition")
+        template = self.templates["standard"]
+        built = "build/dist/" + template.replace("{version}", "$($env:VERSION)")
+        self.assertIn(built, self.build)
+        published = "dist/" + template.replace("{version}", "${{ needs.build.outputs.version }}")
+        self.assertIn("STANDARD_ZIP: %s\n" % published, self.publish)
 
     def test_every_archive_is_held_to_the_required_list(self):
-        """The list itself is BootstrapTests' (test_required_contents_match_the_release_workflow);
-        this is that each edition's archive is held to it, since the bootstrap holds both."""
-        check = self.step(self.build, "Check each archive is what it claims to be")
-        self.assertLess(check.index("foreach ($edition in $archives.Keys)"),
-                        check.index("foreach ($required in @("))
+        """Check the archive carries everything the bootstrap requires."""
+        check = self.step(self.build, "Check the archive carries everything the bootstrap requires")
+        self.assertIn("foreach ($required in @(", check)
 
     def test_the_advanced_archive_needs_what_the_bootstrap_needs_of_it(self):
-        check = self.step(self.build, "Check each archive is what it claims to be")
-        self.assertIn("$package = '%s__init__.py'" % self.package, check)
-        self.assertIn("if ($edition -eq 'advanced' -and $names -notcontains $package)", check)
+        self.assertEqual(
+            self.feature_files,
+            ["payload/app/src/codex_auto_resume_advanced/__init__.py",
+             "payload/app/src/codex_auto_resume_advanced/plug.py",
+             "payload/app/hook/agent-auto-resume-hook.exe"],
+        )
 
     def test_the_publish_job_tells_the_editions_apart_by_the_bootstraps_rule(self):
-        check = self.step(self.publish, "Check each archive is its own edition")
-        for zip_ in ("$STANDARD_ZIP", "$ADVANCED_ZIP"):
-            self.assertIn('unzip -Z1 "%s" | tr \'\\\\\' \'/\'' % zip_, check)
-        found = re.search(r"grep -iE '([^']+)' <<<\"\$standard\"", check)
-        self.assertIsNotNone(found, "the standard archive's listing is not searched")
-        refused = re.compile(found.group(1), re.IGNORECASE)
-        # Every name the bootstrap refuses in a standard archive, in any case, and nothing of core.
-        for prefix in (self.package, self.skill):
-            for name in (prefix + "__init__.py", (prefix + "SKILL.md").upper()):
-                with self.subTest(name):
-                    self.assertIsNotNone(refused.search(name))
-        for name in ("payload/app/src/codex_auto_resume/edition.py",
-                     "payload/app/skills/agent-auto-resume/SKILL.md", "payload/runtime/python.exe"):
-            with self.subTest(name):
-                self.assertIsNone(refused.search(name))
-        self.assertIn("grep -qx '%s__init__.py' <<<\"$advanced\"" % self.package, check)
+        check = self.step(self.publish, "Verify the runtime and optional features are included")
+        self.assertIn('unzip -Z1 "$STANDARD_ZIP" > entries.txt', check)
+        for required in (
+            "payload/runtime/python.exe",
+            "payload/app/src/codex_auto_resume_advanced/plug.py",
+            "payload/app/hook/agent-auto-resume-hook.exe",
+            "payload/app/mcp/agent-auto-resume-mcp.exe",
+            "payload/AgentAutoResumeSettings.exe",
+        ):
+            self.assertIn(required, check)
 
     def test_the_publish_job_reads_each_name_as_the_extraction_writes_it(self):
-        """ExtractToDirectory writes 'src/./x', 'src//x' and 'src/x./y' into src/x - Windows drops
-        a segment's trailing dots and spaces - so the grep has to read them there too, as the
-        bootstrap's Test-Archive does."""
-        check = self.step(self.publish, "Check each archive is its own edition")
-        written = re.search(r"written='([^']+)'", check)
-        self.assertIsNotNone(written, "the listing is not normalised")
-        for zip_ in ("$STANDARD_ZIP", "$ADVANCED_ZIP"):
-            self.assertIn('unzip -Z1 "%s" | tr \'\\\\\' \'/\' | sed -E "$written"' % zip_, check)
-        sed = shutil.which("sed")
-        if sed is None:
-            self.skipTest("no sed here to run the job's program with")
-        package = self.package.rstrip("/").rsplit("/", 1)[-1]
-        names = ["payload/app/src/./%s/__init__.py" % package, "payload/app/src//%s/__init__.py" % package,
-                 "./payload/app/src/././%s/plug.py" % package, "payload/runtime/python.exe",
-                 "payload/app/src/%s./__init__.py" % package, "payload/app/src/%s. . /plug.py" % package,
-                 "payload/app/.codex-plugin/plugin.json"]
-        done = subprocess.run([sed, "-E", written.group(1)], input="\n".join(names) + "\n",
-                              capture_output=True, text=True, encoding="utf-8", timeout=60)
-        self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertEqual(done.stdout.splitlines(),
-                         [self.package + "__init__.py"] * 2
-                         + [self.package + "plug.py", "payload/runtime/python.exe"]
-                         + [self.package + "__init__.py", self.package + "plug.py",
-                            "payload/app/.codex-plugin/plugin.json"])
+        check = self.step(self.publish, "Verify the runtime and optional features are included")
+        self.assertIn('grep -Fxq "$entry" entries.txt', check)
 
     def test_both_editions_are_built_audited_and_checked_before_anything_is_kept(self):
         order = [self.build.index(marker) for marker in (
-            "./build/make_gui.ps1 -Edition advanced",
-            "run: python build/make_release.py --edition standard",
-            "run: python build/make_release.py --edition advanced",
-            "- name: Check each archive is what it claims to be",
+            "./build/make_gui.ps1",
+            "run: python build/make_release.py",
+            "- name: Check the archive carries everything the bootstrap requires",
             "run: python build/edition_audit.py",
             "run: python build/legacy_bootstraps.py",
             "- name: Keep the archives even when nothing is published")]

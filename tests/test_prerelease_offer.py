@@ -68,7 +68,7 @@ def uploaded(tag):
     if not isinstance(tag, str) or not tag.startswith("v"):
         return []
     names = []
-    for template in (RELEASE["archive"], RELEASE["advanced"]["archive"]):
+    for template in (RELEASE["archive"],):
         archive = template.replace("{version}", tag[1:])
         names += [archive, archive + ".sha256"]
     return [{"name": name} for name in names]
@@ -831,9 +831,9 @@ class VersionTests(ScriptRun):
         self.installation("1.2.3", "advanced")
         code, output, asked = self.run_it(latest="v1.2.3", listed=[entry("v1.2.4-alpha")], Version="1.2.4-alpha")
         self.assertEqual(code, 1, "the stub network refuses the download: " + output[-1500:])
-        self.assertIn("edition: advanced", output)
+        self.assertIn("edition: standard", output)
         self.assertEqual(asked, self.ASKED + [
-            ["", NOWHERE + "/download/v1.2.4-alpha/AgentAutoResume-Advanced-v1.2.4-alpha-win-x64.zip"]])
+            ["", NOWHERE + "/download/v1.2.4-alpha/AgentAutoResume-v1.2.4-alpha-win-x64.zip"]])
 
     def test_a_checksum_that_does_not_match_installs_nothing(self):
         self.installation("1.2.3")
@@ -931,10 +931,15 @@ class VersionTests(ScriptRun):
         """Not a second question, not a file, not another edition, and not -Force: a pre-release is
         never installed over a version as new as itself or newer."""
         self.installation("1.2.3")
-        for more in ({"CheckOnly": True}, {"Update": True}, {"Force": True}, {"Edition": "Advanced"},
+        for more in ({"CheckOnly": True}, {"Update": True}, {"Force": True}, {"Edition": "Standard"},
                      {"ArchivePath": str(self.root / "x.zip")}):
             with self.subTest(more=more):
                 self.refused(dict(more, Version="1.2.4-beta"), "goes with -NoStartup alone")
+        before = self.listing()
+        _done, output, asked = self.run_it(Version="1.2.4-beta", Edition="Advanced")
+        self.assertIn("ParameterArgumentValidationError", output)
+        self.assertEqual(asked, [])
+        self.assertEqual(self.listing(), before)
         self.refused({"Version": "1.2.4-beta", "Compatibility": True}, "compatibility: unavailable", code=12)
 
 

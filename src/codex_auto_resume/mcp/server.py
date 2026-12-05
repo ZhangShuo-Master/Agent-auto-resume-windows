@@ -505,7 +505,7 @@ class Server:
               "from the Start menu and start it there, or turn on Run at Windows sign-in in the "
               "Dashboard so it starts with Windows.",
         None: "It was started from inside Codex, and Windows would not say whether Codex ends what "
-              "its plugins start, so it may stop when Codex closes. If it does, open Codex Auto "
+              "its plugins start, so it may stop when Codex closes. If it does, open Agent Auto "
               "Resume from the Start menu and start it there, or turn on Run at Windows sign-in in "
               "the Dashboard so it starts with Windows.",
     }

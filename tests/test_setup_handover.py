@@ -319,15 +319,14 @@ class HandoverRunTests(unittest.TestCase):
 
     def test_an_asked_for_edition_change_is_passed_on_and_the_edition_is_named(self):
         self.installation("0.6.0", "standard")
-        code, output = self.run_it(ArchivePath=str(self.archive(edition="advanced")), Edition="Advanced", Force=True)
-        self.assertEqual(code, 17, output[-2000:])
-        self.assertEqual(self.handed_over()["arguments"],
-                         ["-Handover", "install", "-Edition", "advanced", "-AllowEditionChange"])
+        _, output = self.run_it(ArchivePath=str(self.archive(edition="advanced")), Edition="Advanced", Force=True)
+        self.assertIn("ParameterArgumentValidationError", output)
+        self.assertFalse(self.handed.exists())
 
     def test_the_other_edition_is_still_refused_before_anything_is_fetched(self):
         self.installation("0.6.0", "standard")
-        code, output = self.run_it(ArchivePath=str(self.archive(edition="advanced")), Edition="Advanced")
-        self.assertEqual(code, 14, output[-2000:])
+        _, output = self.run_it(ArchivePath=str(self.archive(edition="advanced")), Edition="Advanced")
+        self.assertIn("ParameterArgumentValidationError", output)
         self.assertFalse(self.handed.exists())
 
     # ----------------------------------------------------------------------------- 2. a path out of the folder
@@ -444,7 +443,7 @@ class PickHandoverTests(picker.PickerRun):
         script.write_text(text, encoding="utf-8")
         self.events = self.root / "events.txt"
         self.handed = self.root / "handed.txt"
-        self.serve([picker.entry("9.9.9"), picker.entry(picker.INSTALLED), picker.entry("0.6.11")])
+        self.serve([picker.entry("9.9.9"), picker.entry(picker.INSTALLED), picker.entry("1.0.11")])
         self.zip = self.archive()
         self.sum = self.root / "served.sha256"
         self.sum.write_text("%s  x.zip\n" % hashlib.sha256(self.zip.read_bytes()).hexdigest(), encoding="utf-8")
@@ -471,11 +470,11 @@ class PickHandoverTests(picker.PickerRun):
 
     def test_delete_saved_accounts_is_passed_on_where_the_rule_passes_it(self):
         self.installation(picker.INSTALLED, "advanced")
-        code, output = self.pick(Edition="Standard", Force=True, DeleteSavedAccounts=True)
+        code, output = self.pick(Edition="Standard", DeleteSavedAccounts=True)
         self.assertEqual(code, 17, output[-2000:])
-        self.assertNotIn("saved Codex accounts were kept", output)
+        self.assertIn("saved Codex accounts were kept", output)
         self.assertEqual(self.handed_over()["arguments"],
-                         ["-Handover", "another", "-Edition", "standard", "-AllowEditionChange", "-DeleteSavedAccounts"])
+                         ["-Handover", "another", "-Edition", "standard"])
 
 
 LIFT = r"""
@@ -514,7 +513,8 @@ UPDATES = {
 OFFERED = "pick: offered newer,release,kept,latest"
 PICKS = {
     "handed_over": (OFFERED + "\npick: handover 0.6.27 standard 0", 17, "handover", "0.6.27 standard"),
-    "not_finished": (OFFERED + "\npick: handover 0.6.27 advanced 5", 17, "handover-unfinished", "0.6.27 advanced"),
+    "not_finished": (OFFERED + "\npick: handover 0.6.27 standard 5", 17, "handover-unfinished", "0.6.27 standard"),
+    "unknown_edition": (OFFERED + "\npick: handover 0.6.27 advanced 5", 17, "failed", None),
     "not_offered_first": ("pick: handover 0.6.27 standard 0", 17, "failed", None),
     "another_code": (OFFERED + "\npick: handover 0.6.27 standard 0", 0, "failed", None),
     "no_edition": (OFFERED + "\npick: handover 0.6.27 0", 17, "failed", None),

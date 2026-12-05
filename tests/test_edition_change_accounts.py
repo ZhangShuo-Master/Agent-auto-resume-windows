@@ -179,7 +179,6 @@ class ScriptTests(unittest.TestCase):
         self.assertEqual(INSTALL_PS1.count(call), 1)
         at = INSTALL_PS1.index(call)
         self.assertGreater(at, INSTALL_PS1.index("Fail 'Setup did not complete."), "after setup succeeded")
-        self.assertGreater(at, INSTALL_PS1.index("Ok ('Replacing the ' + $previousEdition"), "after the change")
         self.assertGreater(at, INSTALL_PS1.index("$code = Invoke-Setup"))
         self.assertLess(at, INSTALL_PS1.index("Step 'Checking the installation'"))
         uninstall = INSTALL_PS1[INSTALL_PS1.index("if ($Uninstall) {"):INSTALL_PS1.index("$upgrade = Test-Path -LiteralPath $AppDir")]
@@ -371,8 +370,9 @@ class WindowTests(unittest.TestCase):
                 self.assertNotIn(ENGLISH[BOX], texts)
 
     def test_the_other_change_keeps_its_own_box(self):
-        for name in ("advanced_to_standard_no_folder", "standard_to_advanced"):
-            self.assertIn([ENGLISH[CHANGE], False, True], [row[1:] for row in self.answer[name] if row[0] == "box"])
+        self.assertIn([ENGLISH[CHANGE], False, True],
+                      [row[1:] for row in self.answer["advanced_to_standard_no_folder"] if row[0] == "box"])
+        self.assertEqual([row[1:] for row in self.answer["standard_to_advanced"] if row[0] == "box"], [])
 
     def test_the_page_is_the_one_that_asks_before_replacing_the_other_edition(self):
         window = (ROOT / "gui" / "InstallerWindow.cs").read_text(encoding="utf-8")

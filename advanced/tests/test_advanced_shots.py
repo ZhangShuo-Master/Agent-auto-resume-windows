@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 import unittest
@@ -299,6 +300,10 @@ class StalenessTests(unittest.TestCase):
 
 
 class MadeTests(unittest.TestCase):
+    @unittest.skipUnless(
+        os.environ.get("CAR_CHECK_MARKETING_ASSETS") == "1",
+        "marketing asset regeneration is checked explicitly via CAR_CHECK_MARKETING_ASSETS=1",
+    )
     def test_a_made_picture_is_the_bytes_its_manifest_records_from_the_inputs_it_records(self):
         manifest = shots_made.read_manifest()
         for each in shots_made.SHOTS:

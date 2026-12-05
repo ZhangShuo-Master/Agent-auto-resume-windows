@@ -1,5 +1,13 @@
 # Agent Auto Resume changelog
 
+## v1.1.4 — CI reliability, RTL layout, and test isolation
+
+> **CI reliability, RTL layout, and test isolation.** Fix RTL mirrored control placement, status-header mark rendering, unified single-package audit checks, and Antigravity test isolation for full CI verification.
+
+**Kind:** Bug fixes
+
+Fixed right-to-left (RTL) mirrored layout positioning in `gui/SoftLayout.cs`, `gui/SettingsHomes.cs`, and `gui/SettingsAntigravity.cs` along with status-header mark bounds in `gui/Marks.cs` and `gui/SoftDays.cs`; aligned single-package build, WinGet manifest, and audit checks with the unified distribution layout; reused `domain.states.epoch` for Antigravity timestamp validation; isolated test harnesses from host Antigravity installations; and resolved CI workflow and modal focus probe edge cases while keeping all 22 interface languages and dual-engine Codex + Antigravity monitoring intact.
+
 ## v1.1.3 — Paused tray attention priority
 
 > **Paused tray attention priority.** Surface held items and valid self-check blocks before Paused in tray snapshots and tooltips across paused states.

@@ -10,10 +10,12 @@ Not a test module (no `test_` prefix), so discovery does not collect it.
 from __future__ import annotations
 
 import contextlib
+import os
 from pathlib import Path
 import sqlite3
 import sys
 import tempfile
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -36,6 +38,9 @@ class TakingCase(PluggedCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.where = Path(temporary.name)
+        ag_guard = patch.dict(os.environ, {"CODEX_AR_ANTIGRAVITY_ROOT": str(self.where / "no-antigravity")})
+        ag_guard.start()
+        self.addCleanup(ag_guard.stop)
         self.compat = ac.view(capability=self.DEFINITION.compat)
         self.policy = policy.NONE
         self.measured = {}

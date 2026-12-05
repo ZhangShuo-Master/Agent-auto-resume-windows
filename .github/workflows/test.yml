@@ -261,6 +261,9 @@ jobs:
           # release.yml runs (the owner, 2026-10-31: main the same as the release); the test job's lanes take the newest.
           python-version: "3.14.10"
 
+      - name: Install test dependencies for workflow checks and artwork regeneration
+        run: python -m pip install PyYAML==6.0.3 Pillow
+
       - name: Take every Korean source off, as a promotion to main does
         # Removed from the index too: the suite lists files with `git ls-files`, and main's index has
         # none of them. The pathspec matches at every depth, README.ko.md included.

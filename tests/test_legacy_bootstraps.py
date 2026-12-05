@@ -36,13 +36,18 @@ VERSION = "9.9.9"
 
 
 def required_entries() -> list:
-    listed = re.search(r"\$required = @\((.*?)\)", BOOTSTRAP.read_text(encoding="utf-8"), re.S)
-    return re.findall(r"'([^']+)'", listed.group(1)) + ["payload/agent-auto-resume.ico"]
+    text = BOOTSTRAP.read_text(encoding="utf-8")
+    listed = re.search(r"\$required = @\((.*?)\)", text, re.S)
+    features = re.search(r"foreach \(\$featureFile in @\((.*?)\)\)", text, re.S)
+    entries = re.findall(r"'([^']+)'", listed.group(1)) + ["payload/agent-auto-resume.ico"]
+    if features:
+        entries += re.findall(r"'([^']+)'", features.group(1))
+    return list(dict.fromkeys(entries))
 
 
 def archive(path: Path, extra=(), omit=(), version=VERSION) -> Path:
     with zipfile.ZipFile(path, "w") as bundle:
-        for entry in required_entries() + list(extra):
+        for entry in dict.fromkeys(required_entries() + list(extra)):
             if entry in omit:
                 continue
             if entry.endswith(".codex-plugin/plugin.json"):
@@ -96,11 +101,8 @@ class PublishedBootstrapTests(unittest.TestCase):
         cls.work = Path(cls.folder.name)
 
     def both(self, name, **shape):
-        """The archive of each edition, built to one shape."""
-        return (archive(self.work / (name + ".zip"), **shape),
-                archive(self.work / (name + "-advanced.zip"),
-                        extra=list(shape.pop("extra", ())) + ["payload/app/src/%s/__init__.py" % PACKAGE],
-                        **shape))
+        """The single-package archive, built to one shape."""
+        return (archive(self.work / (name + ".zip"), **shape),)
 
     @classmethod
     def tearDownClass(cls):
@@ -159,19 +161,26 @@ class EditionAwareBootstrapTests(unittest.TestCase):
         cls.folder.cleanup()
 
     def test_it_takes_each_edition_under_its_own_name(self):
-        self.assertTrue(this_tree().knows_advanced())
-        self.assertEqual(legacy.check([this_tree()], VERSION, self.standard, self.advanced), [])
+        self.assertFalse(this_tree().knows_advanced())
+        self.assertEqual(legacy.check([this_tree()], VERSION, self.standard), [])
 
     def test_the_advanced_archive_has_to_be_given(self):
-        found = legacy.check([this_tree()], VERSION, self.standard)
-        self.assertEqual(found, ["this tree updates advanced installations, and no advanced archive "
-                                 "was given to check it with"])
+        found = legacy.check([this_tree()], VERSION, archive(Path(self.folder.name) / "missing-feature.zip",
+                                                               omit=["payload/app/src/%s/__init__.py" % PACKAGE]))
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("missing payload/app/src/%s/__init__.py" % PACKAGE, found[0])
 
     def test_each_is_asked_for_as_its_own_edition(self):
-        found = legacy.check([this_tree()], VERSION, self.advanced, self.standard)
-        self.assertEqual(len(found), 2, found)
-        self.assertIn("holds the advanced edition", found[0])
-        self.assertIn("not the advanced edition", found[1])
+        missing_plug = archive(Path(self.folder.name) / "missing-plug.zip",
+                               omit=["payload/app/src/%s/plug.py" % PACKAGE])
+        missing_hook = archive(Path(self.folder.name) / "missing-hook.zip",
+                               omit=["payload/app/hook/agent-auto-resume-hook.exe"])
+        found_plug = legacy.check([this_tree()], VERSION, missing_plug)
+        found_hook = legacy.check([this_tree()], VERSION, missing_hook)
+        self.assertEqual(len(found_plug), 1, found_plug)
+        self.assertIn("missing payload/app/src/%s/plug.py" % PACKAGE, found_plug[0])
+        self.assertEqual(len(found_hook), 1, found_hook)
+        self.assertIn("missing payload/app/hook/agent-auto-resume-hook.exe", found_hook[0])
 
 
 def names(text: str, tag: str) -> bool:

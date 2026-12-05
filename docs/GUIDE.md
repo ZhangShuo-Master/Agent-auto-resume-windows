@@ -4,7 +4,7 @@ Everything about Agent Auto Resume in one place. The [README](../README.md) is t
 
 **Automatically resume the exact same Codex task on Windows after a usage limit resets.**
 
-<sub>🇰🇷 <a href="https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/blob/ko/docs/GUIDE.md">한국어 안내서</a> · The app speaks twenty-two languages: English · 한국어 · 日本語 · 简体中文 · 繁體中文 · Español · Deutsch · Français · Português (Brasil) · Русский · Italiano · Türkçe · Polski · Українська · Tiếng Việt · Bahasa Indonesia · العربية · עברית · فارسی · Čeština · Magyar · ไทย</sub>
+<sub>The app speaks twenty-two languages: English · 한국어 · 日本語 · 简体中文 · 繁體中文 · Español · Deutsch · Français · Português (Brasil) · Русский · Italiano · Türkçe · Polski · Українська · Tiếng Việt · Bahasa Indonesia · العربية · עברית · فارسی · Čeština · Magyar · ไทย</sub>
 
 Codex stops mid-task and tells you to try again at 6:34 AM. You are asleep at 6:34 AM, and in
 the morning the task is exactly where it stopped.

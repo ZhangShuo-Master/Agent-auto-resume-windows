@@ -1753,6 +1753,11 @@ Aligned paused-state tray icon and tooltip attention priority with Desktop Dashb
 
         ↓
 
+v1.1.4  ✅ Released
+Fixed RTL layout mirroring, status-header marks, strict launcher manifest validation, unified single-package build/audit checks, and CI test isolation.
+
+        ↓
+
 v0.6.27-alpha → v0.6.27
 Complete Rust core replacement, in a pre-release
 + Rust-native restructuring and optimization, in the final

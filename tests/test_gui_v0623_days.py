@@ -125,7 +125,10 @@ class IconTests(unittest.TestCase):
     def test_an_ordinary_icon_is_the_icon_it_always_was(self):
         self.assertEqual(IconFrames(32, look=None).ground, IconFrames(32).ground)
 
-    def test_the_body_runs_from_one_colour_to_the_other_down_the_icon(self):
+    def test_custom_artwork_stays_intact_below_motif_size(self):
+        """Agent Auto Resume renders custom raster artwork instead of upstream's flat procedural blue body,
+        so sizes below brand.MOTIF_LEAST (24 px) preserve the original icon pixels untouched while 24 px and
+        above apply each day's motif in both Python (ui/tray/motion.py) and C# (gui/SoftDays.cs)."""
         plain = IconFrames(16, look=None)
         for look in LOOKS:
             frames = IconFrames(16, look=look)

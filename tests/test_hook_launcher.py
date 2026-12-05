@@ -143,15 +143,27 @@ class CompiledTests(unittest.TestCase):
     def test_mcp_requires_this_products_top_level_manifest_name(self):
         home = self.home("block")
         manifest = home / "app/.codex-plugin/plugin.json"
-        for content in (None, "{", '{"name":"codex-auto-resume","interface":{"name":"agent-auto-resume"}}'):
+        for content in (
+                None,
+                "{",
+                '{"name":"agent-auto-resume"',
+                '{"name":"agent-auto-resume"}garbage',
+                '{"name":"agent-auto-resume",}',
+                '{"name":"agent-auto-resume","extra":}',
+                '{"interface":{"name":"agent-auto-resume"}}',
+                '{"name":"codex-auto-resume","interface":{"name":"agent-auto-resume"}}',
+        ):
             if content is None:
                 manifest.unlink()
             else:
                 manifest.write_text(content, encoding="utf-8")
             done, _ = self.run_launcher(home, executable=self.mcp)
-            self.assertEqual((done.returncode, done.stdout), (1, b""))
-            self.assertFalse((home / "runtime/seen.txt").exists())
-        manifest.write_text('{"name":"agent-auto-resume"}', encoding="utf-8-sig")
+            self.assertEqual((done.returncode, done.stdout), (1, b""), content)
+            self.assertFalse((home / "runtime/seen.txt").exists(), content)
+        manifest.write_text(
+            '{"version":"1.1.4","interface":{"name":"other"},"name":"agent-auto-resume","keywords":["a","b"],"enabled":true,"count":1}',
+            encoding="utf-8-sig",
+        )
         done, _ = self.run_launcher(home, executable=self.mcp)
         self.assertEqual(done.returncode, 0)
         self.assertTrue((home / "runtime/seen.txt").is_file())

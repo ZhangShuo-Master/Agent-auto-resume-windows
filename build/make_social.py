@@ -177,7 +177,7 @@ def rest_head() -> tuple:
     return (round(brand.ICON_SHAPE["arc_end"], 6), tuple(tray.icon_head_colour("watching")))
 
 
-def schedule(step_ms: int = STEP_MS) -> list:
+def schedule(step_ms: int = STEP_MS, accent: str | None = None) -> list:
     """[(delay in ms, head angle, head colour)] for one cycle of watching from the moment it is entered: the icon's own
     curve sampled every `step_ms` (motion_logo.cycle - icon_turn's angle, the monitoring breath's tint), each sample
     held until the next, the last to the cycle's end. A sample whose head is the one before's - the same angle and
@@ -185,7 +185,7 @@ def schedule(step_ms: int = STEP_MS) -> list:
     cycle exactly, and every one is a whole number of steps."""
     import motion_logo
     from codex_auto_resume.ui import tray
-    colour = tray.icon_head_colour("watching")
+    colour = brand.rgb(accent) if accent else tray.icon_head_colour("watching")
     out = []
     for delay, angle, dim in motion_logo.cycle("watching", step_ms):
         head = (round(angle, 6), tuple(motion_logo.tint(colour, dim)))
@@ -211,10 +211,10 @@ def mark_svg(svg: str, angle: float, colour) -> str:
     return made
 
 
-def mark_box(rgb: bytes) -> tuple:
+def mark_box(rgb: bytes, accent_hex: str | None = None) -> tuple:
     """(left, top, head): the box round the card's mark, in whole pixels on DITHER, and the head's centre there,
     (x, y) in the card's pixels - found from the head's pixels of pure accent, which sit round that centre."""
-    accent = bytes(brand.rgb(brand.ICON_ACCENT))
+    accent = bytes(brand.rgb(accent_hex or brand.ICON_ACCENT))
     xs, ys = [], []
     for y in range(HEIGHT):
         row = rgb[y * WIDTH * 3:(y + 1) * WIDTH * 3]

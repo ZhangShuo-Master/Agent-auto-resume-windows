@@ -644,10 +644,16 @@ class PickerFloorTests(unittest.TestCase):
         cls.tags = [tag for _, tag in sorted(tags)]
 
     def setUp(self):
-        if "v" + self.floor not in self.tags or "v" + self.editions not in self.tags or self.floor == "1.0.0":
+        if "v" + self.floor not in self.tags:
+            if os.environ.get("CI"):
+                self.fail("the tags are not in this checkout; CI must fetch them")
+            self.skipTest("v%s is not in this checkout" % self.floor)
+
+    def _require_legacy_floor(self):
+        if "v" + self.editions not in self.tags or self.floor == "1.0.0":
             if os.environ.get("CI") and "v1.0.0" not in self.tags:
                 self.fail("the tags are not in this checkout; CI must fetch them")
-            self.skipTest("pre-rebrand v0.* picker floor tags do not apply from v1.0.0")
+            self.skipTest("pre-rebrand v0.* picker floor / two-edition / schema 3-4 checks do not apply from v1.0.0")
 
     def shown(self, tag, path):
         done = subprocess.run(["git", "-C", str(released.ROOT), "show", "%s:%s" % (tag, path)], capture_output=True,
@@ -674,6 +680,7 @@ class PickerFloorTests(unittest.TestCase):
         """From v0.6.2 every bootstrap computes its digest with .NET (v0.6.0 and v0.6.1 call Get-FileHash, which
         did not resolve in the process the Dashboard starts) and every installer keeps the state on an upgrade
         (`--keep-state`; v0.5.x's has none) - and the tag below the floor lacks one of them."""
+        self._require_legacy_floor()
         def able(tag):
             bootstrap = self.shown(tag, "scripts/bootstrap.ps1") or ""
             return "Security.Cryptography.SHA256" in bootstrap and "--keep-state" in self.installer(tag)
@@ -687,6 +694,7 @@ class PickerFloorTests(unittest.TestCase):
         self.assertFalse(able(below[-1]), "%s could be offered too" % below[-1])
 
     def test_an_edition_change_reaches_only_installers_that_know_editions(self):
+        self._require_legacy_floor()
         for tag in self.from_floor():
             with self.subTest(tag):
                 knows = "AllowEditionChange" in self.installer(tag)
@@ -712,6 +720,7 @@ class PickerFloorTests(unittest.TestCase):
         downgrade_state(self.state, 4)
         expected = {key: row["state"] for key, row in table(self.state / "state.sqlite", "interruptions").items()}
         tags = [tag for tag in self.from_floor() if self.schema_for(tag[1:]) == 4]
+        self._require_legacy_floor()
         self.assertIn("v0.6.11-beta", tags)
         self.assertIn("v0.6.13", tags)
         for tag in tags:
@@ -726,6 +735,7 @@ class PickerFloorTests(unittest.TestCase):
     def test_every_schema_3_tag_opens_what_to_3_wrote_with_every_row(self):
         """The picker converts with `--to 3` for every offered tag on schema 3, v0.6.2 to v0.6.11-alpha - so each
         of them, its own store, opens the result and reads every record as it was written."""
+        self._require_legacy_floor()
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.state = Path(temporary.name) / "state"

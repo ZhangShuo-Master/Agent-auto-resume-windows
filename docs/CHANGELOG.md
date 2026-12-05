@@ -6,7 +6,7 @@
 
 **Kind:** Bug fixes
 
-Fixed right-to-left (RTL) mirrored layout positioning in `gui/SoftLayout.cs`, `gui/SettingsHomes.cs`, and `gui/SettingsAntigravity.cs` along with status-header mark bounds in `gui/Marks.cs` and `gui/SoftDays.cs`; aligned single-package build, WinGet manifest, and audit checks with the unified distribution layout; reused `domain.states.epoch` for Antigravity timestamp validation; isolated test harnesses from host Antigravity installations; and resolved CI workflow and modal focus probe edge cases while keeping all 22 interface languages and dual-engine Codex + Antigravity monitoring intact.
+Fixed right-to-left (RTL) mirrored layout positioning in `gui/SoftLayout.cs`, `gui/SettingsHomes.cs`, and `gui/SettingsAntigravity.cs` along with status-header mark bounds in `gui/Marks.cs` and `gui/SoftDays.cs`; hardened `gui/ProductIdentity.cs` to validate complete plugin manifests with RFC-8259 JSON structure checks before launching helpers; aligned single-package build, WinGet manifest, and audit checks with the unified distribution layout; reused `domain.states.epoch` for Antigravity timestamp validation; isolated test harnesses from host Antigravity installations; and resolved CI workflow and modal focus probe edge cases while keeping all 22 interface languages and dual-engine Codex + Antigravity monitoring intact.
 
 ## v1.1.3 — Paused tray attention priority
 

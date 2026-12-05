@@ -684,7 +684,8 @@ namespace AgentAutoResume
             for (int channel = 0; channel < 3; channel++) frame[at + channel] = (byte)((frame[at + channel] * (255 - a) + mark[at + channel] * a) / 255);
         }
 
-        /// The window's icon of `size` as the day's: its pixels kept, the mark on.
+        /// The window's icon of `size` as the day's: preserves the custom raster artwork below
+        /// Brand.DayMarkLeast (24 px), and overlays the day's motif at 24 px and above.
         internal static IntPtr From(Icon icon, int size, string look)
         {
             byte[] mark = Mark(look, size);

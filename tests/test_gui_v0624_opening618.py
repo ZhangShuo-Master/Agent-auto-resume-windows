@@ -110,11 +110,47 @@ try {
                       limit = [int]$px.Invoke($window, [object[]]@([int]$out.constants.bandMax)) + [int]$px.Invoke($window, [object[]]@([int]$out.constants.tolerance)) }
         } finally { $window.Dispose() }
     }
+    function Get-CappedBand([int]$want) {
+        $once = $bridgeType.GetConstructors($instance)[0].Invoke([object[]]@($nowhere))
+        $bridge = $persistentType.GetConstructors($instance)[0].Invoke([object[]]@($nowhere, $once))
+        $window = $three.Invoke([object[]]@($bridge, $english, [Drawing.SystemFonts]::MessageBoxFont))
+        try {
+            $form.GetField('auditing', $instance).SetValue($window, $true)
+            $window.TopLevel = $false
+            $window.MinimumSize = [Drawing.Size]::Empty
+            $window.ClientSize = New-Object Drawing.Size ([int]$form.GetField('OpeningWidth', $static).GetValue($null)), ([int]$form.GetField('OpeningHeight', $static).GetValue($null))
+            @($form.GetMethods($instance) | Where-Object { $_.Name -eq 'ApplySnapshot' -and $_.GetParameters().Count -eq 1 })[0].Invoke($window, [object[]]@($snapshot)) | Out-Null
+            @($form.GetMethods($instance) | Where-Object { $_.Name -eq 'ShowPage' -and $_.GetParameters().Count -eq 1 })[0].Invoke($window, [object[]]@('overview')) | Out-Null
+            $null = $materialise.Invoke($null, [object[]]@($window))
+            $window.PerformLayout()
+            $auditRows = @($form.GetMethods($instance) | Where-Object { $_.Name -eq 'AuditRows' })[0]
+            $curBand = 0
+            for ($step = 0; $step -lt 40; $step++) {
+                $window.ClientSize = New-Object Drawing.Size $window.ClientSize.Width, ($window.ClientSize.Height + 12)
+                $null = $materialise.Invoke($null, [object[]]@($window))
+                $window.PerformLayout()
+                $probeFindings = New-Object 'System.Collections.Generic.List[string]'
+                $form.GetField('AuditedBand', $static).SetValue($null, -1)
+                $auditRows.Invoke($window, [object[]]@('canary', $true, $probeFindings.PSObject.BaseObject)) | Out-Null
+                $curBand = [int]$form.GetField('AuditedBand', $static).GetValue($null)
+                if ($curBand -gt 0) { break }
+            }
+            $form.GetField('fitOverview', $instance).SetValue($window, $false)
+            $window.ClientSize = New-Object Drawing.Size $window.ClientSize.Width, ($window.ClientSize.Height + ($want - $curBand))
+            $null = $materialise.Invoke($null, [object[]]@($window))
+            $window.PerformLayout()
+            $findings = New-Object 'System.Collections.Generic.List[string]'
+            $form.GetField('AuditedBand', $static).SetValue($null, -1)
+            $auditRows.Invoke($window, [object[]]@('canary', $true, $findings.PSObject.BaseObject)) | Out-Null
+            return @{ findings = ($findings -join "`n"); band = [int]$form.GetField('AuditedBand', $static).GetValue($null)
+                      limit = [int]$px.Invoke($window, [object[]]@([int]$out.constants.bandMax)) + [int]$px.Invoke($window, [object[]]@([int]$out.constants.tolerance)) }
+        } finally { $window.Dispose() }
+    }
     $natural = Get-Band 0
     $out.natural = $natural
-    $out.atLimit = Get-Band ($natural.limit - [Math]::Max(0, $natural.band))
-    $out.pastLimit = Get-Band ($natural.limit - [Math]::Max(0, $natural.band) + 1)
-    $out.forty = Get-Band ([int][Math]::Round(40 * $systemScale))
+    $out.atLimit = Get-CappedBand $natural.limit
+    $out.pastLimit = Get-CappedBand ($natural.limit + 1)
+    $out.forty = Get-CappedBand ([Math]::Max($natural.limit + 1, [int][Math]::Round(40 * $systemScale)))
 } catch {
     $out.error = [string]$_
     $out.errorAt = [string]$_.ScriptStackTrace

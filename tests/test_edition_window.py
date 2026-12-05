@@ -232,12 +232,19 @@ foreach ($path in @($env:CAR_STANDARD, $env:CAR_ADVANCED)) {
 
 @unittest.skipUnless(CSC.is_file() and POWERSHELL.is_file(), "needs the in-box compiler and PowerShell")
 class WindowTests(unittest.TestCase):
-    """The window itself, built three ways by build/make_gui.ps1: standard, standard with every
-    point cut out, and advanced with a probe on the overlay."""
+    """The window itself, built three ways by build/make_gui.ps1: with no overlay sources,
+    without partial points, and with a probe listed on advanced/gui/window.sources."""
 
     @classmethod
     def setUpClass(cls):
         cls.work = Path(tempfile.mkdtemp(prefix="edition-window-"))
+        empty = copy_window(cls.work / "empty")
+        empty_overlay = empty / "advanced" / "gui" / "window.sources"
+        empty_overlay.write_text(
+            "\n".join(line for line in empty_overlay.read_text(encoding="utf-8").splitlines()
+                      if not line.strip() or line.lstrip().startswith(("#", "["))) + "\n",
+            encoding="utf-8",
+        )
         root = copy_window(cls.work / "root")
         (root / "advanced" / "gui" / "Probe.cs").write_text(PROBE, encoding="utf-8")
         # The probe in place of the overlay's own sources, which give the same points bodies of their own; the
@@ -247,11 +254,13 @@ class WindowTests(unittest.TestCase):
                 if not line.strip() or line.lstrip().startswith(("#", "["))]
         overlay.write_text("\n".join(kept + ["advanced/gui/Probe.cs"]) + "\n", encoding="utf-8")
         cut = copy_window(cls.work / "cut")
+        cut_overlay = cut / "advanced" / "gui" / "window.sources"
+        cut_overlay.write_text("\n".join(kept) + "\n", encoding="utf-8")
         cls.cut_lines = cut_points(cut)
-        cls.runs = [make_gui(root, "-Out", str(cls.work / "standard")),
-                    make_gui(root, "-Edition", "advanced"),
+        cls.runs = [make_gui(empty, "-Out", str(cls.work / "standard")),
+                    make_gui(root, "-Out", str(cls.work / "advanced")),
                     make_gui(cut, "-Out", str(cls.work / "without"))]
-        cls.advanced_folder = root / "build" / "advanced"
+        cls.advanced_folder = cls.work / "advanced"
 
     @classmethod
     def tearDownClass(cls):
@@ -267,14 +276,6 @@ class WindowTests(unittest.TestCase):
     def test_the_standard_window_is_the_file_it_would_be_without_the_points(self):
         """The measurement the plan asked for: declaring the points and calling them changes
         not one byte of the standard executable."""
-        # v0.6.16-beta.4: CellsWritten - what the advanced edition says beside a Pending or History row - is the sixth
-        # point, declared once and called once (Cells). v0.6.16: RenderStateNamed - the page the render mode draws - is
-        # the seventh, declared once and called once.
-        # v0.6.20: HeroTold - the header's light while a chat message is on its way - the seventeenth, called once.
-        # v0.6.23: EditionPageNamed and EditionPageFor - the edition's page made ready ahead - declared and called once each;
-        # and (perffix) EditionPageSteps, the steps it is built ahead in.
-        # v0.6.24 final (J9): TabsHeld - the tabs whose room the row keeps until it is known whether they show - declared and
-        # called once.
         self.assertEqual(self.cut_lines, 22 + 24, "twenty-two declarations and twenty-four calls")
         self.assertEqual(self.standard, (self.work / "without" / WINDOW).read_bytes())
         self.assertEqual((self.work / "standard" / LAUNCHER).read_bytes(),
@@ -303,26 +304,26 @@ class WindowTests(unittest.TestCase):
         self.assertIn("(d) %s holds the literal 'the advanced window was built'" % edition_audit.WINDOW, found)
 
     def test_the_advanced_run_builds_its_window_alone_in_its_own_folder(self):
-        """The launcher is one file in both editions, built once, by the standard run."""
-        self.assertEqual(sorted(path.name for path in self.advanced_folder.iterdir()),
-                         [WINDOW, WINDOW + ".VersionInfo.cs", WINDOW + ".stamp"])
+        """Unified single-package build emits the settings window and both console launchers."""
+        expected = []
+        for exe in (WINDOW, LAUNCHER, "agent-auto-resume-hook.exe"):
+            expected.extend([exe, exe + ".VersionInfo.cs", exe + ".stamp"])
+        self.assertEqual(sorted(path.name for path in self.advanced_folder.iterdir()), sorted(expected))
 
     def test_both_windows_come_out_normalised(self):
         for data in (self.standard, self.advanced):
             self.assertEqual(normalize_pe.normalise(data), data)
 
     def test_both_windows_are_windows_programs_and_the_launcher_a_console_one(self):
-        """The subsystem in each PE's optional header. The icon and WindowReopen start the
-        settings window by name, so a window built /target:exe in either edition would open a
-        console beside it; the MCP launcher speaks over stdio and is a console program. Nothing
-        read this before, so an -Edition advanced build that slipped would have gone unseen."""
+        """The subsystem in each PE's optional header."""
         def subsystem(data):
             header = int.from_bytes(data[0x3C:0x40], "little")
             self.assertEqual(data[header:header + 4], b"PE\x00\x00")
             return int.from_bytes(data[header + 24 + 68:header + 24 + 70], "little")
-        launcher = (self.work / "standard" / LAUNCHER).read_bytes()
-        self.assertEqual([subsystem(data) for data in (self.standard, self.advanced, launcher)],
-                         [2, 2, 3], "IMAGE_SUBSYSTEM_WINDOWS_GUI is 2, _WINDOWS_CUI 3")
+        mcp_launcher = (self.work / "standard" / LAUNCHER).read_bytes()
+        hook_launcher = (self.work / "standard" / "agent-auto-resume-hook.exe").read_bytes()
+        self.assertEqual([subsystem(data) for data in (self.standard, self.advanced, mcp_launcher, hook_launcher)],
+                         [2, 2, 3, 3], "IMAGE_SUBSYSTEM_WINDOWS_GUI is 2, _WINDOWS_CUI 3")
 
     def test_each_window_names_its_edition_in_its_version_resource(self):
         read = subprocess.run([str(POWERSHELL), "-NoProfile", "-NonInteractive", "-Command", READ_VERSION],
@@ -333,8 +334,8 @@ class WindowTests(unittest.TestCase):
         manifest = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
         tail = "|%s|%s" % (manifest["version"], manifest["interface"]["displayName"])
         self.assertEqual([line.strip() for line in read.stdout.splitlines() if line.strip()],
-                         ["Agent Auto Resume settings (Standard edition)" + tail,
-                          "Agent Auto Resume settings (Advanced edition)" + tail])
+                         ["Agent Auto Resume settings" + tail,
+                          "Agent Auto Resume settings" + tail])
 
 
 if __name__ == "__main__":

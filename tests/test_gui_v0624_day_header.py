@@ -190,7 +190,8 @@ namespace AgentAutoResume
                 said["dayGround"] = (double)ColorTranslator.FromHtml(dayGround).ToArgb();
                 SoftCard page = null;
                 var walk = new Stack<Control>();
-                walk.Push(form.pageHost);
+                Control activePage = (form.currentPage != null && form.pages.ContainsKey(form.currentPage)) ? form.pages[form.currentPage] : form.pageHost;
+                walk.Push(activePage);
                 while (walk.Count > 0 && page == null)
                 {
                     Control c = walk.Pop();
@@ -430,8 +431,10 @@ namespace AgentAutoResume
             var strings = Json.Parse(File.ReadAllText(Path.Combine(work, "strings-en.json"), new UTF8Encoding(false)));
             DayHeaderSettings = (Dictionary<string, object>)Json.Parse(File.ReadAllText(Path.Combine(work, "settings.json"), new UTF8Encoding(false)));
             var dashboard = Json.Parse(File.ReadAllText(Path.Combine(work, "dashboard.json"), new UTF8Encoding(false)));
+            var statusReply = new Dictionary<string, object> { { "ok", true }, { "status", ((Dictionary<string, object>)dashboard)["status"] } };
             renderAnswers = new List<object> { new Dictionary<string, object> { { "command", "strings" }, { "reply", strings } },
                                                new Dictionary<string, object> { { "command", "dashboard" }, { "reply", dashboard } },
+                                               new Dictionary<string, object> { { "command", "status" }, { "reply", statusReply } },
                                                new Dictionary<string, object> { { "command", "describe" }, { "reply", Json.Parse(File.ReadAllText(Path.Combine(work, "describe.json"), new UTF8Encoding(false))) } },
                                                new Dictionary<string, object> { { "command", "settings" }, { "reply", DayHeaderSettings } } };
             PersistentBridge.Answers = RenderAnswer;
@@ -616,6 +619,10 @@ class DayHeaderTests(unittest.TestCase):
         got = [(int(tinted) >> shift) & 255 for shift in (16, 8, 0)]
         for one, other in zip(mix, got):
             self.assertLessEqual(abs(one - other), 1)
+        box = room["special"].get("pageCard")
+        self.assertIsNotNone(box, "expected a visible overview card")
+        self.assertGreaterEqual(box[1], 0)
+        self.assertLessEqual(box[1] + box[3], 927)
         self.assertEqual(room.get("pageCard"), 0, "a page's card is as on any other day")
 
     def test_w2_the_words_on_the_window_s_ground_keep_4_5_to_1_on_every_day(self):

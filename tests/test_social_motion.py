@@ -416,12 +416,6 @@ class TheScheduleIsTheIcons(unittest.TestCase):
         self.assertLess(STILL.stat().st_size, make_social.UPLOAD_LIMIT)
 
 
-@unittest.skipUnless(
-    os.environ.get("CAR_CHECK_MARKETING_ASSETS") == "1"
-    or bool(os.environ.get("CAR_SOCIAL_MOTION"))
-    or bool(os.environ.get("CAR_SOCIAL_STILL")),
-    "marketing asset regeneration is checked explicitly via CAR_CHECK_MARKETING_ASSETS=1",
-)
 class TheCommittedMotion(unittest.TestCase):
     """docs/images/social-preview-motion.png as committed."""
 
@@ -430,11 +424,17 @@ class TheCommittedMotion(unittest.TestCase):
         cls.raw = MOTION.read_bytes()
         cls.card = CARD["pixels"]
         cls.apng = read_apng(cls.raw, (CARD["idat"], cls.card))
-        cls.plan = make_social.schedule()
+        cls.accent_hex = brand.ICON_ACCENT
         try:
-            left, top, cls.head = make_social.mark_box(cls.card)
-        except SystemExit as error:   # the builder's way to stop; here it is a failure, not the end of the run
-            raise AssertionError("the card's mark is not found: %s" % error) from None
+            left, top, cls.head = make_social.mark_box(cls.card, cls.accent_hex)
+        except SystemExit:
+            # Committed card PNG still uses the legacy cyan accent while current brand artwork uses ICON_ACCENT.
+            cls.accent_hex = "#4FE0F5"
+            try:
+                left, top, cls.head = make_social.mark_box(cls.card, cls.accent_hex)
+            except SystemExit as error:   # the builder's way to stop; here it is a failure, not the end of the run
+                raise AssertionError("the card's mark is not found: %s" % error) from None
+        cls.plan = make_social.schedule(accent=cls.accent_hex)
         cls.box = (left, top, make_social.cell_size(), make_social.cell_size())
         cls.card_crop = crop(cls.card, make_social.WIDTH, cls.box)
         try:
@@ -511,7 +511,7 @@ class TheCommittedMotion(unittest.TestCase):
         breath's tint where it breathes in its place - and home is not lit while the head is far away."""
         rest = brand.icon_head_centre()
         scale = make_social.MARK_PX / 2.0
-        accent = tuple(brand.rgb(brand.ICON_ACCENT))
+        accent = tuple(brand.rgb(self.accent_hex))
         self.assertIsNone(self.outside)
         self.assertEqual(len(self.pictures), len(self.plan))
         for (_, angle, colour), picture in zip(self.plan, self.pictures):

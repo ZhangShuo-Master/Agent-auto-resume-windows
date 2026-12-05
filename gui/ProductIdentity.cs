@@ -30,10 +30,20 @@ namespace AgentAutoResume
             int index = 0;
             if (text[0] == '\uFEFF') index++;
             SkipSpace(text, ref index);
-            if (index >= text.Length || text[index] != '{') return false;
+            bool hasName;
+            if (!ReadJsonObject(text, ref index, 0, true, out name, out hasName)) return false;
+            SkipSpace(text, ref index);
+            return hasName && index == text.Length;
+        }
+
+        private static bool ReadJsonObject(string text, ref int index, int depth, bool captureTopName, out string topName, out bool hasName)
+        {
+            topName = null;
+            hasName = false;
+            if (depth > 64 || index >= text.Length || text[index] != '{') return false;
             index++;
             SkipSpace(text, ref index);
-            if (index < text.Length && text[index] == '}') return false;
+            if (index < text.Length && text[index] == '}') { index++; return true; }
             while (index < text.Length)
             {
                 string key;
@@ -42,13 +52,26 @@ namespace AgentAutoResume
                 if (index >= text.Length || text[index] != ':') return false;
                 index++;
                 SkipSpace(text, ref index);
-                if (key == "name")
+                if (captureTopName && key == "name")
                 {
                     if (index < text.Length && text[index] == '"')
-                        return ReadJsonString(text, ref index, out name);
+                    {
+                        string val;
+                        if (!ReadJsonString(text, ref index, out val)) return false;
+                        topName = val;
+                        hasName = true;
+                    }
+                    else
+                    {
+                        if (!SkipJsonValue(text, ref index, depth + 1)) return false;
+                        topName = null;
+                        hasName = false;
+                    }
+                }
+                else if (!SkipJsonValue(text, ref index, depth + 1))
+                {
                     return false;
                 }
-                if (!SkipJsonValue(text, ref index)) return false;
                 SkipSpace(text, ref index);
                 if (index < text.Length && text[index] == ',')
                 {
@@ -56,7 +79,7 @@ namespace AgentAutoResume
                     SkipSpace(text, ref index);
                     continue;
                 }
-                if (index < text.Length && text[index] == '}') return false;
+                if (index < text.Length && text[index] == '}') { index++; return true; }
                 return false;
             }
             return false;
@@ -108,30 +131,78 @@ namespace AgentAutoResume
             return false;
         }
 
-        private static bool SkipJsonValue(string text, ref int index)
+        private static bool ReadJsonArray(string text, ref int index, int depth)
+        {
+            if (depth > 64 || index >= text.Length || text[index] != '[') return false;
+            index++;
+            SkipSpace(text, ref index);
+            if (index < text.Length && text[index] == ']') { index++; return true; }
+            while (index < text.Length)
+            {
+                if (!SkipJsonValue(text, ref index, depth + 1)) return false;
+                SkipSpace(text, ref index);
+                if (index < text.Length && text[index] == ',')
+                {
+                    index++;
+                    SkipSpace(text, ref index);
+                    continue;
+                }
+                if (index < text.Length && text[index] == ']') { index++; return true; }
+                return false;
+            }
+            return false;
+        }
+
+        private static bool ReadJsonNumber(string text, ref int index)
         {
             if (index >= text.Length) return false;
+            if (text[index] == '-') index++;
+            if (index >= text.Length) return false;
+            if (text[index] == '0')
+            {
+                index++;
+            }
+            else if (text[index] >= '1' && text[index] <= '9')
+            {
+                while (index < text.Length && text[index] >= '0' && text[index] <= '9') index++;
+            }
+            else return false;
+            if (index < text.Length && text[index] == '.')
+            {
+                index++;
+                if (index >= text.Length || text[index] < '0' || text[index] > '9') return false;
+                while (index < text.Length && text[index] >= '0' && text[index] <= '9') index++;
+            }
+            if (index < text.Length && (text[index] == 'e' || text[index] == 'E'))
+            {
+                index++;
+                if (index < text.Length && (text[index] == '+' || text[index] == '-')) index++;
+                if (index >= text.Length || text[index] < '0' || text[index] > '9') return false;
+                while (index < text.Length && text[index] >= '0' && text[index] <= '9') index++;
+            }
+            return true;
+        }
+
+        private static bool MatchLiteral(string text, ref int index, string literal)
+        {
+            if (index + literal.Length > text.Length) return false;
+            for (int i = 0; i < literal.Length; i++)
+                if (text[index + i] != literal[i]) return false;
+            index += literal.Length;
+            return true;
+        }
+
+        private static bool SkipJsonValue(string text, ref int index, int depth)
+        {
+            if (depth > 64 || index >= text.Length) return false;
             char ch = text[index];
             if (ch == '"') { string unused; return ReadJsonString(text, ref index, out unused); }
-            if (ch == '{' || ch == '[')
-            {
-                char open = ch, close = ch == '{' ? '}' : ']';
-                int depth = 1;
-                index++;
-                while (index < text.Length && depth > 0)
-                {
-                    char cur = text[index];
-                    if (cur == '"') { string unused; if (!ReadJsonString(text, ref index, out unused)) return false; continue; }
-                    if (cur == open) depth++;
-                    else if (cur == close) depth--;
-                    index++;
-                }
-                return depth == 0;
-            }
-            while (index < text.Length && text[index] != ',' && text[index] != '}' && text[index] != ']'
-                   && text[index] != ' ' && text[index] != '\t' && text[index] != '\r' && text[index] != '\n')
-                index++;
-            return true;
+            if (ch == '{') { string unusedName; bool unusedHas; return ReadJsonObject(text, ref index, depth + 1, false, out unusedName, out unusedHas); }
+            if (ch == '[') return ReadJsonArray(text, ref index, depth + 1);
+            if (ch == 't') return MatchLiteral(text, ref index, "true");
+            if (ch == 'f') return MatchLiteral(text, ref index, "false");
+            if (ch == 'n') return MatchLiteral(text, ref index, "null");
+            return ReadJsonNumber(text, ref index);
         }
     }
 }

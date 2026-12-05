@@ -20,6 +20,17 @@ Agent Auto Resume **1.1.3** 修复 Codex `v1.1.2` 复审指出的唯一遗留 `[
    - `AgentAutoResume-Setup-v1.1.3.exe`：`17,845,248` bytes，SHA-256 `fd1c28ce99df9ea503e650a77fb5bdabe5b6347b3341c2fd0717693f5602e57d`
    - 匿名公网 HTTPS 下载、`.sha256` 校验、`releases/latest` 重定向、`raw.githubusercontent.com` 与 `bootstrap.ps1 -CheckOnly` 全部验证通过。
 
+### Codex v1.1.3 最终签收结果（APPROVE）
+
+- **Run ID**: `run_07c5d45f9413`
+- **Task ID**: `task_5e72fa0ce978`
+- **Dispatch ID**: `ctx_8ab31e005ba7`
+- **审阅结论**：**APPROVE**（Critical / High / Medium / Low 均 **0** 项）
+- **核验证据**：
+  - 256/256 组跨界面 8 布尔维度状态矩阵全通过（覆盖 `enabled=false` + `agents_enabled=false` 下 `held`/`blocked`/`unmatched`/干净/`failure_unseen`/`unconfirmed_unseen` 在 Dashboard、Taskbar、托盘图标/tooltip、托盘弹窗及 Codex MCP 面板的一致表现）；
+  - `build/l10n.py check` 与 `scripts/test_parts.py --check`（8,772 + 3,462 条索引）全通过，指定回归测试套件运行 506 项，**505 通过、1 跳过（dev 分支韩文 changelog）、0 失败**；
+  - GitHub Release `v1.1.3`（Release ID `469202523`、Tag `v1.1.3` @ `89b70e92d`、`origin/main` @ `4c4ee2652`）4 个公网资产与 SHA-256、本地 [build/dist/AgentAutoResume](build/dist/AgentAutoResume) 515/515 `payload/` 文件、隔离 `bootstrap.ps1 -CheckOnly`（`update: current 1.1.3`）与 `controlcli status` 全部逐字节核验一致。
+
 ## 1.1.2 单一发行包（2026-12-04）
 
 Agent Auto Resume **1.1.2** 依据 Codex 独立代码审查意见修复全部 6 项边缘状态与交互细节，并补齐自动化回归测试：

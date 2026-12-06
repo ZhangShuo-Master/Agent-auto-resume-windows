@@ -13,13 +13,18 @@ namespace AgentAutoResume
                 foreach (string folder in new[] { home, Path.Combine(home, "config"), Path.Combine(home, "logs") })
                     if (File.Exists(Path.Combine(folder, ".owned-by-codex-auto-resume"))) return false;
                 string file = Path.Combine(home, "app", ".codex-plugin", "plugin.json");
-                string text = File.ReadAllText(file, Encoding.UTF8);
+                byte[] bytes = File.ReadAllBytes(file);
+                int offset = 0;
+                if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
+                    offset = 3;
+                string text = new UTF8Encoding(false, true).GetString(bytes, offset, bytes.Length - offset);
                 string name;
                 return TryReadTopLevelName(text, out name)
                     && string.Equals(name, "agent-auto-resume", StringComparison.Ordinal);
             }
             catch (IOException) { return false; }
             catch (UnauthorizedAccessException) { return false; }
+            catch (DecoderFallbackException) { return false; }
             catch (ArgumentException) { return false; }
         }
 
@@ -28,7 +33,6 @@ namespace AgentAutoResume
             name = null;
             if (string.IsNullOrEmpty(text)) return false;
             int index = 0;
-            if (text[0] == '\uFEFF') index++;
             SkipSpace(text, ref index);
             bool hasName;
             if (!ReadJsonObject(text, ref index, 0, true, out name, out hasName)) return false;
@@ -116,11 +120,8 @@ namespace AgentAutoResume
                     case 'r': sb.Append('\r'); break;
                     case 't': sb.Append('\t'); break;
                     case 'u':
-                        if (index + 4 > text.Length) return false;
                         int code;
-                        if (!int.TryParse(text.Substring(index, 4), System.Globalization.NumberStyles.HexNumber,
-                                          System.Globalization.CultureInfo.InvariantCulture, out code))
-                            return false;
+                        if (!TryReadHex4(text, index, out code)) return false;
                         sb.Append((char)code);
                         index += 4;
                         break;
@@ -129,6 +130,23 @@ namespace AgentAutoResume
                 }
             }
             return false;
+        }
+
+        private static bool TryReadHex4(string text, int start, out int value)
+        {
+            value = 0;
+            if (start + 4 > text.Length) return false;
+            for (int i = 0; i < 4; i++)
+            {
+                char c = text[start + i];
+                int digit;
+                if (c >= '0' && c <= '9') digit = c - '0';
+                else if (c >= 'a' && c <= 'f') digit = 10 + (c - 'a');
+                else if (c >= 'A' && c <= 'F') digit = 10 + (c - 'A');
+                else return false;
+                value = (value << 4) | digit;
+            }
+            return true;
         }
 
         private static bool ReadJsonArray(string text, ref int index, int depth)

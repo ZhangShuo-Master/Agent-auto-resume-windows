@@ -13,8 +13,8 @@ Held here:
   repair, and of no other line of its last word; it is not the left-stopped line's start, and neither starts with the
   other, so the two boxes never read each other's line. The window shows the one box when the other is not, and its
   words are the catalog key installer.done.started_again, with the English beside it.
-* CatalogTests - the key is in every catalog, said in that catalog's own words for the watcher, and sits after
-  installer.done.left_stopped (build/l10n.py import sorts a catalog: it must not be used to add it).
+* CatalogTests - the key is in every catalog, said in that catalog's own words for the watcher, and follows
+  installer.done.left_stopped in each catalog's canonical sorted key order (matching build/l10n.py).
 * FinishPageTests - the Finish page, built and never shown (the compiled setup program called through reflection),
   over install.ps1's own last word run with setup stubbed: the started-again line gives the started-again box, in every
   catalog, for an update and a repair and the Dashboard's update, with the light of a watcher that runs; the
@@ -219,10 +219,13 @@ class CatalogTests(unittest.TestCase):
         self.assertNotIn("에디션", ko)
 
     def test_each_catalog_keeps_its_key_order_and_has_the_key_after_left_stopped(self):
+        english_keys = list(json.loads((LOCALES / "en.json").read_text(encoding="utf-8")))
+        self.assertEqual(english_keys, sorted(english_keys))
         for locale in l10n.LOCALES:
             with self.subTest(locale=locale):
                 keys = list(json.loads((LOCALES / ("%s.json" % locale)).read_text(encoding="utf-8")))
-                self.assertEqual(keys.index(KEY), keys.index(LEFT_KEY) + 1)
+                self.assertEqual(keys, english_keys)
+                self.assertGreater(keys.index(KEY), keys.index(LEFT_KEY))
 
 
 @unittest.skipUnless(CSC.is_file() and POWERSHELL.is_file(), "needs the in-box compiler and PowerShell")

@@ -4,16 +4,17 @@
 
 - **Workspace**: `D:\A_User\Github_project\Agent-auto-resume-windows`
 - **Upstream Baseline**: `songyb111-gachon/codex-auto-resume-windows` (`main` @ `b919fb759`, v0.6.26)
-- **Last Updated**: `2026-12-05`
+- **Last Updated**: `2026-12-06`
 
 ---
 
-## 1.1.4 单一发行包发布准备（已修复 CI 与 Codex 复审项，待复核与绿灯后打 Tag，2026-12-05）
+## 1.1.4 单一发行包发布准备（已修复 CI 与 Codex 复审项，待复核与绿灯后打 Tag，2026-12-06）
 
-- **初轮 Codex 审查（`task_d36f16304bde` / `ctx_9e803422e0eb`）**：结论 `CHANGES REQUESTED`（`C:\Users\zs\AppData\Local\Temp\orca-v114-review-zh.md`），指出 `H1`（工作树 LF/CRLF 不一致导致洁净检出 SHA-256 与 `edition_audit.py` 差异）、`M1`–`M5`、`L1`–`L2`。
+- **初轮 Codex 审查（`task_d36f16304bde` / `ctx_9e803422e0eb`）**：结论 `CHANGES REQUESTED`（报告 `orca-v114-review-zh.md`），指出 `H1`（工作树 LF/CRLF 不一致导致洁净检出 SHA-256 与 `edition_audit.py` 差异）、`M1`–`M5`、`L1`–`L2`。
+- **次轮 Codex 复审（`task_1636a05415e5` / `ctx_cffeb9a89e99`）**：结论 `CHANGES REQUESTED`（报告 `orca-v114-rereview-zh.md`），确认 `H1`、`M2`–`M5`、`L1`–`L2` 及 6 项 CI 修复均通过并实现双二进制逐字节复现，同时指出 `H2`（`test_installer_started_again.py` 22 个 locale 键序断言）、`M1` 余项（`\uXXXX` 前后空格及非严格 UTF-8/UTF-16 解码）与 `L3`（`docs/ROADMAP.md` 提前标注已发布）；CI 运行 `47543954143` 同步暴露上述 `H2` 及 `PROJECT_STATUS.md` 误写本机路径问题。
 - **已完成的全部修复**：
   1. **6 项 GitHub Actions CI 失败**：补齐 `tests/test_privacy_claims.py` `v1.1.3` 记录、`tests/test_released_calls.py` `released.package(TAG)` 守卫、`docs/ROADMAP.md` `v1.1.4` 状态、`tests/test_edition_window.py` 统一单包构建校验、`tests/test_gui_v0624_opening618.py` 卡片高限至 `most + comfort` 后的边界测量，以及 `tests/test_gui_v0624_day_header.py` 活动页与 `status` 应答隔离。
-  2. **Codex `M1`–`M5`、`L1`–`L2`、`H1`**：`gui/ProductIdentity.cs` 升级为完整 RFC-8259 递归下降 JSON 解析器并补充 `tests/test_hook_launcher.py` 畸形清单用例（`M1`）；取消 `test_social_motion.TheCommittedMotion` 默认跳过，改为真实比对提交的社交卡片 APNG（21/21 全运行通过，`M2`）；明确 24 px 以下保留自定义图标像素的设计口径与注释（`M3`）；修正中文 README Antigravity 配对核验说明（`M4`）及 `test_downgrade.PickerFloorTests` 对 `v1.0.0..v1.1.3` 状态库表的直接校验（`M5`）；清理 `docs/GUIDE.md` 无效 `ko` 分支链接（`L1`）与 README 高级功能计数及更新日志说明（`L2`）；并在干净工作树执行全量 `.gitattributes` CRLF 归一化重构与洁净检出逐字节复现验证（`H1`）。
+  2. **Codex `M1`–`M5`、`L1`–`L3`、`H1`–`H2` 与仓库卫生修复**：`gui/ProductIdentity.cs` 使用显式 4 位十六进制转义校验及严格 UTF-8 解码（拒绝含空白转义、无效 UTF-8 字节、UTF-16 BOM 与双 UTF-8 BOM）并在 `tests/test_hook_launcher.py` 补充回归断言（`M1`）；对齐 `tests/test_installer_started_again.py` 与 22 份按字母排序词典的一致性校验并保留词条存在/翻译/占位符检查（`H2`）；取消 `test_social_motion.TheCommittedMotion` 默认跳过（`M2`）；明确 24 px 以下保留自定义图标像素的设计口径与注释（`M3`）；修正中文 README Antigravity 配对核验说明（`M4`）及 `test_downgrade.PickerFloorTests` 对 `v1.0.0..v1.1.3` 状态库表的直接校验（`M5`）；清理 `docs/GUIDE.md` 无效 `ko` 分支链接（`L1`）与 README 高级功能计数及更新日志说明（`L2`）；在发布准备期将 `docs/ROADMAP.md` 中 `v1.1.4` 标记为 `🚧 In development`（`L3`）；移除文档中误写入的本机路径（通过 `test_repo_hygiene`）；并在干净工作树执行全量 `.gitattributes` CRLF 归一化重构与洁净检出逐字节复现验证（`H1`）。
   3. **严格门禁约定**：在新 `origin/main` 全套 CI 100% 绿灯且 Codex 独立复审亲自提交 `worker_done`（`APPROVE`）前，暂不创建 `v1.1.4` 标签或发布 GitHub Release。
 
 ---

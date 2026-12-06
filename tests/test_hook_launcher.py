@@ -152,16 +152,37 @@ class CompiledTests(unittest.TestCase):
                 '{"name":"agent-auto-resume","extra":}',
                 '{"interface":{"name":"agent-auto-resume"}}',
                 '{"name":"codex-auto-resume","interface":{"name":"agent-auto-resume"}}',
+                '{"name":"agent-auto-resume","description":"\\u 041"}',
+                '{"name":"agent-auto-resume","description":"\\u041 "}',
+                '{"name":"agent-auto-resume","description":"\\u004G"}',
+                '{"name":"agent-auto-resume","description":"a\nb"}',
+                b'{"name":"agent-auto-resume","description":"\xff"}',
+                '{"name":"agent-auto-resume"}'.encode("utf-16"),
+                b'\xfe\xff' + '{"name":"agent-auto-resume"}'.encode("utf-16-be"),
+                b'\xef\xbb\xbf\xef\xbb\xbf{"name":"agent-auto-resume"}',
         ):
             if content is None:
                 manifest.unlink()
+            elif isinstance(content, bytes):
+                manifest.write_bytes(content)
             else:
                 manifest.write_text(content, encoding="utf-8")
             done, _ = self.run_launcher(home, executable=self.mcp)
             self.assertEqual((done.returncode, done.stdout), (1, b""), content)
             self.assertFalse((home / "runtime/seen.txt").exists(), content)
+        for hook_content in (
+                b'{"name":"agent-auto-resume","description":"\xff"}',
+                '{"name":"agent-auto-resume","description":"\\u 041"}',
+        ):
+            if isinstance(hook_content, bytes):
+                manifest.write_bytes(hook_content)
+            else:
+                manifest.write_text(hook_content, encoding="utf-8")
+            done, _ = self.run_launcher(home)
+            self.assertEqual((done.returncode, done.stdout, done.stderr), (0, b"", b""), hook_content)
+            self.assertFalse((home / "runtime/seen.txt").exists(), hook_content)
         manifest.write_text(
-            '{"version":"1.1.4","interface":{"name":"other"},"name":"agent-auto-resume","keywords":["a","b"],"enabled":true,"count":1}',
+            '{"version":"1.1.4","interface":{"name":"other"},"name":"agent-auto-resume","description":"\\u0041","keywords":["a","b"],"enabled":true,"count":1}',
             encoding="utf-8-sig",
         )
         done, _ = self.run_launcher(home, executable=self.mcp)

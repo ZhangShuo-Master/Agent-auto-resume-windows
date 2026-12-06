@@ -8,14 +8,31 @@
 
 ---
 
-## 1.1.4 单一发行包发布准备（已修复 CI 与 Codex 复审项，待复核与绿灯后打 Tag，2026-12-06）
+## 1.1.4 单一发行包（2026-12-06）
 
-- **初轮 Codex 审查（`task_d36f16304bde` / `ctx_9e803422e0eb`）**：结论 `CHANGES REQUESTED`（报告 `orca-v114-review-zh.md`），指出 `H1`（工作树 LF/CRLF 不一致导致洁净检出 SHA-256 与 `edition_audit.py` 差异）、`M1`–`M5`、`L1`–`L2`。
-- **次轮 Codex 复审（`task_1636a05415e5` / `ctx_cffeb9a89e99`）**：结论 `CHANGES REQUESTED`（报告 `orca-v114-rereview-zh.md`），确认 `H1`、`M2`–`M5`、`L1`–`L2` 及 6 项 CI 修复均通过并实现双二进制逐字节复现，同时指出 `H2`（`test_installer_started_again.py` 22 个 locale 键序断言）、`M1` 余项（`\uXXXX` 前后空格及非严格 UTF-8/UTF-16 解码）与 `L3`（`docs/ROADMAP.md` 提前标注已发布）；CI 运行 `47543954143` 同步暴露上述 `H2` 及 `PROJECT_STATUS.md` 误写本机路径问题。
-- **已完成的全部修复**：
-  1. **6 项 GitHub Actions CI 失败**：补齐 `tests/test_privacy_claims.py` `v1.1.3` 记录、`tests/test_released_calls.py` `released.package(TAG)` 守卫、`docs/ROADMAP.md` `v1.1.4` 状态、`tests/test_edition_window.py` 统一单包构建校验、`tests/test_gui_v0624_opening618.py` 卡片高限至 `most + comfort` 后的边界测量，以及 `tests/test_gui_v0624_day_header.py` 活动页与 `status` 应答隔离。
-  2. **Codex `M1`–`M5`、`L1`–`L3`、`H1`–`H2` 与仓库卫生修复**：`gui/ProductIdentity.cs` 使用显式 4 位十六进制转义校验及严格 UTF-8 解码（拒绝含空白转义、无效 UTF-8 字节、UTF-16 BOM 与双 UTF-8 BOM）并在 `tests/test_hook_launcher.py` 补充回归断言（`M1`）；对齐 `tests/test_installer_started_again.py` 与 22 份按字母排序词典的一致性校验并保留词条存在/翻译/占位符检查（`H2`）；取消 `test_social_motion.TheCommittedMotion` 默认跳过（`M2`）；明确 24 px 以下保留自定义图标像素的设计口径与注释（`M3`）；修正中文 README Antigravity 配对核验说明（`M4`）及 `test_downgrade.PickerFloorTests` 对 `v1.0.0..v1.1.3` 状态库表的直接校验（`M5`）；清理 `docs/GUIDE.md` 无效 `ko` 分支链接（`L1`）与 README 高级功能计数及更新日志说明（`L2`）；在发布准备期将 `docs/ROADMAP.md` 中 `v1.1.4` 标记为 `🚧 In development`（`L3`）；移除文档中误写入的本机路径（通过 `test_repo_hygiene`）；并在干净工作树执行全量 `.gitattributes` CRLF 归一化重构与洁净检出逐字节复现验证（`H1`）。
-  3. **严格门禁约定**：在新 `origin/main` 全套 CI 100% 绿灯且 Codex 独立复审亲自提交 `worker_done`（`APPROVE`）前，暂不创建 `v1.1.4` 标签或发布 GitHub Release。
+Agent Auto Resume **1.1.4** 完成 CI 矩阵可靠性、RTL 布局镜像、安装身份严格校验、测试隔离对齐及可复现打包重构，并已由 GitHub Actions `release` 工作流完成构筑、溯源证明与正式发布：
+
+1. **主要修复与发布前闭环**：
+   - **6+ 项 GitHub Actions CI 矩阵修复**：补齐 `tests/test_privacy_claims.py` 历史版本记录、`tests/test_released_calls.py` `released.package(TAG)` 守卫、`docs/ROADMAP.md` 版本状态、`tests/test_edition_window.py` 统一单包构建校验、`tests/test_gui_v0624_opening618.py` 卡片高限至 `most + comfort` 后的边界测量、`tests/test_gui_v0624_day_header.py` 活动页与 `status` 应答隔离，以及 `tests/test_installer_started_again.py` 22 份按字母排序词典键序校验（保留存在/翻译/占位符/韩语用词核验）。
+   - **安装身份严格 JSON/UTF-8 校验与安全/文档治理**：`gui/ProductIdentity.cs` 使用递归下降 JSON 解析器、显式 4 位 ASCII 十六进制转义校验 `TryReadHex4` 与严格 `new UTF8Encoding(false, true)` 解码（拒绝含空白 `\uXXXX`、无效 UTF-8 字节、UTF-16 BOM 与双 UTF-8 BOM），并在 `tests/test_hook_launcher.py` 补充回归断言；恢复 `test_social_motion.TheCommittedMotion` 默认执行，保留 24 px 以下自定义图标像素，对齐 `test_downgrade.PickerFloorTests` 与中文 README / `docs/GUIDE.md` 链接、清理 `PROJECT_STATUS.md` 仓库卫生并通过 `.gitattributes` CRLF 全量归一化实现洁净检出逐字节复现。
+2. **CI 与自动发布工作流全绿验证**：
+   - `origin/main` @ `5781e4a386847c97d52ac39ef6df53288eaa34e2`：`tests` 工作流 Run `47606093518` **30/30 有效作业全通过**（1 项预期 `main-tree` 跳过，0 失败）。
+   - Tag `v1.1.4` @ `5781e4a38`：`release` 工作流 Run `47621087921` **8/8 作业全通过**（`test` 1–6、`build`、`publish` 含构建溯源证明均 `success`）。
+3. **GitHub Release `v1.1.4` 已发布并公网校验通过**（Release ID `470999275`，Tag `v1.1.4` @ `5781e4a38`，`latest`）：
+   - Release 页面：`https://github.com/ZhangShuo-Master/Agent-auto-resume-windows/releases/tag/v1.1.4`
+   - `AgentAutoResume-v1.1.4-win-x64.zip`：`17,316,353` bytes，SHA-256 `ae05339e929d64cae04f2a16af5e6b5bb52c12592bf6ed124642884db03ecca6`（已回填至 `scripts/release.json`）
+   - `AgentAutoResume-Setup-v1.1.4.exe`：`18,137,088` bytes，SHA-256 `4de6f1265c309df653580c23065949d097115d29417cc8e18a8b77075f496c9c`
+   - 匿名公网 HTTPS 下载、`.sha256` 校验、`releases/latest` 重定向、`raw.githubusercontent.com` 与 `bootstrap.ps1 -CheckOnly` 全部验证通过。
+
+### Codex v1.1.4 最终签收结果（APPROVE）
+
+- **Run ID**: `run_07c5d45f9413`
+- **Task ID**: `task_5443a4b87578`
+- **Dispatch ID**: `ctx_01961151c9c2`
+- **审阅结论**：**APPROVE**（Critical / High / Medium / Low 遗留项均为 **0**；报告 `orca-v114-final-review-zh.md`）
+- **核验证据**：
+  - 独立复核 `3e0437328..5781e4a38` 与 `22399d871..5781e4a38`，验证 CI Run `47606093518`（30/30 `success`）、洁净工作树（`w/lf=0, w/mixed=0`）、洁净克隆逐字节可复现与全部 4 项发布门禁退出 0；
+  - `ProductIdentity` 独立 C# 探针 40/40 用例 0 失败（`Cases: 40; expectation failures: 0`），`test_installer_started_again` 16/16、`test_hook_launcher` 与 `test_consumer_fields` 20/20、`test_korean` 33 项（14 跳过）、`test_repo_hygiene` 7/7、`test_social_motion` 21/21、`test_plugin` 89/89 及 Codex/Antigravity/HomeLock/50 项可选功能核心回归全部通过。
 
 ---
 

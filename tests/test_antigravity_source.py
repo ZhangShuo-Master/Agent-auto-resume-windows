@@ -92,6 +92,27 @@ class AntigravitySourceTests(unittest.TestCase):
         found = {r["thread_id"]: detect(r)["category"] for r in self.source.latest_failures(BASE - 60)}
         self.assertEqual(found, {T1: "rate_limit_transient", T2: "server_5xx"})
 
+    def test_insufficient_credits_balance_429_classifies_as_usage_limit(self):
+        self.ag.add_conversation(T3)
+        self.ag.add_user_step(T3, 0, "work", created_at=BASE, execution_id=E1)
+        rpc_detail = json.dumps({
+            "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+            "reason": "INSUFFICIENT_G1_CREDITS_BALANCE",
+            "metadata": {"error_number": "2008"},
+        })
+        self.ag.add_error_step(
+            T3, 1, error_code=429,
+            short_error="RESOURCE_EXHAUSTED (code 429): Resource has been exhausted (e.g. check quota).",
+            user_error="Your AI credits balance is too low to continue.",
+            rpc_error_details=(rpc_detail,),
+            created_at=BASE + 15,
+        )
+        found = self.source.latest_failures(BASE - 60)
+        self.assertEqual(len(found), 1)
+        parsed = detect(found[0])
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed["category"], "usage_limit")
+
     def test_identity_hides_prompt_derived_title_and_preview(self):
         self.ag.add_conversation(
             T1, workspace_uri="file:///d%3A/Projects/AgentApp", project_id="ag-proj",

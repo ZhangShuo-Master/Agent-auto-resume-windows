@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from ..domain.errors import AdapterError
 from ..domain import ids
-from ..win import kernel as win_kernel
+from ..win import inventory as win_inventory, kernel as win_kernel
 from . import loopback
 from .paths import official_server_binary
 
@@ -160,9 +161,41 @@ def pair_home(home: str | Path, *, proc_id=None,
     return verified[0]
 
 
+def _os_lock_holder(lock_path: Path, *, paired_pid: int | None, allow_empty_unlocked: bool,
+                    file_holders=None) -> str:
+    """Resolve an OS-held or 0-byte ``presence/<uuid>.lock`` file via Restart Manager."""
+    if file_holders is None:
+        file_holders = win_inventory.resource_users
+    try:
+        raw_holders = file_holders(lock_path)
+    except (AdapterError, OSError):
+        return "unknown"
+    if not isinstance(raw_holders, (list, tuple)):
+        return "unknown"
+    own = os.getpid()
+    holders = [h for h in raw_holders if isinstance(h, dict) and h.get("pid") != own]
+    if not holders:
+        return "none" if allow_empty_unlocked else "unknown"
+    pids: list[int] = []
+    for holder in holders:
+        pid = holder.get("pid")
+        if type(pid) is not int or pid <= 0:
+            return "unknown"
+        pids.append(pid)
+    if paired_pid is not None and all(pid == paired_pid for pid in pids):
+        return "paired"
+    return "foreign"
+
+
 def presence_holder(home: str | Path, thread_id: str, *, paired_pid: int | None = None,
-                    proc_id=None) -> str:
-    """Inspect ``presence/<thread_id>.lock`` and return ``'none'|'paired'|'foreign'|'unknown'``."""
+                    proc_id=None, file_holders=None) -> str:
+    """Inspect ``presence/<thread_id>.lock`` and return ``'none'|'paired'|'foreign'|'unknown'``.
+
+    Antigravity 2.0 creates 0-byte ``presence/<uuid>.lock`` files and holds OS-level file
+    locks on active conversations rather than writing JSON metadata. Non-empty files continue
+    to be parsed as JSON lock descriptors; empty or OS-locked files are resolved fail-closed
+    through Windows Restart Manager handle ownership (``win_inventory.resource_users``).
+    """
     if not ids.is_uuid(thread_id):
         return "unknown"
     if proc_id is None:
@@ -175,8 +208,25 @@ def presence_holder(home: str | Path, thread_id: str, *, paired_pid: int | None 
     if not exists:
         return "none"
 
-    data = _read_json_file(lock_path, MAX_LOCK_BYTES)
-    if data is None:
+    try:
+        raw = lock_path.read_bytes()
+    except OSError:
+        return _os_lock_holder(
+            lock_path, paired_pid=paired_pid, allow_empty_unlocked=False, file_holders=file_holders
+        )
+
+    if not raw:
+        return _os_lock_holder(
+            lock_path, paired_pid=paired_pid, allow_empty_unlocked=True, file_holders=file_holders
+        )
+
+    if len(raw) > MAX_LOCK_BYTES:
+        return "unknown"
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return "unknown"
+    if not isinstance(data, dict):
         return "unknown"
     pid = data.get("pid")
     if type(pid) is not int or pid <= 0:

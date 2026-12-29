@@ -91,7 +91,7 @@ def extract_reset_and_model(err_details: dict | None, *, completed_at: float | N
             meta = obj.get("metadata") if isinstance(obj.get("metadata"), dict) else {}
             if isinstance(meta.get("model"), str) and meta["model"].strip():
                 out["model"] = meta["model"].strip()
-            if "QUOTA" in reason or "QUOTA_EXHAUSTED" == reason:
+            if "QUOTA" in reason or "QUOTA_EXHAUSTED" == reason or "CREDITS_BALANCE" in reason:
                 out["is_quota"] = True
             ts = parse_iso_timestamp(meta.get("quotaResetTimeStamp"))
             if ts is not None:

@@ -116,6 +116,69 @@ class AntigravityPairingTests(unittest.TestCase):
             "foreign",
         )
 
+    def test_presence_holder_handles_zero_byte_and_os_locked_files(self):
+        lock_path = self.home / "presence" / f"{T1}.lock"
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        lock_path.write_bytes(b"")
+
+        # 0-byte idle lock with no OS handle holders -> none
+        self.assertEqual(
+            pairing.presence_holder(self.home, T1, paired_pid=26356, file_holders=lambda _p: []),
+            "none",
+        )
+        # 0-byte lock held solely by the paired language_server -> paired
+        self.assertEqual(
+            pairing.presence_holder(
+                self.home, T1, paired_pid=26356,
+                file_holders=lambda _p: [{"pid": 26356, "created": 100}],
+            ),
+            "paired",
+        )
+        # 0-byte lock held by another PID or without a paired PID -> foreign
+        self.assertEqual(
+            pairing.presence_holder(
+                self.home, T1, paired_pid=26356,
+                file_holders=lambda _p: [{"pid": 99999, "created": 100}],
+            ),
+            "foreign",
+        )
+        self.assertEqual(
+            pairing.presence_holder(
+                self.home, T1, paired_pid=None,
+                file_holders=lambda _p: [{"pid": 26356, "created": 100}],
+            ),
+            "foreign",
+        )
+        # Restart Manager unavailable -> fail closed (unknown)
+        def rm_fail(_p):
+            raise AdapterError("resource_inventory_failed")
+        self.assertEqual(
+            pairing.presence_holder(self.home, T1, paired_pid=26356, file_holders=rm_fail),
+            "unknown",
+        )
+
+        # OS-locked (PermissionError on read_bytes) resolved via Restart Manager
+        with mock.patch.object(Path, "read_bytes", side_effect=PermissionError("locked")):
+            self.assertEqual(
+                pairing.presence_holder(
+                    self.home, T1, paired_pid=26356,
+                    file_holders=lambda _p: [{"pid": 26356, "created": 100}],
+                ),
+                "paired",
+            )
+            self.assertEqual(
+                pairing.presence_holder(
+                    self.home, T1, paired_pid=26356,
+                    file_holders=lambda _p: [{"pid": 77777, "created": 100}],
+                ),
+                "foreign",
+            )
+            # Unreadable lock with no identifiable OS holder -> fail closed (unknown)
+            self.assertEqual(
+                pairing.presence_holder(self.home, T1, paired_pid=26356, file_holders=lambda _p: []),
+                "unknown",
+            )
+
     def test_https_only_hub_error_status_and_identity_drift(self):
         seen_calls = []
 

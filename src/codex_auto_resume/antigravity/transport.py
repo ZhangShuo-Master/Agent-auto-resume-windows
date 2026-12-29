@@ -31,7 +31,7 @@ class AntigravityBackend:
 
     def __init__(self, home: str | Path, *, source=None, agy_exe: str | Path | None = None,
                  proc_id=None, tcp_owner=None, rpc_call=None, usage_runner=None, cli_runner=None,
-                 extra_prefixes: tuple[str, ...] = ()):
+                 file_holders=None, extra_prefixes: tuple[str, ...] = ()):
         self.home = Path(home)
         self.source = source
         self._explicit_agy_exe = agy_exe is not None
@@ -42,6 +42,7 @@ class AntigravityBackend:
         self._rpc_call = rpc_call
         self._usage_runner = usage_runner
         self._cli_runner = cli_runner
+        self._file_holders = file_holders
         self._cli_procs: dict[str, object] = {}
         self._extra_prefixes = tuple(extra_prefixes)
         self._last_checks: dict | None = None
@@ -110,7 +111,8 @@ class AntigravityBackend:
         ):
             return "port_owner_changed"
         lock_state = pairing.presence_holder(
-            self.home, thread_id, paired_pid=paired["pid"], proc_id=self._proc_id
+            self.home, thread_id, paired_pid=paired["pid"], proc_id=self._proc_id,
+            file_holders=self._file_holders,
         )
         if lock_state not in ("none", "paired"):
             return "session_held_elsewhere"
@@ -163,7 +165,8 @@ class AntigravityBackend:
             if not self._cli_ready() or app_identity.get("exe") != str(self.agy_exe):
                 return "unknown"
             lock_state = pairing.presence_holder(
-                self.home, thread_id, paired_pid=None, proc_id=self._proc_id
+                self.home, thread_id, paired_pid=None, proc_id=self._proc_id,
+                file_holders=self._file_holders,
             )
             if lock_state == "unknown":
                 return "unknown"
@@ -191,7 +194,8 @@ class AntigravityBackend:
         ):
             return "unknown"
         lock_state = pairing.presence_holder(
-            self.home, thread_id, paired_pid=paired["pid"], proc_id=self._proc_id
+            self.home, thread_id, paired_pid=paired["pid"], proc_id=self._proc_id,
+            file_holders=self._file_holders,
         )
         if lock_state == "unknown":
             return "unknown"
@@ -219,7 +223,8 @@ class AntigravityBackend:
         paired = self._pair()
         pid = paired["pid"] if paired else None
         lock_state = pairing.presence_holder(
-            self.home, thread_id, paired_pid=pid, proc_id=self._proc_id
+            self.home, thread_id, paired_pid=pid, proc_id=self._proc_id,
+            file_holders=self._file_holders,
         )
         if lock_state == "paired":
             return "ours"
@@ -264,7 +269,8 @@ class AntigravityBackend:
     def _send_via_cli(self, thread_id: str, prompt: str, *, launch_guard=None) -> dict:
         if self._has_active_cli_proc(thread_id):
             return {"outcome": "not_started", "error_code": "cli_turn_in_flight"}
-        if pairing.presence_holder(self.home, thread_id, paired_pid=None, proc_id=self._proc_id) != "none":
+        if pairing.presence_holder(self.home, thread_id, paired_pid=None, proc_id=self._proc_id,
+                                   file_holders=self._file_holders) != "none":
             return {"outcome": "not_started", "error_code": "session_held_elsewhere"}
         if not (self.home / "conversations" / f"{thread_id}.db").is_file():
             return {"outcome": "not_started", "error_code": "conversation_not_found"}
@@ -283,7 +289,8 @@ class AntigravityBackend:
             with guard as permitted:
                 if not permitted:
                     return {"outcome": "not_started", "error_code": "queue_consent_refused"}
-                if pairing.presence_holder(self.home, thread_id, paired_pid=None, proc_id=self._proc_id) != "none":
+                if pairing.presence_holder(self.home, thread_id, paired_pid=None, proc_id=self._proc_id,
+                                   file_holders=self._file_holders) != "none":
                     return {"outcome": "not_started", "error_code": "session_held_elsewhere"}
                 cli_runner = self._cli_runner or cli_delivery.launch_cli_resume
                 proc = cli_runner(Path(self.agy_exe), thread_id, prompt)
